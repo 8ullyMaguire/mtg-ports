@@ -1,0 +1,198 @@
+{
+  "schema": "p42-cards-fixture-v1",
+  "source": "clean-room fixture catalog authored for port-p42-mtg-card-analyzer; not a complete card database and not copied from upstream",
+  "license": "GPL-3.0-only (workspace)",
+  "cards": [
+    {
+      "name": "Pacifism",
+      "set_code": "M20",
+      "set_name": "Core Set 2020",
+      "collector_number": "32",
+      "rarity": "common",
+      "mana_cost": "{1}{W}",
+      "mana_value": 2.0,
+      "colors": [
+        "W"
+      ],
+      "color_identity": [
+        "W"
+      ],
+      "type_line": "Enchantment",
+      "oracle_text": "Enchant creature\nEnchanted creature can't attack or block.",
+      "keywords": [],
+      "price_usd": 0.25
+    },
+    {
+      "name": "Pacifism",
+      "set_code": "M10",
+      "set_name": "Magic 2010",
+      "collector_number": "24",
+      "rarity": "common",
+      "mana_cost": "{1}{W}",
+      "mana_value": 2.0,
+      "colors": [
+        "W"
+      ],
+      "color_identity": [
+        "W"
+      ],
+      "type_line": "Enchantment",
+      "oracle_text": "Enchant creature\nEnchanted creature can't attack or block.",
+      "keywords": [],
+      "price_usd": 0.25
+    },
+    {
+      "name": "Platinum Angel",
+      "set_code": "M10",
+      "set_name": "Magic 2010",
+      "collector_number": "218",
+      "rarity": "mythic",
+      "mana_cost": "{7}",
+      "mana_value": 7.0,
+      "colors": [],
+      "color_identity": [],
+      "type_line": "Artifact Creature \u2014 Angel",
+      "oracle_text": "Flying\nYou can't lose the game and your opponents can't win the game.",
+      "keywords": [
+        "Flying"
+      ],
+      "price_usd": 4.5
+    },
+    {
+      "name": "Llanowar Elves",
+      "set_code": "M19",
+      "set_name": "Core Set 2019",
+      "collector_number": "314",
+      "rarity": "common",
+      "mana_cost": "{G}",
+      "mana_value": 1.0,
+      "colors": [
+        "G"
+      ],
+      "color_identity": [
+        "G"
+      ],
+      "type_line": "Creature \u2014 Elf Druid",
+      "oracle_text": "{T}: Add {G}.",
+      "keywords": [],
+      "price_usd": 0.2
+    },
+    {
+      "name": "Shivan Dragon",
+      "set_code": "M10",
+      "set_name": "Magic 2010",
+      "collector_number": "157",
+      "rarity": "rare",
+      "mana_cost": "{4}{R}{R}",
+      "mana_value": 6.0,
+      "colors": [
+        "R"
+      ],
+      "color_identity": [
+        "R"
+      ],
+      "type_line": "Creature \u2014 Dragon",
+      "oracle_text": "Flying\n{R}: Shivan Dragon gets +1/+0 until end of turn.",
+      "keywords": [
+        "Flying"
+      ],
+      "price_usd": 0.75
+    },
+    {
+      "name": "Angel of Sanctions",
+      "set_code": "AKH",
+      "set_name": "Amonkhet",
+      "collector_number": "001",
+      "rarity": "mythic",
+      "mana_cost": "{3}{W}{W}",
+      "mana_value": 5.0,
+      "colors": [
+        "W"
+      ],
+      "color_identity": [
+        "W"
+      ],
+      "type_line": "Creature \u2014 Angel",
+      "oracle_text": "Flying\nWhen Angel of Sanctions enters the battlefield, you may exile target nonland permanent an opponent controls until Angel of Sanctions leaves the battlefield.\nEmbalm {5}{W}",
+      "keywords": [
+        "Flying",
+        "Embalm"
+      ],
+      "price_usd": 1.25
+    },
+    {
+      "name": "Unsummon",
+      "set_code": "M19",
+      "set_name": "Core Set 2019",
+      "collector_number": "071",
+      "rarity": "common",
+      "mana_cost": "{U}",
+      "mana_value": 1.0,
+      "colors": [
+        "U"
+      ],
+      "color_identity": [
+        "U"
+      ],
+      "type_line": "Instant",
+      "oracle_text": "Return target creature to its owner's hand.",
+      "keywords": [],
+      "price_usd": 0.15
+    },
+    {
+      "name": "Fireball",
+      "set_code": "M19",
+      "set_name": "Core Set 2019",
+      "collector_number": "123",
+      "rarity": "uncommon",
+      "mana_cost": "{X}{R}",
+      "mana_value": 1.0,
+      "colors": [
+        "R"
+      ],
+      "color_identity": [
+        "R"
+      ],
+      "type_line": "Sorcery",
+      "oracle_text": "Fireball deals X damage divided as you choose among any number of targets.",
+      "keywords": [],
+      "price_usd": 0.2
+    },
+    {
+      "name": "Forest",
+      "set_code": "M19",
+      "set_name": "Core Set 2019",
+      "collector_number": "280",
+      "rarity": "common",
+      "mana_cost": "",
+      "mana_value": 0.0,
+      "colors": [],
+      "color_identity": [
+        "G"
+      ],
+      "type_line": "Basic Land \u2014 Forest",
+      "oracle_text": "({T}: Add {G}.)",
+      "keywords": [],
+      "price_usd": 0.1
+    },
+    {
+      "name": "Thought Reflection",
+      "set_code": "SHM",
+      "set_name": "Shadowmoor",
+      "collector_number": "050",
+      "rarity": "rare",
+      "mana_cost": "{4}{U}{U}{U}",
+      "mana_value": 7.0,
+      "colors": [
+        "U"
+      ],
+      "color_identity": [
+        "U"
+      ],
+      "type_line": "Enchantment",
+      "oracle_text": "If you would draw a card, draw two cards instead.",
+      "keywords": [],
+      "price_usd": 1.0
+    }
+  ]
+}
