@@ -1,0 +1,744 @@
+{
+ "source": "https://github.com/taw/magic-preconstructed-decks (data/cmd-mtgo/td0/Enchantress Rubinia.txt, data/advanced/sth/Call of the Kor - Advanced Deck.txt)",
+ "dataset": "taw/magic-preconstructed-decks plain-text preconstructed decklists",
+ "note": "Two real preconstructed decks mechanically converted from the taw/magic-preconstructed-decks plain-text decklists for commander/sideboard field coverage. Card collector numbers are taken from explicit [SET:NUM] annotations; unannotated cards use \"*\" as an explicit unknown collector number. Not copied from 8ullyMaguire/deck_migration_tool or its decks_v2.json.",
+ "decks": [
+  {
+   "name": "Enchantress Rubinia",
+   "type": "MTGO Commander Deck",
+   "category": "deck",
+   "format": "commander",
+   "set_code": "td0",
+   "set_name": "Magic Online Theme Decks",
+   "release_date": "2009-08-26",
+   "cards": [
+    {
+     "name": "Azorius Chancery",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Bant Panorama",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Coastal Tower",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Elfhame Palace",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Forest",
+     "set_code": "td0",
+     "number": "*",
+     "count": 10,
+     "foil": false
+    },
+    {
+     "name": "Island",
+     "set_code": "td0",
+     "number": "*",
+     "count": 9,
+     "foil": false
+    },
+    {
+     "name": "Miren, the Moaning Well",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Plains",
+     "set_code": "td0",
+     "number": "A142",
+     "count": 3,
+     "foil": false
+    },
+    {
+     "name": "Plains",
+     "set_code": "td0",
+     "number": "A143",
+     "count": 3,
+     "foil": false
+    },
+    {
+     "name": "Plains",
+     "set_code": "td0",
+     "number": "A144",
+     "count": 3,
+     "foil": false
+    },
+    {
+     "name": "Rupture Spire",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Seaside Citadel",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Selesnya Sanctuary",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Simic Growth Chamber",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Terramorphic Expanse",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Treva's Ruins",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Auramancer",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Azorius Guildmage",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Borderland Ranger",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Coiling Oracle",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Court Hussar",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Elvish Visionary",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Jungle Barrier",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Jungle Lion",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Kami of Ancient Law",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Krosan Tusker",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Looter il-Kor",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Man-o'-War",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Merfolk Looter",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Mistmeadow Witch",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Mulldrifter",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Noble Templar",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Phantom Centaur",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Questing Phelddagrif",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Raven Familiar",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Sakura-Tribe Elder",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Shoreline Ranger",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Stonecloaker",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Willbender",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Wirewood Guardian",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Wood Elves",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Yavimaya Enchantress",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Armadillo Cloak",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Azorius Signet",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Capsize",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Compulsive Research",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Concordant Crossroads",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Condemn",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Confiscate",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Copy Enchantment",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Decree of Justice",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Dismantling Blow",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Empyrial Armor",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Enlightened Tutor",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Fact or Fiction",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Faith's Fetters",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Fertile Ground",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Ghostly Prison",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Hinder",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Illusionary Mask",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Mirari's Wake",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Momentary Blink",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Moment's Peace",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Oblivion Ring",
+     "set_code": "td0",
+     "number": "A12",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Overwhelming Intellect",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Prison Term",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Rampant Growth",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Relic of Progenitus",
+     "set_code": "td0",
+     "number": "A117",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Resurrection",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Rhystic Study",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Seal of Cleansing",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Selesnya Signet",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Simic Signet",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Sterling Grove",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Swords to Plowshares",
+     "set_code": "td0",
+     "number": "A17",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Temporal Spring",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    }
+   ],
+   "sideboard": [],
+   "commander": [
+    {
+     "name": "Rubinia Soulsinger",
+     "set_code": "td0",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    }
+   ],
+   "source": "https://magic.wizards.com/en/articles/archive/feature/coming-soon-magic-online-2009-08-25"
+  },
+  {
+   "name": "Call of the Kor - Advanced Deck",
+   "type": "Advanced Deck",
+   "category": "guide",
+   "format": "standard",
+   "set_code": "sth",
+   "set_name": "Stronghold",
+   "release_date": "1998-03-02",
+   "cards": [
+    {
+     "name": "Infantry Veteran",
+     "set_code": "sth",
+     "number": "*",
+     "count": 3,
+     "foil": false
+    },
+    {
+     "name": "Order of the White Shield",
+     "set_code": "sth",
+     "number": "*",
+     "count": 4,
+     "foil": false
+    },
+    {
+     "name": "Shaman en-Kor",
+     "set_code": "sth",
+     "number": "*",
+     "count": 2,
+     "foil": false
+    },
+    {
+     "name": "Soltari Priest",
+     "set_code": "sth",
+     "number": "*",
+     "count": 4,
+     "foil": false
+    },
+    {
+     "name": "Warrior en-Kor",
+     "set_code": "sth",
+     "number": "*",
+     "count": 4,
+     "foil": false
+    },
+    {
+     "name": "White Knight",
+     "set_code": "sth",
+     "number": "*",
+     "count": 4,
+     "foil": false
+    },
+    {
+     "name": "Knight of Dawn",
+     "set_code": "sth",
+     "number": "*",
+     "count": 2,
+     "foil": false
+    },
+    {
+     "name": "Soltari Champion",
+     "set_code": "sth",
+     "number": "*",
+     "count": 3,
+     "foil": false
+    },
+    {
+     "name": "Tithe",
+     "set_code": "sth",
+     "number": "*",
+     "count": 4,
+     "foil": false
+    },
+    {
+     "name": "Disenchant",
+     "set_code": "sth",
+     "number": "*",
+     "count": 3,
+     "foil": false
+    },
+    {
+     "name": "Armageddon",
+     "set_code": "sth",
+     "number": "*",
+     "count": 3,
+     "foil": false
+    },
+    {
+     "name": "Crusade",
+     "set_code": "sth",
+     "number": "*",
+     "count": 4,
+     "foil": false
+    },
+    {
+     "name": "Empyrial Armor",
+     "set_code": "sth",
+     "number": "*",
+     "count": 2,
+     "foil": false
+    },
+    {
+     "name": "Plains",
+     "set_code": "tmp",
+     "number": "*",
+     "count": 18,
+     "foil": false
+    }
+   ],
+   "sideboard": [
+    {
+     "name": "Angelic Renewal",
+     "set_code": "sth",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Disenchant",
+     "set_code": "sth",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Pacifism",
+     "set_code": "sth",
+     "number": "*",
+     "count": 2,
+     "foil": false
+    },
+    {
+     "name": "Soltari Monk",
+     "set_code": "sth",
+     "number": "*",
+     "count": 2,
+     "foil": false
+    },
+    {
+     "name": "Tariff",
+     "set_code": "sth",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Ward of Lights",
+     "set_code": "sth",
+     "number": "*",
+     "count": 3,
+     "foil": false
+    },
+    {
+     "name": "Warmth",
+     "set_code": "sth",
+     "number": "*",
+     "count": 2,
+     "foil": false
+    },
+    {
+     "name": "Aura of Silence",
+     "set_code": "sth",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Armageddon",
+     "set_code": "sth",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    },
+    {
+     "name": "Light of Day",
+     "set_code": "sth",
+     "number": "*",
+     "count": 1,
+     "foil": false
+    }
+   ],
+   "commander": [],
+   "source": "https://www.mtggoldfish.com/deck/5783379"
+  }
+ ]
+}

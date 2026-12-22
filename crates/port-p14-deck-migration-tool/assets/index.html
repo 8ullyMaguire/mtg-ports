@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>P14 Deck Migration Tool local port</title>
+  <link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+  <header>
+    <h1>P14 Deck Migration Tool local port</h1>
+    <nav>
+      <a href="/">Browse precons</a>
+      <a href="/pool">Precon card pool</a>
+      <a href="/api/status">Status API</a>
+    </nav>
+  </header>
+  <main>
+    <h2>Preconstructed decks</h2>
+    <form id="searchForm" method="get" action="/" class="filters">
+      <div><label for="q">Search</label><input id="q" name="q" placeholder="name or set"></div>
+      <div><label for="type">Type</label><input id="type" name="type" placeholder="Starter Kit"></div>
+      <div><label for="set">Set</label><input id="set" name="set" placeholder="blb"></div>
+      <div><label for="format">Format</label><input id="format" name="format" placeholder="standard"></div>
+      <div><label for="category">Category</label><input id="category" name="category" placeholder="deck"></div>
+      <button type="submit">Search</button>
+    </form>
+    <p class="muted" id="deckSummary">Loading local precon decks…</p>
+    <table>
+      <thead><tr><th>ID</th><th>Name</th><th>Type</th><th>Set</th><th>Format</th><th>Main/SB/Cmd</th><th>Export</th></tr></thead>
+      <tbody id="deckRows"></tbody>
+    </table>
+    <section class="card">
+      <h2>Import / migrate JSON</h2>
+      <label for="importJson">Deck JSON payload</label>
+      <textarea id="importJson" rows="8" cols="80" placeholder="[{&quot;name&quot;: ...}]"></textarea>
+      <div>
+        <button type="button" id="importBtn">Import into local DB</button>
+        <button type="button" id="migrateBtn">Preview migration</button>
+      </div>
+      <pre id="opResult" aria-live="polite"></pre>
+    </section>
+  </main>
+  <script src="/assets/app.js"></script>
+</body>
+</html>
