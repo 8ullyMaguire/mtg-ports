@@ -1,0 +1,130 @@
+{
+  "schema": "p07.variants.v1",
+  "variants": [
+    {
+      "id": "planechase",
+      "name": "Planechase",
+      "players_min": 2,
+      "players_max": 4,
+      "starting_life": 20,
+      "description": "Players share a planar deck and roll the planar die.",
+      "zones": [
+        "command",
+        "plane"
+      ],
+      "rules": [
+        "Reveal the top plane at the start of the game.",
+        "Roll the planar die as a special action.",
+        "Resolve the plane's chaos ability on CHAOS."
+      ]
+    },
+    {
+      "id": "archenemy",
+      "name": "Archenemy",
+      "players_min": 2,
+      "players_max": 4,
+      "starting_life": 20,
+      "archenemy_life": 40,
+      "description": "One archenemy faces a team of heroes with a scheme deck.",
+      "zones": [
+        "command",
+        "scheme"
+      ],
+      "rules": [
+        "The archenemy starts at 40 life.",
+        "The archenemy reveals and sets a scheme each turn.",
+        "Heroes share a team turn."
+      ]
+    },
+    {
+      "id": "vanguard",
+      "name": "Vanguard",
+      "players_min": 2,
+      "players_max": 4,
+      "starting_life": 20,
+      "description": "Each player starts with an avatar card modifying life and hand size.",
+      "zones": [
+        "command"
+      ],
+      "rules": [
+        "Each player's avatar modifies starting life and maximum hand size.",
+        "Avatars are not permanents and cannot be destroyed."
+      ]
+    },
+    {
+      "id": "commander",
+      "name": "Commander",
+      "players_min": 2,
+      "players_max": 4,
+      "starting_life": 40,
+      "commander_damage_threshold": 21,
+      "description": "Singleton decks with a commander in the command zone and commander damage tracking.",
+      "zones": [
+        "command"
+      ],
+      "rules": [
+        "Each player starts at 40 life.",
+        "The commander begins in the command zone.",
+        "21 commander damage from one commander is lethal."
+      ]
+    }
+  ],
+  "schemes": [
+    {
+      "id": "scheme-1",
+      "name": "My Will Is Iron",
+      "text": "Until your next turn, creatures you control get +2/+0."
+    },
+    {
+      "id": "scheme-2",
+      "name": "Your Fate Is Sealed",
+      "text": "Look at the top three cards of target player's library."
+    },
+    {
+      "id": "scheme-3",
+      "name": "Dance, Pathetic Marionette",
+      "text": "Each player reveals the top card of their library."
+    }
+  ],
+  "avatars": [
+    {
+      "id": "av-sorin",
+      "name": "Sorin, Vampire",
+      "hand_modifier": 1,
+      "life_modifier": -2,
+      "text": "Hand size +1, starting life -2."
+    },
+    {
+      "id": "av-jaya",
+      "name": "Jaya Ballard",
+      "hand_modifier": 0,
+      "life_modifier": 2,
+      "text": "Starting life +2."
+    }
+  ],
+  "commanders": [
+    {
+      "id": "cmd-kaalia",
+      "name": "Kaalia of the Vast",
+      "mana_cost": "1WBR",
+      "color_identity": [
+        "W",
+        "B",
+        "R"
+      ],
+      "text": "Whenever Kaalia attacks, put a creature card from your hand onto the battlefield tapped and attacking."
+    },
+    {
+      "id": "cmd-atraxa",
+      "name": "Atraxa, Praetors' Voice",
+      "mana_cost": "GWPU",
+      "color_identity": [
+        "G",
+        "W",
+        "U",
+        "B"
+      ],
+      "text": "Flying, vigilance, deathtouch, lifelink. At the beginning of your end step, proliferate."
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "schema": "p07.boosters.v1",
+  "source": "clean-room fixture for P07 parity tests; deterministic boosters over the fixture card pool only",
+  "boosters": [
+    {
+      "id": "starter",
+      "name": "Starter Booster",
+      "price": 25,
+      "slots": 5,
+      "unlock": {
+        "type": "always"
+      },
+      "description": "Five-card starter booster: 4 common, 1 uncommon.",
+      "composition": [
+        {
+          "rarity": "common",
+          "count": 4
+        },
+        {
+          "rarity": "uncommon",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "expert",
+      "name": "Expert Booster",
+      "price": 50,
+      "slots": 6,
+      "unlock": {
+        "type": "achievement",
+        "id": "first_win"
+      },
+      "description": "Six-card expert booster: 4 common, 1 uncommon, 1 rare.",
+      "composition": [
+        {
+          "rarity": "common",
+          "count": 4
+        },
+        {
+          "rarity": "uncommon",
+          "count": 1
+        },
+        {
+          "rarity": "rare",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "premium",
+      "name": "Premium Booster",
+      "price": 100,
+      "slots": 7,
+      "unlock": {
+        "type": "quest_chapter",
+        "id": "chapter-1"
+      },
+      "description": "Seven-card premium booster: 4 common, 2 uncommon, 1 rare.",
+      "composition": [
+        {
+          "rarity": "common",
+          "count": 4
+        },
+        {
+          "rarity": "uncommon",
+          "count": 2
+        },
+        {
+          "rarity": "rare",
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

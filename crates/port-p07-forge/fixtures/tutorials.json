@@ -1,0 +1,73 @@
+{
+  "schema": "p07.tutorials.v1",
+  "lessons": [
+    {
+      "id": "tut-1",
+      "title": "Playing a Land and Attacking",
+      "description": "Learn the land drop, creature cast and combat steps.",
+      "reward_gold": 15,
+      "steps": [
+        {
+          "id": "s1",
+          "instruction": "Play a Forest from your hand.",
+          "expect": {
+            "op": "play_land",
+            "card": "Forest"
+          },
+          "hint": "play_land Forest"
+        },
+        {
+          "id": "s2",
+          "instruction": "Cast Grizzly Bears using your Forest.",
+          "expect": {
+            "op": "cast",
+            "card": "Grizzly Bears"
+          },
+          "hint": "cast Grizzly Bears"
+        },
+        {
+          "id": "s3",
+          "instruction": "Attack with Grizzly Bears.",
+          "expect": {
+            "op": "combat"
+          },
+          "hint": "combat"
+        }
+      ]
+    },
+    {
+      "id": "tut-2",
+      "title": "Casting an Instant",
+      "description": "Play a Mountain, cast Lightning Bolt, then end the turn.",
+      "reward_gold": 15,
+      "steps": [
+        {
+          "id": "s1",
+          "instruction": "Play a Mountain from your hand.",
+          "expect": {
+            "op": "play_land",
+            "card": "Mountain"
+          },
+          "hint": "play_land Mountain"
+        },
+        {
+          "id": "s2",
+          "instruction": "Cast Lightning Bolt.",
+          "expect": {
+            "op": "cast",
+            "card": "Lightning Bolt"
+          },
+          "hint": "cast Lightning Bolt"
+        },
+        {
+          "id": "s3",
+          "instruction": "End your turn.",
+          "expect": {
+            "op": "end_turn"
+          },
+          "hint": "end_turn"
+        }
+      ]
+    }
+  ]
+}

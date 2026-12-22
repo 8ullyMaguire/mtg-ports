@@ -1,0 +1,55 @@
+{
+  "schema": "p07.achievements.v1",
+  "achievements": [
+    {
+      "id": "first_win",
+      "name": "First Victory",
+      "description": "Win a duel scenario.",
+      "condition": {
+        "type": "duels_won",
+        "gte": 1
+      },
+      "reward_gold": 25
+    },
+    {
+      "id": "pack_rat",
+      "name": "Pack Rat",
+      "description": "Open a booster pack.",
+      "condition": {
+        "type": "boosters_opened",
+        "gte": 1
+      },
+      "reward_gold": 10
+    },
+    {
+      "id": "puzzle_solver",
+      "name": "Puzzle Solver",
+      "description": "Solve a puzzle.",
+      "condition": {
+        "type": "puzzles_solved",
+        "gte": 1
+      },
+      "reward_gold": 50
+    },
+    {
+      "id": "student",
+      "name": "Student of the Game",
+      "description": "Complete a tutorial lesson.",
+      "condition": {
+        "type": "tutorials_completed",
+        "gte": 1
+      },
+      "reward_gold": 25
+    },
+    {
+      "id": "champion",
+      "name": "Gauntlet Champion",
+      "description": "Win a gauntlet trophy.",
+      "condition": {
+        "type": "gauntlet_trophies",
+        "gte": 1
+      },
+      "reward_gold": 100
+    }
+  ]
+}

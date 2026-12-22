@@ -1,0 +1,156 @@
+{
+  "schema": "p07.puzzles.v1",
+  "source": "clean-room deterministic puzzle definitions over the fixture card pool",
+  "puzzles": [
+    {
+      "id": "pz-bolt",
+      "title": "Bolt the Opponent",
+      "description": "The opponent is at 3 life. Win this turn.",
+      "reward_gold": 20,
+      "objective": {
+        "type": "win",
+        "player": 0,
+        "max_turn": 1
+      },
+      "players": [
+        {
+          "name": "You",
+          "life": 20,
+          "hand": [
+            "Lightning Bolt"
+          ],
+          "battlefield": [
+            {
+              "card": "Mountain",
+              "tapped": false
+            }
+          ],
+          "library": [
+            "Mountain",
+            "Mountain",
+            "Mountain"
+          ],
+          "graveyard": []
+        },
+        {
+          "name": "Opponent",
+          "life": 3,
+          "hand": [],
+          "battlefield": [],
+          "library": [
+            "Forest",
+            "Forest"
+          ],
+          "graveyard": []
+        }
+      ],
+      "solution_actions": [
+        {
+          "op": "cast",
+          "card": "Lightning Bolt",
+          "target": {
+            "kind": "player",
+            "index": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "pz-combat",
+      "title": "Two Damage Is Lethal",
+      "description": "Attack with a 2/2 to finish an opponent at 2 life.",
+      "reward_gold": 20,
+      "objective": {
+        "type": "win",
+        "player": 0,
+        "max_turn": 1
+      },
+      "players": [
+        {
+          "name": "You",
+          "life": 20,
+          "hand": [],
+          "battlefield": [
+            {
+              "card": "Grizzly Bears"
+            }
+          ],
+          "library": [
+            "Forest"
+          ],
+          "graveyard": []
+        },
+        {
+          "name": "Opponent",
+          "life": 2,
+          "hand": [],
+          "battlefield": [],
+          "library": [
+            "Forest"
+          ],
+          "graveyard": []
+        }
+      ],
+      "solution_actions": [
+        {
+          "op": "combat"
+        }
+      ]
+    },
+    {
+      "id": "pz-growth",
+      "title": "Giant Growth Lethal",
+      "description": "Pump Grizzly Bears and attack an opponent at 5 life.",
+      "reward_gold": 30,
+      "objective": {
+        "type": "win",
+        "player": 0,
+        "max_turn": 1
+      },
+      "players": [
+        {
+          "name": "You",
+          "life": 20,
+          "hand": [
+            "Giant Growth"
+          ],
+          "battlefield": [
+            {
+              "card": "Grizzly Bears"
+            },
+            {
+              "card": "Forest"
+            }
+          ],
+          "library": [
+            "Forest"
+          ],
+          "graveyard": []
+        },
+        {
+          "name": "Opponent",
+          "life": 5,
+          "hand": [],
+          "battlefield": [],
+          "library": [
+            "Forest"
+          ],
+          "graveyard": []
+        }
+      ],
+      "solution_actions": [
+        {
+          "op": "cast",
+          "card": "Giant Growth",
+          "target": {
+            "kind": "creature",
+            "name": "Grizzly Bears"
+          }
+        },
+        {
+          "op": "combat"
+        }
+      ]
+    }
+  ]
+}
