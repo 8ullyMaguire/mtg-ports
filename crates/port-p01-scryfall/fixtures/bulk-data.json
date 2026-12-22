@@ -1,0 +1,15 @@
+[
+  {
+    "object": "bulk_data",
+    "id": "p01-fixture-default-cards",
+    "type": "default_cards",
+    "updated_at": "2026-12-21T00:00:00Z",
+    "uri": "https://api.scryfall.com/bulk-data/p01-fixture-default-cards",
+    "name": "Default Cards (local fixture)",
+    "description": "Local supplied Scryfall-style fixture subset; no network download",
+    "compressed_size": 0,
+    "download_uri": null,
+    "content_type": "application/jsonl",
+    "content_encoding": "identity"
+  }
+]

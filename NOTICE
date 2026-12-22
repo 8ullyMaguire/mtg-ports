@@ -1,0 +1,21 @@
+mtg-ports
+=========
+
+Licensed GPL-3.0-only (see LICENSE).
+
+P01 — Scryfall
+--------------
+`port-p01-scryfall` is a clean-room API-compatible local port. Scryfall is a closed site/API;
+no Scryfall source code is copied. Its behavior reference is public API documentation and the
+committed fixture snapshot from `mtg-platform/data/m35_bulk_fixture.jsonl` (11 real card
+records, separately attributed by their original `uri`/`scryfall_uri` fields). Card names and
+Magic: The Gathering are trademarks of Wizards of the Coast; this project is not affiliated with
+or endorsed by Wizards. Sensitive/absent upstream data (keyrune icons, tagger tags, bulk archive,
+image cache) is blocked in the parity matrix until a user supplies a permitted snapshot; nothing
+is scraped or invented.
+
+Upstream inspirations
+---------------------
+See `mtg-platform/docs/REFERENCE-PLATFORMS.md` for the complete attribution list. Clean-room
+ports record their behavior source in `parity/<port>.csv`; permissive upstream code keeps its
+notice here when a port adopts any code or fixtures.

@@ -1,0 +1,54 @@
+{
+  "sets": [
+    "c15",
+    "gk1",
+    "mdd",
+    "pmei",
+    "pwcs",
+    "sld",
+    "t40k",
+    "yeoe"
+  ],
+  "rarities": [
+    "common",
+    "mythic",
+    "rare",
+    "uncommon"
+  ],
+  "languages": [
+    "en",
+    "ja"
+  ],
+  "card-types": [
+    "Artifact",
+    "Creature",
+    "Instant",
+    "Land",
+    "Legendary",
+    "Sorcery",
+    "Token"
+  ],
+  "subtypes": [
+    "Arcane",
+    "Book",
+    "Drake",
+    "Druid",
+    "Human",
+    "Kavu",
+    "Noble",
+    "Salamander",
+    "Soldier",
+    "Tyranid",
+    "Villain"
+  ],
+  "keywords": [
+    "Adapt",
+    "Conjure",
+    "Connive",
+    "Flying",
+    "Heal",
+    "Improvise",
+    "Regenerate",
+    "Trample"
+  ]
+}
