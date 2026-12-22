@@ -1,0 +1,93 @@
+name: port-gates
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'crates/port-**'
+      - 'scripts/gate-port-**'
+      - 'scripts/mutate-p45-ironsmith.sh'
+      - 'parity/**'
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        port:
+          - p01-scryfall
+          - p02-archidekt
+          - p03-cubecobra
+          - p04-draftmancer
+          - p05-edhrec
+          - p06-cockatrice
+          - p07-forge
+          - p08-phase
+          - p09-penny-dreadful-tools
+          - p10-gatherling
+          - p11-legality-checker
+          - p12-heirloom
+          - p13-best-mtg-deck
+          - p14-deck-migration-tool
+          - p15-goldfishscrape
+          - p16-validator-badaro
+          - p17-mtg-mcp-server
+          - p18-deckscraper
+          - p19-mtgdesktopcompanion
+          - p20-mtgap
+          - p21-mtgtools
+          - p22-mtg-ssm
+          - p23-macaco
+          - p24-mtg-analysis-suite
+          - p25-mtg-ryansaxe
+          - p26-landlord
+          - p27-manabase
+          - p28-mtgrecommender
+          - p29-magic-search-engine
+          - p30-mtg-hunter
+          - p31-magictcgpriceapi
+          - p32-mtg-mazz3rr
+          - p33-whatsinstandard
+          - p34-magic-preconstructed-decks
+          - p35-mtg-printable-labels
+          - p36-cardconjurer
+          - p37-mana-suite
+          - p38-wordpress-mtg-tooltips
+          - p39-decker
+          - p40-mtg-card-detector
+          - p41-mtg-card-reader
+          - p42-mtg-card-analyzer
+          - p43-mtg-scanner
+          - p44-mage-xmage
+          - p45-ironsmith
+          - p46-mtg-to-xmage
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - name: Run port gate
+        run: |
+          script="scripts/gate-port-${{ matrix.port }}.sh"
+          if [ -f "$script" ]; then
+            bash "$script"
+          else
+            echo "no gate script named $script" >&2
+            exit 1
+          fi
+      - name: Upload gate logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gate-${{ matrix.port }}-logs
+          path: |
+            target/
+            /tmp/*.log
+          if-no-files-found: ignore
+          retention-days: 7

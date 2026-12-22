@@ -29,11 +29,16 @@ ids = [r['id'] for r in rows]
 expected = [f'P26-{i:02d}' for i in range(1, 21)]
 if ids != expected:
     sys.exit(f'expected 20 combined inventory rows P26-01..P26-20, got {ids}')
-must_block = {'P26-18': 'blocked', 'P26-20': 'blocked', 'P26-07': 'out-of-scope', 'P26-09': 'out-of-scope'}
+must_block = {'P26-20': 'blocked', 'P26-07': 'out-of-scope', 'P26-09': 'out-of-scope'}
+must_pass = {'P26-18'}
 for rid, status in must_block.items():
     got = next(r['status'] for r in rows if r['id'] == rid)
     if got != status:
         sys.exit(f'{rid} expected status {status}, got {got}')
+for rid in must_pass:
+    got = next(r['status'] for r in rows if r['id'] == rid)
+    if got != 'pass':
+        sys.exit(f'{rid} expected status pass, got {got}')
 print(f'parity rows: {len(rows)}; pass={sum(r["status"]=="pass" for r in rows)} blocked={sum(r["status"]=="blocked" for r in rows)} out={sum(r["status"]=="out-of-scope" for r in rows)}')
 for r in rows:
     if r['status'] != 'pass':

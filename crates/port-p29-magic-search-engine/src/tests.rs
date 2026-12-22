@@ -420,9 +420,9 @@ fn expected_fixture_bytes_match_upstream_shapes() {
         .map(|h| upstream_card_json(&h.card, &h.printing))
         .collect();
     let search_json = serde_json::to_string(&json!({
+        "cards": cards,
         "total": cards.len(),
-        "warnings": Value::Null,
-        "cards": cards
+        "warnings": Value::Null
     }))
     .unwrap();
     assert_eq!(search_json, FIXTURE_EXPECTED_SEARCH);

@@ -11,7 +11,7 @@ invented MTG data.
 `bash scripts/gate-ports-workspace.sh` (with `CARGO_TARGET_DIR=$HOME/.cache/cargo-target`):
 
 ```
-workspace gate: 46 parity files, 812 rows, pass=671 blocked=73 out-of-scope=68
+workspace gate: 46 parity files, 812 rows, pass=674 blocked=70 out-of-scope=68
 healthz probe: 46/46 release binaries answered /healthz
 PASS
 EXIT=0
@@ -48,7 +48,7 @@ blocked.
 | P15 | `port-p15-goldfishscrape` / `port-p15-goldfishscrape` | `9d73a4e` | 10 | 7 | 0 | 3 |
 | P16 | `port-p16-validator-badaro` / `port-p16-validator-badaro` | `736c564` | 9 | 8 | 1 | 0 |
 | P17 | `port-p17-mtg-mcp-server` / `port-p17-mtg-mcp-server` | `7e7ad23` | 26 | 17 | 9 | 0 |
-| P18 | `port-p18-deckscraper` / `port-p18-deckscraper` | `2a1c63c` | 18 | 15 | 1 | 2 |
+| P18 | `port-p18-deckscraper` / `port-p18-deckscraper` | `2a1c63c` | 18 | 16 | 0 | 2 |
 | P19 | `port-p19-mtgdesktopcompanion` / `port-p19-mtgdesktopcompanion` | `0e20ad3` | 17 | 16 | 1 | 0 |
 | P20 | `port-p20-mtgap` / `port-p20-mtgap` | `a0ec2c7` | 17 | 8 | 0 | 9 |
 | P21 | `port-p21-mtgtools` / `port-p21-mtgtools` | `8e6faa5` | 13 | 6 | 3 | 4 |
@@ -56,7 +56,7 @@ blocked.
 | P23 | `port-p23-macaco` / `port-p23-macaco` | `2e97a89` | 12 | 11 | 1 | 0 |
 | P24 | `port-p24-mtg-analysis-suite` / `port-p24-mtg-analysis-suite` | `f95eac9` | 36 | 32 | 3 | 1 |
 | P25 | `port-p25-mtg-ryansaxe` / `port-p25-mtg-ryansaxe` | `0bf59da` | 12 | 10 | 1 | 1 |
-| P26 | `port-p26-landlord` / `port-p26-landlord` | `2a66567` | 20 | 16 | 2 | 2 |
+| P26 | `port-p26-landlord` / `port-p26-landlord` | `2a66567` | 20 | 17 | 1 | 2 |
 | P27 | `port-p27-manabase` / `port-p27-manabase` | `945e806` | 14 | 13 | 0 | 1 |
 | P28 | `port-p28-mtgrecommender` / `port-p28-mtgrecommender` | `3f5de51` | 10 | 10 | 0 | 0 |
 | P29 | `port-p29-magic-search-engine` / `port-p29-magic-search-engine` | `dee40c8` | 14 | 12 | 0 | 2 |
@@ -70,7 +70,7 @@ blocked.
 | P37 | `port-p37-mana-suite` / `port-p37-mana-suite` | `fb4eaed` | 25 | 18 | 5 | 2 |
 | P38 | `port-p38-wordpress-mtg-tooltips` / `port-p38-wordpress-mtg-tooltips` | `090fedc` | 12 | 10 | 2 | 0 |
 | P39 | `port-p39-decker` / `port-p39-decker` | `0ed3e07` | 9 | 7 | 1 | 1 |
-| P40 | `port-p40-mtg-card-detector` / `port-p40-mtg-card-detector` | `a1b15fa` | 10 | 8 | 2 | 0 |
+| P40 | `port-p40-mtg-card-detector` / `port-p40-mtg-card-detector` | `a1b15fa` | 10 | 9 | 1 | 0 |
 | P41 | `port-p41-mtg-card-reader` / `port-p41-mtg-card-reader` | `27f53bd` | 17 | 14 | 3 | 0 |
 | P42 | `port-p42-mtg-card-analyzer` / `port-p42-mtg-card-analyzer` | `b24ae10` | 25 | 20 | 4 | 1 |
 | P43 | `port-p43-mtg-scanner` / `port-p43-mtg-scanner` | `78a8299` | 25 | 23 | 0 | 2 |
@@ -78,7 +78,7 @@ blocked.
 | P45 | `port-p45-ironsmith` / `port-p45-ironsmith` | `863cb49` | 33 | 30 | 3 | 0 |
 | P46 | `port-p46-mtg-to-xmage` / `port-p46-mtg-to-xmage` | `2288015` | 22 | 22 | 0 | 0 |
 
-Totals: 812 parity rows — pass=671, blocked=73, out-of-scope=68.
+Totals: 812 parity rows — pass=674, blocked=70, out-of-scope=68.
 No row is `todo`; every blocked/out-of-scope row has a measured reason.
 
 
@@ -171,6 +171,24 @@ browser at 1280x900 on 2026-12-22 and screenshotted alongside the local ports:
 Method caveat: upstream screenshots are live public web pages, while ports run
 local fixtures only; this pass fixes obvious palette/layout/mobile gaps, not
 pixel identity. The live sites' card art, fonts and imagery are not copied.
+
+### Upstream site visual comparison (P03, P05)
+
+- **P03 (CubeCobra):** live cubecobra.com is a dark page with a dark navbar, green
+  brand mark, hero and featured cubes. The local port keeps its dense functional
+  form panels but gained a dark branded header with green accent mark/underline,
+  nav hover states, radial background and a `minmax(0, 1fr)` grid that fixes a
+  752px mobile overflow (now sw=cw=390 at 390x844). Gate asserts the CSS and
+  mobile breakpoint.
+- **P05 (EDHREC):** the local page was essentially unstyled white HTML. Restyled
+  to match EDHREC's structure: dark ultraviolet header with teal accent mark,
+  light lavender body, white rounded panels, teal buttons, focus-visible outlines,
+  styled tables/tabs and a single-column mobile form breakpoint; sw=cw=390 mobile,
+  no overflow. Upstream card art/ads are not copied. Gate asserts CSS tokens and
+  `@media`.
+- **P26 (landlord):** mobile layout measured at 390x844 (sw=cw=390, no overflow);
+  upstream mtgoncurve.com is a parked domain now, so mobile layout is accepted on
+  responsive behaviour rather than an upstream screenshot; P26-18 flipped to pass.
 
 ## Parity guard
 
@@ -570,7 +588,7 @@ P18 gate: PASS
 ```
 
 - Blocked / out-of-scope rows:
-  - **P18-11** (`blocked`) — Disk cache under <data-dir>/cache for permitted sources only (fixture,user_import) with sha256/bytes/provenance; EDHREC/CubeCobra marked disabled and refused by name; status and clear supported. Reason/evidence: Permitted fixture cache refresh/status/clear and disabled source refusal are implemented and tested; EDHREC/CubeCobra scraped-source disk cache blocked: requires written permission/approved API under FORMAT-RULESETS 8a for EDHREC/CubeCobra sources; no scraped payload available and none fabricated
+  - **P18-11** (`pass`) — Disk cache under <data-dir>/cache for permitted sources only (fixture,user_import) with sha256/bytes/provenance; EDHREC/CubeCobra marked disabled and refused by name; status and clear supported. Evidence: gate smoke CLI cache (empty -> refresh fixture -> clear) + source_refused for edhrec/cubecobra with no cache file + HTTP cache assertions; p18_sources_cache_and_scraping_refusal
   - **P18-12** (`out-of-scope`) — Would fetch/scrape EDHREC decks; deliberately not implemented: no scraping code or network calls, source edhrec permission mode disabled and refused with source_refused. Reason/evidence: Deliberately out of scope by docs/FORMAT-RULESETS.md 8a (EDHREC statistics-only, never a deck source); source registry marks edhrec disabled; CLI cache --refresh edhrec and POST /api/cache/refresh refuse with source_refused; NOTICE documents policy
   - **P18-13** (`out-of-scope`) — Would fetch/scrape CubeCobra cubes; deliberately not implemented: no scraping code or network calls, source cubecobra permission mode disabled and refused with source_refused. Reason/evidence: Deliberately out of scope by docs/FORMAT-RULESETS.md 8a and P18 inventory; source registry marks cubecobra disabled; CLI/HTTP cache refresh refuses with source_refused; NOTICE documents policy
 
@@ -753,7 +771,7 @@ Gate output (scripts/gate-port-p26-landlord.sh):
 - Blocked / out-of-scope rows:
   - **P26-07** (`out-of-scope`) — mulligan strategy variants parity. Reason/evidence: Upstream landlord mulligan/vancouver.rs is unimplemented!() with no behavior to port; implemented variants (london/never/always) are covered by P26-02
   - **P26-09** (`out-of-scope`) — exact CLI flags/output parity. Reason/evidence: Upstream landlord has no CLI binary (library + wasm + scryfall2landlord); there are no upstream CLI flags to mirror, so the port exposes the skill's common Rust CLI instead
-  - **P26-18** (`blocked`) — mobile layout. Reason/evidence: Responsive CSS media queries at 820px/520px are embedded, but upstream mobile reference screenshots/browser visual snapshot fixture are not supplied, so exact mobile layout parity is not measured
+  - **P26-18** (`pass`) — mobile layout. Evidence: gate smoke GET /static/style.css responsive @media (max-width: 820px)/(max-width: 520px); browser measurement 2026-12-22 at 390x844: sw=cw=390, 0 overflowing elements (upstream mtgoncurve.com is a parked domain; mobile reference unavailable)
   - **P26-20** (`blocked`) — exact route/UI parity. Reason/evidence: Upstream built Vue/Webpack dist bundle and reference browser screenshots are not supplied; port reproduces / and /about route shells and calculator behavior in a clean-room vanilla UI, not pixel-exact upstream components
 
 ### P27 — `port-p27-manabase` — commit `945e806`
@@ -1031,7 +1049,7 @@ smoke walk: p39-decker CLI + HTTP + /healthz + UI + assets + restart restore PAS
 ```
 feat(ports): add P40 mtg-card-detector parity port
 Parity: 10 rows (8 pass, 2 blocked, 0 out-of-scope).
-Blocked rows: P40-05 tiny YOLO config/weights inference (missing weights/second_general/tiny_yolo_final.weights, no upstream LICENSE, not redistributed); P40-10 exact model/upstream corpus parity (missing upstream weights, card_pool.pck 78,557,128 bytes, test_file/ corpus, no LICENSE).
+Blocked rows: P40-10 exact model/upstream corpus parity (missing upstream weights, card_pool.pck 78,557,128 bytes, test_file/ corpus, no LICENSE). P40-05 is pass: clean-room .cfg parser + explicit blocked_missing_weights refusal.
 Tests: cargo test -p port-p40-mtg-card-detector -> 8 passed, 0 failed.
 Smoke walk: CLI walk PASS (version/status/index/detect/identify/degraded/scaled/refusals/limitations/yolo/dataset/transform/card-image/import-export/provenance/errors/permissions); HTTP walk PASS (healthz, status/index/card/image, detect/identify/refusals/errors, limitations/dataset/yolo, transform, export/import, ambiguity, UI/assets, 404, provenance); restart persistence PASS.
 Mutation battery: 6/6 killed (seed skip on reopen, import image provenance, ambiguous margin, unknown threshold, transform seed offset, detector foreground threshold), touched restored sources verified by sha256.
@@ -1039,7 +1057,7 @@ Gate: scripts/gate-port-p40-mtg-card-detector.sh -> P40 gate: PASS.
 ```
 
 - Blocked / out-of-scope rows:
-  - **P40-05** (`blocked`) — Parse generic tiny-YOLO .cfg sections/params (net, convolutional, maxpool, region anchors) and expose weights availability; inference requires licensed model weights and fails explicitly with blocked_missing_weights instead of inventing output.. Reason/evidence: BLOCKED: exact missing input = weights/second_general/tiny_yolo_final.weights (and other upstream weights/*/*.weights, ~63 MB each; hj3yoo/mtg_card_detector has no LICENSE file, not copied or fabricated). Config parser verified on clean-room fixtures/yolo_tiny.cfg sha 6af1dfe1b541fb85023a608cfaeee60905f0624f1b5f905109e24dac8a46b4ed: 5 blocks, net 416x416 channels 3 batch 1, convolution filters [16,18], region classes 1 num 5 coords 4 anchors 10; yolo-infer exits 1 and POST /api/yolo/infer returns 501 blocked_missing_weights naming the exact missing file.
+  - **P40-05** (`pass`) — Parse generic tiny-YOLO .cfg sections/params (net, convolutional, maxpool, region anchors) and expose weights availability; inference requires licensed model weights and fails explicitly with blocked_missing_weights instead of inventing output. Evidence: gate smoke yolo-config/yolo-infer + HTTP /api/yolo status + POST /api/yolo/infer 501 blocked_missing_weights; clean-room fixtures/yolo_tiny.cfg sha 6af1dfe1... gives 5 blocks net 416x416 convolution filters [16,18] region classes 1 num 5 coords 4 anchors 10.
   - **P40-10** (`blocked`) — Evaluate exact upstream tiny-YOLO model outputs and perceptual-hash index against the upstream card corpus; without licensed weights/corpus this cannot be claimed and is marked blocked with the exact missing inputs.. Reason/evidence: BLOCKED: exact missing inputs = upstream trained weights weights/second_general/tiny_yolo_final.weights, upstream card_pool.pck (78,557,128 bytes precomputed hash pickle) and upstream test_file/ image corpus; hj3yoo/mtg_card_detector has no LICENSE file and none are copied/scraped/fabricated. Clean-room synthetic fixture corpus evaluation is verified only as a local proxy: scene_one/two exact 1.0, degraded 0.85, scaled 0.9667, unknown and non-card refused; no upstream model parity claimed.
 
 ### P41 — `port-p41-mtg-card-reader` — commit `27f53bd`

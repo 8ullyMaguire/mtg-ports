@@ -223,3 +223,21 @@ binary, `/healthz` on 46/46) passes via `bash scripts/gate-ports-workspace.sh`.
 
 Every crate is GPL-3.0-only with a crate-local `LICENSE` and `NOTICE.md`; the
 per-port upstream-reference table is `docs/UPSTREAM-LICENSES.md`.
+
+## Documentation map
+
+- `docs/INDEX.md` — all 46 ports: crate, binary, parity counts, gate script.
+- `docs/PORT-HANDOFF.md` — close-out record, visual passes, per-port notes.
+- `docs/BLOCKED-ROWS.md` — the 70 blocked rows triaged by blocker type and action.
+- `docs/UPSTREAM-LICENSES.md` — per-port upstream licence notes and licence files.
+- `docs/visual-pass/` — screenshots of P01/P02/P03/P05/P43–P46 desktop+mobile.
+- CI: `.github/workflows/ci.yml` (parity + workspace tests) and
+  `.github/workflows/port-gates.yml` (per-port gate matrix, path-triggered/manual).
+
+Screenshots:
+
+| P01 Scryfall | P02 Archidekt |
+|---|---|
+| ![P01](docs/visual-pass/p01-desktop.png) | ![P02](docs/visual-pass/p02-desktop.png) |
+| P03 CubeCobra | P05 EDHREC |
+| ![P03](docs/visual-pass/p03-desktop.png) | ![P05](docs/visual-pass/p05-desktop.png) |

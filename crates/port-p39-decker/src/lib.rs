@@ -357,7 +357,26 @@ pub fn export_tts(deck_name: &str, deck: &Deck, opts: &TtsOptions) -> Result<Str
             "ObjectStates": [obj]
         }),
     };
-    serde_json::to_string_pretty(&root).map_err(|e| anyhow!("bad_deck: serialize TTS failed: {e}"))
+    serde_json::to_string_pretty(&sorted_json(&root))
+        .map_err(|e| anyhow!("bad_deck: serialize TTS failed: {e}"))
+}
+
+/// Sort object keys recursively so TTS output is byte-stable regardless of
+/// whether serde_json's `preserve_order` feature is unified on in the workspace.
+fn sorted_json(value: &Value) -> Value {
+    match value {
+        Value::Object(map) => {
+            let mut keys: Vec<&String> = map.keys().collect();
+            keys.sort();
+            let mut out = serde_json::Map::new();
+            for k in keys {
+                out.insert(k.clone(), sorted_json(&map[k]));
+            }
+            Value::Object(out)
+        }
+        Value::Array(items) => Value::Array(items.iter().map(sorted_json).collect()),
+        other => other.clone(),
+    }
 }
 
 // ---------------------------------------------------------------------------

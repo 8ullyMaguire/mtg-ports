@@ -77,7 +77,23 @@ pub struct Snapshot {
 }
 
 pub fn canonical_json(value: &Value) -> String {
-    serde_json::to_string(value).unwrap_or_else(|_| "null".to_string())
+    serde_json::to_string(&sorted_json(value)).unwrap_or_else(|_| "null".to_string())
+}
+
+fn sorted_json(value: &Value) -> Value {
+    match value {
+        Value::Object(map) => {
+            let mut keys: Vec<&String> = map.keys().collect();
+            keys.sort();
+            let mut out = serde_json::Map::new();
+            for k in keys {
+                out.insert(k.clone(), sorted_json(&map[k]));
+            }
+            Value::Object(out)
+        }
+        Value::Array(items) => Value::Array(items.iter().map(sorted_json).collect()),
+        other => other.clone(),
+    }
 }
 
 pub fn parse_snapshot(raw: &str, kind: SnapshotKind) -> Result<Snapshot, String> {

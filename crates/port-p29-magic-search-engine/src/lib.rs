@@ -2230,17 +2230,19 @@ pub fn card_path(printing: &Printing) -> String {
 }
 
 pub fn upstream_card_json(card: &Card, printing: &Printing) -> Value {
-    json!({
-        "name": card.name,
-        "text": card.oracle_text,
-        "mana_cost": card.mana_cost,
-        "typeline": card.type_line,
-        "power": card.power,
-        "toughness": card.toughness,
-        "loyalty": card.loyalty,
-        "image_path": Value::Null,
-        "card_path": card_path(printing)
-    })
+    // Build in sorted key order: serde_json's preserve_order feature is unified
+    // across the workspace (P45/P46), so insertion order is observable.
+    let mut map = serde_json::Map::new();
+    map.insert("card_path".into(), json!(card_path(printing)));
+    map.insert("image_path".into(), Value::Null);
+    map.insert("loyalty".into(), json!(card.loyalty));
+    map.insert("mana_cost".into(), json!(card.mana_cost));
+    map.insert("name".into(), json!(card.name));
+    map.insert("power".into(), json!(card.power));
+    map.insert("text".into(), json!(card.oracle_text));
+    map.insert("toughness".into(), json!(card.toughness));
+    map.insert("typeline".into(), json!(card.type_line));
+    Value::Object(map)
 }
 
 pub fn card_detail_value(card: &Card, selected: &Printing, sets: &HashMap<String, SetInfo>) -> Value {

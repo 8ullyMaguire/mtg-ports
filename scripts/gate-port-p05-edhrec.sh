@@ -258,7 +258,7 @@ assert "http://" not in ui and "https://" not in ui
 js, js_ct = req("/app.js")
 assert "javascript" in js_ct and b"/commanders" in js and b"average-deck" in js
 css, css_ct = req("/style.css")
-assert "text/css" in css_ct and b"role=\"tab\"" in css
+assert "text/css" in css_ct and b"role=\"tab\"" in css and b"--accent" in css and b"@media" in css and b"#1f2933" in css
 html_browser, html_ct = req("/commanders/atraxa-praetors-voice", headers={"Accept": "text/html"})
 assert "text/html" in html_ct and b"<form" in html_browser
 assert jget("/commanders/atraxa-praetors-voice")["object"] == "edhrec_page"
