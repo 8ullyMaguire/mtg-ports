@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>P35 mtg-printable-labels local port</title>
+  <link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+  <header>
+    <h1>P35 mtg-printable-labels local port</h1>
+    <nav>
+      <a href="/">Label sheets</a>
+      <a href="/sets">Sets</a>
+      <a href="/sheets">Generated sheets</a>
+      <a href="/api/status">Status API</a>
+    </nav>
+  </header>
+  <main>
+    <h2>Printable set label sheets</h2>
+    <form id="labelForm" method="get" action="/" class="filters">
+      <div><label for="sets">Sets (comma-separated codes)</label><input id="sets" name="sets" placeholder="uma,grn" value="uma"></div>
+      <div><label for="layout">Layout</label>
+        <select id="layout" name="layout">
+          <option value="divider" selected>divider</option>
+          <option value="card">card</option>
+        </select>
+      </div>
+      <div><label for="page_size">Page size</label>
+        <select id="page_size" name="page_size">
+          <option value="letter" selected>letter</option>
+          <option value="a4">a4</option>
+          <option value="legal">legal</option>
+        </select>
+      </div>
+      <div><label for="orientation">Orientation</label>
+        <select id="orientation" name="orientation">
+          <option value="landscape" selected>landscape</option>
+          <option value="portrait">portrait</option>
+        </select>
+      </div>
+      <div><label for="margin">Margin (in)</label><input id="margin" name="margin" value="0.35"></div>
+      <div><label for="gutter">Gutter (in)</label><input id="gutter" name="gutter" value="0.12"></div>
+      <div><label for="variant">Variant</label>
+        <select id="variant" name="variant">
+          <option value="default" selected>default</option>
+          <option value="uncommon">uncommon</option>
+          <option value="rare">rare</option>
+        </select>
+      </div>
+      <button type="submit">Preview labels</button>
+    </form>
+    <p class="muted" id="formSummary">Select sets and a layout, then preview or download PDF / SVG / PNG. Clean-room fixtures only; no external fonts or CDN.</p>
+    <section class="card">
+      <h2>Import sets JSON</h2>
+      <label for="importSets">Sets JSON payload</label>
+      <textarea id="importSets" rows="7" cols="80" placeholder="[{&quot;code&quot;:&quot;zz1&quot;,&quot;name&quot;:&quot;My Set&quot;}]"></textarea>
+      <button type="button" id="importSetsBtn">Import sets into local DB</button>
+      <pre id="opResult" aria-live="polite"></pre>
+    </section>
+  </main>
+  <script src="/assets/app.js"></script>
+</body>
+</html>
