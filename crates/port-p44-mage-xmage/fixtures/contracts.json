@@ -1,0 +1,46 @@
+{
+  "schema": "p44-harness-contracts-v1",
+  "port": "p44-mage-xmage",
+  "upstream": "magefree/mage (XMage)",
+  "upstream_role": "reference/test oracle only; no separate user-facing port",
+  "reference_only": true,
+  "documents": {
+    "oracle": {
+      "schema": "p44-oracle-snapshot-v1",
+      "required_top_level_keys": ["schema", "name", "cases"],
+      "case_required_keys": ["id", "surface", "expected"],
+      "case_value_key": "expected"
+    },
+    "engine": {
+      "schema": "p44-engine-snapshot-v1",
+      "required_top_level_keys": ["schema", "name", "cases"],
+      "case_required_keys": ["id", "surface", "actual"],
+      "case_value_key": "actual"
+    }
+  },
+  "surfaces": [
+    {
+      "name": "card_interaction",
+      "description": "User-supplied card interaction oracle cases with expected state/outcome JSON"
+    },
+    {
+      "name": "rules_text",
+      "description": "User-supplied rules/card text oracle cases with expected text"
+    },
+    {
+      "name": "rules_behavior",
+      "description": "User-supplied rules engine behavior cases with expected JSON"
+    }
+  ],
+  "blocked_inputs": [
+    {
+      "row": "P44-03",
+      "missing": "Full XMage card-interaction oracle fixture corpus from magefree/mage; upstream reference clone/corpus is absent from the ports workspace and no licensed snapshot was supplied"
+    },
+    {
+      "row": "P44-05",
+      "missing": "Full XMage rules/card text oracle corpus from magefree/mage; upstream reference clone/corpus is absent from the ports workspace and no licensed snapshot was supplied"
+    }
+  ],
+  "data_policy": "The binary never embeds, scrapes or invents MTG card/rule data; only user-supplied oracle and engine snapshots are imported, hashed and compared."
+}
