@@ -1,0 +1,5750 @@
+{
+  "schema": "port-p37-mana-suite.catalog.v1",
+  "note": "Interface metadata (class names, codepoints, labels, categories) measured from MIT-licensed upstream CSS/docs; no upstream font binaries or SVG artwork are included. All SVG glyphs are original clean-room geometric renders.",
+  "sources": [
+    {
+      "id": "mana",
+      "upstream": "andrewgioia/mana",
+      "version": "1.18.0",
+      "license": "CSS MIT; font SIL OFL 1.1; symbol artwork Wizards of the Coast",
+      "symbol_count": 560
+    },
+    {
+      "id": "mtg-font",
+      "upstream": "AlexandreArpin/mtg-font",
+      "version": "0.1.0",
+      "license": "MIT",
+      "symbol_count": 50
+    },
+    {
+      "id": "react-mana",
+      "upstream": "Saeris/react-mana",
+      "version": "1.0.3",
+      "license": "MIT",
+      "categories": 12,
+      "symbol_count": 108
+    }
+  ],
+  "mana_symbols": [
+    {
+      "source": "mana",
+      "class": "0",
+      "label": "0",
+      "category": "Mana & Resource Symbols",
+      "content": "\\e605",
+      "codepoint": "e605",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "1",
+      "label": "1",
+      "category": "Mana & Resource Symbols",
+      "content": "\\e606",
+      "codepoint": "e606",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "1-2",
+      "label": "1/2",
+      "category": "Mana & Resource Symbols",
+      "content": "\\e902",
+      "codepoint": "e902",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "10",
+      "label": "10",
+      "category": "Mana & Resource Symbols",
+      "content": "\\e60f",
+      "codepoint": "e60f",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "100",
+      "label": "100",
+      "category": "Mana & Resource Symbols",
+      "content": "\\e900",
+      "codepoint": "e900",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "1000000",
+      "label": "1,000,000",
+      "category": "Mana & Resource Symbols",
+      "content": "\\e901",
+      "codepoint": "e901",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "11",
+      "label": "11",
+      "category": "Mana & Resource Symbols",
+      "content": "\\e610",
+      "codepoint": "e610",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "12",
+      "label": "12",
+      "category": "Mana & Resource Symbols",
+      "content": "\\e611",
+      "codepoint": "e611",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "13",
+      "label": "13",
+      "category": "Mana & Resource Symbols",
+      "content": "\\e612",
+      "codepoint": "e612",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "14",
+      "label": "14",
+      "category": "Mana & Resource Symbols",
+      "content": "\\e613",
+      "codepoint": "e613",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "15",
+      "label": "15",
+      "category": "Mana & Resource Symbols",
+      "content": "\\e614",
+      "codepoint": "e614",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "16",
+      "label": "16",
+      "category": "Mana & Resource Symbols",
+      "content": "\\e62a",
+      "codepoint": "e62a",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "17",
+      "label": "17",
+      "category": "Mana & Resource Symbols",
+      "content": "\\e62b",
+      "codepoint": "e62b",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "18",
+      "label": "18",
+      "category": "Mana & Resource Symbols",
+      "content": "\\e62c",
+      "codepoint": "e62c",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "19",
+      "label": "19",
+      "category": "Mana & Resource Symbols",
+      "content": "\\e62d",
+      "codepoint": "e62d",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "2",
+      "label": "2",
+      "category": "Mana & Resource Symbols",
+      "content": "\\e607",
+      "codepoint": "e607",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "20",
+      "label": "20",
+      "category": "Mana & Resource Symbols",
+      "content": "\\e62e",
+      "codepoint": "e62e",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "2b",
+      "label": "2B",
+      "category": "Mana & Card Symbols",
+      "content": "\\e607",
+      "codepoint": "e607",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "2g",
+      "label": "2G",
+      "category": "Mana & Card Symbols",
+      "content": "\\e607",
+      "codepoint": "e607",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "2r",
+      "label": "2R",
+      "category": "Mana & Card Symbols",
+      "content": "\\e607",
+      "codepoint": "e607",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "2u",
+      "label": "2U",
+      "category": "Mana & Card Symbols",
+      "content": "\\e607",
+      "codepoint": "e607",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "2w",
+      "label": "2W",
+      "category": "Mana & Card Symbols",
+      "content": "\\e607",
+      "codepoint": "e607",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "3",
+      "label": "3",
+      "category": "Mana & Resource Symbols",
+      "content": "\\e608",
+      "codepoint": "e608",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "4",
+      "label": "4",
+      "category": "Mana & Resource Symbols",
+      "content": "\\e609",
+      "codepoint": "e609",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "5",
+      "label": "5",
+      "category": "Mana & Resource Symbols",
+      "content": "\\e60a",
+      "codepoint": "e60a",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "6",
+      "label": "6",
+      "category": "Mana & Resource Symbols",
+      "content": "\\e60b",
+      "codepoint": "e60b",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "7",
+      "label": "7",
+      "category": "Mana & Resource Symbols",
+      "content": "\\e60c",
+      "codepoint": "e60c",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "8",
+      "label": "8",
+      "category": "Mana & Resource Symbols",
+      "content": "\\e60d",
+      "codepoint": "e60d",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "9",
+      "label": "9",
+      "category": "Mana & Resource Symbols",
+      "content": "\\e60e",
+      "codepoint": "e60e",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-activated",
+      "label": "Activated",
+      "category": "Arena Ability Symbols",
+      "content": "\\e947",
+      "codepoint": "e947",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-adamant",
+      "label": "Adamant",
+      "category": "Arena Ability Symbols",
+      "content": "\\e974",
+      "codepoint": "e974",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-adapt",
+      "label": "Adapt",
+      "category": "Arena Ability Symbols",
+      "content": "\\e975",
+      "codepoint": "e975",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-addendum",
+      "label": "Addendum",
+      "category": "Arena Ability Symbols",
+      "content": "\\e976",
+      "codepoint": "e976",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-adventure",
+      "label": "Adventure",
+      "category": "Arena Ability Symbols",
+      "content": "\\e948",
+      "codepoint": "e948",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-afflict",
+      "label": "Afflict",
+      "category": "Arena Ability Symbols",
+      "content": "\\e977",
+      "codepoint": "e977",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-afterlife",
+      "label": "Afterlife",
+      "category": "Arena Ability Symbols",
+      "content": "\\e978",
+      "codepoint": "e978",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-aftermath",
+      "label": "Aftermath",
+      "category": "Arena Ability Symbols",
+      "content": "\\e979",
+      "codepoint": "e979",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-alliance",
+      "label": "Alliance",
+      "category": "Arena Ability Symbols",
+      "content": "\\e9b5",
+      "codepoint": "e9b5",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-amass",
+      "label": "Amass",
+      "category": "Arena Ability Symbols",
+      "content": "\\e97a",
+      "codepoint": "e97a",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-amass-orcs",
+      "label": "Amass Orcs",
+      "category": "Arena Ability Symbols",
+      "content": "\\e9e0",
+      "codepoint": "e9e0",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-amass-zombies",
+      "label": "Ability Amass Zombies",
+      "category": "Mana & Card Symbols",
+      "content": "\\e97a",
+      "codepoint": "e97a",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ability-annihilator",
+      "label": "Annihilator",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea5a",
+      "codepoint": "ea5a",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-ascend",
+      "label": "Ascend",
+      "category": "Arena Ability Symbols",
+      "content": "\\e94a",
+      "codepoint": "e94a",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-backup",
+      "label": "Backup",
+      "category": "Arena Ability Symbols",
+      "content": "\\e9d9",
+      "codepoint": "e9d9",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-bargain",
+      "label": "Bargain",
+      "category": "Arena Ability Symbols",
+      "content": "\\e9e2",
+      "codepoint": "e9e2",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-battle-cry",
+      "label": "Battle Cry",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea5b",
+      "codepoint": "ea5b",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-blitz",
+      "label": "Blitz",
+      "category": "Arena Ability Symbols",
+      "content": "\\e9b4",
+      "codepoint": "e9b4",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-boast",
+      "label": "Boast",
+      "category": "Arena Ability Symbols",
+      "content": "\\e991",
+      "codepoint": "e991",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-cannot-block",
+      "label": "Can't Block",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea5d",
+      "codepoint": "ea5d",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-cannot-untap",
+      "label": "Can't Untap",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea5e",
+      "codepoint": "ea5e",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-case-solved",
+      "label": "Case Solved",
+      "category": "Arena Ability Symbols",
+      "content": "\\ea39",
+      "codepoint": "ea39",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-case-solved-print",
+      "label": "Case Solved (Print)",
+      "category": "Arena Ability Symbols",
+      "content": "\\ea3a",
+      "codepoint": "ea3a",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-casualty",
+      "label": "Casualty",
+      "category": "Arena Ability Symbols",
+      "content": "\\e9b7",
+      "codepoint": "e9b7",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-celebration",
+      "label": "Celebration",
+      "category": "Arena Ability Symbols",
+      "content": "\\e9e3",
+      "codepoint": "e9e3",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-changeling",
+      "label": "Changeling",
+      "category": "Arena Ability Symbols",
+      "content": "\\e9a6",
+      "codepoint": "e9a6",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-channel",
+      "label": "Channel",
+      "category": "Arena Ability Symbols",
+      "content": "\\e9b1",
+      "codepoint": "e9b1",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-cleave",
+      "label": "Cleave",
+      "category": "Arena Ability Symbols",
+      "content": "\\e9ad",
+      "codepoint": "e9ad",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-cloak",
+      "label": "Cloak",
+      "category": "Arena Ability Symbols",
+      "content": "\\ea35",
+      "codepoint": "ea35",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-cohort",
+      "label": "Cohort",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea5f",
+      "codepoint": "ea5f",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-collect-evidence",
+      "label": "Collect Evidence",
+      "category": "Arena Ability Symbols",
+      "content": "\\ea36",
+      "codepoint": "ea36",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-combat-condition",
+      "label": "Ability Combat Condition",
+      "category": "Mana & Card Symbols",
+      "content": "\\e9ce",
+      "codepoint": "e9ce",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ability-companion",
+      "label": "Companion",
+      "category": "Arena Ability Symbols",
+      "content": "\\e97b",
+      "codepoint": "e97b",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-constellation",
+      "label": "Constellation",
+      "category": "Arena Ability Symbols",
+      "content": "\\e97c",
+      "codepoint": "e97c",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-convoke",
+      "label": "Convoke",
+      "category": "Arena Ability Symbols",
+      "content": "\\e9da",
+      "codepoint": "e9da",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-convoke-original",
+      "label": "Convoke (Original)",
+      "category": "Arena Ability Symbols",
+      "content": "\\e949",
+      "codepoint": "e949",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-copy",
+      "label": "Copy",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea60",
+      "codepoint": "ea60",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-corrupted",
+      "label": "Corrupted",
+      "category": "Arena Ability Symbols",
+      "content": "\\e9c0",
+      "codepoint": "e9c0",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-coven",
+      "label": "Coven",
+      "category": "Arena Ability Symbols",
+      "content": "\\e9aa",
+      "codepoint": "e9aa",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-craft",
+      "label": "Craft",
+      "category": "Arena Ability Symbols",
+      "content": "\\ea3f",
+      "codepoint": "ea3f",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-crew",
+      "label": "Ability Crew",
+      "category": "Mana & Card Symbols",
+      "content": "\\e947",
+      "codepoint": "e947",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ability-crime",
+      "label": "Crime",
+      "category": "Arena Ability Symbols",
+      "content": "\\ea45",
+      "codepoint": "ea45",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-cycling",
+      "label": "Ability Cycling",
+      "category": "Mana & Card Symbols",
+      "content": "\\e947",
+      "codepoint": "e947",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ability-d20",
+      "label": "D20",
+      "category": "Arena Ability Symbols",
+      "content": "\\e999",
+      "codepoint": "e999",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-day-night",
+      "label": "Day/Night",
+      "category": "Arena Ability Symbols",
+      "content": "\\e9a8",
+      "codepoint": "e9a8",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-daybound-nightbound",
+      "label": "Daybound/Nightbound",
+      "category": "Arena Ability Symbols",
+      "content": "\\e9a9",
+      "codepoint": "e9a9",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-deathtouch",
+      "label": "Deathtouch",
+      "category": "Arena Ability Symbols",
+      "content": "\\e94b",
+      "codepoint": "e94b",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-decayed",
+      "label": "Decayed",
+      "category": "Arena Ability Symbols",
+      "content": "\\e9ac",
+      "codepoint": "e9ac",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-defender",
+      "label": "Defender",
+      "category": "Arena Ability Symbols",
+      "content": "\\e94c",
+      "codepoint": "e94c",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-delirium",
+      "label": "Delirium",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea63",
+      "codepoint": "ea63",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-delve",
+      "label": "Delve",
+      "category": "Arena Ability Symbols",
+      "content": "\\ea3b",
+      "codepoint": "ea3b",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-descend",
+      "label": "Descend",
+      "category": "Arena Ability Symbols",
+      "content": "\\ea41",
+      "codepoint": "ea41",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-detain",
+      "label": "Detain",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea64",
+      "codepoint": "ea64",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-devotion",
+      "label": "Devotion",
+      "category": "Arena Ability Symbols",
+      "content": "\\e97d",
+      "codepoint": "e97d",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-dfc",
+      "label": "Double-Faced Card",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea66",
+      "codepoint": "ea66",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-discover",
+      "label": "Discover",
+      "category": "Arena Ability Symbols",
+      "content": "\\ea40",
+      "codepoint": "ea40",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-disguise",
+      "label": "Disguise",
+      "category": "Arena Ability Symbols",
+      "content": "\\ea34",
+      "codepoint": "ea34",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-disturb",
+      "label": "Disturb",
+      "category": "Arena Ability Symbols",
+      "content": "\\e9ae",
+      "codepoint": "e9ae",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-domain",
+      "label": "Domain",
+      "category": "Arena Ability Symbols",
+      "content": "\\e9a7",
+      "codepoint": "e9a7",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-double-strike",
+      "label": "Double Strike",
+      "category": "Arena Ability Symbols",
+      "content": "\\e94d",
+      "codepoint": "e94d",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-annihilator",
+      "label": "Ability Duels Annihilator",
+      "category": "Mana & Card Symbols",
+      "content": "\\ea5a",
+      "codepoint": "ea5a",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-battle-cry",
+      "label": "Ability Duels Battle Cry",
+      "category": "Mana & Card Symbols",
+      "content": "\\ea5b",
+      "codepoint": "ea5b",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-cannot-block",
+      "label": "Ability Duels Cannot Block",
+      "category": "Mana & Card Symbols",
+      "content": "\\ea5d",
+      "codepoint": "ea5d",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-cannot-untap",
+      "label": "Ability Duels Cannot Untap",
+      "category": "Mana & Card Symbols",
+      "content": "\\ea5e",
+      "codepoint": "ea5e",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-cohort",
+      "label": "Ability Duels Cohort",
+      "category": "Mana & Card Symbols",
+      "content": "\\ea5f",
+      "codepoint": "ea5f",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-copy",
+      "label": "Ability Duels Copy",
+      "category": "Mana & Card Symbols",
+      "content": "\\ea60",
+      "codepoint": "ea60",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-deathtouch",
+      "label": "Deathtouch",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea61",
+      "codepoint": "ea61",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-defender",
+      "label": "Defender",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea62",
+      "codepoint": "ea62",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-delirium",
+      "label": "Ability Duels Delirium",
+      "category": "Mana & Card Symbols",
+      "content": "\\ea63",
+      "codepoint": "ea63",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-detain",
+      "label": "Ability Duels Detain",
+      "category": "Mana & Card Symbols",
+      "content": "\\ea64",
+      "codepoint": "ea64",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-dfc",
+      "label": "Ability Duels Dfc",
+      "category": "Mana & Card Symbols",
+      "content": "\\ea66",
+      "codepoint": "ea66",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-double-strike",
+      "label": "Double Strike",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea65",
+      "codepoint": "ea65",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-evolve",
+      "label": "Ability Duels Evolve",
+      "category": "Mana & Card Symbols",
+      "content": "\\ea67",
+      "codepoint": "ea67",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-exalted",
+      "label": "Exalted",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea68",
+      "codepoint": "ea68",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-exile",
+      "label": "Ability Duels Exile",
+      "category": "Mana & Card Symbols",
+      "content": "\\ea69",
+      "codepoint": "ea69",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-fading",
+      "label": "Ability Duels Fading",
+      "category": "Mana & Card Symbols",
+      "content": "\\ea6a",
+      "codepoint": "ea6a",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-fear",
+      "label": "Ability Duels Fear",
+      "category": "Mana & Card Symbols",
+      "content": "\\ea6b",
+      "codepoint": "ea6b",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-first-strike",
+      "label": "First Strike",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea6c",
+      "codepoint": "ea6c",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-flying",
+      "label": "Flying",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea6d",
+      "codepoint": "ea6d",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-forestwalk",
+      "label": "Ability Duels Forestwalk",
+      "category": "Mana & Card Symbols",
+      "content": "\\ea6e",
+      "codepoint": "ea6e",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-haste",
+      "label": "Haste",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea6f",
+      "codepoint": "ea6f",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-haunt",
+      "label": "Ability Duels Haunt",
+      "category": "Mana & Card Symbols",
+      "content": "\\ea70",
+      "codepoint": "ea70",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-hexproof",
+      "label": "Hexproof",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea71",
+      "codepoint": "ea71",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-indestructible",
+      "label": "Indestructible",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea72",
+      "codepoint": "ea72",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-infect",
+      "label": "Ability Duels Infect",
+      "category": "Mana & Card Symbols",
+      "content": "\\ea73",
+      "codepoint": "ea73",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-ingest",
+      "label": "Ability Duels Ingest",
+      "category": "Mana & Card Symbols",
+      "content": "\\ea74",
+      "codepoint": "ea74",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-intimidate",
+      "label": "Ability Duels Intimidate",
+      "category": "Mana & Card Symbols",
+      "content": "\\ea75",
+      "codepoint": "ea75",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-islandwalk",
+      "label": "Ability Duels Islandwalk",
+      "category": "Mana & Card Symbols",
+      "content": "\\ea76",
+      "codepoint": "ea76",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-legendary",
+      "label": "Ability Duels Legendary",
+      "category": "Mana & Card Symbols",
+      "content": "\\ea77",
+      "codepoint": "ea77",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-lifelink",
+      "label": "Lifelink",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea78",
+      "codepoint": "ea78",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-menace",
+      "label": "Menace",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea79",
+      "codepoint": "ea79",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-monstrous",
+      "label": "Ability Duels Monstrous",
+      "category": "Mana & Card Symbols",
+      "content": "\\ea7a",
+      "codepoint": "ea7a",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-mountainwalk",
+      "label": "Ability Duels Mountainwalk",
+      "category": "Mana & Card Symbols",
+      "content": "\\ea7b",
+      "codepoint": "ea7b",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-must-attack",
+      "label": "Ability Duels Must Attack",
+      "category": "Mana & Card Symbols",
+      "content": "\\ea7c",
+      "codepoint": "ea7c",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-plainswalk",
+      "label": "Ability Duels Plainswalk",
+      "category": "Mana & Card Symbols",
+      "content": "\\ea7d",
+      "codepoint": "ea7d",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-prevent-damage",
+      "label": "Ability Duels Prevent Damage",
+      "category": "Mana & Card Symbols",
+      "content": "\\ea7e",
+      "codepoint": "ea7e",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-protection",
+      "label": "Ability Duels Protection",
+      "category": "Mana & Card Symbols",
+      "content": "\\ea84",
+      "codepoint": "ea84",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-protection-black",
+      "label": "Ability Duels Protection Black",
+      "category": "Mana & Card Symbols",
+      "content": "\\ea7f",
+      "codepoint": "ea7f",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-protection-blue",
+      "label": "Ability Duels Protection Blue",
+      "category": "Mana & Card Symbols",
+      "content": "\\ea80",
+      "codepoint": "ea80",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-protection-green",
+      "label": "Ability Duels Protection Green",
+      "category": "Mana & Card Symbols",
+      "content": "\\ea81",
+      "codepoint": "ea81",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-protection-red",
+      "label": "Ability Duels Protection Red",
+      "category": "Mana & Card Symbols",
+      "content": "\\ea82",
+      "codepoint": "ea82",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-protection-white",
+      "label": "Ability Duels Protection White",
+      "category": "Mana & Card Symbols",
+      "content": "\\ea83",
+      "codepoint": "ea83",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-rally",
+      "label": "Ability Duels Rally",
+      "category": "Mana & Card Symbols",
+      "content": "\\ea85",
+      "codepoint": "ea85",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-regenerate",
+      "label": "Ability Duels Regenerate",
+      "category": "Mana & Card Symbols",
+      "content": "\\ea86",
+      "codepoint": "ea86",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-renowned",
+      "label": "Ability Duels Renowned",
+      "category": "Mana & Card Symbols",
+      "content": "\\ea87",
+      "codepoint": "ea87",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-shroud",
+      "label": "Ability Duels Shroud",
+      "category": "Mana & Card Symbols",
+      "content": "\\ea88",
+      "codepoint": "ea88",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-skulk",
+      "label": "Ability Duels Skulk",
+      "category": "Mana & Card Symbols",
+      "content": "\\ea89",
+      "codepoint": "ea89",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-soulshift",
+      "label": "Ability Duels Soulshift",
+      "category": "Mana & Card Symbols",
+      "content": "\\ea8a",
+      "codepoint": "ea8a",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-swampwalk",
+      "label": "Ability Duels Swampwalk",
+      "category": "Mana & Card Symbols",
+      "content": "\\ea8b",
+      "codepoint": "ea8b",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-temporary-control",
+      "label": "Ability Duels Temporary Control",
+      "category": "Mana & Card Symbols",
+      "content": "\\ea8c",
+      "codepoint": "ea8c",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-totem-armor",
+      "label": "Ability Duels Totem Armor",
+      "category": "Mana & Card Symbols",
+      "content": "\\ea8d",
+      "codepoint": "ea8d",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-trample",
+      "label": "Trample",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea8e",
+      "codepoint": "ea8e",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-unblockable",
+      "label": "Ability Duels Unblockable",
+      "category": "Mana & Card Symbols",
+      "content": "\\ea5c",
+      "codepoint": "ea5c",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-undying",
+      "label": "Ability Duels Undying",
+      "category": "Mana & Card Symbols",
+      "content": "\\ea8f",
+      "codepoint": "ea8f",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ability-duels-vigilance",
+      "label": "Vigilance",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea90",
+      "codepoint": "ea90",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-dungeon",
+      "label": "Dungeon",
+      "category": "Arena Ability Symbols",
+      "content": "\\e995",
+      "codepoint": "e995",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-eerie",
+      "label": "Eerie",
+      "category": "Arena Ability Symbols",
+      "content": "\\ea4d",
+      "codepoint": "ea4d",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-embalm",
+      "label": "Embalm",
+      "category": "Arena Ability Symbols",
+      "content": "\\e97e",
+      "codepoint": "e97e",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-enchant",
+      "label": "Ability Enchant",
+      "category": "Mana & Card Symbols",
+      "content": "\\e962",
+      "codepoint": "e962",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ability-enlist",
+      "label": "Enlist",
+      "category": "Arena Ability Symbols",
+      "content": "\\e9ba",
+      "codepoint": "e9ba",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-enrage",
+      "label": "Enrage",
+      "category": "Arena Ability Symbols",
+      "content": "\\e9dc",
+      "codepoint": "e9dc",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-enrage-original",
+      "label": "Enrage (Original)",
+      "category": "Arena Ability Symbols",
+      "content": "\\e94e",
+      "codepoint": "e94e",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-escape",
+      "label": "Escape",
+      "category": "Arena Ability Symbols",
+      "content": "\\e969",
+      "codepoint": "e969",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-eternalize",
+      "label": "Eternalize",
+      "category": "Arena Ability Symbols",
+      "content": "\\e97f",
+      "codepoint": "e97f",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-evolve",
+      "label": "Evolve",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea67",
+      "codepoint": "ea67",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-exalted",
+      "label": "Exalted",
+      "category": "Arena Ability Symbols",
+      "content": "\\ea33",
+      "codepoint": "ea33",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-exile",
+      "label": "Exile",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea69",
+      "codepoint": "ea69",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-expend",
+      "label": "Expend",
+      "category": "Arena Ability Symbols",
+      "content": "\\ea4a",
+      "codepoint": "ea4a",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-exploit",
+      "label": "Exploit",
+      "category": "Arena Ability Symbols",
+      "content": "\\e9af",
+      "codepoint": "e9af",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-explore",
+      "label": "Explore",
+      "category": "Arena Ability Symbols",
+      "content": "\\e94f",
+      "codepoint": "e94f",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-fabricate",
+      "label": "Fabricate",
+      "category": "Arena Ability Symbols",
+      "content": "\\e9a5",
+      "codepoint": "e9a5",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-fading",
+      "label": "Fading",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea6a",
+      "codepoint": "ea6a",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-fear",
+      "label": "Fear",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea6b",
+      "codepoint": "ea6b",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-ferocious",
+      "label": "Ferocious",
+      "category": "Arena Ability Symbols",
+      "content": "\\ea3c",
+      "codepoint": "ea3c",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-finality",
+      "label": "Ability Finality",
+      "category": "Mana & Card Symbols",
+      "content": "\\ea54",
+      "codepoint": "ea54",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ability-first-strike",
+      "label": "First Strike",
+      "category": "Arena Ability Symbols",
+      "content": "\\e950",
+      "codepoint": "e950",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-flash",
+      "label": "Flash",
+      "category": "Arena Ability Symbols",
+      "content": "\\e951",
+      "codepoint": "e951",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-flying",
+      "label": "Flying",
+      "category": "Arena Ability Symbols",
+      "content": "\\e952",
+      "codepoint": "e952",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-for-mirrodin",
+      "label": "For Mirrodin!",
+      "category": "Arena Ability Symbols",
+      "content": "\\e9c1",
+      "codepoint": "e9c1",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-forage",
+      "label": "Forage",
+      "category": "Arena Ability Symbols",
+      "content": "\\ea49",
+      "codepoint": "ea49",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-forestwalk",
+      "label": "Forestwalk",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea6e",
+      "codepoint": "ea6e",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-foretell",
+      "label": "Foretell",
+      "category": "Arena Ability Symbols",
+      "content": "\\e990",
+      "codepoint": "e990",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-gift",
+      "label": "Gift",
+      "category": "Arena Ability Symbols",
+      "content": "\\ea46",
+      "codepoint": "ea46",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-goad",
+      "label": "Goad",
+      "category": "Arena Ability Symbols",
+      "content": "\\e9c9",
+      "codepoint": "e9c9",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-haktos-the-unscarred",
+      "label": "Haktos the Unscarred",
+      "category": "Arena Ability Symbols",
+      "content": "\\e9e4",
+      "codepoint": "e9e4",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-haste",
+      "label": "Haste",
+      "category": "Arena Ability Symbols",
+      "content": "\\e953",
+      "codepoint": "e953",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-haunt",
+      "label": "Haunt",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea70",
+      "codepoint": "ea70",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-hexproof",
+      "label": "Hexproof",
+      "category": "Arena Ability Symbols",
+      "content": "\\e954",
+      "codepoint": "e954",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-hexproof-black",
+      "label": "Hexproof: Black",
+      "category": "Arena Ability Symbols",
+      "content": "\\e955",
+      "codepoint": "e955",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-hexproof-blue",
+      "label": "Hexproof: Blue",
+      "category": "Arena Ability Symbols",
+      "content": "\\e956",
+      "codepoint": "e956",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-hexproof-green",
+      "label": "Hexproof: Green",
+      "category": "Arena Ability Symbols",
+      "content": "\\e957",
+      "codepoint": "e957",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-hexproof-red",
+      "label": "Hexproof: Red",
+      "category": "Arena Ability Symbols",
+      "content": "\\e958",
+      "codepoint": "e958",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-hexproof-white",
+      "label": "Hexproof: White",
+      "category": "Arena Ability Symbols",
+      "content": "\\e959",
+      "codepoint": "e959",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-hideaway",
+      "label": "Hideaway",
+      "category": "Arena Ability Symbols",
+      "content": "\\e9b8",
+      "codepoint": "e9b8",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-impending",
+      "label": "Impending",
+      "category": "Arena Ability Symbols",
+      "content": "\\ea4c",
+      "codepoint": "ea4c",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-improvise",
+      "label": "Improvise",
+      "category": "Arena Ability Symbols",
+      "content": "\\e9de",
+      "codepoint": "e9de",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-incubate",
+      "label": "Incubate",
+      "category": "Arena Ability Symbols",
+      "content": "\\e9db",
+      "codepoint": "e9db",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-indestructible",
+      "label": "Indestructible",
+      "category": "Arena Ability Symbols",
+      "content": "\\e95a",
+      "codepoint": "e95a",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-infect",
+      "label": "Infect",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea73",
+      "codepoint": "ea73",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-ingest",
+      "label": "Ingest",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea74",
+      "codepoint": "ea74",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-intimidate",
+      "label": "Intimidate",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea75",
+      "codepoint": "ea75",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-investigate",
+      "label": "Investigate",
+      "category": "Arena Ability Symbols",
+      "content": "\\e9ab",
+      "codepoint": "e9ab",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-islandwalk",
+      "label": "Islandwalk",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea76",
+      "codepoint": "ea76",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-jumpstart",
+      "label": "Jumpstart",
+      "category": "Arena Ability Symbols",
+      "content": "\\e95b",
+      "codepoint": "e95b",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-kicker",
+      "label": "Kicker",
+      "category": "Arena Ability Symbols",
+      "content": "\\e989",
+      "codepoint": "e989",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-landfall",
+      "label": "Landfall",
+      "category": "Arena Ability Symbols",
+      "content": "\\e988",
+      "codepoint": "e988",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-learn",
+      "label": "Learn",
+      "category": "Arena Ability Symbols",
+      "content": "\\e994",
+      "codepoint": "e994",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-legendary",
+      "label": "Legendary",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea77",
+      "codepoint": "ea77",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-lifelink",
+      "label": "Lifelink",
+      "category": "Arena Ability Symbols",
+      "content": "\\ea4b",
+      "codepoint": "ea4b",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-lifelink-original",
+      "label": "Lifelink (Original)",
+      "category": "Arena Ability Symbols",
+      "content": "\\e95c",
+      "codepoint": "e95c",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-magecraft",
+      "label": "Magecraft",
+      "category": "Arena Ability Symbols",
+      "content": "\\e993",
+      "codepoint": "e993",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-manifest-dread",
+      "label": "Manifest Dread",
+      "category": "Arena Ability Symbols",
+      "content": "\\ea4f",
+      "codepoint": "ea4f",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-meld",
+      "label": "Meld",
+      "category": "Arena Ability Symbols",
+      "content": "\\e9bd",
+      "codepoint": "e9bd",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-menace",
+      "label": "Menace",
+      "category": "Arena Ability Symbols",
+      "content": "\\e95d",
+      "codepoint": "e95d",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-mentor",
+      "label": "Ability Mentor",
+      "category": "Mana & Card Symbols",
+      "content": "\\e95e",
+      "codepoint": "e95e",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ability-monstrous",
+      "label": "Monstrous",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea7a",
+      "codepoint": "ea7a",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-morph",
+      "label": "Morph",
+      "category": "Arena Ability Symbols",
+      "content": "\\ea3e",
+      "codepoint": "ea3e",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-mountainwalk",
+      "label": "Mountainwalk",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea7b",
+      "codepoint": "ea7b",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-must-attack",
+      "label": "Must Attack",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea7c",
+      "codepoint": "ea7c",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-mutate",
+      "label": "Mutate",
+      "category": "Arena Ability Symbols",
+      "content": "\\e980",
+      "codepoint": "e980",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-ninjutsu",
+      "label": "Ninjutsu",
+      "category": "Arena Ability Symbols",
+      "content": "\\e9b2",
+      "codepoint": "e9b2",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-obscura",
+      "label": "Obscura",
+      "category": "Arena Ability Symbols",
+      "content": "\\e9b6",
+      "codepoint": "e9b6",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-offspring",
+      "label": "Offspring",
+      "category": "Arena Ability Symbols",
+      "content": "\\ea47",
+      "codepoint": "ea47",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-outlast",
+      "label": "Outlast",
+      "category": "Arena Ability Symbols",
+      "content": "\\ea3d",
+      "codepoint": "ea3d",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-party",
+      "label": "Party",
+      "category": "Arena Ability Symbols",
+      "content": "\\e987",
+      "codepoint": "e987",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-phyrexian",
+      "label": "Phyrexian",
+      "category": "Arena Ability Symbols",
+      "content": "\\e618",
+      "codepoint": "e618",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-plainswalk",
+      "label": "Plainswalk",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea7d",
+      "codepoint": "ea7d",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-plot",
+      "label": "Plot",
+      "category": "Arena Ability Symbols",
+      "content": "\\ea42",
+      "codepoint": "ea42",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-prevent-damage",
+      "label": "Prevent Damage",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea7e",
+      "codepoint": "ea7e",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-proliferate",
+      "label": "Proliferate",
+      "category": "Arena Ability Symbols",
+      "content": "\\e981",
+      "codepoint": "e981",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-protection",
+      "label": "Protection",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea84",
+      "codepoint": "ea84",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-protection-black",
+      "label": "Protection from Black",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea7f",
+      "codepoint": "ea7f",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-protection-blue",
+      "label": "Protection from Blue",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea80",
+      "codepoint": "ea80",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-protection-green",
+      "label": "Protection from Green",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea81",
+      "codepoint": "ea81",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-protection-red",
+      "label": "Protection from Red",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea82",
+      "codepoint": "ea82",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-protection-white",
+      "label": "Protection from White",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea83",
+      "codepoint": "ea83",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-prototype",
+      "label": "Prototype",
+      "category": "Arena Ability Symbols",
+      "content": "\\e9be",
+      "codepoint": "e9be",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-prowess",
+      "label": "Prowess",
+      "category": "Arena Ability Symbols",
+      "content": "\\e982",
+      "codepoint": "e982",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-raid",
+      "label": "Raid",
+      "category": "Arena Ability Symbols",
+      "content": "\\e95f",
+      "codepoint": "e95f",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-rally",
+      "label": "Rally",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea85",
+      "codepoint": "ea85",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-reach",
+      "label": "Reach",
+      "category": "Arena Ability Symbols",
+      "content": "\\e960",
+      "codepoint": "e960",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-read-ahead",
+      "label": "Read Ahead",
+      "category": "Arena Ability Symbols",
+      "content": "\\e9b9",
+      "codepoint": "e9b9",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-reconfigure",
+      "label": "Reconfigure",
+      "category": "Arena Ability Symbols",
+      "content": "\\e9b3",
+      "codepoint": "e9b3",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-regenerate",
+      "label": "Regenerate",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea86",
+      "codepoint": "ea86",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-renowned",
+      "label": "Renowned",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea87",
+      "codepoint": "ea87",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-revolt",
+      "label": "Revolt",
+      "category": "Arena Ability Symbols",
+      "content": "\\e961",
+      "codepoint": "e961",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-ring-bearer",
+      "label": "Ring Bearer",
+      "category": "Arena Ability Symbols",
+      "content": "\\e9df",
+      "codepoint": "e9df",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-riot",
+      "label": "Riot",
+      "category": "Arena Ability Symbols",
+      "content": "\\e973",
+      "codepoint": "e973",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-robber-of-the-rich",
+      "label": "Robber of the Rich",
+      "category": "Arena Ability Symbols",
+      "content": "\\e9e5",
+      "codepoint": "e9e5",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-role-cursed",
+      "label": "Cursed Role",
+      "category": "Arena Ability Symbols",
+      "content": "\\e9e6",
+      "codepoint": "e9e6",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-role-monster",
+      "label": "Monster Role",
+      "category": "Arena Ability Symbols",
+      "content": "\\e9e7",
+      "codepoint": "e9e7",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-role-royal",
+      "label": "Royal Role",
+      "category": "Arena Ability Symbols",
+      "content": "\\e9e8",
+      "codepoint": "e9e8",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-role-sorceror",
+      "label": "Sorceror Role",
+      "category": "Arena Ability Symbols",
+      "content": "\\e9e9",
+      "codepoint": "e9e9",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-role-wicked",
+      "label": "Wicked Role",
+      "category": "Arena Ability Symbols",
+      "content": "\\e9ea",
+      "codepoint": "e9ea",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-role-young-hero",
+      "label": "Young Hero Role",
+      "category": "Arena Ability Symbols",
+      "content": "\\e9eb",
+      "codepoint": "e9eb",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-saddle",
+      "label": "Saddle",
+      "category": "Arena Ability Symbols",
+      "content": "\\ea43",
+      "codepoint": "ea43",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-shroud",
+      "label": "Shroud",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea88",
+      "codepoint": "ea88",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-skulk",
+      "label": "Skulk",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea89",
+      "codepoint": "ea89",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-soulshift",
+      "label": "Soulshift",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea8a",
+      "codepoint": "ea8a",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-specialize",
+      "label": "Specialize",
+      "category": "Arena Ability Symbols",
+      "content": "\\e9bb",
+      "codepoint": "e9bb",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-spectacle",
+      "label": "Spectacle",
+      "category": "Arena Ability Symbols",
+      "content": "\\e96b",
+      "codepoint": "e96b",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-spree",
+      "label": "Spree",
+      "category": "Arena Ability Symbols",
+      "content": "\\ea44",
+      "codepoint": "ea44",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-static",
+      "label": "Static Ability",
+      "category": "Arena Ability Symbols",
+      "content": "\\e962",
+      "codepoint": "e962",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-summoning-sickness",
+      "label": "Summoning Sickness",
+      "category": "Arena Ability Symbols",
+      "content": "\\e96a",
+      "codepoint": "e96a",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-surveil",
+      "label": "Surveil",
+      "category": "Arena Ability Symbols",
+      "content": "\\ea38",
+      "codepoint": "ea38",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-surveil-original",
+      "label": "Surveil (Original)",
+      "category": "Arena Ability Symbols",
+      "content": "\\e963",
+      "codepoint": "e963",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-survival",
+      "label": "Survival",
+      "category": "Arena Ability Symbols",
+      "content": "\\ea4e",
+      "codepoint": "ea4e",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-suspect",
+      "label": "Suspect",
+      "category": "Arena Ability Symbols",
+      "content": "\\ea37",
+      "codepoint": "ea37",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-swampwalk",
+      "label": "Swampwalk",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea8b",
+      "codepoint": "ea8b",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-temporary-control",
+      "label": "Temporary Control",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea8c",
+      "codepoint": "ea8c",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-the-ring-tempts-you",
+      "label": "The Ring Tempts Your",
+      "category": "Arena Ability Symbols",
+      "content": "\\e9e1",
+      "codepoint": "e9e1",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-totem-armor",
+      "label": "Totem Armor",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea8d",
+      "codepoint": "ea8d",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-toxic",
+      "label": "Toxic",
+      "category": "Arena Ability Symbols",
+      "content": "\\e9bf",
+      "codepoint": "e9bf",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-training",
+      "label": "Training",
+      "category": "Arena Ability Symbols",
+      "content": "\\e9b0",
+      "codepoint": "e9b0",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-trample",
+      "label": "Trample",
+      "category": "Arena Ability Symbols",
+      "content": "\\e964",
+      "codepoint": "e964",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-transform",
+      "label": "Transform",
+      "category": "Arena Ability Symbols",
+      "content": "\\e965",
+      "codepoint": "e965",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-triggered",
+      "label": "Triggered Ability",
+      "category": "Arena Ability Symbols",
+      "content": "\\e966",
+      "codepoint": "e966",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-unblockable",
+      "label": "Unblockable",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea5c",
+      "codepoint": "ea5c",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-undergrowth",
+      "label": "Undergrowth",
+      "category": "Arena Ability Symbols",
+      "content": "\\e967",
+      "codepoint": "e967",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-undying",
+      "label": "Undying",
+      "category": "Magic Duels Ability Symbols",
+      "content": "\\ea8f",
+      "codepoint": "ea8f",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-unearth",
+      "label": "Unearth",
+      "category": "Arena Ability Symbols",
+      "content": "\\e9bc",
+      "codepoint": "e9bc",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-valiant",
+      "label": "Valiant",
+      "category": "Arena Ability Symbols",
+      "content": "\\ea48",
+      "codepoint": "ea48",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-vigilance",
+      "label": "Vigilance",
+      "category": "Arena Ability Symbols",
+      "content": "\\e968",
+      "codepoint": "e968",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ability-ward",
+      "label": "Ward",
+      "category": "Arena Ability Symbols",
+      "content": "\\e992",
+      "codepoint": "e992",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "acorn",
+      "label": "Acorn",
+      "category": "Card Symbols",
+      "content": "\\e929",
+      "codepoint": "e929",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "artifact",
+      "label": "Artifact",
+      "category": "Card Types",
+      "content": "\\e61e",
+      "codepoint": "e61e",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "artist-brush",
+      "label": "Artist (Brush)",
+      "category": "Card Symbols",
+      "content": "\\e923",
+      "codepoint": "e923",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "artist-nib",
+      "label": "Artist (Nib)",
+      "category": "Card Symbols",
+      "content": "\\e924",
+      "codepoint": "e924",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "b",
+      "label": "Black",
+      "category": "Mana & Resource Symbols",
+      "content": "\\e602",
+      "codepoint": "e602",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "battle",
+      "label": "Battle",
+      "category": "Card Types",
+      "content": "\\e9d1",
+      "codepoint": "e9d1",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "battle-siege",
+      "label": "Battle - Siege",
+      "category": "Card Types",
+      "content": "\\e9d2",
+      "codepoint": "e9d2",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "bg",
+      "label": "Bg",
+      "category": "Mana & Card Symbols",
+      "content": "\\e602",
+      "codepoint": "e602",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "bgp",
+      "label": "Bgp",
+      "category": "Mana & Card Symbols",
+      "content": "\\e618",
+      "codepoint": "e618",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "bp",
+      "label": "Bp",
+      "category": "Mana & Card Symbols",
+      "content": "\\e618",
+      "codepoint": "e618",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "br",
+      "label": "Br",
+      "category": "Mana & Card Symbols",
+      "content": "\\e602",
+      "codepoint": "e602",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "brp",
+      "label": "Brp",
+      "category": "Mana & Card Symbols",
+      "content": "\\e618",
+      "codepoint": "e618",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "c",
+      "label": "Colorless Mana",
+      "category": "Mana & Resource Symbols",
+      "content": "\\e904",
+      "codepoint": "e904",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "cb",
+      "label": "Cb",
+      "category": "Mana & Card Symbols",
+      "content": "\\e904",
+      "codepoint": "e904",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "cg",
+      "label": "Cg",
+      "category": "Mana & Card Symbols",
+      "content": "\\e904",
+      "codepoint": "e904",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "chaos",
+      "label": "Chaos",
+      "category": "Card Symbols",
+      "content": "\\e61d",
+      "codepoint": "e61d",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ci-1",
+      "label": "Ci 1",
+      "category": "Mana & Card Symbols",
+      "content": "\\e98a",
+      "codepoint": "e98a",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ci-2",
+      "label": "Ci 2",
+      "category": "Mana & Card Symbols",
+      "content": "\\e98b",
+      "codepoint": "e98b",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ci-3",
+      "label": "Ci 3",
+      "category": "Mana & Card Symbols",
+      "content": "\\e98c",
+      "codepoint": "e98c",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ci-4",
+      "label": "Ci 4",
+      "category": "Mana & Card Symbols",
+      "content": "\\e98d",
+      "codepoint": "e98d",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ci-5",
+      "label": "WUBRG",
+      "category": "Color Indicators",
+      "content": "\\e98e",
+      "codepoint": "e98e",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "clan-abzan",
+      "label": "Abzan",
+      "category": "Guild, Clan, Family, Poleis, and Party Watermarks",
+      "content": "\\e916",
+      "codepoint": "e916",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "clan-atarka",
+      "label": "Atarka",
+      "category": "Guild, Clan, Family, Poleis, and Party Watermarks",
+      "content": "\\e91b",
+      "codepoint": "e91b",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "clan-dromoka",
+      "label": "Dromoka",
+      "category": "Guild, Clan, Family, Poleis, and Party Watermarks",
+      "content": "\\e91c",
+      "codepoint": "e91c",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "clan-jeskai",
+      "label": "Jeskai",
+      "category": "Guild, Clan, Family, Poleis, and Party Watermarks",
+      "content": "\\e917",
+      "codepoint": "e917",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "clan-kolaghan",
+      "label": "Kolaghan",
+      "category": "Guild, Clan, Family, Poleis, and Party Watermarks",
+      "content": "\\e91d",
+      "codepoint": "e91d",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "clan-mardu",
+      "label": "Mardu",
+      "category": "Guild, Clan, Family, Poleis, and Party Watermarks",
+      "content": "\\e918",
+      "codepoint": "e918",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "clan-ojutai",
+      "label": "Ojutai",
+      "category": "Guild, Clan, Family, Poleis, and Party Watermarks",
+      "content": "\\e91e",
+      "codepoint": "e91e",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "clan-silumgar",
+      "label": "Silumgar",
+      "category": "Guild, Clan, Family, Poleis, and Party Watermarks",
+      "content": "\\e91f",
+      "codepoint": "e91f",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "clan-sultai",
+      "label": "Sultai",
+      "category": "Guild, Clan, Family, Poleis, and Party Watermarks",
+      "content": "\\e919",
+      "codepoint": "e919",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "clan-temur",
+      "label": "Temur",
+      "category": "Guild, Clan, Family, Poleis, and Party Watermarks",
+      "content": "\\e91a",
+      "codepoint": "e91a",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "commander",
+      "label": "Commander",
+      "category": "Card Types",
+      "content": "\\e9c6",
+      "codepoint": "e9c6",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "conspiracy",
+      "label": "Conspiracy",
+      "category": "Card Types",
+      "content": "\\e972",
+      "codepoint": "e972",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "counter-arrow",
+      "label": "Arrow",
+      "category": "Magic Online Counters",
+      "content": "\\e92b",
+      "codepoint": "e92b",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "counter-brick",
+      "label": "Brick",
+      "category": "Magic Online Counters",
+      "content": "\\e92c",
+      "codepoint": "e92c",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "counter-brick-print",
+      "label": "Brick",
+      "category": "Print/Punch-out Counters",
+      "content": "\\ea52",
+      "codepoint": "ea52",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "counter-charge",
+      "label": "Charge",
+      "category": "Magic Online Counters",
+      "content": "\\e92d",
+      "codepoint": "e92d",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "counter-charge-print",
+      "label": "Charge",
+      "category": "Print/Punch-out Counters",
+      "content": "\\ea53",
+      "codepoint": "ea53",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "counter-damage",
+      "label": "Damaged",
+      "category": "Arena Exclusive Counters",
+      "content": "\\e9dd",
+      "codepoint": "e9dd",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "counter-deathtouch",
+      "label": "Deathtouch",
+      "category": "Print/Punch-out Counters",
+      "content": "\\ea51",
+      "codepoint": "ea51",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "counter-devotion",
+      "label": "Devotion",
+      "category": "Magic Online Counters",
+      "content": "\\e92e",
+      "codepoint": "e92e",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "counter-doom",
+      "label": "Doom",
+      "category": "Magic Online Counters",
+      "content": "\\e92f",
+      "codepoint": "e92f",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "counter-echo",
+      "label": "Echo",
+      "category": "Magic Online Counters",
+      "content": "\\e930",
+      "codepoint": "e930",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "counter-finality",
+      "label": "Finality",
+      "category": "Print/Punch-out Counters",
+      "content": "\\ea54",
+      "codepoint": "ea54",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "counter-flame",
+      "label": "Flame",
+      "category": "Magic Online Counters",
+      "content": "\\e931",
+      "codepoint": "e931",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "counter-flood",
+      "label": "Flood",
+      "category": "Magic Online Counters",
+      "content": "\\e932",
+      "codepoint": "e932",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "counter-fungus",
+      "label": "Fungus",
+      "category": "Magic Online Counters",
+      "content": "\\e933",
+      "codepoint": "e933",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "counter-goad",
+      "label": "Goad",
+      "category": "Print/Punch-out Counters",
+      "content": "\\e9c9",
+      "codepoint": "e9c9",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "counter-gold",
+      "label": "Gold",
+      "category": "Magic Online Counters",
+      "content": "\\e934",
+      "codepoint": "e934",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "counter-ki",
+      "label": "Ki",
+      "category": "Magic Online Counters",
+      "content": "\\e935",
+      "codepoint": "e935",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "counter-lore",
+      "label": "Lore",
+      "category": "Magic Online Counters",
+      "content": "\\e936",
+      "codepoint": "e936",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "counter-loyalty",
+      "label": "Loyalty",
+      "category": "Magic Online Counters",
+      "content": "\\e937",
+      "codepoint": "e937",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "counter-mining",
+      "label": "Mining",
+      "category": "Magic Online Counters",
+      "content": "\\e938",
+      "codepoint": "e938",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "counter-minus",
+      "label": "Minus",
+      "category": "Magic Online Counters",
+      "content": "\\e939",
+      "codepoint": "e939",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "counter-minus-uneven",
+      "label": "Minus (Uneven)",
+      "category": "Magic Online Counters",
+      "content": "\\e943",
+      "codepoint": "e943",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "counter-muster",
+      "label": "Muster",
+      "category": "Magic Online Counters",
+      "content": "\\e93a",
+      "codepoint": "e93a",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "counter-paw",
+      "label": "Paw",
+      "category": "Magic Online Counters",
+      "content": "\\e93b",
+      "codepoint": "e93b",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "counter-pin",
+      "label": "Pin",
+      "category": "Magic Online Counters",
+      "content": "\\e93c",
+      "codepoint": "e93c",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "counter-plus",
+      "label": "Plus",
+      "category": "Magic Online Counters",
+      "content": "\\e93d",
+      "codepoint": "e93d",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "counter-plus-uneven",
+      "label": "Plus (Uneven)",
+      "category": "Magic Online Counters",
+      "content": "\\e944",
+      "codepoint": "e944",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "counter-rad",
+      "label": "Rad",
+      "category": "Magic Online Counters",
+      "content": "\\ea50",
+      "codepoint": "ea50",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "counter-scream",
+      "label": "Scream",
+      "category": "Magic Online Counters",
+      "content": "\\e93e",
+      "codepoint": "e93e",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "counter-shield",
+      "label": "Shield",
+      "category": "Arena Exclusive Counters",
+      "content": "\\e9c3",
+      "codepoint": "e9c3",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "counter-skeleton",
+      "label": "Skeleton",
+      "category": "Magic Online Counters",
+      "content": "\\e93f",
+      "codepoint": "e93f",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "counter-skull",
+      "label": "Skull",
+      "category": "Magic Online Counters",
+      "content": "\\e940",
+      "codepoint": "e940",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "counter-slime",
+      "label": "Slime",
+      "category": "Magic Online Counters",
+      "content": "\\e941",
+      "codepoint": "e941",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "counter-stun",
+      "label": "Stun",
+      "category": "Arena Exclusive Counters",
+      "content": "\\e9c2",
+      "codepoint": "e9c2",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "counter-time",
+      "label": "Time",
+      "category": "Magic Online Counters",
+      "content": "\\e942",
+      "codepoint": "e942",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "counter-verse",
+      "label": "Verse",
+      "category": "Magic Online Counters",
+      "content": "\\e945",
+      "codepoint": "e945",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "counter-void",
+      "label": "Void",
+      "category": "Magic Online Counters",
+      "content": "\\e9ec",
+      "codepoint": "e9ec",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "counter-vortex",
+      "label": "Vortex",
+      "category": "Magic Online Counters",
+      "content": "\\e946",
+      "codepoint": "e946",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "cr",
+      "label": "Cr",
+      "category": "Mana & Card Symbols",
+      "content": "\\e904",
+      "codepoint": "e904",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "creature",
+      "label": "Creature",
+      "category": "Card Types",
+      "content": "\\e61f",
+      "codepoint": "e61f",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "cu",
+      "label": "Cu",
+      "category": "Mana & Card Symbols",
+      "content": "\\e904",
+      "codepoint": "e904",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "cw",
+      "label": "Cw",
+      "category": "Mana & Card Symbols",
+      "content": "\\e904",
+      "codepoint": "e904",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "d",
+      "label": "Land Drop",
+      "category": "Mana & Resource Symbols",
+      "content": "\\ea2e",
+      "codepoint": "ea2e",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "defense",
+      "label": "Defense",
+      "category": "Loyalty Symbols",
+      "content": "\\e9d7",
+      "codepoint": "e9d7",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "defense-border",
+      "label": "Defense Border",
+      "category": "Mana & Card Symbols",
+      "content": "\\e9d8",
+      "codepoint": "e9d8",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "defense-outline",
+      "label": "Defense Outline",
+      "category": "Loyalty Symbols",
+      "content": "\\e9d8",
+      "codepoint": "e9d8",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "defense-print",
+      "label": "Defense Print",
+      "category": "Mana & Card Symbols",
+      "content": "\\e9d8",
+      "codepoint": "e9d8",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "dfc-back",
+      "label": "Back",
+      "category": "Double-Faced Cards",
+      "content": "\\e9d4",
+      "codepoint": "e9d4",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "dfc-day",
+      "label": "Day",
+      "category": "Double-Faced Cards",
+      "content": "\\e906",
+      "codepoint": "e906",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "dfc-emrakul",
+      "label": "Emrakul",
+      "category": "Double-Faced Cards",
+      "content": "\\e90a",
+      "codepoint": "e90a",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "dfc-enchantment",
+      "label": "Enchantment",
+      "category": "Double-Faced Cards",
+      "content": "\\e920",
+      "codepoint": "e920",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "dfc-facedown",
+      "label": "Face Down",
+      "category": "Double-Faced Cards",
+      "content": "\\e9d6",
+      "codepoint": "e9d6",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "dfc-front",
+      "label": "Front",
+      "category": "Double-Faced Cards",
+      "content": "\\e9d3",
+      "codepoint": "e9d3",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "dfc-ignite",
+      "label": "Ignite",
+      "category": "Double-Faced Cards",
+      "content": "\\e908",
+      "codepoint": "e908",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "dfc-land",
+      "label": "Land",
+      "category": "Double-Faced Cards",
+      "content": "\\e9c5",
+      "codepoint": "e9c5",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "dfc-lesson",
+      "label": "Lesson",
+      "category": "Double-Faced Cards",
+      "content": "\\e98f",
+      "codepoint": "e98f",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "dfc-meld",
+      "label": "Meld",
+      "category": "Double-Faced Cards",
+      "content": "\\e9d5",
+      "codepoint": "e9d5",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "dfc-modal-back",
+      "label": "Modal (Back)",
+      "category": "Double-Faced Cards",
+      "content": "\\e984",
+      "codepoint": "e984",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "dfc-modal-face",
+      "label": "Modal (Face)",
+      "category": "Double-Faced Cards",
+      "content": "\\e983",
+      "codepoint": "e983",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "dfc-moon",
+      "label": "Moon",
+      "category": "Double-Faced Cards",
+      "content": "\\e90b",
+      "codepoint": "e90b",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "dfc-night",
+      "label": "Night",
+      "category": "Double-Faced Cards",
+      "content": "\\e905",
+      "codepoint": "e905",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "dfc-saga",
+      "label": "Dfc Saga",
+      "category": "Mana & Card Symbols",
+      "content": "\\e9cf",
+      "codepoint": "e9cf",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "dfc-saga-creature",
+      "label": "Dfc Saga Creature",
+      "category": "Mana & Card Symbols",
+      "content": "\\e9d0",
+      "codepoint": "e9d0",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "dfc-spark",
+      "label": "Spark",
+      "category": "Double-Faced Cards",
+      "content": "\\e909",
+      "codepoint": "e909",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "dungeon",
+      "label": "Dungeon",
+      "category": "Mana & Card Symbols",
+      "content": "\\e995",
+      "codepoint": "e995",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "e",
+      "label": "Energy",
+      "category": "Mana & Resource Symbols",
+      "content": "\\e907",
+      "codepoint": "e907",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "enchantment",
+      "label": "Enchantment",
+      "category": "Card Types",
+      "content": "\\e620",
+      "codepoint": "e620",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "energy",
+      "label": "Energy",
+      "category": "Mana & Card Symbols",
+      "content": "\\e907",
+      "codepoint": "e907",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "exile",
+      "label": "Exile",
+      "category": "Mana & Card Symbols",
+      "content": "\\e9cd",
+      "codepoint": "e9cd",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "flashback",
+      "label": "Flashback",
+      "category": "Card Symbols",
+      "content": "\\e629",
+      "codepoint": "e629",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "g",
+      "label": "Green",
+      "category": "Mana & Resource Symbols",
+      "content": "\\e604",
+      "codepoint": "e604",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "gp",
+      "label": "Gp",
+      "category": "Mana & Card Symbols",
+      "content": "\\e618",
+      "codepoint": "e618",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "graveyard",
+      "label": "Graveyard",
+      "category": "Mana & Card Symbols",
+      "content": "\\e9cc",
+      "codepoint": "e9cc",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "gu",
+      "label": "Gu",
+      "category": "Mana & Card Symbols",
+      "content": "\\e604",
+      "codepoint": "e604",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "guild-azorius",
+      "label": "Azorius",
+      "category": "Guild, Clan, Family, Poleis, and Party Watermarks",
+      "content": "\\e90c",
+      "codepoint": "e90c",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "guild-boros",
+      "label": "Boros",
+      "category": "Guild, Clan, Family, Poleis, and Party Watermarks",
+      "content": "\\e90d",
+      "codepoint": "e90d",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "guild-dimir",
+      "label": "Dimir",
+      "category": "Guild, Clan, Family, Poleis, and Party Watermarks",
+      "content": "\\e90e",
+      "codepoint": "e90e",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "guild-golgari",
+      "label": "Golgari",
+      "category": "Guild, Clan, Family, Poleis, and Party Watermarks",
+      "content": "\\e90f",
+      "codepoint": "e90f",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "guild-gruul",
+      "label": "Gruul",
+      "category": "Guild, Clan, Family, Poleis, and Party Watermarks",
+      "content": "\\e910",
+      "codepoint": "e910",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "guild-izzet",
+      "label": "Izzet",
+      "category": "Guild, Clan, Family, Poleis, and Party Watermarks",
+      "content": "\\e911",
+      "codepoint": "e911",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "guild-orzhov",
+      "label": "Orzhov",
+      "category": "Guild, Clan, Family, Poleis, and Party Watermarks",
+      "content": "\\e912",
+      "codepoint": "e912",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "guild-rakdos",
+      "label": "Rakdos",
+      "category": "Guild, Clan, Family, Poleis, and Party Watermarks",
+      "content": "\\e913",
+      "codepoint": "e913",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "guild-selesnya",
+      "label": "Selesnya",
+      "category": "Guild, Clan, Family, Poleis, and Party Watermarks",
+      "content": "\\e914",
+      "codepoint": "e914",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "guild-simic",
+      "label": "Simic",
+      "category": "Guild, Clan, Family, Poleis, and Party Watermarks",
+      "content": "\\e915",
+      "codepoint": "e915",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "gup",
+      "label": "Gup",
+      "category": "Mana & Card Symbols",
+      "content": "\\e618",
+      "codepoint": "e618",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "gw",
+      "label": "Gw",
+      "category": "Mana & Card Symbols",
+      "content": "\\e604",
+      "codepoint": "e604",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "gwp",
+      "label": "Gwp",
+      "category": "Mana & Card Symbols",
+      "content": "\\e618",
+      "codepoint": "e618",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "h",
+      "label": "Phyrexian Mana",
+      "category": "Mana & Resource Symbols",
+      "content": "\\e618",
+      "codepoint": "e618",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "hand",
+      "label": "Hand",
+      "category": "Mana & Card Symbols",
+      "content": "\\e9ca",
+      "codepoint": "e9ca",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "infinity",
+      "label": "Infinity",
+      "category": "Mana & Resource Symbols",
+      "content": "\\e903",
+      "codepoint": "e903",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "instant",
+      "label": "Instant",
+      "category": "Card Types",
+      "content": "\\e621",
+      "codepoint": "e621",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "l",
+      "label": "Legendary Mana",
+      "category": "Mana & Resource Symbols",
+      "content": "\\ea2d",
+      "codepoint": "ea2d",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "land",
+      "label": "Land",
+      "category": "Card Types",
+      "content": "\\e622",
+      "codepoint": "e622",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "level",
+      "label": "Level",
+      "category": "Loyalty Symbols",
+      "content": "\\e9c7",
+      "codepoint": "e9c7",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "library",
+      "label": "Library",
+      "category": "Mana & Card Symbols",
+      "content": "\\e9cb",
+      "codepoint": "e9cb",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "loyalty-down",
+      "label": "Loyalty Down",
+      "category": "Loyalty Symbols",
+      "content": "\\e625",
+      "codepoint": "e625",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "loyalty-start",
+      "label": "Loyalty Start",
+      "category": "Loyalty Symbols",
+      "content": "\\e628",
+      "codepoint": "e628",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "loyalty-up",
+      "label": "Loyalty Up",
+      "category": "Loyalty Symbols",
+      "content": "\\e627",
+      "codepoint": "e627",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "loyalty-zero",
+      "label": "Loyalty Zero",
+      "category": "Loyalty Symbols",
+      "content": "\\e626",
+      "codepoint": "e626",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "multicolor",
+      "label": "Multicolor",
+      "category": "Card Symbols",
+      "content": "\\e985",
+      "codepoint": "e985",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "multiple",
+      "label": "Multiple",
+      "category": "Mana & Card Symbols",
+      "content": "\\e925",
+      "codepoint": "e925",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "p",
+      "label": "P",
+      "category": "Mana & Card Symbols",
+      "content": "\\e618",
+      "codepoint": "e618",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "party-cleric",
+      "label": "Cleric",
+      "category": "Guild, Clan, Family, Poleis, and Party Watermarks",
+      "content": "\\ea59",
+      "codepoint": "ea59",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "party-rogue",
+      "label": "Rogue",
+      "category": "Guild, Clan, Family, Poleis, and Party Watermarks",
+      "content": "\\ea58",
+      "codepoint": "ea58",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "party-warrior",
+      "label": "Warrior",
+      "category": "Guild, Clan, Family, Poleis, and Party Watermarks",
+      "content": "\\ea57",
+      "codepoint": "ea57",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "party-wizard",
+      "label": "Wizard",
+      "category": "Guild, Clan, Family, Poleis, and Party Watermarks",
+      "content": "\\ea56",
+      "codepoint": "ea56",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "paw",
+      "label": "Pawprint",
+      "category": "Mana & Resource Symbols",
+      "content": "\\ea32",
+      "codepoint": "ea32",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "phenomenon",
+      "label": "Phenomenon",
+      "category": "Card Types",
+      "content": "\\e96e",
+      "codepoint": "e96e",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "plane",
+      "label": "Plane",
+      "category": "Card Types",
+      "content": "\\e96f",
+      "codepoint": "e96f",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "planeswalker",
+      "label": "Planeswalker",
+      "category": "Card Types",
+      "content": "\\e623",
+      "codepoint": "e623",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "polis-akros",
+      "label": "Akros",
+      "category": "Guild, Clan, Family, Poleis, and Party Watermarks",
+      "content": "\\e927",
+      "codepoint": "e927",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "polis-meletis",
+      "label": "Meletis",
+      "category": "Guild, Clan, Family, Poleis, and Party Watermarks",
+      "content": "\\e928",
+      "codepoint": "e928",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "polis-setessa",
+      "label": "Setessa",
+      "category": "Guild, Clan, Family, Poleis, and Party Watermarks",
+      "content": "\\e926",
+      "codepoint": "e926",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "power",
+      "label": "Power",
+      "category": "Card Symbols",
+      "content": "\\e921",
+      "codepoint": "e921",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "power-mtga",
+      "label": "Power (Arena)",
+      "category": "Card Symbols",
+      "content": "\\ea2f",
+      "codepoint": "ea2f",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "r",
+      "label": "Red",
+      "category": "Mana & Resource Symbols",
+      "content": "\\e603",
+      "codepoint": "e603",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "rarity",
+      "label": "Rarity",
+      "category": "Card Symbols",
+      "content": "\\e96c",
+      "codepoint": "e96c",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "rg",
+      "label": "Rg",
+      "category": "Mana & Card Symbols",
+      "content": "\\e603",
+      "codepoint": "e603",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "rgp",
+      "label": "Rgp",
+      "category": "Mana & Card Symbols",
+      "content": "\\e618",
+      "codepoint": "e618",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "rp",
+      "label": "Rp",
+      "category": "Mana & Card Symbols",
+      "content": "\\e618",
+      "codepoint": "e618",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "rw",
+      "label": "Rw",
+      "category": "Mana & Card Symbols",
+      "content": "\\e603",
+      "codepoint": "e603",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "rwp",
+      "label": "Rwp",
+      "category": "Mana & Card Symbols",
+      "content": "\\e618",
+      "codepoint": "e618",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "s",
+      "label": "Snow Mana",
+      "category": "Mana & Resource Symbols",
+      "content": "\\e619",
+      "codepoint": "e619",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "s-mtga",
+      "label": "Snow Mana (MTGA)",
+      "category": "Mana & Resource Symbols",
+      "content": "\\e996",
+      "codepoint": "e996",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "saga",
+      "label": "Saga",
+      "category": "Card Symbols",
+      "content": "\\e92a",
+      "codepoint": "e92a",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "scheme",
+      "label": "Scheme",
+      "category": "Card Types",
+      "content": "\\e970",
+      "codepoint": "e970",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "school-lorehold",
+      "label": "Lorehold",
+      "category": "Strixhaven School Symbols",
+      "content": "\\e99a",
+      "codepoint": "e99a",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "school-prismari",
+      "label": "Prismari",
+      "category": "Strixhaven School Symbols",
+      "content": "\\e99c",
+      "codepoint": "e99c",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "school-quandrix",
+      "label": "Quandrix",
+      "category": "Strixhaven School Symbols",
+      "content": "\\e99e",
+      "codepoint": "e99e",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "school-silverquill",
+      "label": "Silverquill",
+      "category": "Strixhaven School Symbols",
+      "content": "\\e9a0",
+      "codepoint": "e9a0",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "school-witherbloom",
+      "label": "Witherbloom",
+      "category": "Strixhaven School Symbols",
+      "content": "\\e9a2",
+      "codepoint": "e9a2",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "sorcery",
+      "label": "Sorcery",
+      "category": "Card Types",
+      "content": "\\e624",
+      "codepoint": "e624",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "spree",
+      "label": "Spree",
+      "category": "Card Symbols",
+      "content": "\\ea55",
+      "codepoint": "ea55",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "tap",
+      "label": "Tap",
+      "category": "Card Symbols",
+      "content": "\\e61a",
+      "codepoint": "e61a",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "tap-3ed",
+      "label": "Tap (3ed)",
+      "category": "Card Symbols",
+      "content": "\\e61c",
+      "codepoint": "e61c",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "tap-4ed",
+      "label": "Tap (4ed)",
+      "category": "Card Symbols",
+      "content": "\\ea31",
+      "codepoint": "ea31",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "tap-alt",
+      "label": "Tap Alt",
+      "category": "Mana & Card Symbols",
+      "content": "\\e61c",
+      "codepoint": "e61c",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ticket",
+      "label": "Ticket",
+      "category": "Card Symbols",
+      "content": "\\e9c4",
+      "codepoint": "e9c4",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "tk",
+      "label": "Tk",
+      "category": "Mana & Card Symbols",
+      "content": "\\e9c4",
+      "codepoint": "e9c4",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "token",
+      "label": "Token",
+      "category": "Card Types",
+      "content": "\\e96d",
+      "codepoint": "e96d",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "toughness",
+      "label": "Toughness",
+      "category": "Card Symbols",
+      "content": "\\e922",
+      "codepoint": "e922",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "toughness-mtga",
+      "label": "Toughness (Arena)",
+      "category": "Card Symbols",
+      "content": "\\ea30",
+      "codepoint": "ea30",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "tribal",
+      "label": "Tribal",
+      "category": "Mana & Card Symbols",
+      "content": "\\e925",
+      "codepoint": "e925",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "u",
+      "label": "Blue",
+      "category": "Mana & Resource Symbols",
+      "content": "\\e601",
+      "codepoint": "e601",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "ub",
+      "label": "Ub",
+      "category": "Mana & Card Symbols",
+      "content": "\\e601",
+      "codepoint": "e601",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ubp",
+      "label": "Ubp",
+      "category": "Mana & Card Symbols",
+      "content": "\\e618",
+      "codepoint": "e618",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "untap",
+      "label": "Untap",
+      "category": "Card Symbols",
+      "content": "\\e61b",
+      "codepoint": "e61b",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "up",
+      "label": "Up",
+      "category": "Mana & Card Symbols",
+      "content": "\\e618",
+      "codepoint": "e618",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "ur",
+      "label": "Ur",
+      "category": "Mana & Card Symbols",
+      "content": "\\e601",
+      "codepoint": "e601",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "urp",
+      "label": "Urp",
+      "category": "Mana & Card Symbols",
+      "content": "\\e618",
+      "codepoint": "e618",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "vanguard",
+      "label": "Vanguard",
+      "category": "Card Types",
+      "content": "\\e971",
+      "codepoint": "e971",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "w",
+      "label": "White",
+      "category": "Mana & Resource Symbols",
+      "content": "\\e600",
+      "codepoint": "e600",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "w-list",
+      "label": "White (List)",
+      "category": "Mana & Resource Symbols",
+      "content": "\\e998",
+      "codepoint": "e998",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "w-original",
+      "label": "White (Original)",
+      "category": "Mana & Resource Symbols",
+      "content": "\\e997",
+      "codepoint": "e997",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-abzan",
+      "label": "Watermark Abzan",
+      "category": "Mana & Card Symbols",
+      "content": "\\e916",
+      "codepoint": "e916",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-agentsofsneak",
+      "label": "Agents of S.N.E.A.K.",
+      "category": "Other Card Watermarks",
+      "content": "\\ea08",
+      "codepoint": "ea08",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-arena",
+      "label": "Arena League",
+      "category": "Other Card Watermarks",
+      "content": "\\ea1e",
+      "codepoint": "ea1e",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-atarka",
+      "label": "Watermark Atarka",
+      "category": "Mana & Card Symbols",
+      "content": "\\e91b",
+      "codepoint": "e91b",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-azorius",
+      "label": "Watermark Azorius",
+      "category": "Mana & Card Symbols",
+      "content": "\\e90c",
+      "codepoint": "e90c",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-boros",
+      "label": "Watermark Boros",
+      "category": "Mana & Card Symbols",
+      "content": "\\e90d",
+      "codepoint": "e90d",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-brokers",
+      "label": "Brokers",
+      "category": "Guild, Clan, Family, Poleis, and Party Watermarks",
+      "content": "\\ea0d",
+      "codepoint": "ea0d",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-cabaretti",
+      "label": "Cabaretti",
+      "category": "Guild, Clan, Family, Poleis, and Party Watermarks",
+      "content": "\\ea0e",
+      "codepoint": "ea0e",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-colorpie",
+      "label": "Color Pie",
+      "category": "Other Card Watermarks",
+      "content": "\\e9f0",
+      "codepoint": "e9f0",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-conspiracy",
+      "label": "Conspiracy",
+      "category": "Other Card Watermarks",
+      "content": "\\ea12",
+      "codepoint": "ea12",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-corocoro",
+      "label": "Coro Coro",
+      "category": "Other Card Watermarks",
+      "content": "\\ea15",
+      "codepoint": "ea15",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-crossbreedlabs",
+      "label": "Crossbreed Labs",
+      "category": "Other Card Watermarks",
+      "content": "\\ea09",
+      "codepoint": "ea09",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-cutiemark-apples",
+      "label": "Cutie Mark Apples",
+      "category": "Other Card Watermarks",
+      "content": "\\ea27",
+      "codepoint": "ea27",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-cutiemark-balloons",
+      "label": "Cutie Mark Balloons",
+      "category": "Other Card Watermarks",
+      "content": "\\ea28",
+      "codepoint": "ea28",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-cutiemark-butterflies",
+      "label": "Cutie Mark Butterflies",
+      "category": "Other Card Watermarks",
+      "content": "\\ea29",
+      "codepoint": "ea29",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-cutiemark-gems",
+      "label": "Cutie Mark Gems",
+      "category": "Other Card Watermarks",
+      "content": "\\ea04",
+      "codepoint": "ea04",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-cutiemark-rainbow",
+      "label": "Cutie Mark Rainbow",
+      "category": "Other Card Watermarks",
+      "content": "\\ea2a",
+      "codepoint": "ea2a",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-cutiemark-sparkle",
+      "label": "Cutie Mark Sparkle",
+      "category": "Other Card Watermarks",
+      "content": "\\ea05",
+      "codepoint": "ea05",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-cutiemark-waningmoon",
+      "label": "Cutie Mark Waning Moon",
+      "category": "Other Card Watermarks",
+      "content": "\\ea06",
+      "codepoint": "ea06",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-cutiemark-waxingmoon",
+      "label": "Cutie Mark Waxing Moon",
+      "category": "Other Card Watermarks",
+      "content": "\\ea07",
+      "codepoint": "ea07",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-dci",
+      "label": "DCI",
+      "category": "Other Card Watermarks",
+      "content": "\\ea1d",
+      "codepoint": "ea1d",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-dengekimaoh",
+      "label": "Dengeki Maoh",
+      "category": "Other Card Watermarks",
+      "content": "\\ea14",
+      "codepoint": "ea14",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-desparked",
+      "label": "Desparked",
+      "category": "Other Card Watermarks",
+      "content": "\\e9f1",
+      "codepoint": "e9f1",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-dimir",
+      "label": "Watermark Dimir",
+      "category": "Mana & Card Symbols",
+      "content": "\\e90e",
+      "codepoint": "e90e",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-dnd",
+      "label": "Dungeons &amp; Dragons",
+      "category": "Other Card Watermarks",
+      "content": "\\ea17",
+      "codepoint": "ea17",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-dromoka",
+      "label": "Watermark Dromoka",
+      "category": "Mana & Card Symbols",
+      "content": "\\e91c",
+      "codepoint": "e91c",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-flavor-aestheticconsultation",
+      "label": "Aesthetic Consultation",
+      "category": "Other Card Watermarks",
+      "content": "\\e9f2",
+      "codepoint": "e9f2",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-flavor-farewelltoarms",
+      "label": "Farewell to Arms",
+      "category": "Other Card Watermarks",
+      "content": "\\e9f3",
+      "codepoint": "e9f3",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-flavor-manascrew",
+      "label": "Mana Screw",
+      "category": "Other Card Watermarks",
+      "content": "\\ea2c",
+      "codepoint": "ea2c",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-flavor-monkeymonkeymonkey",
+      "label": "Monkey Monkey Monkey",
+      "category": "Other Card Watermarks",
+      "content": "\\e9f4",
+      "codepoint": "e9f4",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-flavor-moxlotus",
+      "label": "Mox Lotus",
+      "category": "Other Card Watermarks",
+      "content": "\\e9f5",
+      "codepoint": "e9f5",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-flavor-myfirsttome",
+      "label": "My First Tome",
+      "category": "Other Card Watermarks",
+      "content": "\\e9f6",
+      "codepoint": "e9f6",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-flavor-shoetree",
+      "label": "Shoe Tree",
+      "category": "Other Card Watermarks",
+      "content": "\\e9f7",
+      "codepoint": "e9f7",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-flavor-whenfluffybunniesattack",
+      "label": "When Fluffy Bunnies Attack",
+      "category": "Other Card Watermarks",
+      "content": "\\e9f8",
+      "codepoint": "e9f8",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-fnm",
+      "label": "Friday Night Magic",
+      "category": "Other Card Watermarks",
+      "content": "\\ea16",
+      "codepoint": "ea16",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-foretell",
+      "label": "Watermark Foretell",
+      "category": "Mana & Card Symbols",
+      "content": "\\e990",
+      "codepoint": "e990",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-goblinexplosioneers",
+      "label": "Goblin Explosioneers",
+      "category": "Other Card Watermarks",
+      "content": "\\ea0a",
+      "codepoint": "ea0a",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-golgari",
+      "label": "Watermark Golgari",
+      "category": "Mana & Card Symbols",
+      "content": "\\e90f",
+      "codepoint": "e90f",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-grandprix",
+      "label": "Grand Prix",
+      "category": "Other Card Watermarks",
+      "content": "\\ea1f",
+      "codepoint": "ea1f",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-grandprix2",
+      "label": "Grand Prix 2",
+      "category": "Other Card Watermarks",
+      "content": "\\ea20",
+      "codepoint": "ea20",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-gruul",
+      "label": "Watermark Gruul",
+      "category": "Mana & Card Symbols",
+      "content": "\\e910",
+      "codepoint": "e910",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-herospath",
+      "label": "Hero's Path",
+      "category": "Other Card Watermarks",
+      "content": "\\ea02",
+      "codepoint": "ea02",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-herospath-1",
+      "label": "Hero's Path 1",
+      "category": "Other Card Watermarks",
+      "content": "\\e9f9",
+      "codepoint": "e9f9",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-herospath-2",
+      "label": "Hero's Path 2",
+      "category": "Other Card Watermarks",
+      "content": "\\e9fa",
+      "codepoint": "e9fa",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-herospath-3",
+      "label": "Hero's Path 3",
+      "category": "Other Card Watermarks",
+      "content": "\\e9fb",
+      "codepoint": "e9fb",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-herospath-4",
+      "label": "Hero's Path 4",
+      "category": "Other Card Watermarks",
+      "content": "\\e9fc",
+      "codepoint": "e9fc",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-herospath-5",
+      "label": "Hero's Path 5",
+      "category": "Other Card Watermarks",
+      "content": "\\e9fd",
+      "codepoint": "e9fd",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-herospath-6",
+      "label": "Hero's Path 6",
+      "category": "Other Card Watermarks",
+      "content": "\\e9fe",
+      "codepoint": "e9fe",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-herospath-7",
+      "label": "Hero's Path 7",
+      "category": "Other Card Watermarks",
+      "content": "\\e9ff",
+      "codepoint": "e9ff",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-herospath-8",
+      "label": "Hero's Path 8",
+      "category": "Other Card Watermarks",
+      "content": "\\ea00",
+      "codepoint": "ea00",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-herospath-9",
+      "label": "Hero's Path 9",
+      "category": "Other Card Watermarks",
+      "content": "\\ea01",
+      "codepoint": "ea01",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-izzet",
+      "label": "Watermark Izzet",
+      "category": "Mana & Card Symbols",
+      "content": "\\e911",
+      "codepoint": "e911",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-japanjunior",
+      "label": "Japan Junior Tournament",
+      "category": "Other Card Watermarks",
+      "content": "\\ea24",
+      "codepoint": "ea24",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-jeskai",
+      "label": "Watermark Jeskai",
+      "category": "Mana & Card Symbols",
+      "content": "\\e917",
+      "codepoint": "e917",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-judgeacademy",
+      "label": "Judge Academy",
+      "category": "Other Card Watermarks",
+      "content": "\\ea13",
+      "codepoint": "ea13",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-junior",
+      "label": "Junior Super Series",
+      "category": "Other Card Watermarks",
+      "content": "\\ea23",
+      "codepoint": "ea23",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-juniorapac",
+      "label": "APAC Junior Series",
+      "category": "Other Card Watermarks",
+      "content": "\\ea21",
+      "codepoint": "ea21",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-junioreurope",
+      "label": "Europe Junior Series",
+      "category": "Other Card Watermarks",
+      "content": "\\ea22",
+      "codepoint": "ea22",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-kolaghan",
+      "label": "Watermark Kolaghan",
+      "category": "Mana & Card Symbols",
+      "content": "\\e91d",
+      "codepoint": "e91d",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-leagueofdastardlydoom",
+      "label": "League of Dastardly Doom",
+      "category": "Other Card Watermarks",
+      "content": "\\ea0b",
+      "codepoint": "ea0b",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-lorehold",
+      "label": "Watermark Lorehold",
+      "category": "Mana & Card Symbols",
+      "content": "\\e99a",
+      "codepoint": "e99a",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-maestros",
+      "label": "Maestros",
+      "category": "Guild, Clan, Family, Poleis, and Party Watermarks",
+      "content": "\\ea0f",
+      "codepoint": "ea0f",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-mardu",
+      "label": "Watermark Mardu",
+      "category": "Mana & Card Symbols",
+      "content": "\\e918",
+      "codepoint": "e918",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-mirran",
+      "label": "Mirran",
+      "category": "Other Card Watermarks",
+      "content": "\\ea03",
+      "codepoint": "ea03",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-mps",
+      "label": "MPS",
+      "category": "Other Card Watermarks",
+      "content": "\\ea1a",
+      "codepoint": "ea1a",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-mtg",
+      "label": "Magic: the Gathering",
+      "category": "Other Card Watermarks",
+      "content": "\\e9ed",
+      "codepoint": "e9ed",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-mtg10",
+      "label": "10th Anniversary",
+      "category": "Other Card Watermarks",
+      "content": "\\e9ee",
+      "codepoint": "e9ee",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-mtg15",
+      "label": "15th Anniversary",
+      "category": "Other Card Watermarks",
+      "content": "\\e9ef",
+      "codepoint": "e9ef",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-nerf",
+      "label": "Nerf",
+      "category": "Other Card Watermarks",
+      "content": "\\ea19",
+      "codepoint": "ea19",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-obscura",
+      "label": "Obscura",
+      "category": "Guild, Clan, Family, Poleis, and Party Watermarks",
+      "content": "\\ea10",
+      "codepoint": "ea10",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-ojutai",
+      "label": "Watermark Ojutai",
+      "category": "Mana & Card Symbols",
+      "content": "\\e91e",
+      "codepoint": "e91e",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-orderofthewidget",
+      "label": "Order of the Widget",
+      "category": "Other Card Watermarks",
+      "content": "\\ea0c",
+      "codepoint": "ea0c",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-orzhov",
+      "label": "Watermark Orzhov",
+      "category": "Mana & Card Symbols",
+      "content": "\\e912",
+      "codepoint": "e912",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-phyrexian",
+      "label": "Watermark Phyrexian",
+      "category": "Mana & Card Symbols",
+      "content": "\\e618",
+      "codepoint": "e618",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-planeswalker",
+      "label": "Watermark Planeswalker",
+      "category": "Mana & Card Symbols",
+      "content": "\\e623",
+      "codepoint": "e623",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-prismari",
+      "label": "Watermark Prismari",
+      "category": "Mana & Card Symbols",
+      "content": "\\e99c",
+      "codepoint": "e99c",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-protour",
+      "label": "Pro Tour",
+      "category": "Other Card Watermarks",
+      "content": "\\ea26",
+      "codepoint": "ea26",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-quandrix",
+      "label": "Watermark Quandrix",
+      "category": "Mana & Card Symbols",
+      "content": "\\e99e",
+      "codepoint": "e99e",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-rakdos",
+      "label": "Watermark Rakdos",
+      "category": "Mana & Card Symbols",
+      "content": "\\e913",
+      "codepoint": "e913",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-riveteers",
+      "label": "Riveteers",
+      "category": "Guild, Clan, Family, Poleis, and Party Watermarks",
+      "content": "\\ea11",
+      "codepoint": "ea11",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-scholarship",
+      "label": "Scholarship Series",
+      "category": "Other Card Watermarks",
+      "content": "\\ea25",
+      "codepoint": "ea25",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-selesnya",
+      "label": "Watermark Selesnya",
+      "category": "Mana & Card Symbols",
+      "content": "\\e914",
+      "codepoint": "e914",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-silumgar",
+      "label": "Watermark Silumgar",
+      "category": "Mana & Card Symbols",
+      "content": "\\e91f",
+      "codepoint": "e91f",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-silverquill",
+      "label": "Watermark Silverquill",
+      "category": "Mana & Card Symbols",
+      "content": "\\e9a0",
+      "codepoint": "e9a0",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-simic",
+      "label": "Watermark Simic",
+      "category": "Mana & Card Symbols",
+      "content": "\\e915",
+      "codepoint": "e915",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-sultai",
+      "label": "Watermark Sultai",
+      "category": "Mana & Card Symbols",
+      "content": "\\e919",
+      "codepoint": "e919",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-temur",
+      "label": "Watermark Temur",
+      "category": "Mana & Card Symbols",
+      "content": "\\e91a",
+      "codepoint": "e91a",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-transformers",
+      "label": "Transformers",
+      "category": "Other Card Watermarks",
+      "content": "\\ea18",
+      "codepoint": "ea18",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-trumpkatsumai",
+      "label": "Trump Katsumai",
+      "category": "Other Card Watermarks",
+      "content": "\\ea2b",
+      "codepoint": "ea2b",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-witherbloom",
+      "label": "Watermark Witherbloom",
+      "category": "Mana & Card Symbols",
+      "content": "\\e9a2",
+      "codepoint": "e9a2",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-wotc",
+      "label": "Wizards of the Coast",
+      "category": "Other Card Watermarks",
+      "content": "\\ea1b",
+      "codepoint": "ea1b",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "watermark-wpn",
+      "label": "Wizards Play Network",
+      "category": "Other Card Watermarks",
+      "content": "\\ea1c",
+      "codepoint": "ea1c",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "wb",
+      "label": "Wb",
+      "category": "Mana & Card Symbols",
+      "content": "\\e600",
+      "codepoint": "e600",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "wbp",
+      "label": "Wbp",
+      "category": "Mana & Card Symbols",
+      "content": "\\e618",
+      "codepoint": "e618",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "wp",
+      "label": "Wp",
+      "category": "Mana & Card Symbols",
+      "content": "\\e618",
+      "codepoint": "e618",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "wu",
+      "label": "Wu",
+      "category": "Mana & Card Symbols",
+      "content": "\\e600",
+      "codepoint": "e600",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "wup",
+      "label": "Wup",
+      "category": "Mana & Card Symbols",
+      "content": "\\e618",
+      "codepoint": "e618",
+      "label_source": "derived-class"
+    },
+    {
+      "source": "mana",
+      "class": "x",
+      "label": "X",
+      "category": "Mana & Resource Symbols",
+      "content": "\\e615",
+      "codepoint": "e615",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "y",
+      "label": "Y",
+      "category": "Mana & Resource Symbols",
+      "content": "\\e616",
+      "codepoint": "e616",
+      "label_source": "upstream-docs"
+    },
+    {
+      "source": "mana",
+      "class": "z",
+      "label": "Z",
+      "category": "Mana & Resource Symbols",
+      "content": "\\e617",
+      "codepoint": "e617",
+      "label_source": "upstream-docs"
+    }
+  ],
+  "mtg_font_symbols": [
+    {
+      "source": "mtg-font",
+      "class": "0",
+      "label": "0",
+      "category": "Generic Mana",
+      "content": "0",
+      "codepoint": "0"
+    },
+    {
+      "source": "mtg-font",
+      "class": "1",
+      "label": "1",
+      "category": "Generic Mana",
+      "content": "1",
+      "codepoint": "1"
+    },
+    {
+      "source": "mtg-font",
+      "class": "10",
+      "label": "10",
+      "category": "Generic Mana",
+      "content": "10",
+      "codepoint": "10"
+    },
+    {
+      "source": "mtg-font",
+      "class": "11",
+      "label": "11",
+      "category": "Generic Mana",
+      "content": "11",
+      "codepoint": "11"
+    },
+    {
+      "source": "mtg-font",
+      "class": "12",
+      "label": "12",
+      "category": "Generic Mana",
+      "content": "12",
+      "codepoint": "12"
+    },
+    {
+      "source": "mtg-font",
+      "class": "13",
+      "label": "13",
+      "category": "Generic Mana",
+      "content": "13",
+      "codepoint": "13"
+    },
+    {
+      "source": "mtg-font",
+      "class": "14",
+      "label": "14",
+      "category": "Generic Mana",
+      "content": "14",
+      "codepoint": "14"
+    },
+    {
+      "source": "mtg-font",
+      "class": "15",
+      "label": "15",
+      "category": "Generic Mana",
+      "content": "15",
+      "codepoint": "15"
+    },
+    {
+      "source": "mtg-font",
+      "class": "16",
+      "label": "16",
+      "category": "Generic Mana",
+      "content": "16",
+      "codepoint": "16"
+    },
+    {
+      "source": "mtg-font",
+      "class": "17",
+      "label": "17",
+      "category": "Generic Mana",
+      "content": "17",
+      "codepoint": "17"
+    },
+    {
+      "source": "mtg-font",
+      "class": "18",
+      "label": "18",
+      "category": "Generic Mana",
+      "content": "18",
+      "codepoint": "18"
+    },
+    {
+      "source": "mtg-font",
+      "class": "19",
+      "label": "19",
+      "category": "Generic Mana",
+      "content": "19",
+      "codepoint": "19"
+    },
+    {
+      "source": "mtg-font",
+      "class": "2",
+      "label": "2",
+      "category": "Generic Mana",
+      "content": "2",
+      "codepoint": "2"
+    },
+    {
+      "source": "mtg-font",
+      "class": "3",
+      "label": "3",
+      "category": "Generic Mana",
+      "content": "3",
+      "codepoint": "3"
+    },
+    {
+      "source": "mtg-font",
+      "class": "4",
+      "label": "4",
+      "category": "Generic Mana",
+      "content": "4",
+      "codepoint": "4"
+    },
+    {
+      "source": "mtg-font",
+      "class": "5",
+      "label": "5",
+      "category": "Generic Mana",
+      "content": "5",
+      "codepoint": "5"
+    },
+    {
+      "source": "mtg-font",
+      "class": "6",
+      "label": "6",
+      "category": "Generic Mana",
+      "content": "6",
+      "codepoint": "6"
+    },
+    {
+      "source": "mtg-font",
+      "class": "7",
+      "label": "7",
+      "category": "Generic Mana",
+      "content": "7",
+      "codepoint": "7"
+    },
+    {
+      "source": "mtg-font",
+      "class": "8",
+      "label": "8",
+      "category": "Generic Mana",
+      "content": "8",
+      "codepoint": "8"
+    },
+    {
+      "source": "mtg-font",
+      "class": "9",
+      "label": "9",
+      "category": "Generic Mana",
+      "content": "9",
+      "codepoint": "9"
+    },
+    {
+      "source": "mtg-font",
+      "class": "artifact",
+      "label": "Artifact",
+      "category": "Card Types",
+      "content": "\\e009",
+      "codepoint": "e009"
+    },
+    {
+      "source": "mtg-font",
+      "class": "b",
+      "label": "Black",
+      "category": "Basic Mana",
+      "content": "\\e002",
+      "codepoint": "e002"
+    },
+    {
+      "source": "mtg-font",
+      "class": "c",
+      "label": "Colorless",
+      "category": "Basic Mana",
+      "content": "\\e014",
+      "codepoint": "e014"
+    },
+    {
+      "source": "mtg-font",
+      "class": "chaos",
+      "label": "Chaos",
+      "category": "Card Symbols",
+      "content": "\\e007",
+      "codepoint": "e007"
+    },
+    {
+      "source": "mtg-font",
+      "class": "creature",
+      "label": "Creature",
+      "category": "Card Types",
+      "content": "\\e00a",
+      "codepoint": "e00a"
+    },
+    {
+      "source": "mtg-font",
+      "class": "e",
+      "label": "Energy",
+      "category": "Resources",
+      "content": "\\e015",
+      "codepoint": "e015"
+    },
+    {
+      "source": "mtg-font",
+      "class": "enchantment",
+      "label": "Enchantment",
+      "category": "Card Types",
+      "content": "\\e00b",
+      "codepoint": "e00b"
+    },
+    {
+      "source": "mtg-font",
+      "class": "energy",
+      "label": "Energy",
+      "category": "Resources",
+      "content": "\\e015",
+      "codepoint": "e015"
+    },
+    {
+      "source": "mtg-font",
+      "class": "g",
+      "label": "Green",
+      "category": "Basic Mana",
+      "content": "\\e004",
+      "codepoint": "e004"
+    },
+    {
+      "source": "mtg-font",
+      "class": "infinite",
+      "label": "Infinity",
+      "category": "Card Symbols",
+      "content": "\\e012",
+      "codepoint": "e012"
+    },
+    {
+      "source": "mtg-font",
+      "class": "instant",
+      "label": "Instant",
+      "category": "Card Types",
+      "content": "\\e00c",
+      "codepoint": "e00c"
+    },
+    {
+      "source": "mtg-font",
+      "class": "land",
+      "label": "Land",
+      "category": "Card Types",
+      "content": "\\e00d",
+      "codepoint": "e00d"
+    },
+    {
+      "source": "mtg-font",
+      "class": "multiple",
+      "label": "Multiple",
+      "category": "Card Types",
+      "content": "\\e00e",
+      "codepoint": "e00e"
+    },
+    {
+      "source": "mtg-font",
+      "class": "p",
+      "label": "Phyrexian",
+      "category": "Basic Mana",
+      "content": "\\e005",
+      "codepoint": "e005"
+    },
+    {
+      "source": "mtg-font",
+      "class": "phyrexian",
+      "label": "Phyrexian",
+      "category": "Generic Mana",
+      "content": "\\e005",
+      "codepoint": "e005"
+    },
+    {
+      "source": "mtg-font",
+      "class": "planeswalk",
+      "label": "Planeswalker",
+      "category": "Card Types",
+      "content": "\\e013",
+      "codepoint": "e013"
+    },
+    {
+      "source": "mtg-font",
+      "class": "planeswalker",
+      "label": "Planeswalker",
+      "category": "Card Types",
+      "content": "\\e00f",
+      "codepoint": "e00f"
+    },
+    {
+      "source": "mtg-font",
+      "class": "q",
+      "label": "Untap",
+      "category": "Card Symbols",
+      "content": "\\e008",
+      "codepoint": "e008"
+    },
+    {
+      "source": "mtg-font",
+      "class": "r",
+      "label": "Red",
+      "category": "Basic Mana",
+      "content": "\\e003",
+      "codepoint": "e003"
+    },
+    {
+      "source": "mtg-font",
+      "class": "s",
+      "label": "Snow",
+      "category": "Basic Mana",
+      "content": "\\e006",
+      "codepoint": "e006"
+    },
+    {
+      "source": "mtg-font",
+      "class": "sorcery",
+      "label": "Sorcery",
+      "category": "Card Types",
+      "content": "\\e010",
+      "codepoint": "e010"
+    },
+    {
+      "source": "mtg-font",
+      "class": "t",
+      "label": "Tap",
+      "category": "Card Symbols",
+      "content": "\\e008",
+      "codepoint": "e008"
+    },
+    {
+      "source": "mtg-font",
+      "class": "tap",
+      "label": "Tap",
+      "category": "Card Symbols",
+      "content": "\\e008",
+      "codepoint": "e008"
+    },
+    {
+      "source": "mtg-font",
+      "class": "tombstone",
+      "label": "Tombstone",
+      "category": "Card Symbols",
+      "content": "\\e011",
+      "codepoint": "e011"
+    },
+    {
+      "source": "mtg-font",
+      "class": "u",
+      "label": "Blue",
+      "category": "Basic Mana",
+      "content": "\\e001",
+      "codepoint": "e001"
+    },
+    {
+      "source": "mtg-font",
+      "class": "untap",
+      "label": "Untap",
+      "category": "Card Symbols",
+      "content": "\\e008",
+      "codepoint": "e008"
+    },
+    {
+      "source": "mtg-font",
+      "class": "w",
+      "label": "White",
+      "category": "Basic Mana",
+      "content": "\\e000",
+      "codepoint": "e000"
+    },
+    {
+      "source": "mtg-font",
+      "class": "x",
+      "label": "X",
+      "category": "Generic Mana",
+      "content": "X",
+      "codepoint": "X"
+    },
+    {
+      "source": "mtg-font",
+      "class": "y",
+      "label": "Y",
+      "category": "Generic Mana",
+      "content": "Y",
+      "codepoint": "Y"
+    },
+    {
+      "source": "mtg-font",
+      "class": "z",
+      "label": "Z",
+      "category": "Generic Mana",
+      "content": "Z",
+      "codepoint": "Z"
+    }
+  ],
+  "react_symbols": {
+    "Basic Mana": {
+      "w": "White",
+      "u": "Blue",
+      "b": "Black",
+      "r": "Red",
+      "g": "Green",
+      "c": "Colorless Mana",
+      "s": "Snow Mana"
+    },
+    "Phyrexian Mana": {
+      "p": "Phyrexian Mana",
+      "wp": "Phyrexian White",
+      "up": "Phyrexian Blue",
+      "bp": "Phyrexian Black",
+      "rp": "Phyrexian Red",
+      "gp": "Phyrexian Green"
+    },
+    "Hybrid Mana": {
+      "wu": "White/Blue",
+      "wb": "White/Black",
+      "ub": "Blue/Black",
+      "ur": "Blue/Red",
+      "br": "Black/Red",
+      "bg": "Black/Green",
+      "rg": "Red/Green",
+      "rw": "Red/White",
+      "gw": "Green/White",
+      "gu": "Green/Blue",
+      "2w": "2/White",
+      "2u": "2/Blue",
+      "2b": "2/Black",
+      "2r": "2/Red",
+      "2g": "2/Green"
+    },
+    "Generic Mana": {
+      "0": "0",
+      "1": "1",
+      "2": "2",
+      "3": "3",
+      "4": "4",
+      "5": "5",
+      "6": "6",
+      "7": "7",
+      "8": "8",
+      "9": "9",
+      "10": "10",
+      "11": "11",
+      "12": "12",
+      "13": "13",
+      "14": "14",
+      "15": "15",
+      "16": "16",
+      "17": "17",
+      "18": "18",
+      "19": "19",
+      "20": "20",
+      "x": "X",
+      "y": "Y",
+      "z": "Z"
+    },
+    "Un-Symbols": {
+      "100": "100",
+      "1000000": "1,000,000",
+      "infinity": "Infinity",
+      "1-2": "1/2"
+    },
+    "Resources": {
+      "e": "Energy"
+    },
+    "Loyalty Symbols": {
+      "loyalty-up": "Loyalty Up",
+      "loyalty-down": "Loyalty Down",
+      "loyalty-zero": "Loyalty Zero",
+      "loyalty-start": "Loyalty Start"
+    },
+    "Card Types": {
+      "artifact": "Artifact",
+      "creature": "Creature",
+      "enchantment": "Enchantment",
+      "instant": "Instant",
+      "land": "Land",
+      "planeswalker": "Planeswalker",
+      "sorcery": "Sorcery",
+      "multiple": "Multiple"
+    },
+    "Card Symbols": {
+      "tap": "Tap",
+      "untap": "Untap",
+      "tap-alt": "Tap (Alt)",
+      "flashback": "Flashback",
+      "chaos": "Chaos",
+      "power": "Power",
+      "toughness": "Toughness",
+      "artist-brush": "Artist (Brush)",
+      "artist-nib": "Artist (Nib)"
+    },
+    "Dual-Face Card Symbols": {
+      "dfc-day": "DFC Day",
+      "dfc-night": "DFC Night",
+      "dfc-spark": "DFC Spark",
+      "dfc-ignite": "DFC Ignite",
+      "dfc-moon": "DFC Moon",
+      "dfc-emrakul": "DFC Emrakul",
+      "dfc-enchantment": "DFC Enchantment"
+    },
+    "Guild and Clan Watermarks": {
+      "guild-azorius": "Azorius",
+      "guild-boros": "Boros",
+      "guild-dimir": "Dimir",
+      "guild-golgari": "Golgari",
+      "guild-gruul": "Gruul",
+      "guild-izzet": "Izzet",
+      "guild-orzhov": "Orzhov",
+      "guild-rakdos": "Rakdos",
+      "guild-selesnya": "Selesnya",
+      "guild-simic": "Simic",
+      "clan-abzan": "Abzan",
+      "clan-jeskai": "Jeskai",
+      "clan-mardu": "Mardu",
+      "clan-sultai": "Sultai",
+      "clan-temur": "Temur",
+      "clan-atarka": "Atarka",
+      "clan-dromoka": "Dromoka",
+      "clan-kolaghan": "Kolaghan",
+      "clan-ojutai": "Ojutai",
+      "clan-silumgar": "Silumgar"
+    },
+    "Poleis Symbols": {
+      "polis-setessa": "Setessa",
+      "polis-akros": "Akros",
+      "polis-meletis": "Meletis"
+    }
+  },
+  "mana_helpers": {
+    "sizes": [
+      "2x",
+      "3x",
+      "4x",
+      "5x",
+      "6x"
+    ],
+    "attributes": [
+      "ms",
+      "ms-cost",
+      "ms-shadow",
+      "ms-half",
+      "ms-fw",
+      "ms-split",
+      "ms-duo",
+      "ms-mechanic"
+    ],
+    "loyalty_numbers": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "25",
+      "x"
+    ],
+    "loyalty_symbols": [
+      "loyalty-up",
+      "loyalty-down",
+      "loyalty-zero",
+      "loyalty-start"
+    ],
+    "saga_numbers": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    "defense_numbers": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "25",
+      "x"
+    ],
+    "split_two_colour": [
+      "wu",
+      "wb",
+      "ub",
+      "ur",
+      "br",
+      "bg",
+      "rg",
+      "rw",
+      "gw",
+      "gu",
+      "2w",
+      "2u",
+      "2b",
+      "2r",
+      "2g",
+      "cw",
+      "cu",
+      "cb",
+      "cr",
+      "cg",
+      "wup",
+      "wbp",
+      "ubp",
+      "urp",
+      "brp",
+      "bgp",
+      "rwp",
+      "rgp",
+      "gwp",
+      "gup"
+    ]
+  },
+  "mtg_helpers": {
+    "sizes": [
+      "lg",
+      "2x",
+      "3x",
+      "4x",
+      "5x"
+    ],
+    "attributes": [
+      "mi",
+      "mi-fw",
+      "mi-rotate-90",
+      "mi-rotate-180",
+      "mi-rotate-270",
+      "mi-flip-horizontal",
+      "mi-flip-vertical",
+      "mi-mana",
+      "mi-shadow",
+      "mi-split"
+    ],
+    "mana_bg": [
+      "mi-mana",
+      "mi-mana-w",
+      "mi-mana-u",
+      "mi-mana-b",
+      "mi-mana-r",
+      "mi-mana-g"
+    ]
+  }
+}

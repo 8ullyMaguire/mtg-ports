@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-origin="clean-room-p37" data-source="mana" data-symbol="artifact" role="img" aria-label="Artifact">
+  <title>Artifact</title>
+  <path d="M32 4 L60 32 L32 60 L4 32 Z" fill="#c9c4bb" stroke="#111" stroke-width="3"/>
+  <text x="32" y="40" text-anchor="middle" font-family="sans-serif" font-size="24" font-weight="700" fill="#111">A</text>
+</svg>

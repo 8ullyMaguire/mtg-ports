@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mana Suite — P37 clean-room mana symbols, fonts and component</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/mana-element.js" defer></script>
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>Mana Suite <small>P37 · mana + mtg-font + react-mana</small></h1>
+    <p>Clean-room single-binary port: symbol metadata, generated CSS classes, local geometric SVG glyphs and server-rendered <code>&lt;Mana&gt;</code> markup. No Node, no external CDN, no copied proprietary fonts or artwork.</p>
+    <nav>
+      <a href="/api/symbols">/api/symbols</a>
+      <a href="/static/mana.css">mana.css</a>
+      <a href="/static/mtg-font.css">mtg-font.css</a>
+      <a href="/api/css/mana.css">/api/css/mana.css</a>
+      <a href="/api/react">/api/react</a>
+      <a href="/api/provenance">provenance</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2>Component preview</h2>
+      <div class="controls">
+        <label>symbol <input id="preview-symbol" value="w" size="12"></label>
+        <label>size
+          <select id="preview-size">
+            <option></option><option>2x</option><option>3x</option><option>4x</option><option>5x</option><option>6x</option>
+          </select>
+        </label>
+        <label><input type="checkbox" id="preview-cost"> cost</label>
+        <label><input type="checkbox" id="preview-shadow"> shadow</label>
+        <label><input type="checkbox" id="preview-half"> half</label>
+        <label><input type="checkbox" id="preview-fixed"> fixed</label>
+        <label>loyalty <input id="preview-loyalty" type="number" min="0" max="20" value="0" style="width:4em"></label>
+        <label>class <input id="preview-class" placeholder="custom" size="10"></label>
+        <button id="preview-run">Render</button>
+      </div>
+      <div id="preview" class="preview"><mana-symbol symbol="w">Preview</mana-symbol></div>
+      <pre id="preview-markup"></pre>
+    </section>
+
+    <section class="panel">
+      <h2>Mana cost parser</h2>
+      <div class="controls">
+        <label>cost <input id="cost-input" value="{W}{U}" size="24"></label>
+        <button id="cost-run">Render cost</button>
+      </div>
+      <div id="cost-preview" class="preview"></div>
+      <pre id="cost-json"></pre>
+    </section>
+
+    <section class="panel">
+      <h2>Symbol catalog</h2>
+      <div class="controls">
+        <label>source
+          <select id="symbol-source">
+            <option value="mana">mana</option>
+            <option value="mtg-font">mtg-font</option>
+          </select>
+        </label>
+        <label>search <input id="symbol-search" placeholder="amass, w, loyalty..." size="24"></label>
+        <span id="symbol-count"></span>
+      </div>
+      <div id="symbol-grid" class="grid"></div>
+    </section>
+  </main>
+</body>
+</html>
