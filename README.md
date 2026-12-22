@@ -36,3 +36,36 @@ CLI/HTTP smoke walk + mutation battery).
 Provenance: cards/sets/symbology/catalogs are derived from the committed fixture supplied in
 `mtg-platform/data/m35_bulk_fixture.jsonl`; no rows are invented and no network scraping occurs.
 See `NOTICE`.
+
+## P06 — Cockatrice + Servatrice combined port (pilot)
+
+Binary: `port-p06-cockatrice` — one binary with `serve` (HTTP + WebSocket + embedded web UI) and
+`client` (headless CLI verbs). Data lives in SQLite (WAL, embedded migration) under `--data-dir`
+(default `~/.local/share/mtg-ports/p06-cockatrice/`).
+
+```sh
+cargo run -p port-p06-cockatrice -- --headless --data-dir /tmp/p06 client register root pw --role admin
+cargo run -p port-p06-cockatrice -- --headless --data-dir /tmp/p06 client room-create "Friday table" --owner root
+cargo run -p port-p06-cockatrice -- --headless --data-dir /tmp/p06 client join room-1 root
+cargo run -p port-p06-cockatrice -- --data-dir /tmp/p06 serve --addr 127.0.0.1:18106
+curl http://127.0.0.1:18106/healthz
+```
+
+CLI verbs cover register/login/logout, rooms/join/leave, private rooms/passwords and spectator
+policies, seats/life/counters/colours, permanents/tokens with P/T and annotation overrides,
+attach/detach, dice/coin, sideboard, undo/redo, chat/history/presence, buddies/ignores,
+notifications, MOTD/admin roles/bans/audit, replay share/fetch, log export and card import/search.
+HTTP mirrors these under `/api/*`; WebSocket `/ws?user=…&room=…` accepts JSON
+`chat`, `life`, `dice`, `presence`, `ping` actions and broadcasts room events. `/healthz` returns
+the port-core health payload; `/` serves the embedded web UI (rust-embed fallback via `port-ui`).
+
+Gate: `bash scripts/gate-port-p06-cockatrice.sh` (39-row parity validation + unit tests + release
+build + CLI/HTTP/WebSocket/`/healthz`/UI/restart smoke walk + 5-kill mutation battery
+`scripts/mutate-p06-cockatrice.sh`).
+
+Provenance: clean-room behavior port from `mtg-platform/docs/port-features/P06a-cockatrice.md`,
+`P06b-servatrice.md` and `PORT-ROADMAP.md`; no Cockatrice code or assets are copied. The embedded
+card fixture `crates/port-p06-cockatrice/fixtures/cards.jsonl` is copied from the committed P01
+fixture derived from `mtg-platform/data/m35_bulk_fixture.jsonl`, recorded in
+`<data-dir>/provenance.jsonl`; additional cards come only from user-supplied JSONL imports. No
+network scraping or invented rows. See `NOTICE`.

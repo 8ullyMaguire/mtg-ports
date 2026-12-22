@@ -14,6 +14,23 @@ or endorsed by Wizards. Sensitive/absent upstream data (keyrune icons, tagger ta
 image cache) is blocked in the parity matrix until a user supplies a permitted snapshot; nothing
 is scraped or invented.
 
+P06 — Cockatrice + Servatrice
+-----------------------------
+`port-p06-cockatrice` is a clean-room single-binary port of the Cockatrice client and Servatrice
+server user-visible surfaces. Cockatrice/Servatrice are separate upstream projects; no upstream
+source code, protocol framing/compression, config files, or assets are copied. The behavior source
+is the feature inventory in `mtg-platform/docs/port-features/P06a-cockatrice.md` and
+`P06b-servatrice.md` plus `docs/PORT-ROADMAP.md`. The port uses its own JSON HTTP/WebSocket API,
+SQLite WAL schema and embedded web UI. The embedded card fixture
+`crates/port-p06-cockatrice/fixtures/cards.jsonl` is copied from the committed P01 fixture derived
+from `mtg-platform/data/m35_bulk_fixture.jsonl` (real card records attributed by their original
+`uri`/`scryfall_uri` fields); additional card records come only from user-supplied JSONL imports,
+with provenance recorded under `--data-dir`. No card data is scraped or invented. Remaining parity
+rows are marked `blocked` (only where an exact input fixture is missing: upstream Servatrice
+config keys/defaults/CLI) or `out-of-scope` (desktop UI, image downloader UX, deck editor/search,
+decklist paste parser, sounds/themes, upstream XML/binary protocol/auth handshake, plugin hooks
+and upstream MySQL schema) in `parity/P06-cockatrice.csv`.
+
 Upstream inspirations
 ---------------------
 See `mtg-platform/docs/REFERENCE-PLATFORMS.md` for the complete attribution list. Clean-room
