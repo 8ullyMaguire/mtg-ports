@@ -8,6 +8,7 @@ BAK_DIR="$(mktemp -d)"
 cp -a "$SRC_DIR/." "$BAK_DIR/"
 cleanup() {
   cp -a "$BAK_DIR/." "$SRC_DIR/"
+  find "$SRC_DIR" -type f -exec touch {} +
   rm -rf "$BAK_DIR"
 }
 trap cleanup EXIT
@@ -17,6 +18,7 @@ run_mutation() {
   local name="$1" file="$2" py="$3"
   total=$((total+1))
   cp -a "$BAK_DIR/." "$SRC_DIR/"
+  find "$SRC_DIR" -type f -exec touch {} +
   python3 - "$SRC_DIR/$file" <<PY
 import sys
 p=sys.argv[1]; s=open(p).read(); old,new=$py
@@ -30,6 +32,7 @@ PY
     echo "mutation killed: $name"
   fi
   cp -a "$BAK_DIR/." "$SRC_DIR/"
+  find "$SRC_DIR" -type f -exec touch {} +
 }
 run_mutation "viewer filter inversion leaks opponent hands" "engine.rs" \
   '("if index as u32 != viewer {", "if index as u32 == viewer {")'
