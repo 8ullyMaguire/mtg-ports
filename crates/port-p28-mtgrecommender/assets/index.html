@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MTG Recommender — local P28 port</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="hero-head">
+    <div class="header-inner">
+      <h1><a href="/">MTG Recommender</a></h1>
+      <nav aria-label="Primary">
+        <a href="/">Workbench</a>
+        <a href="/about">About</a>
+        <a href="/api/status">Status JSON</a>
+        <a href="/healthz">Health</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="panel" aria-labelledby="status-heading">
+      <h2 id="status-heading">Local corpus</h2>
+      <p class="help">Single Rust binary, embedded clean-room corpus, SQLite under <code>--data-dir</code>. No Python, numpy, network or scraping; every recommendation includes its reasons.</p>
+      <div class="button-row">
+        <button type="button" id="status-button">Refresh status</button>
+        <button type="button" id="corpus-button">Show corpus</button>
+        <button type="button" id="features-button">Show feature pipeline</button>
+        <button type="button" id="provenance-button">Show provenance</button>
+      </div>
+      <div id="status-summary" class="summary" aria-live="polite"></div>
+    </section>
+
+    <div class="grid">
+      <section class="panel" aria-labelledby="cards-heading">
+        <h2 id="cards-heading">Card recommendations</h2>
+        <form id="rec-cards-form">
+          <label for="rec-cards-input">Decklist or card list</label>
+          <textarea id="rec-cards-input" rows="6" spellcheck="false" placeholder="4 Lightning Bolt&#10;4 Lava Spike&#10;2 Mountain"></textarea>
+          <label for="rec-cards-commander">Or commander name</label>
+          <input id="rec-cards-commander" type="text" placeholder="Omnath, Locus of Rage">
+          <label for="rec-cards-limit">Result limit</label>
+          <input id="rec-cards-limit" type="number" min="1" max="50" value="5">
+          <div class="button-row">
+            <button type="submit" id="rec-cards-submit">Recommend cards</button>
+          </div>
+        </form>
+        <p id="rec-cards-error" class="error-box" role="alert" hidden></p>
+        <pre id="rec-cards-output" class="output" aria-live="polite"></pre>
+      </section>
+
+      <section class="panel" aria-labelledby="decks-heading">
+        <h2 id="decks-heading">Deck recommendations</h2>
+        <form id="rec-decks-form">
+          <label for="rec-decks-input">Partial deck or card list</label>
+          <textarea id="rec-decks-input" rows="6" spellcheck="false" placeholder="4 Lightning Bolt&#10;4 Lava Spike"></textarea>
+          <label for="rec-decks-limit">Result limit</label>
+          <input id="rec-decks-limit" type="number" min="1" max="50" value="5">
+          <div class="button-row">
+            <button type="submit" id="rec-decks-submit">Recommend decks</button>
+          </div>
+        </form>
+        <p id="rec-decks-error" class="error-box" role="alert" hidden></p>
+        <pre id="rec-decks-output" class="output" aria-live="polite"></pre>
+      </section>
+
+      <section class="panel" aria-labelledby="similar-heading">
+        <h2 id="similar-heading">Card similarity</h2>
+        <form id="similar-form">
+          <label for="similar-card">Card name</label>
+          <input id="similar-card" type="text" value="Lightning Bolt">
+          <label for="similar-limit">Result limit</label>
+          <input id="similar-limit" type="number" min="1" max="50" value="5">
+          <div class="button-row">
+            <button type="submit" id="similar-submit">Find similar cards</button>
+            <button type="button" id="versatile-button">Versatile cards</button>
+          </div>
+        </form>
+        <p id="similar-error" class="error-box" role="alert" hidden></p>
+        <pre id="similar-output" class="output" aria-live="polite"></pre>
+        <pre id="versatile-output" class="output" aria-live="polite"></pre>
+      </section>
+
+      <section class="panel" aria-labelledby="clusters-heading">
+        <h2 id="clusters-heading">K-means clustering</h2>
+        <form id="clusters-form">
+          <label for="clusters-count">Clusters</label>
+          <input id="clusters-count" type="number" min="1" max="16" value="4">
+          <label for="clusters-seed">Deterministic seed</label>
+          <input id="clusters-seed" type="number" min="0" value="42">
+          <label for="clusters-iterations">Max iterations</label>
+          <input id="clusters-iterations" type="number" min="1" max="500" value="100">
+          <div class="button-row">
+            <button type="submit" id="clusters-submit">Compute clusters</button>
+            <button type="button" id="train-submit">Train + save model</button>
+          </div>
+        </form>
+        <p id="clusters-error" class="error-box" role="alert" hidden></p>
+        <pre id="clusters-output" class="output" aria-live="polite"></pre>
+      </section>
+
+      <section class="panel" aria-labelledby="eval-heading">
+        <h2 id="eval-heading">Evaluation harness</h2>
+        <p class="help">Runs deterministic leave-one-card-out card recommendations and held-out-half deck recommendations against the local corpus.</p>
+        <div class="button-row">
+          <button type="button" id="eval-submit">Run benchmark</button>
+          <button type="button" id="models-button">List models</button>
+        </div>
+        <p id="eval-error" class="error-box" role="alert" hidden></p>
+        <pre id="eval-output" class="output" aria-live="polite"></pre>
+        <pre id="models-output" class="output" aria-live="polite"></pre>
+      </section>
+
+      <section class="panel" aria-labelledby="data-heading">
+        <h2 id="data-heading">Offline model and corpus import/export</h2>
+        <p class="help">Model artefacts are portable JSON weights; corpus imports are local files only (network URLs are refused).</p>
+        <div class="button-row">
+          <a class="button-link" href="/api/export-model" download="p28-model.json">Download model artefact</a>
+          <a class="button-link" href="/api/export-corpus" download="corpus.json">Download active corpus</a>
+          <button type="button" id="import-state-button">Export state JSON</button>
+        </div>
+        <label for="corpus-file">Import local corpus JSON</label>
+        <input id="corpus-file" type="file" accept=".json,application/json">
+        <div class="button-row">
+          <button type="button" id="corpus-import-submit">Import corpus</button>
+        </div>
+        <p id="data-error" class="error-box" role="alert" hidden></p>
+        <pre id="data-output" class="output" aria-live="polite"></pre>
+      </section>
+    </div>
+
+    <section class="panel" aria-labelledby="json-heading">
+      <h2 id="json-heading">Raw response</h2>
+      <pre id="global-output" class="output" aria-live="polite"></pre>
+    </section>
+  </main>
+</body>
+</html>

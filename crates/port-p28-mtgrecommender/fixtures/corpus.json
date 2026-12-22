@@ -1,0 +1,692 @@
+{
+  "schema": "port-p28-mtgrecommender.corpus.v1",
+  "version": "cleanroom-fixture-1",
+  "provenance": {
+    "kind": "hand-authored-cleanroom-fixture",
+    "upstream_copied": false,
+    "license": "GPL-3.0-only",
+    "note": "Small hand-authored clean-room deck corpus using public card names; no upstream MtGRecommender processed_decks data copied. Decks and quantities were written for this port."
+  },
+  "decks": [
+    {
+      "id": "burn-1",
+      "name": "Cleanroom Burn 1",
+      "archetype": "burn",
+      "commander": null,
+      "cards": [
+        {
+          "name": "Lightning Bolt",
+          "qty": 4
+        },
+        {
+          "name": "Lava Spike",
+          "qty": 4
+        },
+        {
+          "name": "Rift Bolt",
+          "qty": 4
+        },
+        {
+          "name": "Goblin Guide",
+          "qty": 4
+        },
+        {
+          "name": "Monastery Swiftspear",
+          "qty": 4
+        },
+        {
+          "name": "Searing Blaze",
+          "qty": 4
+        },
+        {
+          "name": "Mountain",
+          "qty": 18
+        }
+      ]
+    },
+    {
+      "id": "burn-2",
+      "name": "Cleanroom Burn 2",
+      "archetype": "burn",
+      "commander": null,
+      "cards": [
+        {
+          "name": "Lightning Bolt",
+          "qty": 4
+        },
+        {
+          "name": "Lava Spike",
+          "qty": 4
+        },
+        {
+          "name": "Rift Bolt",
+          "qty": 4
+        },
+        {
+          "name": "Eidolon of the Great Revel",
+          "qty": 4
+        },
+        {
+          "name": "Monastery Swiftspear",
+          "qty": 4
+        },
+        {
+          "name": "Incinerate",
+          "qty": 4
+        },
+        {
+          "name": "Mountain",
+          "qty": 18
+        }
+      ]
+    },
+    {
+      "id": "burn-3",
+      "name": "Cleanroom Burn 3",
+      "archetype": "burn",
+      "commander": null,
+      "cards": [
+        {
+          "name": "Lightning Bolt",
+          "qty": 4
+        },
+        {
+          "name": "Lava Spike",
+          "qty": 4
+        },
+        {
+          "name": "Rift Bolt",
+          "qty": 4
+        },
+        {
+          "name": "Goblin Guide",
+          "qty": 4
+        },
+        {
+          "name": "Monastery Swiftspear",
+          "qty": 4
+        },
+        {
+          "name": "Searing Blaze",
+          "qty": 4
+        },
+        {
+          "name": "Fireblast",
+          "qty": 2
+        },
+        {
+          "name": "Mountain",
+          "qty": 18
+        }
+      ]
+    },
+    {
+      "id": "burn-4",
+      "name": "Cleanroom Burn 4",
+      "archetype": "burn",
+      "commander": null,
+      "cards": [
+        {
+          "name": "Lightning Bolt",
+          "qty": 4
+        },
+        {
+          "name": "Lava Spike",
+          "qty": 4
+        },
+        {
+          "name": "Rift Bolt",
+          "qty": 4
+        },
+        {
+          "name": "Goblin Guide",
+          "qty": 4
+        },
+        {
+          "name": "Monastery Swiftspear",
+          "qty": 4
+        },
+        {
+          "name": "Incinerate",
+          "qty": 4
+        },
+        {
+          "name": "Mountain",
+          "qty": 18
+        }
+      ]
+    },
+    {
+      "id": "control-1",
+      "name": "Cleanroom UW Control 1",
+      "archetype": "control",
+      "commander": null,
+      "cards": [
+        {
+          "name": "Counterspell",
+          "qty": 4
+        },
+        {
+          "name": "Path to Exile",
+          "qty": 4
+        },
+        {
+          "name": "Opt",
+          "qty": 4
+        },
+        {
+          "name": "Serum Visions",
+          "qty": 4
+        },
+        {
+          "name": "Snapcaster Mage",
+          "qty": 4
+        },
+        {
+          "name": "Teferi, Hero of Dominaria",
+          "qty": 2
+        },
+        {
+          "name": "Wrath of God",
+          "qty": 2
+        },
+        {
+          "name": "Island",
+          "qty": 12
+        },
+        {
+          "name": "Plains",
+          "qty": 8
+        }
+      ]
+    },
+    {
+      "id": "control-2",
+      "name": "Cleanroom UW Control 2",
+      "archetype": "control",
+      "commander": null,
+      "cards": [
+        {
+          "name": "Counterspell",
+          "qty": 4
+        },
+        {
+          "name": "Opt",
+          "qty": 4
+        },
+        {
+          "name": "Serum Visions",
+          "qty": 4
+        },
+        {
+          "name": "Snapcaster Mage",
+          "qty": 4
+        },
+        {
+          "name": "Teferi, Hero of Dominaria",
+          "qty": 2
+        },
+        {
+          "name": "Cryptic Command",
+          "qty": 4
+        },
+        {
+          "name": "Wrath of God",
+          "qty": 2
+        },
+        {
+          "name": "Island",
+          "qty": 12
+        },
+        {
+          "name": "Plains",
+          "qty": 8
+        }
+      ]
+    },
+    {
+      "id": "control-3",
+      "name": "Cleanroom UW Control 3",
+      "archetype": "control",
+      "commander": null,
+      "cards": [
+        {
+          "name": "Counterspell",
+          "qty": 4
+        },
+        {
+          "name": "Path to Exile",
+          "qty": 4
+        },
+        {
+          "name": "Opt",
+          "qty": 4
+        },
+        {
+          "name": "Serum Visions",
+          "qty": 4
+        },
+        {
+          "name": "Snapcaster Mage",
+          "qty": 4
+        },
+        {
+          "name": "Teferi, Time Raveler",
+          "qty": 2
+        },
+        {
+          "name": "Supreme Verdict",
+          "qty": 2
+        },
+        {
+          "name": "Island",
+          "qty": 12
+        },
+        {
+          "name": "Plains",
+          "qty": 8
+        }
+      ]
+    },
+    {
+      "id": "control-4",
+      "name": "Cleanroom UW Control 4",
+      "archetype": "control",
+      "commander": null,
+      "cards": [
+        {
+          "name": "Counterspell",
+          "qty": 4
+        },
+        {
+          "name": "Opt",
+          "qty": 4
+        },
+        {
+          "name": "Serum Visions",
+          "qty": 4
+        },
+        {
+          "name": "Snapcaster Mage",
+          "qty": 4
+        },
+        {
+          "name": "Cryptic Command",
+          "qty": 4
+        },
+        {
+          "name": "Supreme Verdict",
+          "qty": 2
+        },
+        {
+          "name": "Wrath of God",
+          "qty": 2
+        },
+        {
+          "name": "Island",
+          "qty": 12
+        },
+        {
+          "name": "Plains",
+          "qty": 8
+        }
+      ]
+    },
+    {
+      "id": "aggro-1",
+      "name": "Cleanroom Green Aggro 1",
+      "archetype": "aggro",
+      "commander": null,
+      "cards": [
+        {
+          "name": "Llanowar Elves",
+          "qty": 4
+        },
+        {
+          "name": "Tarmogoyf",
+          "qty": 4
+        },
+        {
+          "name": "Scavenging Ooze",
+          "qty": 4
+        },
+        {
+          "name": "Collected Company",
+          "qty": 4
+        },
+        {
+          "name": "Kitchen Finks",
+          "qty": 4
+        },
+        {
+          "name": "Path to Exile",
+          "qty": 4
+        },
+        {
+          "name": "Forest",
+          "qty": 12
+        },
+        {
+          "name": "Verdant Catacombs",
+          "qty": 4
+        }
+      ]
+    },
+    {
+      "id": "aggro-2",
+      "name": "Cleanroom Green Aggro 2",
+      "archetype": "aggro",
+      "commander": null,
+      "cards": [
+        {
+          "name": "Llanowar Elves",
+          "qty": 4
+        },
+        {
+          "name": "Tarmogoyf",
+          "qty": 4
+        },
+        {
+          "name": "Scavenging Ooze",
+          "qty": 4
+        },
+        {
+          "name": "Collected Company",
+          "qty": 4
+        },
+        {
+          "name": "Kitchen Finks",
+          "qty": 4
+        },
+        {
+          "name": "Dismember",
+          "qty": 2
+        },
+        {
+          "name": "Forest",
+          "qty": 12
+        },
+        {
+          "name": "Verdant Catacombs",
+          "qty": 4
+        }
+      ]
+    },
+    {
+      "id": "aggro-3",
+      "name": "Cleanroom Green Aggro 3",
+      "archetype": "aggro",
+      "commander": null,
+      "cards": [
+        {
+          "name": "Llanowar Elves",
+          "qty": 4
+        },
+        {
+          "name": "Tarmogoyf",
+          "qty": 4
+        },
+        {
+          "name": "Scavenging Ooze",
+          "qty": 4
+        },
+        {
+          "name": "Collected Company",
+          "qty": 4
+        },
+        {
+          "name": "Kitchen Finks",
+          "qty": 4
+        },
+        {
+          "name": "Path to Exile",
+          "qty": 4
+        },
+        {
+          "name": "Lightning Bolt",
+          "qty": 2
+        },
+        {
+          "name": "Forest",
+          "qty": 12
+        },
+        {
+          "name": "Verdant Catacombs",
+          "qty": 4
+        }
+      ]
+    },
+    {
+      "id": "aggro-4",
+      "name": "Cleanroom Green Aggro 4",
+      "archetype": "aggro",
+      "commander": null,
+      "cards": [
+        {
+          "name": "Llanowar Elves",
+          "qty": 4
+        },
+        {
+          "name": "Tarmogoyf",
+          "qty": 4
+        },
+        {
+          "name": "Scavenging Ooze",
+          "qty": 4
+        },
+        {
+          "name": "Collected Company",
+          "qty": 4
+        },
+        {
+          "name": "Kitchen Finks",
+          "qty": 4
+        },
+        {
+          "name": "Dismember",
+          "qty": 2
+        },
+        {
+          "name": "Forest",
+          "qty": 12
+        },
+        {
+          "name": "Verdant Catacombs",
+          "qty": 4
+        }
+      ]
+    },
+    {
+      "id": "ramp-1",
+      "name": "Cleanroom Omnath Ramp 1",
+      "archetype": "ramp",
+      "commander": "Omnath, Locus of Rage",
+      "cards": [
+        {
+          "name": "Omnath, Locus of Rage",
+          "qty": 1
+        },
+        {
+          "name": "Rampant Growth",
+          "qty": 4
+        },
+        {
+          "name": "Cultivate",
+          "qty": 4
+        },
+        {
+          "name": "Kodama's Reach",
+          "qty": 4
+        },
+        {
+          "name": "Sakura-Tribe Elder",
+          "qty": 4
+        },
+        {
+          "name": "Primeval Titan",
+          "qty": 2
+        },
+        {
+          "name": "Ulamog, the Ceaseless Hunger",
+          "qty": 1
+        },
+        {
+          "name": "Sol Ring",
+          "qty": 1
+        },
+        {
+          "name": "Forest",
+          "qty": 14
+        },
+        {
+          "name": "Mountain",
+          "qty": 6
+        }
+      ]
+    },
+    {
+      "id": "ramp-2",
+      "name": "Cleanroom Omnath Ramp 2",
+      "archetype": "ramp",
+      "commander": "Omnath, Locus of Rage",
+      "cards": [
+        {
+          "name": "Omnath, Locus of Rage",
+          "qty": 1
+        },
+        {
+          "name": "Rampant Growth",
+          "qty": 4
+        },
+        {
+          "name": "Cultivate",
+          "qty": 4
+        },
+        {
+          "name": "Explosive Vegetation",
+          "qty": 4
+        },
+        {
+          "name": "Sakura-Tribe Elder",
+          "qty": 4
+        },
+        {
+          "name": "Primeval Titan",
+          "qty": 2
+        },
+        {
+          "name": "Ulamog, the Ceaseless Hunger",
+          "qty": 1
+        },
+        {
+          "name": "Sol Ring",
+          "qty": 1
+        },
+        {
+          "name": "Forest",
+          "qty": 14
+        },
+        {
+          "name": "Mountain",
+          "qty": 6
+        }
+      ]
+    },
+    {
+      "id": "ramp-3",
+      "name": "Cleanroom Omnath Ramp 3",
+      "archetype": "ramp",
+      "commander": "Omnath, Locus of Rage",
+      "cards": [
+        {
+          "name": "Omnath, Locus of Rage",
+          "qty": 1
+        },
+        {
+          "name": "Rampant Growth",
+          "qty": 4
+        },
+        {
+          "name": "Cultivate",
+          "qty": 4
+        },
+        {
+          "name": "Kodama's Reach",
+          "qty": 4
+        },
+        {
+          "name": "Sakura-Tribe Elder",
+          "qty": 4
+        },
+        {
+          "name": "Primeval Titan",
+          "qty": 2
+        },
+        {
+          "name": "Ulamog, the Ceaseless Hunger",
+          "qty": 1
+        },
+        {
+          "name": "Sol Ring",
+          "qty": 1
+        },
+        {
+          "name": "Forest",
+          "qty": 14
+        },
+        {
+          "name": "Mountain",
+          "qty": 6
+        }
+      ]
+    },
+    {
+      "id": "ramp-4",
+      "name": "Cleanroom Omnath Ramp 4",
+      "archetype": "ramp",
+      "commander": "Omnath, Locus of Rage",
+      "cards": [
+        {
+          "name": "Omnath, Locus of Rage",
+          "qty": 1
+        },
+        {
+          "name": "Rampant Growth",
+          "qty": 4
+        },
+        {
+          "name": "Cultivate",
+          "qty": 4
+        },
+        {
+          "name": "Kodama's Reach",
+          "qty": 4
+        },
+        {
+          "name": "Sakura-Tribe Elder",
+          "qty": 4
+        },
+        {
+          "name": "Primeval Titan",
+          "qty": 2
+        },
+        {
+          "name": "Ulamog, the Ceaseless Hunger",
+          "qty": 1
+        },
+        {
+          "name": "Explosive Vegetation",
+          "qty": 2
+        },
+        {
+          "name": "Forest",
+          "qty": 14
+        },
+        {
+          "name": "Mountain",
+          "qty": 6
+        }
+      ]
+    }
+  ]
+}
