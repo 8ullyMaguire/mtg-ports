@@ -1,0 +1,11 @@
+# Advanced modifier fixture: M forces a mana source, T delays a card, X sets an X cost.
+4 Llanowar Elves #M = {G}
+4 Lightning Bolt
+4 Figure of Destiny
+2 Opt #T = 1
+2 Banefire #X = 4
+8 Mountain
+8 Forest
+6 Island
+6 Steam Vents
+6 Sulfur Falls
