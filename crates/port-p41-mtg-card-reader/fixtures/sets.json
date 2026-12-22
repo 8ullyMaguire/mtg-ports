@@ -1,0 +1,7 @@
+{
+  "sets": {
+    "fix": "Clean-Room Fixture Set",
+    "tst": "Second Fixture Archive"
+  },
+  "note": "Clean-room synthetic fixture sets/cards generated for P41; not upstream MTGJSON or Scryfall data."
+}
