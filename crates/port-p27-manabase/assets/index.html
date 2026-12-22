@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manabase — local mana-base simulator port</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="inner">
+      <h1><a href="/">Manabase</a></h1>
+      <nav aria-label="Primary">
+        <a href="/">Simulator</a>
+        <a href="/about">About</a>
+        <a href="/api/status">Status JSON</a>
+        <a href="/healthz">Health</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="app-view">
+    <div class="layout">
+      <section class="panel inputs" aria-label="Deck inputs">
+        <h2>Deck &amp; simulation</h2>
+        <label for="deck-code">Decklist (count name per line; Sideboard ends main deck)</label>
+        <textarea id="deck-code" rows="14" spellcheck="false" placeholder="4 Siege Rhino&#10;4 Forest&#10;4 Plains&#10;..."></textarea>
+        <p id="deck-error" class="error" role="alert"></p>
+        <div class="grid">
+          <div>
+            <label for="trials">Trials</label>
+            <input id="trials" type="number" min="1" max="200000" value="200">
+          </div>
+          <div>
+            <label for="maxturns">Turns</label>
+            <input id="maxturns" type="number" min="1" max="20" value="5">
+          </div>
+          <div>
+            <label for="seed">Seed (optional)</label>
+            <input id="seed" type="number" min="0" step="1" placeholder="random">
+          </div>
+          <div>
+            <label for="deck-name">Deck name</label>
+            <input id="deck-name" type="text" value="sample">
+          </div>
+        </div>
+        <fieldset>
+          <legend>Turn order</legend>
+          <label><input type="radio" name="order" value="play" checked> On the play</label>
+          <label><input type="radio" name="order" value="draw"> On the draw</label>
+          <label><input id="mulligans" type="checkbox" checked> Mulligan rules on</label>
+        </fieldset>
+        <div class="actions">
+          <button type="button" id="load-sample">Load sample deck</button>
+          <button type="button" id="parse-btn">Parse deck</button>
+          <button type="button" id="sources-btn">Mana sources</button>
+          <button type="button" id="run-btn">Run simulation</button>
+          <button type="button" id="lines-btn">Show a line of play</button>
+        </div>
+        <section id="sources-panel" class="sources" hidden>
+          <h3>Mana sources</h3>
+          <div id="sources-summary" class="tagrow"></div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>Count</th><th>Card</th><th>Land</th><th>Colors</th><th>Effects</th></tr></thead>
+              <tbody id="sources-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section class="panel results" aria-label="Results">
+        <h2>Results <span id="run-count" class="muted"></span></h2>
+        <div id="result-error" class="error-box" hidden></div>
+        <p id="summary" class="muted"></p>
+        <div id="hand-sizes" class="tagrow"></div>
+        <div class="table-wrap">
+          <table class="table" id="cards-table">
+            <thead id="cards-head"></thead>
+            <tbody id="cards-body"></tbody>
+          </table>
+        </div>
+        <p id="report-link" class="muted"></p>
+        <details id="lines-panel" hidden>
+          <summary>Line of play (first trial, printed mode)</summary>
+          <pre id="lines-text"></pre>
+        </details>
+      </section>
+    </div>
+  </main>
+
+  <main id="about-view" hidden>
+    <section class="panel about">
+      <h2>About Manabase (local port)</h2>
+      <p>This is a clean-room, single-binary Rust behavior port of the Chris-Cunningham/Manabase
+      mana-base Monte Carlo simulator. It runs locally, stores decks and cumulative results in SQLite
+      under <code>--data-dir</code>, and requires no Python runtime or network access.</p>
+      <h3>Workflow</h3>
+      <ol>
+        <li>Paste a decklist (count followed by card name; <code>4x Name</code>, tabs and
+        <code>Sideboard</code> headers are accepted).</li>
+        <li>Choose trials, turns, play/draw and whether the mulligan strategy is active.</li>
+        <li>Run the simulation. Results are merged cumulatively per deck name; changing the
+        decklist archives the old totals.</li>
+        <li>Use Mana sources to inspect colored-source counts and land effects, or Show a line
+        of play for a step-by-step turn history.</li>
+      </ol>
+      <h3>Assumptions</h3>
+      <ul>
+        <li>Mulligan rule: 7-card hands with 0/1/6/7 lands, 6-card hands with 0/1/5/6 lands,
+        5-card hands with 0/5 lands, never 4-card hands.</li>
+        <li>One land drop per turn; one mana per source; X is treated as zero.</li>
+        <li>Fetchlands search only legal basic land types in the library; fetching does not shuffle.</li>
+        <li>Checklands enter tapped unless a matching land type is controlled; shocklands are
+        treated as untapped when 2 life is an option; scrylands scry 1 on play and fetches.</li>
+        <li>Urborg, Tomb of Yawgmoth lets lands tap for black; Chained to the Rocks requires a
+        Mountain permanent; Satyr Wayfinder digs four cards; Courser of Kruphix plays the top land.</li>
+        <li>Mana dorks are summoning sick until the next turn unless they have haste; mana rocks
+        can be used immediately.</li>
+      </ul>
+      <h3>Data &amp; provenance</h3>
+      <p>Card facts come from the hand-authored clean-room fixture embedded in the binary or from
+      user-imported JSON snapshots. Imports and the fixture seed are recorded in
+      <code>provenance.jsonl</code> with SHA-256 hashes. Card data and simulations in this build are
+      fixtures only; no upstream code, AllCards.json or scraped data is bundled or fetched.</p>
+      <h3>Acknowledgments</h3>
+      <p>Behavior reference: Chris-Cunningham/Manabase (GPL-2.0). Magic: The Gathering is a
+      trademark of Wizards of the Coast; this port is not affiliated with or endorsed by them.</p>
+    </section>
+  </main>
+</body>
+</html>
