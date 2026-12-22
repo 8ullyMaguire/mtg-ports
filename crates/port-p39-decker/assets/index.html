@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>P39 decker local port</title>
+  <link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+  <header>
+    <h1>P39 decker local port</h1>
+    <nav>
+      <a href="/">Decks</a>
+      <a href="/api/status">Status API</a>
+      <a href="/api/export?format=deckjson">Export all deck JSON</a>
+    </nav>
+  </header>
+  <main>
+    <h2>Decks</h2>
+    <form id="searchForm" method="get" action="/" class="filters">
+      <div><label for="q">Search</label><input id="q" name="q" placeholder="deck name or game"></div>
+      <div><label for="game">Game</label><input id="game" name="game" placeholder="magic"></div>
+      <button type="submit">Search</button>
+    </form>
+    <p class="muted" id="deckSummary">Loading local decks…</p>
+    <table>
+      <thead><tr><th>ID</th><th>Name</th><th>Game</th><th>Cards (distinct)</th><th>Source</th><th>Export</th></tr></thead>
+      <tbody id="deckRows"></tbody>
+    </table>
+    <section class="card">
+      <h2>Create deck</h2>
+      <form id="createForm">
+        <div><label for="newName">Deck name</label><input id="newName" name="name" placeholder="My Deck"></div>
+        <div><label for="newHeader">Game header</label><input id="newHeader" name="header" value="Magic: The Gathering"></div>
+        <button type="submit" id="createBtn">Create deck</button>
+      </form>
+    </section>
+    <section class="card">
+      <h2>Import deck / TTS JSON / .deck text</h2>
+      <label for="importJson">Import payload</label>
+      <textarea id="importJson" rows="8" cols="80" placeholder="decker-deck-v1 JSON, TTS DeckCustom save JSON, or .deck text"></textarea>
+      <button type="button" id="importBtn">Import into local DB</button>
+      <pre id="opResult" aria-live="polite"></pre>
+    </section>
+  </main>
+  <script src="/assets/app.js"></script>
+</body>
+</html>
