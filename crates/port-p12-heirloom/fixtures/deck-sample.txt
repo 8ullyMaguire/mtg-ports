@@ -1,0 +1,12 @@
+# Clean-room synthetic smoke deck for port-p12-heirloom
+# v1 policy (MTGO per-rarity caps): every card is legal.
+# v2 policy (usd<=0.5 and tix<=0.2): Sunlit Archive in the sideboard is illegal (usd 0.55).
+Deck
+4 Hollow Ember
+2x Glimmering Vault
+1 Promo Jewel
+2 Moonlit Broker
+4 Basic Isle
+
+Sideboard
+1 Sunlit Archive
