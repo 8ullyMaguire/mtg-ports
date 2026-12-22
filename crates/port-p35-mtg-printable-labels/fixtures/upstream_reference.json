@@ -1,0 +1,39 @@
+{
+  "project": "mariofmachado/MTG-Printable-Labels",
+  "upstream_repo": "https://github.com/mariofmachado/MTG-Printable-Labels",
+  "upstream_license": "GPL-3.0",
+  "observed_artifacts": {
+    "MTG-Set-Labels-2020.pdf": {
+      "sha256": "b60eabe4c67925648e87e2c257e7b03f1b4e95d6dc18c519384b3a2e436ca6ab",
+      "bytes": 1753276,
+      "pdf_pages": 4,
+      "page_size_pt": [3301, 2550],
+      "kind": "image-only PDF (Adobe Acrobat Image Conversion Plug-in)"
+    },
+    "MTG-Set-Labels-2020--uncommon.pdf": {
+      "sha256": "4aefc1b39f53419db6dbf23e4f35419636f63956da8fec4cde8123a4a022921b",
+      "bytes": 1487458,
+      "pdf_pages": 4,
+      "page_size_pt": [3301, 2550]
+    },
+    "MTG-Set-Labels-2020--rare.pdf": {
+      "sha256": "ec39ef437041e1ca664510f97d888ad03902a1eb48cec0f3eaa18b0a204ecb16",
+      "bytes": 1460123,
+      "pdf_pages": 4,
+      "page_size_pt": [3301, 2550]
+    },
+    "README.md": {
+      "sha256": "e6f65c0c8bc5a808dc0c1c83496741dea5d7f77dde7d74a4fa9c4a964c70f62f",
+      "bytes": 960
+    }
+  },
+  "documented_behavior": {
+    "purpose": "Printable sheet for all Magic: The Gathering sets with symbols, for labeling card dividers",
+    "paper": "US Letter sticker paper 8.5in x 11in",
+    "variants": ["default", "uncommon", "rare"],
+    "symbols": "Keyrune SVG set icons (third-party GPL-3.0 artwork; not bundled here)",
+    "logos_fonts_observed_in_resources": ["Noto Serif", "Roboto", "Keyrune"],
+    "design_sources": ["working-psds/*.psd", "_wip/Avery5160-mtg-labels-2019.indd", "_resources/Avery8257AddressLabels.psd"]
+  },
+  "policy": "Metadata and hashes recorded for clean-room parity study only. No upstream PDF, PSD, INDD, font or Keyrune SVG bytes are copied into this port. Exact template/layout parity is blocked until a permitted reference fixture is provided."
+}

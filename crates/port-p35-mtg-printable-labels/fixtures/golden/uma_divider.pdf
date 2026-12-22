@@ -1,0 +1,65 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Title (P35 printable set labels) /Creator (port-p35-mtg-printable-labels 0.1.0) /Producer (mtg-ports clean-room parity port) /Subject (Clean-room parity port of mariofmachado/MTG-Printable-Labels; no upstream PDF/PSD/font/Keyrune bytes embedded) >>
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 792 612] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 564 >>
+stream
+1.000 1.000 1.000 rg
+0 0 792 612 re
+f
+1.000 1.000 1.000 rg
+0.067 0.094 0.153 RG
+0.75 w
+25.2 481.392 366.48 105.408 re
+B
+0.169 0.184 0.212 rg
+25.2 481.392 4 105.408 re
+f
+[3 2] 0 d
+0.612 0.639 0.686 RG
+0.75 w
+35.2 493.783 80.626 80.626 re
+S
+[] 0 d
+BT /F2 22.00 Tf 0.067 0.094 0.153 rg 1 0 0 1 127.826 542.529 Tm (UMA) Tj ET
+BT /F1 12.00 Tf 0.067 0.094 0.153 rg 1 0 0 1 127.826 515.123 Tm (Ultimate Masters) Tj ET
+BT /F1 8.50 Tf 0.294 0.333 0.388 rg 1 0 0 1 127.826 496.149 Tm (Masters - 2018-12-07) Tj ET
+0.169 0.184 0.212 RG
+0.5 w
+29.2 486.392 m
+386.68 486.392 l
+S
+endstream
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000218 00000 n 
+0000000320 00000 n 
+0000000588 00000 n 
+0000000724 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R /Info 5 0 R >>
+startxref
+1338
+%%EOF
