@@ -1,0 +1,1405 @@
+{
+  "schema": "port-p29-magic-search-engine.fixture.v1",
+  "provenance": "Clean-room hand-authored fixture for the P29 magic-search-engine parity port. Card names and rules facts are public Magic: The Gathering facts; oracle_ids use the p29-fixture-* prefix and prices/artists are synthetic fixture values, not live market or credit data. No upstream source, database, or Scraped data is copied.",
+  "sets": [
+    {
+      "code": "m10",
+      "name": "Magic 2010",
+      "released_at": "2009-07-17",
+      "set_type": "core",
+      "block": null
+    },
+    {
+      "code": "m11",
+      "name": "Magic 2011",
+      "released_at": "2010-07-16",
+      "set_type": "core",
+      "block": null
+    },
+    {
+      "code": "m12",
+      "name": "Magic 2012",
+      "released_at": "2011-07-15",
+      "set_type": "core",
+      "block": null
+    },
+    {
+      "code": "10e",
+      "name": "Tenth Edition",
+      "released_at": "2007-07-13",
+      "set_type": "core",
+      "block": null
+    },
+    {
+      "code": "dom",
+      "name": "Dominaria",
+      "released_at": "2018-04-27",
+      "set_type": "expansion",
+      "block": null
+    },
+    {
+      "code": "m19",
+      "name": "Magic 2019",
+      "released_at": "2018-07-13",
+      "set_type": "core",
+      "block": null
+    },
+    {
+      "code": "mh2",
+      "name": "Modern Horizons 2",
+      "released_at": "2021-06-18",
+      "set_type": "expansion",
+      "block": null
+    },
+    {
+      "code": "2xm",
+      "name": "Double Masters",
+      "released_at": "2020-08-07",
+      "set_type": "masters",
+      "block": null
+    },
+    {
+      "code": "rtr",
+      "name": "Return to Ravnica",
+      "released_at": "2012-10-05",
+      "set_type": "expansion",
+      "block": "Return to Ravnica"
+    },
+    {
+      "code": "isd",
+      "name": "Innistrad",
+      "released_at": "2011-09-30",
+      "set_type": "expansion",
+      "block": "Innistrad"
+    },
+    {
+      "code": "zen",
+      "name": "Zendikar",
+      "released_at": "2009-10-02",
+      "set_type": "expansion",
+      "block": "Zendikar"
+    },
+    {
+      "code": "ema",
+      "name": "Eternal Masters",
+      "released_at": "2016-06-10",
+      "set_type": "masters",
+      "block": null
+    },
+    {
+      "code": "ogw",
+      "name": "Oath of the Gatewatch",
+      "released_at": "2016-01-22",
+      "set_type": "expansion",
+      "block": "Battle for Zendikar"
+    },
+    {
+      "code": "5dn",
+      "name": "Fifth Dawn",
+      "released_at": "2004-06-04",
+      "set_type": "expansion",
+      "block": "Mirrodin"
+    },
+    {
+      "code": "aer",
+      "name": "Aether Revolt",
+      "released_at": "2017-01-20",
+      "set_type": "expansion",
+      "block": "Kaladesh"
+    },
+    {
+      "code": "roe",
+      "name": "Rise of the Eldrazi",
+      "released_at": "2010-04-23",
+      "set_type": "expansion",
+      "block": "Zendikar"
+    },
+    {
+      "code": "lea",
+      "name": "Limited Edition Alpha",
+      "released_at": "1993-08-05",
+      "set_type": "core",
+      "block": null
+    },
+    {
+      "code": "shm",
+      "name": "Shadowmoor",
+      "released_at": "2008-05-02",
+      "set_type": "expansion",
+      "block": "Shadowmoor"
+    },
+    {
+      "code": "nph",
+      "name": "New Phyrexia",
+      "released_at": "2011-05-13",
+      "set_type": "expansion",
+      "block": "Scars of Mirrodin"
+    },
+    {
+      "code": "cmr",
+      "name": "Commander Legends",
+      "released_at": "2020-11-20",
+      "set_type": "commander",
+      "block": null
+    }
+  ],
+  "cards": [
+    {
+      "oracle_id": "p29-fixture-lightning-bolt",
+      "name": "Lightning Bolt",
+      "mana_cost": "{R}",
+      "mana_value": 1,
+      "colors": [
+        "r"
+      ],
+      "color_identity": [
+        "r"
+      ],
+      "type_line": "Instant",
+      "types": [
+        "instant"
+      ],
+      "supertypes": [],
+      "subtypes": [],
+      "oracle_text": "Lightning Bolt deals 3 damage to any target.",
+      "flavor_text": "",
+      "layout": "normal",
+      "power": null,
+      "toughness": null,
+      "loyalty": null,
+      "keywords": [],
+      "legalities": {
+        "standard": "not_legal",
+        "modern": "legal",
+        "pioneer": "legal",
+        "legacy": "legal",
+        "vintage": "legal",
+        "pauper": "legal",
+        "commander": "legal"
+      },
+      "rulings": [
+        {
+          "date": "2009-10-01",
+          "text": "The damage can be dealt to any target, including a player or a planeswalker."
+        },
+        {
+          "date": "2010-08-15",
+          "text": "If the target is no longer legal when Lightning Bolt resolves, it does nothing."
+        }
+      ],
+      "printings": [
+        {
+          "set": "m10",
+          "collector_number": "146",
+          "rarity": "common",
+          "artist": "Fixture Artist A",
+          "watermark": null,
+          "price_usd": "0.50",
+          "price_usd_foil": "4.00",
+          "price_eur": "0.45",
+          "price_tix": "0.02"
+        },
+        {
+          "set": "m11",
+          "collector_number": "148",
+          "rarity": "common",
+          "artist": "Fixture Artist B",
+          "watermark": null,
+          "price_usd": "0.60",
+          "price_usd_foil": "4.50",
+          "price_eur": "0.50",
+          "price_tix": "0.02"
+        },
+        {
+          "set": "2xm",
+          "collector_number": "117",
+          "rarity": "rare",
+          "artist": "Fixture Artist C",
+          "watermark": null,
+          "price_usd": "3.25",
+          "price_usd_foil": "8.00",
+          "price_eur": "2.90",
+          "price_tix": "0.10"
+        }
+      ]
+    },
+    {
+      "oracle_id": "p29-fixture-counterspell",
+      "name": "Counterspell",
+      "mana_cost": "{U}{U}",
+      "mana_value": 2,
+      "colors": [
+        "u"
+      ],
+      "color_identity": [
+        "u"
+      ],
+      "type_line": "Instant",
+      "types": [
+        "instant"
+      ],
+      "supertypes": [],
+      "subtypes": [],
+      "oracle_text": "Counter target spell.",
+      "flavor_text": "",
+      "layout": "normal",
+      "power": null,
+      "toughness": null,
+      "loyalty": null,
+      "keywords": [],
+      "legalities": {
+        "standard": "not_legal",
+        "modern": "legal",
+        "pioneer": "not_legal",
+        "legacy": "legal",
+        "vintage": "legal",
+        "pauper": "not_legal",
+        "commander": "legal"
+      },
+      "rulings": [
+        {
+          "date": "2021-06-18",
+          "text": "A spell that can't be countered is still a legal target for Counterspell."
+        }
+      ],
+      "printings": [
+        {
+          "set": "mh2",
+          "collector_number": "267",
+          "rarity": "rare",
+          "artist": "Fixture Artist B",
+          "watermark": null,
+          "price_usd": "12.00",
+          "price_usd_foil": "16.00",
+          "price_eur": "10.50",
+          "price_tix": "0.05"
+        }
+      ]
+    },
+    {
+      "oracle_id": "p29-fixture-llanowar-elves",
+      "name": "Llanowar Elves",
+      "mana_cost": "{G}",
+      "mana_value": 1,
+      "colors": [
+        "g"
+      ],
+      "color_identity": [
+        "g"
+      ],
+      "type_line": "Creature — Elf Druid",
+      "types": [
+        "creature"
+      ],
+      "supertypes": [],
+      "subtypes": [
+        "elf",
+        "druid"
+      ],
+      "oracle_text": "{T}: Add {G}.",
+      "flavor_text": "One bone broken for every twig snapped underfoot.",
+      "layout": "normal",
+      "power": "1",
+      "toughness": "1",
+      "loyalty": null,
+      "keywords": [],
+      "legalities": {
+        "standard": "not_legal",
+        "modern": "legal",
+        "pioneer": "legal",
+        "legacy": "legal",
+        "vintage": "legal",
+        "pauper": "legal",
+        "commander": "legal"
+      },
+      "rulings": [],
+      "printings": [
+        {
+          "set": "dom",
+          "collector_number": "168",
+          "rarity": "common",
+          "artist": "Fixture Artist A",
+          "watermark": null,
+          "price_usd": "0.25",
+          "price_usd_foil": "1.50",
+          "price_eur": "0.20",
+          "price_tix": "0.01"
+        },
+        {
+          "set": "m19",
+          "collector_number": "314",
+          "rarity": "common",
+          "artist": "Fixture Artist C",
+          "watermark": null,
+          "price_usd": "0.35",
+          "price_usd_foil": "1.75",
+          "price_eur": "0.30",
+          "price_tix": "0.01"
+        }
+      ]
+    },
+    {
+      "oracle_id": "p29-fixture-birds-of-paradise",
+      "name": "Birds of Paradise",
+      "mana_cost": "{G}",
+      "mana_value": 1,
+      "colors": [
+        "g"
+      ],
+      "color_identity": [
+        "g"
+      ],
+      "type_line": "Creature — Bird",
+      "types": [
+        "creature"
+      ],
+      "supertypes": [],
+      "subtypes": [
+        "bird"
+      ],
+      "oracle_text": "Flying\n{T}: Add one mana of any color.",
+      "flavor_text": "Flight is the only magic worth mastering.",
+      "layout": "normal",
+      "power": "0",
+      "toughness": "1",
+      "loyalty": null,
+      "keywords": [
+        "flying"
+      ],
+      "legalities": {
+        "standard": "not_legal",
+        "modern": "legal",
+        "pioneer": "not_legal",
+        "legacy": "legal",
+        "vintage": "legal",
+        "pauper": "not_legal",
+        "commander": "legal"
+      },
+      "rulings": [
+        {
+          "date": "2011-07-15",
+          "text": "Birds of Paradise is a mana ability and can be activated without using the stack."
+        }
+      ],
+      "printings": [
+        {
+          "set": "m12",
+          "collector_number": "165",
+          "rarity": "rare",
+          "artist": "Fixture Artist B",
+          "watermark": null,
+          "price_usd": "8.50",
+          "price_usd_foil": "18.00",
+          "price_eur": "7.25",
+          "price_tix": "0.04"
+        }
+      ]
+    },
+    {
+      "oracle_id": "p29-fixture-sol-ring",
+      "name": "Sol Ring",
+      "mana_cost": "{1}",
+      "mana_value": 1,
+      "colors": [],
+      "color_identity": [],
+      "type_line": "Artifact",
+      "types": [
+        "artifact"
+      ],
+      "supertypes": [],
+      "subtypes": [],
+      "oracle_text": "{T}: Add {C}{C}.",
+      "flavor_text": "",
+      "layout": "normal",
+      "power": null,
+      "toughness": null,
+      "loyalty": null,
+      "keywords": [],
+      "legalities": {
+        "standard": "not_legal",
+        "modern": "not_legal",
+        "pioneer": "not_legal",
+        "legacy": "legal",
+        "vintage": "legal",
+        "pauper": "not_legal",
+        "commander": "legal"
+      },
+      "rulings": [],
+      "printings": [
+        {
+          "set": "lea",
+          "collector_number": "270",
+          "rarity": "uncommon",
+          "artist": "Fixture Artist A",
+          "watermark": null,
+          "price_usd": "250.00",
+          "price_usd_foil": null,
+          "price_eur": "215.00",
+          "price_tix": null
+        },
+        {
+          "set": "cmr",
+          "collector_number": "472",
+          "rarity": "uncommon",
+          "artist": "Fixture Artist C",
+          "watermark": null,
+          "price_usd": "1.50",
+          "price_usd_foil": "4.00",
+          "price_eur": "1.20",
+          "price_tix": "0.03"
+        }
+      ]
+    },
+    {
+      "oracle_id": "p29-fixture-forest",
+      "name": "Forest",
+      "mana_cost": "",
+      "mana_value": 0,
+      "colors": [],
+      "color_identity": [
+        "g"
+      ],
+      "type_line": "Basic Land — Forest",
+      "types": [
+        "land"
+      ],
+      "supertypes": [],
+      "subtypes": [
+        "forest"
+      ],
+      "oracle_text": "{T}: Add {G}.",
+      "flavor_text": "",
+      "layout": "normal",
+      "power": null,
+      "toughness": null,
+      "loyalty": null,
+      "keywords": [],
+      "legalities": {
+        "standard": "legal",
+        "modern": "legal",
+        "pioneer": "legal",
+        "legacy": "legal",
+        "vintage": "legal",
+        "pauper": "legal",
+        "commander": "legal"
+      },
+      "rulings": [],
+      "printings": [
+        {
+          "set": "dom",
+          "collector_number": "277",
+          "rarity": "common",
+          "artist": "Fixture Artist B",
+          "watermark": null,
+          "price_usd": "0.10",
+          "price_usd_foil": "0.50",
+          "price_eur": "0.10",
+          "price_tix": "0.00"
+        }
+      ]
+    },
+    {
+      "oracle_id": "p29-fixture-island",
+      "name": "Island",
+      "mana_cost": "",
+      "mana_value": 0,
+      "colors": [],
+      "color_identity": [
+        "u"
+      ],
+      "type_line": "Basic Land — Island",
+      "types": [
+        "land"
+      ],
+      "supertypes": [],
+      "subtypes": [
+        "island"
+      ],
+      "oracle_text": "{T}: Add {U}.",
+      "flavor_text": "",
+      "layout": "normal",
+      "power": null,
+      "toughness": null,
+      "loyalty": null,
+      "keywords": [],
+      "legalities": {
+        "standard": "legal",
+        "modern": "legal",
+        "pioneer": "legal",
+        "legacy": "legal",
+        "vintage": "legal",
+        "pauper": "legal",
+        "commander": "legal"
+      },
+      "rulings": [],
+      "printings": [
+        {
+          "set": "dom",
+          "collector_number": "278",
+          "rarity": "common",
+          "artist": "Fixture Artist B",
+          "watermark": null,
+          "price_usd": "0.10",
+          "price_usd_foil": "0.50",
+          "price_eur": "0.10",
+          "price_tix": "0.00"
+        }
+      ]
+    },
+    {
+      "oracle_id": "p29-fixture-goblin-guide",
+      "name": "Goblin Guide",
+      "mana_cost": "{R}",
+      "mana_value": 1,
+      "colors": [
+        "r"
+      ],
+      "color_identity": [
+        "r"
+      ],
+      "type_line": "Creature — Goblin Scout",
+      "types": [
+        "creature"
+      ],
+      "supertypes": [],
+      "subtypes": [
+        "goblin",
+        "scout"
+      ],
+      "oracle_text": "Haste\nWhenever Goblin Guide attacks, defending player reveals the top card of their library. If it's a land card, that player puts it into their hand.",
+      "flavor_text": "",
+      "layout": "normal",
+      "power": "2",
+      "toughness": "2",
+      "loyalty": null,
+      "keywords": [
+        "haste"
+      ],
+      "legalities": {
+        "standard": "not_legal",
+        "modern": "legal",
+        "pioneer": "not_legal",
+        "legacy": "legal",
+        "vintage": "legal",
+        "pauper": "not_legal",
+        "commander": "legal"
+      },
+      "rulings": [],
+      "printings": [
+        {
+          "set": "zen",
+          "collector_number": "126",
+          "rarity": "rare",
+          "artist": "Fixture Artist C",
+          "watermark": null,
+          "price_usd": "1.75",
+          "price_usd_foil": "5.00",
+          "price_eur": "1.40",
+          "price_tix": "0.02"
+        }
+      ]
+    },
+    {
+      "oracle_id": "p29-fixture-path-to-exile",
+      "name": "Path to Exile",
+      "mana_cost": "{W}",
+      "mana_value": 1,
+      "colors": [
+        "w"
+      ],
+      "color_identity": [
+        "w"
+      ],
+      "type_line": "Instant",
+      "types": [
+        "instant"
+      ],
+      "supertypes": [],
+      "subtypes": [],
+      "oracle_text": "Exile target creature. Its controller may search their library for a basic land card, put it onto the battlefield tapped, then shuffle.",
+      "flavor_text": "",
+      "layout": "normal",
+      "power": null,
+      "toughness": null,
+      "loyalty": null,
+      "keywords": [],
+      "legalities": {
+        "standard": "not_legal",
+        "modern": "legal",
+        "pioneer": "not_legal",
+        "legacy": "legal",
+        "vintage": "legal",
+        "pauper": "not_legal",
+        "commander": "legal"
+      },
+      "rulings": [],
+      "printings": [
+        {
+          "set": "2xm",
+          "collector_number": "29",
+          "rarity": "uncommon",
+          "artist": "Fixture Artist A",
+          "watermark": null,
+          "price_usd": "4.00",
+          "price_usd_foil": "6.00",
+          "price_eur": "3.50",
+          "price_tix": "0.03"
+        }
+      ]
+    },
+    {
+      "oracle_id": "p29-fixture-abrupt-decay",
+      "name": "Abrupt Decay",
+      "mana_cost": "{B}{G}",
+      "mana_value": 2,
+      "colors": [
+        "b",
+        "g"
+      ],
+      "color_identity": [
+        "b",
+        "g"
+      ],
+      "type_line": "Instant",
+      "types": [
+        "instant"
+      ],
+      "supertypes": [],
+      "subtypes": [],
+      "oracle_text": "This spell can't be countered.\nDestroy target nonland permanent with mana value 3 or less.",
+      "flavor_text": "",
+      "layout": "normal",
+      "power": null,
+      "toughness": null,
+      "loyalty": null,
+      "keywords": [],
+      "legalities": {
+        "standard": "not_legal",
+        "modern": "legal",
+        "pioneer": "legal",
+        "legacy": "legal",
+        "vintage": "legal",
+        "pauper": "not_legal",
+        "commander": "legal"
+      },
+      "rulings": [],
+      "printings": [
+        {
+          "set": "rtr",
+          "collector_number": "152",
+          "rarity": "rare",
+          "artist": "Fixture Artist B",
+          "watermark": null,
+          "price_usd": "2.50",
+          "price_usd_foil": "5.50",
+          "price_eur": "2.10",
+          "price_tix": "0.02"
+        }
+      ]
+    },
+    {
+      "oracle_id": "p29-fixture-snapcaster-mage",
+      "name": "Snapcaster Mage",
+      "mana_cost": "{1}{U}",
+      "mana_value": 2,
+      "colors": [
+        "u"
+      ],
+      "color_identity": [
+        "u"
+      ],
+      "type_line": "Creature — Human Wizard",
+      "types": [
+        "creature"
+      ],
+      "supertypes": [],
+      "subtypes": [
+        "human",
+        "wizard"
+      ],
+      "oracle_text": "Flash\nWhen Snapcaster Mage enters the battlefield, target instant or sorcery card in your graveyard gains flashback until end of turn. The flashback cost is equal to its mana cost.",
+      "flavor_text": "",
+      "layout": "normal",
+      "power": "2",
+      "toughness": "1",
+      "loyalty": null,
+      "keywords": [
+        "flash"
+      ],
+      "legalities": {
+        "standard": "not_legal",
+        "modern": "legal",
+        "pioneer": "not_legal",
+        "legacy": "legal",
+        "vintage": "legal",
+        "pauper": "not_legal",
+        "commander": "legal"
+      },
+      "rulings": [],
+      "printings": [
+        {
+          "set": "isd",
+          "collector_number": "78",
+          "rarity": "rare",
+          "artist": "Fixture Artist C",
+          "watermark": null,
+          "price_usd": "15.00",
+          "price_usd_foil": "30.00",
+          "price_eur": "13.00",
+          "price_tix": "0.05"
+        }
+      ]
+    },
+    {
+      "oracle_id": "p29-fixture-delver-of-secrets",
+      "name": "Delver of Secrets // Insectile Aberration",
+      "mana_cost": "{U}",
+      "mana_value": 1,
+      "colors": [
+        "u"
+      ],
+      "color_identity": [
+        "u"
+      ],
+      "type_line": "Creature — Human Wizard // Creature — Insect Horror",
+      "types": [
+        "creature"
+      ],
+      "supertypes": [],
+      "subtypes": [
+        "human",
+        "wizard",
+        "insect",
+        "horror"
+      ],
+      "oracle_text": "At the beginning of your upkeep, look at the top card of your library. You may reveal that card. If an instant or sorcery card is revealed this way, transform Delver of Secrets.",
+      "flavor_text": "He spent years studying the secrets of nature, and then he found them.",
+      "layout": "transform",
+      "power": "1",
+      "toughness": "1",
+      "loyalty": null,
+      "keywords": [],
+      "legalities": {
+        "standard": "not_legal",
+        "modern": "legal",
+        "pioneer": "not_legal",
+        "legacy": "legal",
+        "vintage": "legal",
+        "pauper": "legal",
+        "commander": "legal"
+      },
+      "rulings": [
+        {
+          "date": "2011-09-30",
+          "text": "Only the front face of a transforming double-faced card is considered while it is in your library or hand."
+        }
+      ],
+      "printings": [
+        {
+          "set": "isd",
+          "collector_number": "51",
+          "rarity": "common",
+          "artist": "Fixture Artist A",
+          "watermark": null,
+          "price_usd": "0.90",
+          "price_usd_foil": "8.00",
+          "price_eur": "0.80",
+          "price_tix": "0.02"
+        }
+      ]
+    },
+    {
+      "oracle_id": "p29-fixture-swords-to-plowshares",
+      "name": "Swords to Plowshares",
+      "mana_cost": "{W}",
+      "mana_value": 1,
+      "colors": [
+        "w"
+      ],
+      "color_identity": [
+        "w"
+      ],
+      "type_line": "Instant",
+      "types": [
+        "instant"
+      ],
+      "supertypes": [],
+      "subtypes": [],
+      "oracle_text": "Exile target creature. Its controller gains life equal to its toughness.",
+      "flavor_text": "",
+      "layout": "normal",
+      "power": null,
+      "toughness": null,
+      "loyalty": null,
+      "keywords": [],
+      "legalities": {
+        "standard": "not_legal",
+        "modern": "not_legal",
+        "pioneer": "not_legal",
+        "legacy": "legal",
+        "vintage": "legal",
+        "pauper": "not_legal",
+        "commander": "legal"
+      },
+      "rulings": [],
+      "printings": [
+        {
+          "set": "ema",
+          "collector_number": "33",
+          "rarity": "uncommon",
+          "artist": "Fixture Artist B",
+          "watermark": null,
+          "price_usd": "3.00",
+          "price_usd_foil": "5.00",
+          "price_eur": "2.60",
+          "price_tix": "0.02"
+        }
+      ]
+    },
+    {
+      "oracle_id": "p29-fixture-wastes",
+      "name": "Wastes",
+      "mana_cost": "",
+      "mana_value": 0,
+      "colors": [],
+      "color_identity": [],
+      "type_line": "Basic Land",
+      "types": [
+        "land"
+      ],
+      "supertypes": [],
+      "subtypes": [],
+      "oracle_text": "{T}: Add {C}.",
+      "flavor_text": "",
+      "layout": "normal",
+      "power": null,
+      "toughness": null,
+      "loyalty": null,
+      "keywords": [],
+      "legalities": {
+        "standard": "not_legal",
+        "modern": "legal",
+        "pioneer": "legal",
+        "legacy": "legal",
+        "vintage": "legal",
+        "pauper": "not_legal",
+        "commander": "legal"
+      },
+      "rulings": [],
+      "printings": [
+        {
+          "set": "ogw",
+          "collector_number": "183",
+          "rarity": "common",
+          "artist": "Fixture Artist C",
+          "watermark": null,
+          "price_usd": "0.25",
+          "price_usd_foil": "1.00",
+          "price_eur": "0.20",
+          "price_tix": "0.01"
+        }
+      ]
+    },
+    {
+      "oracle_id": "p29-fixture-grizzly-bears",
+      "name": "Grizzly Bears",
+      "mana_cost": "{1}{G}",
+      "mana_value": 2,
+      "colors": [
+        "g"
+      ],
+      "color_identity": [
+        "g"
+      ],
+      "type_line": "Creature — Bear",
+      "types": [
+        "creature"
+      ],
+      "supertypes": [],
+      "subtypes": [
+        "bear"
+      ],
+      "oracle_text": "",
+      "flavor_text": "Don't try to outrun one of Dominaria's grizzlies; it'll catch you, and then it'll catch you again.",
+      "layout": "normal",
+      "power": "2",
+      "toughness": "2",
+      "loyalty": null,
+      "keywords": [],
+      "legalities": {
+        "standard": "not_legal",
+        "modern": "legal",
+        "pioneer": "not_legal",
+        "legacy": "legal",
+        "vintage": "legal",
+        "pauper": "legal",
+        "commander": "legal"
+      },
+      "rulings": [],
+      "printings": [
+        {
+          "set": "10e",
+          "collector_number": "275",
+          "rarity": "common",
+          "artist": "Fixture Artist A",
+          "watermark": null,
+          "price_usd": "0.15",
+          "price_usd_foil": "0.80",
+          "price_eur": "0.12",
+          "price_tix": "0.01"
+        }
+      ]
+    },
+    {
+      "oracle_id": "p29-fixture-serum-visions",
+      "name": "Serum Visions",
+      "mana_cost": "{U}",
+      "mana_value": 1,
+      "colors": [
+        "u"
+      ],
+      "color_identity": [
+        "u"
+      ],
+      "type_line": "Sorcery",
+      "types": [
+        "sorcery"
+      ],
+      "supertypes": [],
+      "subtypes": [],
+      "oracle_text": "Draw a card.\nScry 2.",
+      "flavor_text": "",
+      "layout": "normal",
+      "power": null,
+      "toughness": null,
+      "loyalty": null,
+      "keywords": [],
+      "legalities": {
+        "standard": "not_legal",
+        "modern": "legal",
+        "pioneer": "not_legal",
+        "legacy": "legal",
+        "vintage": "legal",
+        "pauper": "legal",
+        "commander": "legal"
+      },
+      "rulings": [],
+      "printings": [
+        {
+          "set": "5dn",
+          "collector_number": "36",
+          "rarity": "common",
+          "artist": "Fixture Artist B",
+          "watermark": null,
+          "price_usd": "1.25",
+          "price_usd_foil": "7.00",
+          "price_eur": "1.05",
+          "price_tix": "0.02"
+        }
+      ]
+    },
+    {
+      "oracle_id": "p29-fixture-fatal-push",
+      "name": "Fatal Push",
+      "mana_cost": "{B}",
+      "mana_value": 1,
+      "colors": [
+        "b"
+      ],
+      "color_identity": [
+        "b"
+      ],
+      "type_line": "Instant",
+      "types": [
+        "instant"
+      ],
+      "supertypes": [],
+      "subtypes": [],
+      "oracle_text": "Destroy target creature if it has mana value 2 or less.\nRevolt — Destroy that creature if it has mana value 4 or less instead if a permanent you controlled left the battlefield this turn.",
+      "flavor_text": "",
+      "layout": "normal",
+      "power": null,
+      "toughness": null,
+      "loyalty": null,
+      "keywords": [],
+      "legalities": {
+        "standard": "not_legal",
+        "modern": "legal",
+        "pioneer": "legal",
+        "legacy": "legal",
+        "vintage": "legal",
+        "pauper": "not_legal",
+        "commander": "legal"
+      },
+      "rulings": [],
+      "printings": [
+        {
+          "set": "aer",
+          "collector_number": "60",
+          "rarity": "uncommon",
+          "artist": "Fixture Artist C",
+          "watermark": null,
+          "price_usd": "1.50",
+          "price_usd_foil": "4.00",
+          "price_eur": "1.30",
+          "price_tix": "0.02"
+        }
+      ]
+    },
+    {
+      "oracle_id": "p29-fixture-teferi-hero",
+      "name": "Teferi, Hero of Dominaria",
+      "mana_cost": "{3}{W}{U}",
+      "mana_value": 5,
+      "colors": [
+        "w",
+        "u"
+      ],
+      "color_identity": [
+        "w",
+        "u"
+      ],
+      "type_line": "Legendary Planeswalker — Teferi",
+      "types": [
+        "planeswalker"
+      ],
+      "supertypes": [
+        "legendary"
+      ],
+      "subtypes": [
+        "teferi"
+      ],
+      "oracle_text": "+1: Draw a card. At the beginning of the next end step, untap up to two lands.\n−3: Put target nonland permanent into its owner's library third from the top.\n−8: You get an emblem with \"Whenever you draw a card, exile target permanent an opponent controls.\"",
+      "flavor_text": "",
+      "layout": "normal",
+      "power": null,
+      "toughness": null,
+      "loyalty": "4",
+      "keywords": [],
+      "legalities": {
+        "standard": "not_legal",
+        "modern": "legal",
+        "pioneer": "legal",
+        "legacy": "legal",
+        "vintage": "legal",
+        "pauper": "not_legal",
+        "commander": "legal"
+      },
+      "rulings": [],
+      "printings": [
+        {
+          "set": "dom",
+          "collector_number": "207",
+          "rarity": "mythic",
+          "artist": "Fixture Artist A",
+          "watermark": null,
+          "price_usd": "9.00",
+          "price_usd_foil": "22.00",
+          "price_eur": "8.00",
+          "price_tix": "0.04"
+        }
+      ]
+    },
+    {
+      "oracle_id": "p29-fixture-emrakul",
+      "name": "Emrakul, the Aeons Torn",
+      "mana_cost": "{15}",
+      "mana_value": 15,
+      "colors": [],
+      "color_identity": [],
+      "type_line": "Legendary Creature — Eldrazi",
+      "types": [
+        "creature"
+      ],
+      "supertypes": [
+        "legendary"
+      ],
+      "subtypes": [
+        "eldrazi"
+      ],
+      "oracle_text": "This spell can't be countered.\nWhen you cast this spell, take an extra turn after this one.\nFlying, protection from spells that are one or more colors, annihilator 6\nWhen Emrakul, the Aeons Torn is put into a graveyard from anywhere, its owner shuffles their graveyard into their library.",
+      "flavor_text": "",
+      "layout": "normal",
+      "power": "15",
+      "toughness": "15",
+      "loyalty": null,
+      "keywords": [
+        "flying",
+        "annihilator",
+        "protection"
+      ],
+      "legalities": {
+        "standard": "not_legal",
+        "modern": "not_legal",
+        "pioneer": "not_legal",
+        "legacy": "legal",
+        "vintage": "legal",
+        "pauper": "not_legal",
+        "commander": "banned"
+      },
+      "rulings": [],
+      "printings": [
+        {
+          "set": "roe",
+          "collector_number": "4",
+          "rarity": "mythic",
+          "artist": "Fixture Artist B",
+          "watermark": null,
+          "price_usd": "35.00",
+          "price_usd_foil": "80.00",
+          "price_eur": "30.00",
+          "price_tix": "0.05"
+        }
+      ]
+    },
+    {
+      "oracle_id": "p29-fixture-black-lotus",
+      "name": "Black Lotus",
+      "mana_cost": "{0}",
+      "mana_value": 0,
+      "colors": [],
+      "color_identity": [],
+      "type_line": "Artifact",
+      "types": [
+        "artifact"
+      ],
+      "supertypes": [],
+      "subtypes": [],
+      "oracle_text": "{T}, Sacrifice Black Lotus: Add three mana of any one color.",
+      "flavor_text": "",
+      "layout": "normal",
+      "power": null,
+      "toughness": null,
+      "loyalty": null,
+      "keywords": [],
+      "legalities": {
+        "standard": "not_legal",
+        "modern": "not_legal",
+        "pioneer": "not_legal",
+        "legacy": "banned",
+        "vintage": "restricted",
+        "pauper": "not_legal",
+        "commander": "banned"
+      },
+      "rulings": [
+        {
+          "date": "1993-08-05",
+          "text": "Black Lotus is restricted in Vintage and banned in Legacy and Commander."
+        }
+      ],
+      "printings": [
+        {
+          "set": "lea",
+          "collector_number": "232",
+          "rarity": "rare",
+          "artist": "Fixture Artist C",
+          "watermark": null,
+          "price_usd": "19999.00",
+          "price_usd_foil": null,
+          "price_eur": "17500.00",
+          "price_tix": null
+        }
+      ]
+    },
+    {
+      "oracle_id": "p29-fixture-channel",
+      "name": "Channel",
+      "mana_cost": "{G}{G}",
+      "mana_value": 2,
+      "colors": [
+        "g"
+      ],
+      "color_identity": [
+        "g"
+      ],
+      "type_line": "Sorcery",
+      "types": [
+        "sorcery"
+      ],
+      "supertypes": [],
+      "subtypes": [],
+      "oracle_text": "Until end of turn, any player may pay 1 life to add {C}.",
+      "flavor_text": "",
+      "layout": "normal",
+      "power": null,
+      "toughness": null,
+      "loyalty": null,
+      "keywords": [],
+      "legalities": {
+        "standard": "not_legal",
+        "modern": "not_legal",
+        "pioneer": "not_legal",
+        "legacy": "banned",
+        "vintage": "restricted",
+        "pauper": "not_legal",
+        "commander": "banned"
+      },
+      "rulings": [],
+      "printings": [
+        {
+          "set": "lea",
+          "collector_number": "199",
+          "rarity": "rare",
+          "artist": "Fixture Artist A",
+          "watermark": null,
+          "price_usd": "120.00",
+          "price_usd_foil": null,
+          "price_eur": "105.00",
+          "price_tix": null
+        }
+      ]
+    },
+    {
+      "oracle_id": "p29-fixture-kitchen-finks",
+      "name": "Kitchen Finks",
+      "mana_cost": "{1}{G/W}{G/W}",
+      "mana_value": 3,
+      "colors": [
+        "g",
+        "w"
+      ],
+      "color_identity": [
+        "g",
+        "w"
+      ],
+      "type_line": "Creature — Ouphe",
+      "types": [
+        "creature"
+      ],
+      "supertypes": [],
+      "subtypes": [
+        "ouphe"
+      ],
+      "oracle_text": "When Kitchen Finks enters the battlefield, you gain 2 life.\nPersist",
+      "flavor_text": "",
+      "layout": "normal",
+      "power": "3",
+      "toughness": "2",
+      "loyalty": null,
+      "keywords": [
+        "persist"
+      ],
+      "legalities": {
+        "standard": "not_legal",
+        "modern": "legal",
+        "pioneer": "not_legal",
+        "legacy": "legal",
+        "vintage": "legal",
+        "pauper": "not_legal",
+        "commander": "legal"
+      },
+      "rulings": [],
+      "printings": [
+        {
+          "set": "shm",
+          "collector_number": "170",
+          "rarity": "uncommon",
+          "artist": "Fixture Artist B",
+          "watermark": null,
+          "price_usd": "0.75",
+          "price_usd_foil": "4.00",
+          "price_eur": "0.65",
+          "price_tix": "0.02"
+        }
+      ]
+    },
+    {
+      "oracle_id": "p29-fixture-gitaxian-probe",
+      "name": "Gitaxian Probe",
+      "mana_cost": "{U/P}",
+      "mana_value": 1,
+      "colors": [
+        "u"
+      ],
+      "color_identity": [
+        "u"
+      ],
+      "type_line": "Sorcery",
+      "types": [
+        "sorcery"
+      ],
+      "supertypes": [],
+      "subtypes": [],
+      "oracle_text": "Look at target player's hand.\nDraw a card.",
+      "flavor_text": "",
+      "layout": "normal",
+      "power": null,
+      "toughness": null,
+      "loyalty": null,
+      "keywords": [],
+      "legalities": {
+        "standard": "not_legal",
+        "modern": "banned",
+        "pioneer": "banned",
+        "legacy": "banned",
+        "vintage": "restricted",
+        "pauper": "banned",
+        "commander": "legal"
+      },
+      "rulings": [],
+      "printings": [
+        {
+          "set": "nph",
+          "collector_number": "40",
+          "rarity": "common",
+          "artist": "Fixture Artist C",
+          "watermark": null,
+          "price_usd": "2.00",
+          "price_usd_foil": "6.00",
+          "price_eur": "1.75",
+          "price_tix": "0.02"
+        }
+      ]
+    },
+    {
+      "oracle_id": "p29-fixture-izzet-charm",
+      "name": "Izzet Charm",
+      "mana_cost": "{U}{R}",
+      "mana_value": 2,
+      "colors": [
+        "u",
+        "r"
+      ],
+      "color_identity": [
+        "u",
+        "r"
+      ],
+      "type_line": "Instant",
+      "types": [
+        "instant"
+      ],
+      "supertypes": [],
+      "subtypes": [],
+      "oracle_text": "Choose one —\n• Counter target noncreature spell unless its controller pays {2}.\n• Izzet Charm deals 2 damage to target creature.\n• Draw two cards, then discard two cards.",
+      "flavor_text": "",
+      "layout": "normal",
+      "power": null,
+      "toughness": null,
+      "loyalty": null,
+      "keywords": [],
+      "legalities": {
+        "standard": "not_legal",
+        "modern": "legal",
+        "pioneer": "legal",
+        "legacy": "legal",
+        "vintage": "legal",
+        "pauper": "not_legal",
+        "commander": "legal"
+      },
+      "rulings": [],
+      "printings": [
+        {
+          "set": "rtr",
+          "collector_number": "168",
+          "rarity": "uncommon",
+          "artist": "Fixture Artist A",
+          "watermark": "izzet",
+          "price_usd": "0.40",
+          "price_usd_foil": "2.50",
+          "price_eur": "0.35",
+          "price_tix": "0.01"
+        }
+      ]
+    }
+  ]
+}
