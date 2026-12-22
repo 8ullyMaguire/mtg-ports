@@ -1,0 +1,11 @@
+// P21 sample deck
+4 Lightning Bolt [m10]
+4 Shock [m21]
+2 Opt [eld]
+1 Sol Ring [c21]
+Werebear (ody)
+2 Forest [m21]
+
+//Sideboard
+SB: 2 Counterspell [ema]
+SB: 1 Forest [m21]

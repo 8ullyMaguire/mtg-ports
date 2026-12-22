@@ -1,0 +1,1087 @@
+{
+  "schema": "port-p21-mtgtools.snapshot.v1",
+  "source": "scryfall",
+  "attribution": "Committed clean-room synthetic snapshot authored for port-p21-mtgtools tests and smoke runs. Real Magic card names are used only as identifiers; all rules text, numbers, sets and images are synthetic test data, not copied from Scryfall or any site.",
+  "cards": [
+    {
+      "id": "fix-001",
+      "name": "Lightning Bolt",
+      "set": "m10",
+      "set_name": "Magic 2010",
+      "collector_number": "146",
+      "rarity": "common",
+      "mana_cost": "{R}",
+      "cmc": 1.0,
+      "type_line": "Instant",
+      "oracle_text": "Lightning Bolt deals 3 damage to any target.",
+      "colors": [
+        "R"
+      ],
+      "color_identity": [
+        "R"
+      ],
+      "layout": "normal",
+      "image_uris": {
+        "small": "fixture:small.jpg",
+        "normal": "fixture:normal.jpg",
+        "large": "fixture:large.jpg",
+        "png": "fixture:png.png",
+        "border_crop": "fixture:border_crop.jpg",
+        "art_crop": "fixture:art_crop.jpg"
+      }
+    },
+    {
+      "id": "fix-002",
+      "name": "Shock",
+      "set": "m21",
+      "set_name": "Core Set 2021",
+      "collector_number": "159",
+      "rarity": "common",
+      "mana_cost": "{R}",
+      "cmc": 1.0,
+      "type_line": "Instant",
+      "oracle_text": "Shock deals 2 damage to any target.",
+      "colors": [
+        "R"
+      ],
+      "color_identity": [
+        "R"
+      ],
+      "layout": "normal",
+      "image_uris": {
+        "small": "fixture:small.jpg",
+        "normal": "fixture:normal.jpg",
+        "large": "fixture:large.jpg",
+        "png": "fixture:png.png",
+        "border_crop": "fixture:border_crop.jpg",
+        "art_crop": "fixture:art_crop.jpg"
+      }
+    },
+    {
+      "id": "fix-003",
+      "name": "Opt",
+      "set": "eld",
+      "set_name": "Throne of Eldraine",
+      "collector_number": "46",
+      "rarity": "common",
+      "mana_cost": "{U}",
+      "cmc": 1.0,
+      "type_line": "Instant",
+      "oracle_text": "Scry 1. Draw a card.",
+      "colors": [
+        "U"
+      ],
+      "color_identity": [
+        "U"
+      ],
+      "layout": "normal",
+      "image_uris": {
+        "small": "fixture:small.jpg",
+        "normal": "fixture:normal.jpg",
+        "large": "fixture:large.jpg",
+        "png": "fixture:png.png",
+        "border_crop": "fixture:border_crop.jpg",
+        "art_crop": "fixture:art_crop.jpg"
+      }
+    },
+    {
+      "id": "fix-004",
+      "name": "Sol Ring",
+      "set": "c21",
+      "set_name": "Commander 2021",
+      "collector_number": "263",
+      "rarity": "uncommon",
+      "mana_cost": "{1}",
+      "cmc": 1.0,
+      "type_line": "Artifact",
+      "oracle_text": "{T}: Add {C}{C}.",
+      "colors": [],
+      "color_identity": [],
+      "layout": "normal",
+      "image_uris": {
+        "small": "fixture:small.jpg",
+        "normal": "fixture:normal.jpg",
+        "large": "fixture:large.jpg",
+        "png": "fixture:png.png",
+        "border_crop": "fixture:border_crop.jpg",
+        "art_crop": "fixture:art_crop.jpg"
+      }
+    },
+    {
+      "id": "fix-005",
+      "name": "Arcane Signet",
+      "set": "eld",
+      "set_name": "Throne of Eldraine",
+      "collector_number": "331",
+      "rarity": "common",
+      "mana_cost": "{2}",
+      "cmc": 2.0,
+      "type_line": "Artifact",
+      "oracle_text": "{T}: Add one mana of any color in your commander's color identity.",
+      "colors": [],
+      "color_identity": [],
+      "layout": "normal",
+      "image_uris": {
+        "small": "fixture:small.jpg",
+        "normal": "fixture:normal.jpg",
+        "large": "fixture:large.jpg",
+        "png": "fixture:png.png",
+        "border_crop": "fixture:border_crop.jpg",
+        "art_crop": "fixture:art_crop.jpg"
+      }
+    },
+    {
+      "id": "fix-006",
+      "name": "Cultivate",
+      "set": "m21",
+      "set_name": "Core Set 2021",
+      "collector_number": "176",
+      "rarity": "common",
+      "mana_cost": "{2}{G}",
+      "cmc": 3.0,
+      "type_line": "Sorcery",
+      "oracle_text": "Search your library for up to two basic land cards, reveal them, put one onto the battlefield tapped and the other into your hand, then shuffle.",
+      "colors": [
+        "G"
+      ],
+      "color_identity": [
+        "G"
+      ],
+      "layout": "normal",
+      "image_uris": {
+        "small": "fixture:small.jpg",
+        "normal": "fixture:normal.jpg",
+        "large": "fixture:large.jpg",
+        "png": "fixture:png.png",
+        "border_crop": "fixture:border_crop.jpg",
+        "art_crop": "fixture:art_crop.jpg"
+      }
+    },
+    {
+      "id": "fix-007",
+      "name": "Rampant Growth",
+      "set": "m10",
+      "set_name": "Magic 2010",
+      "collector_number": "192",
+      "rarity": "common",
+      "mana_cost": "{1}{G}",
+      "cmc": 2.0,
+      "type_line": "Sorcery",
+      "oracle_text": "Search your library for a basic land card and put that card onto the battlefield tapped, then shuffle.",
+      "colors": [
+        "G"
+      ],
+      "color_identity": [
+        "G"
+      ],
+      "layout": "normal",
+      "image_uris": {
+        "small": "fixture:small.jpg",
+        "normal": "fixture:normal.jpg",
+        "large": "fixture:large.jpg",
+        "png": "fixture:png.png",
+        "border_crop": "fixture:border_crop.jpg",
+        "art_crop": "fixture:art_crop.jpg"
+      }
+    },
+    {
+      "id": "fix-008",
+      "name": "Llanowar Elves",
+      "set": "m10",
+      "set_name": "Magic 2010",
+      "collector_number": "190",
+      "rarity": "common",
+      "mana_cost": "{G}",
+      "cmc": 1.0,
+      "type_line": "Creature \u2014 Elf Druid",
+      "oracle_text": "{T}: Add {G}.",
+      "colors": [
+        "G"
+      ],
+      "color_identity": [
+        "G"
+      ],
+      "layout": "normal",
+      "image_uris": {
+        "small": "fixture:small.jpg",
+        "normal": "fixture:normal.jpg",
+        "large": "fixture:large.jpg",
+        "png": "fixture:png.png",
+        "border_crop": "fixture:border_crop.jpg",
+        "art_crop": "fixture:art_crop.jpg"
+      },
+      "power": "1",
+      "toughness": "1"
+    },
+    {
+      "id": "fix-009",
+      "name": "Werebear",
+      "set": "ody",
+      "set_name": "Odyssey",
+      "collector_number": "282",
+      "rarity": "common",
+      "mana_cost": "{1}{G}",
+      "cmc": 2.0,
+      "type_line": "Creature \u2014 Human Bear Druid",
+      "oracle_text": "{T}: Add {G}. Threshold \u2014 Werebear gets +3/+3 as long as seven or more cards are in your graveyard.",
+      "colors": [
+        "G"
+      ],
+      "color_identity": [
+        "G"
+      ],
+      "layout": "normal",
+      "image_uris": {
+        "small": "fixture:small.jpg",
+        "normal": "fixture:normal.jpg",
+        "large": "fixture:large.jpg",
+        "png": "fixture:png.png",
+        "border_crop": "fixture:border_crop.jpg",
+        "art_crop": "fixture:art_crop.jpg"
+      },
+      "power": "1",
+      "toughness": "1"
+    },
+    {
+      "id": "fix-010",
+      "name": "Werebear",
+      "set": "ema",
+      "set_name": "Eternal Masters",
+      "collector_number": "193",
+      "rarity": "common",
+      "mana_cost": "{1}{G}",
+      "cmc": 2.0,
+      "type_line": "Creature \u2014 Human Bear Druid",
+      "oracle_text": "{T}: Add {G}. Threshold \u2014 Werebear gets +3/+3 as long as seven or more cards are in your graveyard.",
+      "colors": [
+        "G"
+      ],
+      "color_identity": [
+        "G"
+      ],
+      "layout": "normal",
+      "image_uris": {
+        "small": "fixture:small.jpg",
+        "normal": "fixture:normal.jpg",
+        "large": "fixture:large.jpg",
+        "png": "fixture:png.png",
+        "border_crop": "fixture:border_crop.jpg",
+        "art_crop": "fixture:art_crop.jpg"
+      },
+      "power": "1",
+      "toughness": "1"
+    },
+    {
+      "id": "fix-011",
+      "name": "Rancor",
+      "set": "ema",
+      "set_name": "Eternal Masters",
+      "collector_number": "181",
+      "rarity": "uncommon",
+      "mana_cost": "{G}",
+      "cmc": 1.0,
+      "type_line": "Enchantment \u2014 Aura",
+      "oracle_text": "Enchant creature. Enchanted creature gets +2/+0 and has trample. When Rancor is put into a graveyard from the battlefield, return Rancor to its owner's hand.",
+      "colors": [
+        "G"
+      ],
+      "color_identity": [
+        "G"
+      ],
+      "layout": "normal",
+      "image_uris": {
+        "small": "fixture:small.jpg",
+        "normal": "fixture:normal.jpg",
+        "large": "fixture:large.jpg",
+        "png": "fixture:png.png",
+        "border_crop": "fixture:border_crop.jpg",
+        "art_crop": "fixture:art_crop.jpg"
+      }
+    },
+    {
+      "id": "fix-012",
+      "name": "Wild Mongrel",
+      "set": "ody",
+      "set_name": "Odyssey",
+      "collector_number": "279",
+      "rarity": "common",
+      "mana_cost": "{1}{G}",
+      "cmc": 2.0,
+      "type_line": "Creature \u2014 Dog",
+      "oracle_text": "Discard a card: Wild Mongrel gets +1/+1 and becomes the color of your choice until end of turn.",
+      "colors": [
+        "G"
+      ],
+      "color_identity": [
+        "G"
+      ],
+      "layout": "normal",
+      "image_uris": {
+        "small": "fixture:small.jpg",
+        "normal": "fixture:normal.jpg",
+        "large": "fixture:large.jpg",
+        "png": "fixture:png.png",
+        "border_crop": "fixture:border_crop.jpg",
+        "art_crop": "fixture:art_crop.jpg"
+      },
+      "power": "2",
+      "toughness": "2"
+    },
+    {
+      "id": "fix-013",
+      "name": "Aquamoeba",
+      "set": "ody",
+      "set_name": "Odyssey",
+      "collector_number": "56",
+      "rarity": "common",
+      "mana_cost": "{1}{U}",
+      "cmc": 2.0,
+      "type_line": "Creature \u2014 Elemental Beast",
+      "oracle_text": "Discard a card: Switch Aquamoeba's power and toughness until end of turn.",
+      "colors": [
+        "U"
+      ],
+      "color_identity": [
+        "U"
+      ],
+      "layout": "normal",
+      "image_uris": {
+        "small": "fixture:small.jpg",
+        "normal": "fixture:normal.jpg",
+        "large": "fixture:large.jpg",
+        "png": "fixture:png.png",
+        "border_crop": "fixture:border_crop.jpg",
+        "art_crop": "fixture:art_crop.jpg"
+      },
+      "power": "1",
+      "toughness": "3"
+    },
+    {
+      "id": "fix-014",
+      "name": "Counterspell",
+      "set": "ema",
+      "set_name": "Eternal Masters",
+      "collector_number": "42",
+      "rarity": "uncommon",
+      "mana_cost": "{U}{U}",
+      "cmc": 2.0,
+      "type_line": "Instant",
+      "oracle_text": "Counter target spell.",
+      "colors": [
+        "U"
+      ],
+      "color_identity": [
+        "U"
+      ],
+      "layout": "normal",
+      "image_uris": {
+        "small": "fixture:small.jpg",
+        "normal": "fixture:normal.jpg",
+        "large": "fixture:large.jpg",
+        "png": "fixture:png.png",
+        "border_crop": "fixture:border_crop.jpg",
+        "art_crop": "fixture:art_crop.jpg"
+      }
+    },
+    {
+      "id": "fix-015",
+      "name": "Unsubstantiate",
+      "set": "m21",
+      "set_name": "Core Set 2021",
+      "collector_number": "82",
+      "rarity": "uncommon",
+      "mana_cost": "{1}{U}",
+      "cmc": 2.0,
+      "type_line": "Instant",
+      "oracle_text": "Return target spell or creature to its owner's hand.",
+      "colors": [
+        "U"
+      ],
+      "color_identity": [
+        "U"
+      ],
+      "layout": "normal",
+      "image_uris": {
+        "small": "fixture:small.jpg",
+        "normal": "fixture:normal.jpg",
+        "large": "fixture:large.jpg",
+        "png": "fixture:png.png",
+        "border_crop": "fixture:border_crop.jpg",
+        "art_crop": "fixture:art_crop.jpg"
+      }
+    },
+    {
+      "id": "fix-016",
+      "name": "Birds of Paradise",
+      "set": "m10",
+      "set_name": "Magic 2010",
+      "collector_number": "169",
+      "rarity": "rare",
+      "mana_cost": "{G}",
+      "cmc": 1.0,
+      "type_line": "Creature \u2014 Bird",
+      "oracle_text": "Flying. {T}: Add one mana of any color.",
+      "colors": [
+        "G"
+      ],
+      "color_identity": [
+        "G"
+      ],
+      "layout": "normal",
+      "image_uris": {
+        "small": "fixture:small.jpg",
+        "normal": "fixture:normal.jpg",
+        "large": "fixture:large.jpg",
+        "png": "fixture:png.png",
+        "border_crop": "fixture:border_crop.jpg",
+        "art_crop": "fixture:art_crop.jpg"
+      },
+      "power": "0",
+      "toughness": "1"
+    },
+    {
+      "id": "fix-017",
+      "name": "Goblin Guide",
+      "set": "m10",
+      "set_name": "Magic 2010",
+      "collector_number": "137",
+      "rarity": "rare",
+      "mana_cost": "{R}",
+      "cmc": 1.0,
+      "type_line": "Creature \u2014 Goblin Scout",
+      "oracle_text": "Haste. Whenever Goblin Guide attacks, defending player reveals the top card of their library. If it's a land card, that player puts it into their hand.",
+      "colors": [
+        "R"
+      ],
+      "color_identity": [
+        "R"
+      ],
+      "layout": "normal",
+      "image_uris": {
+        "small": "fixture:small.jpg",
+        "normal": "fixture:normal.jpg",
+        "large": "fixture:large.jpg",
+        "png": "fixture:png.png",
+        "border_crop": "fixture:border_crop.jpg",
+        "art_crop": "fixture:art_crop.jpg"
+      },
+      "power": "2",
+      "toughness": "2"
+    },
+    {
+      "id": "fix-018",
+      "name": "Wrath of God",
+      "set": "m10",
+      "set_name": "Magic 2010",
+      "collector_number": "39",
+      "rarity": "rare",
+      "mana_cost": "{2}{W}{W}",
+      "cmc": 4.0,
+      "type_line": "Sorcery",
+      "oracle_text": "Destroy all creatures. They can't be regenerated.",
+      "colors": [
+        "W"
+      ],
+      "color_identity": [
+        "W"
+      ],
+      "layout": "normal",
+      "image_uris": {
+        "small": "fixture:small.jpg",
+        "normal": "fixture:normal.jpg",
+        "large": "fixture:large.jpg",
+        "png": "fixture:png.png",
+        "border_crop": "fixture:border_crop.jpg",
+        "art_crop": "fixture:art_crop.jpg"
+      }
+    },
+    {
+      "id": "fix-019",
+      "name": "Liliana of the Veil",
+      "set": "soi",
+      "set_name": "Shadows over Innistrad",
+      "collector_number": "78",
+      "rarity": "mythic",
+      "mana_cost": "{1}{B}{B}",
+      "cmc": 3.0,
+      "type_line": "Planeswalker \u2014 Liliana",
+      "oracle_text": "+1: Each player discards a card. -2: Target player sacrifices a creature. -6: Separate all permanents target player controls into two piles. That player sacrifices all permanents in the pile of their choice.",
+      "colors": [
+        "B"
+      ],
+      "color_identity": [
+        "B"
+      ],
+      "layout": "normal",
+      "image_uris": {
+        "small": "fixture:small.jpg",
+        "normal": "fixture:normal.jpg",
+        "large": "fixture:large.jpg",
+        "png": "fixture:png.png",
+        "border_crop": "fixture:border_crop.jpg",
+        "art_crop": "fixture:art_crop.jpg"
+      },
+      "loyalty": "3"
+    },
+    {
+      "id": "fix-020",
+      "name": "Jace, the Mind Sculptor",
+      "set": "ema",
+      "set_name": "Eternal Masters",
+      "collector_number": "50",
+      "rarity": "mythic",
+      "mana_cost": "{2}{U}{U}",
+      "cmc": 4.0,
+      "type_line": "Planeswalker \u2014 Jace",
+      "oracle_text": "+2: Look at the top card of target player's library. You may put that card on the bottom of that player's library. 0: Draw three cards, then put two cards from your hand on top of your library in any order. -1: Return target creature to its owner's hand. -12: Exile all cards from target player's library, then that player shuffles their hand into their library.",
+      "colors": [
+        "U"
+      ],
+      "color_identity": [
+        "U"
+      ],
+      "layout": "normal",
+      "image_uris": {
+        "small": "fixture:small.jpg",
+        "normal": "fixture:normal.jpg",
+        "large": "fixture:large.jpg",
+        "png": "fixture:png.png",
+        "border_crop": "fixture:border_crop.jpg",
+        "art_crop": "fixture:art_crop.jpg"
+      },
+      "loyalty": "3"
+    },
+    {
+      "id": "fix-021",
+      "name": "Akki Lavarunner // Tok-Tok, Volcano Born",
+      "set": "chk",
+      "set_name": "Champions of Kamigawa",
+      "collector_number": "156",
+      "rarity": "rare",
+      "mana_cost": null,
+      "cmc": 4.0,
+      "type_line": "Creature \u2014 Human Warrior",
+      "oracle_text": "When Akki Lavarunner deals damage to an opponent, flip it.",
+      "colors": [
+        "R"
+      ],
+      "color_identity": [
+        "R"
+      ],
+      "layout": "flip",
+      "image_uris": {
+        "small": "fixture:small.jpg",
+        "normal": "fixture:normal.jpg",
+        "large": "fixture:large.jpg",
+        "png": "fixture:png.png",
+        "border_crop": "fixture:border_crop.jpg",
+        "art_crop": "fixture:art_crop.jpg"
+      },
+      "card_faces": [
+        {
+          "name": "Akki Lavarunner",
+          "mana_cost": "{3}{R}",
+          "type_line": "Creature \u2014 Human Warrior",
+          "oracle_text": "When Akki Lavarunner deals damage to an opponent, flip it.",
+          "colors": [
+            "R"
+          ],
+          "color_identity": [
+            "R"
+          ],
+          "power": "2",
+          "toughness": "2"
+        },
+        {
+          "name": "Tok-Tok, Volcano Born",
+          "mana_cost": null,
+          "type_line": "Legendary Creature \u2014 Goblin Shaman",
+          "oracle_text": "Flying. If a red source would deal damage to an opponent, prevent that damage and Tok-Tok deals that much damage to that player instead.",
+          "colors": [
+            "R"
+          ],
+          "color_identity": [
+            "R"
+          ],
+          "power": "2",
+          "toughness": "2"
+        }
+      ]
+    },
+    {
+      "id": "fix-022",
+      "name": "Accursed Witch // Infectious Curse",
+      "set": "soi",
+      "set_name": "Shadows over Innistrad",
+      "collector_number": "94",
+      "rarity": "rare",
+      "mana_cost": null,
+      "cmc": 4.0,
+      "type_line": "Creature \u2014 Human Wizard",
+      "oracle_text": "Spells your opponents cast that target Accursed Witch cost {1} less to cast. When Accursed Witch dies, return it to the battlefield transformed under your control.",
+      "colors": [
+        "B"
+      ],
+      "color_identity": [
+        "B"
+      ],
+      "layout": "transform",
+      "image_uris": {
+        "small": "fixture:small.jpg",
+        "normal": "fixture:normal.jpg",
+        "large": "fixture:large.jpg",
+        "png": "fixture:png.png",
+        "border_crop": "fixture:border_crop.jpg",
+        "art_crop": "fixture:art_crop.jpg"
+      },
+      "card_faces": [
+        {
+          "name": "Accursed Witch",
+          "mana_cost": "{3}{B}",
+          "type_line": "Creature \u2014 Human Wizard",
+          "oracle_text": "Spells your opponents cast that target Accursed Witch cost {1} less to cast. When Accursed Witch dies, return it to the battlefield transformed under your control.",
+          "colors": [
+            "B"
+          ],
+          "color_identity": [
+            "B"
+          ],
+          "power": "4",
+          "toughness": "2"
+        },
+        {
+          "name": "Infectious Curse",
+          "mana_cost": null,
+          "type_line": "Enchantment \u2014 Aura Curse",
+          "oracle_text": "Enchant player. Spells your opponents cast that target enchanted player cost {1} more to cast.",
+          "colors": [
+            "B"
+          ],
+          "color_identity": [
+            "B"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fix-023",
+      "name": "Forest",
+      "set": "m21",
+      "set_name": "Core Set 2021",
+      "collector_number": "277",
+      "rarity": "common",
+      "mana_cost": null,
+      "cmc": 0.0,
+      "type_line": "Basic Land \u2014 Forest",
+      "oracle_text": "({T}: Add {G}.)",
+      "colors": [],
+      "color_identity": [],
+      "layout": "normal",
+      "image_uris": {
+        "small": "fixture:small.jpg",
+        "normal": "fixture:normal.jpg",
+        "large": "fixture:large.jpg",
+        "png": "fixture:png.png",
+        "border_crop": "fixture:border_crop.jpg",
+        "art_crop": "fixture:art_crop.jpg"
+      }
+    },
+    {
+      "id": "fix-024",
+      "name": "Island",
+      "set": "m21",
+      "set_name": "Core Set 2021",
+      "collector_number": "268",
+      "rarity": "common",
+      "mana_cost": null,
+      "cmc": 0.0,
+      "type_line": "Basic Land \u2014 Island",
+      "oracle_text": "({T}: Add {U}.)",
+      "colors": [],
+      "color_identity": [],
+      "layout": "normal",
+      "image_uris": {
+        "small": "fixture:small.jpg",
+        "normal": "fixture:normal.jpg",
+        "large": "fixture:large.jpg",
+        "png": "fixture:png.png",
+        "border_crop": "fixture:border_crop.jpg",
+        "art_crop": "fixture:art_crop.jpg"
+      }
+    },
+    {
+      "id": "fix-025",
+      "name": "Swamp",
+      "set": "m21",
+      "set_name": "Core Set 2021",
+      "collector_number": "276",
+      "rarity": "common",
+      "mana_cost": null,
+      "cmc": 0.0,
+      "type_line": "Basic Land \u2014 Swamp",
+      "oracle_text": "({T}: Add {B}.)",
+      "colors": [],
+      "color_identity": [],
+      "layout": "normal",
+      "image_uris": {
+        "small": "fixture:small.jpg",
+        "normal": "fixture:normal.jpg",
+        "large": "fixture:large.jpg",
+        "png": "fixture:png.png",
+        "border_crop": "fixture:border_crop.jpg",
+        "art_crop": "fixture:art_crop.jpg"
+      }
+    },
+    {
+      "id": "fix-026",
+      "name": "Mountain",
+      "set": "m21",
+      "set_name": "Core Set 2021",
+      "collector_number": "275",
+      "rarity": "common",
+      "mana_cost": null,
+      "cmc": 0.0,
+      "type_line": "Basic Land \u2014 Mountain",
+      "oracle_text": "({T}: Add {R}.)",
+      "colors": [],
+      "color_identity": [],
+      "layout": "normal",
+      "image_uris": {
+        "small": "fixture:small.jpg",
+        "normal": "fixture:normal.jpg",
+        "large": "fixture:large.jpg",
+        "png": "fixture:png.png",
+        "border_crop": "fixture:border_crop.jpg",
+        "art_crop": "fixture:art_crop.jpg"
+      }
+    },
+    {
+      "id": "fix-027",
+      "name": "Plains",
+      "set": "m21",
+      "set_name": "Core Set 2021",
+      "collector_number": "267",
+      "rarity": "common",
+      "mana_cost": null,
+      "cmc": 0.0,
+      "type_line": "Basic Land \u2014 Plains",
+      "oracle_text": "({T}: Add {W}.)",
+      "colors": [],
+      "color_identity": [],
+      "layout": "normal",
+      "image_uris": {
+        "small": "fixture:small.jpg",
+        "normal": "fixture:normal.jpg",
+        "large": "fixture:large.jpg",
+        "png": "fixture:png.png",
+        "border_crop": "fixture:border_crop.jpg",
+        "art_crop": "fixture:art_crop.jpg"
+      }
+    },
+    {
+      "id": "fix-028",
+      "name": "Evolving Wilds",
+      "set": "m21",
+      "set_name": "Core Set 2021",
+      "collector_number": "244",
+      "rarity": "common",
+      "mana_cost": null,
+      "cmc": 0.0,
+      "type_line": "Land",
+      "oracle_text": "{T}, Sacrifice Evolving Wilds: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.",
+      "colors": [],
+      "color_identity": [],
+      "layout": "normal",
+      "image_uris": {
+        "small": "fixture:small.jpg",
+        "normal": "fixture:normal.jpg",
+        "large": "fixture:large.jpg",
+        "png": "fixture:png.png",
+        "border_crop": "fixture:border_crop.jpg",
+        "art_crop": "fixture:art_crop.jpg"
+      }
+    },
+    {
+      "id": "fix-029",
+      "name": "Arcades, the Strategist",
+      "set": "m19",
+      "set_name": "Core Set 2019",
+      "collector_number": "212",
+      "rarity": "mythic",
+      "mana_cost": "{2}{G}{W}{U}",
+      "cmc": 4.0,
+      "type_line": "Legendary Creature \u2014 Elder Dragon",
+      "oracle_text": "Flying, vigilance. Whenever a creature with defender enters the battlefield under your control, draw a card. Each creature you control with defender assigns combat damage equal to its toughness rather than its power and can attack as though it didn't have defender.",
+      "colors": [
+        "G",
+        "W",
+        "U"
+      ],
+      "color_identity": [
+        "G",
+        "W",
+        "U"
+      ],
+      "layout": "normal",
+      "image_uris": {
+        "small": "fixture:small.jpg",
+        "normal": "fixture:normal.jpg",
+        "large": "fixture:large.jpg",
+        "png": "fixture:png.png",
+        "border_crop": "fixture:border_crop.jpg",
+        "art_crop": "fixture:art_crop.jpg"
+      },
+      "power": "3",
+      "toughness": "5"
+    },
+    {
+      "id": "fix-030",
+      "name": "Bristling Boar",
+      "set": "m19",
+      "set_name": "Core Set 2019",
+      "collector_number": "170",
+      "rarity": "common",
+      "mana_cost": "{3}{G}",
+      "cmc": 4.0,
+      "type_line": "Creature \u2014 Boar",
+      "oracle_text": "Bristling Boar can't be blocked by more than one creature.",
+      "colors": [
+        "G"
+      ],
+      "color_identity": [
+        "G"
+      ],
+      "layout": "normal",
+      "image_uris": {
+        "small": "fixture:small.jpg",
+        "normal": "fixture:normal.jpg",
+        "large": "fixture:large.jpg",
+        "png": "fixture:png.png",
+        "border_crop": "fixture:border_crop.jpg",
+        "art_crop": "fixture:art_crop.jpg"
+      },
+      "power": "4",
+      "toughness": "3"
+    },
+    {
+      "id": "fix-031",
+      "name": "Cleansing Nova",
+      "set": "m19",
+      "set_name": "Core Set 2019",
+      "collector_number": "9",
+      "rarity": "rare",
+      "mana_cost": "{3}{W}{W}",
+      "cmc": 5.0,
+      "type_line": "Sorcery",
+      "oracle_text": "Choose one \u2014 Destroy all creatures; or destroy all artifacts and enchantments.",
+      "colors": [
+        "W"
+      ],
+      "color_identity": [
+        "W"
+      ],
+      "layout": "normal",
+      "image_uris": {
+        "small": "fixture:small.jpg",
+        "normal": "fixture:normal.jpg",
+        "large": "fixture:large.jpg",
+        "png": "fixture:png.png",
+        "border_crop": "fixture:border_crop.jpg",
+        "art_crop": "fixture:art_crop.jpg"
+      }
+    },
+    {
+      "id": "fix-032",
+      "name": "Act of Treason",
+      "set": "m19",
+      "set_name": "Core Set 2019",
+      "collector_number": "120",
+      "rarity": "common",
+      "mana_cost": "{2}{R}",
+      "cmc": 3.0,
+      "type_line": "Sorcery",
+      "oracle_text": "Gain control of target creature until end of turn. Untap that creature. It gains haste until end of turn.",
+      "colors": [
+        "R"
+      ],
+      "color_identity": [
+        "R"
+      ],
+      "layout": "normal",
+      "image_uris": {
+        "small": "fixture:small.jpg",
+        "normal": "fixture:normal.jpg",
+        "large": "fixture:large.jpg",
+        "png": "fixture:png.png",
+        "border_crop": "fixture:border_crop.jpg",
+        "art_crop": "fixture:art_crop.jpg"
+      }
+    },
+    {
+      "id": "fix-033",
+      "name": "Firebolt",
+      "set": "ody",
+      "set_name": "Odyssey",
+      "collector_number": "190",
+      "rarity": "common",
+      "mana_cost": "{R}",
+      "cmc": 1.0,
+      "type_line": "Sorcery",
+      "oracle_text": "Firebolt deals 2 damage to any target. Flashback {4}{R}.",
+      "colors": [
+        "R"
+      ],
+      "color_identity": [
+        "R"
+      ],
+      "layout": "normal",
+      "image_uris": {
+        "small": "fixture:small.jpg",
+        "normal": "fixture:normal.jpg",
+        "large": "fixture:large.jpg",
+        "png": "fixture:png.png",
+        "border_crop": "fixture:border_crop.jpg",
+        "art_crop": "fixture:art_crop.jpg"
+      }
+    },
+    {
+      "id": "fix-034",
+      "name": "Negate",
+      "set": "m21",
+      "set_name": "Core Set 2021",
+      "collector_number": "63",
+      "rarity": "common",
+      "mana_cost": "{1}{U}",
+      "cmc": 2.0,
+      "type_line": "Instant",
+      "oracle_text": "Counter target noncreature spell.",
+      "colors": [
+        "U"
+      ],
+      "color_identity": [
+        "U"
+      ],
+      "layout": "normal",
+      "image_uris": {
+        "small": "fixture:small.jpg",
+        "normal": "fixture:normal.jpg",
+        "large": "fixture:large.jpg",
+        "png": "fixture:png.png",
+        "border_crop": "fixture:border_crop.jpg",
+        "art_crop": "fixture:art_crop.jpg"
+      }
+    },
+    {
+      "id": "fix-035",
+      "name": "Noose Constrictor",
+      "set": "ema",
+      "set_name": "Eternal Masters",
+      "collector_number": "177",
+      "rarity": "uncommon",
+      "mana_cost": "{1}{G}",
+      "cmc": 2.0,
+      "type_line": "Creature \u2014 Snake",
+      "oracle_text": "Reach. Discard a card: Noose Constrictor gets +1/+1 until end of turn.",
+      "colors": [
+        "G"
+      ],
+      "color_identity": [
+        "G"
+      ],
+      "layout": "normal",
+      "image_uris": {
+        "small": "fixture:small.jpg",
+        "normal": "fixture:normal.jpg",
+        "large": "fixture:large.jpg",
+        "png": "fixture:png.png",
+        "border_crop": "fixture:border_crop.jpg",
+        "art_crop": "fixture:art_crop.jpg"
+      },
+      "power": "2",
+      "toughness": "2"
+    }
+  ],
+  "sets": [
+    {
+      "id": "set-ody",
+      "code": "ody",
+      "name": "Odyssey",
+      "set_type": "expansion",
+      "block": "Odyssey",
+      "card_count": 350,
+      "released_at": "2001-10-01"
+    },
+    {
+      "id": "set-ema",
+      "code": "ema",
+      "name": "Eternal Masters",
+      "set_type": "expansion",
+      "block": "",
+      "card_count": 249,
+      "released_at": "2016-06-10"
+    },
+    {
+      "id": "set-eld",
+      "code": "eld",
+      "name": "Throne of Eldraine",
+      "set_type": "expansion",
+      "block": "Eldraine",
+      "card_count": 269,
+      "released_at": "2019-10-04"
+    },
+    {
+      "id": "set-m21",
+      "code": "m21",
+      "name": "Core Set 2021",
+      "set_type": "core",
+      "block": "",
+      "card_count": 274,
+      "released_at": "2020-07-03"
+    },
+    {
+      "id": "set-c21",
+      "code": "c21",
+      "name": "Commander 2021",
+      "set_type": "commander",
+      "block": "",
+      "card_count": 81,
+      "released_at": "2021-04-23"
+    },
+    {
+      "id": "set-m10",
+      "code": "m10",
+      "name": "Magic 2010",
+      "set_type": "core",
+      "block": "",
+      "card_count": 249,
+      "released_at": "2009-07-17"
+    },
+    {
+      "id": "set-chk",
+      "code": "chk",
+      "name": "Champions of Kamigawa",
+      "set_type": "expansion",
+      "block": "Kamigawa",
+      "card_count": 306,
+      "released_at": "2004-10-01"
+    },
+    {
+      "id": "set-soi",
+      "code": "soi",
+      "name": "Shadows over Innistrad",
+      "set_type": "expansion",
+      "block": "Innistrad",
+      "card_count": 297,
+      "released_at": "2016-04-08"
+    },
+    {
+      "id": "set-m19",
+      "code": "m19",
+      "name": "Core Set 2019",
+      "set_type": "core",
+      "block": "",
+      "card_count": 314,
+      "released_at": "2018-07-13"
+    }
+  ]
+}

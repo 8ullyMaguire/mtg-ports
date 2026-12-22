@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>P21 mtgtools — local card, deck and proxy tools</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <h1>P21 mtgtools local port</h1>
+    <p class="note">Offline clean-room mtgtools port: card/set snapshots, where/where_exactly queries, saved lists and decks, deck file parse/render, deterministic random packs, local image files and PNG proxy sheets. No scraping or network calls.</p>
+    <nav aria-label="Primary">
+      <a href="/">Tools</a>
+      <a href="/api/cards">Cards JSON</a>
+      <a href="/api/sets">Sets JSON</a>
+      <a href="/api/decks">Decks JSON</a>
+      <a href="/provenance">Provenance</a>
+    </nav>
+  </header>
+  <main>
+    <section aria-labelledby="query-heading">
+      <h2 id="query-heading">Query cards and sets</h2>
+      <form id="query-form" aria-label="Card query filters">
+        <div class="grid">
+          <div>
+            <label for="query-name">Card name contains</label>
+            <input id="query-name" name="name" type="text" placeholder="Werebear">
+          </div>
+          <div>
+            <label for="query-text">Oracle text contains</label>
+            <input id="query-text" name="oracle_text" type="text" placeholder="damage">
+          </div>
+          <div>
+            <label for="query-set">Set code</label>
+            <input id="query-set" name="set" type="text" placeholder="ody">
+          </div>
+          <div>
+            <label for="query-rarity">Rarity</label>
+            <select id="query-rarity" name="rarity">
+              <option value="">any</option>
+              <option value="common">common</option>
+              <option value="uncommon">uncommon</option>
+              <option value="rare">rare</option>
+              <option value="mythic">mythic</option>
+            </select>
+          </div>
+          <div>
+            <label for="query-mode">Match mode</label>
+            <select id="query-mode" name="mode">
+              <option value="loose">loose (any argument)</option>
+              <option value="exact">exact (all arguments)</option>
+            </select>
+          </div>
+          <div>
+            <label for="query-group">Group by</label>
+            <select id="query-group" name="group">
+              <option value="">none</option>
+              <option value="type">type</option>
+              <option value="color">color</option>
+              <option value="color_identity">color identity</option>
+              <option value="cmc">cmc</option>
+              <option value="simple_type">simple type</option>
+              <option value="rarity">rarity</option>
+            </select>
+          </div>
+          <div>
+            <label for="query-sort">Sort by</label>
+            <select id="query-sort" name="sort">
+              <option value="">card id</option>
+              <option value="name">name</option>
+              <option value="set">set</option>
+              <option value="cmc">mana value</option>
+              <option value="rarity">rarity</option>
+            </select>
+          </div>
+        </div>
+        <label class="check"><input id="query-invert" name="invert" type="checkbox"> Invert results</label>
+        <label class="check"><input id="query-all-faces" name="all_faces" type="checkbox"> Search all card faces</label>
+        <div class="row">
+          <button type="submit">Query cards</button>
+          <button type="button" id="query-sets">List sets</button>
+        </div>
+      </form>
+      <p id="query-status" role="status"></p>
+      <div id="query-output"></div>
+    </section>
+
+    <section aria-labelledby="deck-heading">
+      <h2 id="deck-heading">Deck file parse and render</h2>
+      <form id="deck-form" aria-label="Deck parser">
+        <label for="deck-text">Deck list text (// comments, quantity, [set], SB: sideboard)</label>
+        <textarea id="deck-text" name="text" rows="9" required placeholder="4 Lightning Bolt [m10]&#10;2 Opt [eld]&#10;//Sideboard&#10;SB: 2 Counterspell [ema]"></textarea>
+        <div class="row">
+          <button type="button" id="load-deck">Load sample deck</button>
+        </div>
+        <div class="grid">
+          <div>
+            <label for="deck-group">Render grouping</label>
+            <select id="deck-group" name="group_by">
+              <option value="type">type</option>
+              <option value="color">color</option>
+              <option value="cmc">cmc</option>
+              <option value="none">none</option>
+            </select>
+          </div>
+          <div>
+            <label for="deck-save-name">Save as deck name</label>
+            <input id="deck-save-name" name="name" type="text" placeholder="My deck">
+          </div>
+        </div>
+        <label class="check"><input id="deck-set-codes" type="checkbox" checked> Include set codes</label>
+        <div class="row">
+          <button type="submit">Parse and render deck</button>
+          <button type="button" id="save-deck">Save deck</button>
+        </div>
+      </form>
+      <p id="deck-status" role="status"></p>
+      <pre id="deck-output"></pre>
+    </section>
+
+    <section aria-labelledby="random-heading">
+      <h2 id="random-heading">Random sample, card and booster pack</h2>
+      <form id="random-form" aria-label="Random tools">
+        <div class="grid">
+          <div>
+            <label for="random-num">Sample size</label>
+            <input id="random-num" type="number" min="0" value="3">
+          </div>
+          <div>
+            <label for="random-commons">Commons in pack</label>
+            <input id="random-commons" type="number" min="0" value="11">
+          </div>
+          <div>
+            <label for="random-uncommons">Uncommons in pack</label>
+            <input id="random-uncommons" type="number" min="0" value="3">
+          </div>
+          <div>
+            <label for="random-rares">Rares in pack</label>
+            <input id="random-rares" type="number" min="0" value="1">
+          </div>
+          <div>
+            <label for="random-seed">Seed (optional, reproducible)</label>
+            <input id="random-seed" type="number" min="0" placeholder="42">
+          </div>
+        </div>
+        <div class="row">
+          <button type="button" id="sample-btn">Random sample</button>
+          <button type="button" id="card-btn">Random card</button>
+          <button type="button" id="pack-btn">Random booster pack</button>
+        </div>
+      </form>
+      <p id="random-status" role="status"></p>
+      <div id="random-output"></div>
+    </section>
+
+    <section aria-labelledby="saved-heading">
+      <h2 id="saved-heading">Saved lists and decks</h2>
+      <form id="saved-form" aria-label="Saved lists and decks">
+        <div class="row">
+          <button type="button" id="lists-btn">Refresh lists</button>
+          <button type="button" id="decks-btn">Refresh decks</button>
+        </div>
+      </form>
+      <p id="saved-status" role="status"></p>
+      <div id="saved-output"></div>
+    </section>
+
+    <section aria-labelledby="storage-heading">
+      <h2 id="storage-heading">Storage, provenance and stats</h2>
+      <div class="row">
+        <button type="button" id="stats-btn">Load stats</button>
+        <button type="button" id="provenance-btn">Load provenance</button>
+      </div>
+      <div id="storage-output"></div>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
