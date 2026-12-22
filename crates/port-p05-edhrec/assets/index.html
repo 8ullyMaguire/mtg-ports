@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P05 EDHREC local port</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <h1>P05 EDHREC local port</h1>
+  <p class="attribution">Clean-room commander statistics computed from your local permitted corpus. Never scrapes or ingests EDHREC.</p>
+  <nav aria-label="Primary">
+    <a href="/commanders">Commanders</a>
+    <a href="/cards/sol-ring">Cards</a>
+    <a href="/decks">Decks</a>
+    <a href="/tags">Tags</a>
+    <a href="/top">Top</a>
+    <a href="/high-synergy">High synergy</a>
+    <a href="/combos">Combos</a>
+    <a href="/provenance">Provenance</a>
+  </nav>
+</header>
+<main>
+  <section aria-labelledby="search-heading">
+    <h2 id="search-heading">Search</h2>
+    <form id="search-form">
+      <label for="search-q">Card or commander name</label>
+      <input id="search-q" name="q" placeholder="Atraxa or Sol Ring" autocomplete="off">
+      <button type="submit">Search</button>
+      <a href="#" id="clear-link" role="button" tabindex="0">Clear</a>
+    </form>
+    <pre id="search-out" aria-live="polite"></pre>
+  </section>
+  <section aria-labelledby="directory-heading">
+    <h2 id="directory-heading">Commander directory</h2>
+    <form id="filter-form">
+      <label for="filter-color">Colour</label>
+      <select id="filter-color" name="color">
+        <option value="">Any</option>
+        <option value="W">W</option><option value="U">U</option><option value="B">B</option>
+        <option value="R">R</option><option value="G">G</option>
+      </select>
+      <label for="filter-budget">Budget band</label>
+      <select id="filter-budget" name="budget">
+        <option value="">Any</option>
+        <option value="budget">Budget (&lt; 100)</option>
+        <option value="middle">Middle (100-499)</option>
+        <option value="expensive">Expensive (500+)</option>
+      </select>
+      <label for="filter-theme">Theme</label>
+      <select id="filter-theme" name="theme">
+        <option value="">Any</option>
+        <option value="infect">infect</option>
+        <option value="tokens">tokens</option>
+        <option value="proliferate">proliferate</option>
+        <option value="+1/+1 counters">+1/+1 counters</option>
+      </select>
+      <label for="filter-salt">Salt min</label>
+      <input id="filter-salt" name="salt_min" type="number" min="0" max="99" placeholder="0">
+      <button type="submit">Apply filters</button>
+    </form>
+    <ul id="commander-list" aria-live="polite"></ul>
+  </section>
+  <section aria-labelledby="commander-heading">
+    <h2 id="commander-heading">Commander page</h2>
+    <div id="commander-tabs" role="tablist" aria-label="Commander panels"></div>
+    <div id="commander-panels" aria-live="polite"></div>
+  </section>
+  <section aria-labelledby="card-heading">
+    <h2 id="card-heading">Card page</h2>
+    <div id="card-view" aria-live="polite"></div>
+  </section>
+  <section aria-labelledby="deck-heading">
+    <h2 id="deck-heading">Deck page</h2>
+    <div id="deck-view" aria-live="polite"></div>
+  </section>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>

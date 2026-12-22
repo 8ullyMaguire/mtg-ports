@@ -1,0 +1,2241 @@
+{
+  "schema": "port-p05-edhrec.corpus.v1",
+  "attribution": "Synthetic clean-room sample commander corpus authored for local parity tests; not sourced from EDHREC and contains no EDHREC data.",
+  "license": "GPL-3.0-only",
+  "cards": [
+    {
+      "id": "c-atraxa",
+      "name": "Atraxa, Praetors' Voice",
+      "type_line": "Legendary Creature — Phyrexian Angel",
+      "oracle_text": "Flying, vigilance, deathtouch, lifelink\nAt the beginning of your end step, proliferate.",
+      "mana_cost": "{2}{G}{W}{U}{B}",
+      "cmc": 4,
+      "color_identity": [
+        "W",
+        "U",
+        "B",
+        "G"
+      ],
+      "price_usd": 12.5,
+      "released_at": "2016-11-11",
+      "keywords": [
+        "Flying",
+        "Vigilance",
+        "Deathtouch",
+        "Lifelink"
+      ]
+    },
+    {
+      "id": "c-muldrotha",
+      "name": "Muldrotha, the Gravetide",
+      "type_line": "Legendary Creature — Elemental Avatar",
+      "oracle_text": "During each of your turns, you may play a land and cast a permanent spell of each permanent type from your graveyard.",
+      "mana_cost": "{3}{B}{G}{U}",
+      "cmc": 6,
+      "color_identity": [
+        "B",
+        "G",
+        "U"
+      ],
+      "price_usd": 8.0,
+      "released_at": "2018-04-27",
+      "keywords": []
+    },
+    {
+      "id": "c-krenko",
+      "name": "Krenko, Mob Boss",
+      "type_line": "Legendary Creature — Goblin Warrior",
+      "oracle_text": "{T}: Create X 1/1 red Goblin creature tokens, where X is the number of Goblins you control.",
+      "mana_cost": "{2}{R}{R}",
+      "cmc": 4,
+      "color_identity": [
+        "R"
+      ],
+      "price_usd": 3.25,
+      "released_at": "2012-07-13",
+      "keywords": []
+    },
+    {
+      "id": "c-talrand",
+      "name": "Talrand, Sky Summoner",
+      "type_line": "Legendary Creature — Merfolk Wizard",
+      "oracle_text": "Whenever you cast an instant or sorcery spell, create a 2/2 blue Drake creature token with flying.",
+      "mana_cost": "{2}{U}{U}",
+      "cmc": 4,
+      "color_identity": [
+        "U"
+      ],
+      "price_usd": 1.5,
+      "released_at": "2012-07-13",
+      "keywords": []
+    },
+    {
+      "id": "c-sol-ring",
+      "name": "Sol Ring",
+      "type_line": "Artifact",
+      "oracle_text": "{T}: Add {C}{C}.",
+      "mana_cost": "{1}",
+      "cmc": 1,
+      "color_identity": [],
+      "price_usd": 1.2,
+      "released_at": "1993-10-04",
+      "keywords": []
+    },
+    {
+      "id": "c-arcane-signet",
+      "name": "Arcane Signet",
+      "type_line": "Artifact",
+      "oracle_text": "{T}: Add one mana of any color in your commander's color identity.",
+      "mana_cost": "{2}",
+      "cmc": 2,
+      "color_identity": [],
+      "price_usd": 0.5,
+      "released_at": "2019-10-04",
+      "keywords": []
+    },
+    {
+      "id": "c-mind-stone",
+      "name": "Mind Stone",
+      "type_line": "Artifact",
+      "oracle_text": "{T}: Add {C}.\n{1}, {T}, Sacrifice Mind Stone: Draw a card.",
+      "mana_cost": "{2}",
+      "cmc": 2,
+      "color_identity": [],
+      "price_usd": 0.3,
+      "released_at": "1997-10-14",
+      "keywords": []
+    },
+    {
+      "id": "c-thought-vessel",
+      "name": "Thought Vessel",
+      "type_line": "Artifact",
+      "oracle_text": "{T}: Add {C}.\nYou have no maximum hand size.",
+      "mana_cost": "{2}",
+      "cmc": 2,
+      "color_identity": [],
+      "price_usd": 1.1,
+      "released_at": "2015-11-13",
+      "keywords": []
+    },
+    {
+      "id": "c-lightning-greaves",
+      "name": "Lightning Greaves",
+      "type_line": "Artifact — Equipment",
+      "oracle_text": "Equipped creature has haste and shroud.\nEquip {0}",
+      "mana_cost": "{2}",
+      "cmc": 2,
+      "color_identity": [],
+      "price_usd": 0.8,
+      "released_at": "2003-10-02",
+      "keywords": []
+    },
+    {
+      "id": "c-swiftfoot-boots",
+      "name": "Swiftfoot Boots",
+      "type_line": "Artifact — Equipment",
+      "oracle_text": "Equipped creature has hexproof and haste.\nEquip {1}",
+      "mana_cost": "{2}",
+      "cmc": 2,
+      "color_identity": [],
+      "price_usd": 0.4,
+      "released_at": "2012-06-01",
+      "keywords": []
+    },
+    {
+      "id": "c-command-tower",
+      "name": "Command Tower",
+      "type_line": "Land",
+      "oracle_text": "{T}: Add one mana of any color in your commander's color identity.",
+      "mana_cost": "",
+      "cmc": 0,
+      "color_identity": [],
+      "price_usd": 0.35,
+      "released_at": "2013-11-01",
+      "keywords": []
+    },
+    {
+      "id": "c-island",
+      "name": "Island",
+      "type_line": "Basic Land — Island",
+      "oracle_text": "{T}: Add {U}.",
+      "mana_cost": "",
+      "cmc": 0,
+      "color_identity": [],
+      "price_usd": 0.1,
+      "released_at": "1993-10-04",
+      "keywords": []
+    },
+    {
+      "id": "c-forest",
+      "name": "Forest",
+      "type_line": "Basic Land — Forest",
+      "oracle_text": "{T}: Add {G}.",
+      "mana_cost": "",
+      "cmc": 0,
+      "color_identity": [],
+      "price_usd": 0.1,
+      "released_at": "1993-10-04",
+      "keywords": []
+    },
+    {
+      "id": "c-mountain",
+      "name": "Mountain",
+      "type_line": "Basic Land — Mountain",
+      "oracle_text": "{T}: Add {R}.",
+      "mana_cost": "",
+      "cmc": 0,
+      "color_identity": [],
+      "price_usd": 0.1,
+      "released_at": "1993-10-04",
+      "keywords": []
+    },
+    {
+      "id": "c-swamp",
+      "name": "Swamp",
+      "type_line": "Basic Land — Swamp",
+      "oracle_text": "{T}: Add {B}.",
+      "mana_cost": "",
+      "cmc": 0,
+      "color_identity": [],
+      "price_usd": 0.1,
+      "released_at": "1993-10-04",
+      "keywords": []
+    },
+    {
+      "id": "c-plains",
+      "name": "Plains",
+      "type_line": "Basic Land — Plains",
+      "oracle_text": "{T}: Add {W}.",
+      "mana_cost": "",
+      "cmc": 0,
+      "color_identity": [],
+      "price_usd": 0.1,
+      "released_at": "1993-10-04",
+      "keywords": []
+    },
+    {
+      "id": "c-bojuka-bog",
+      "name": "Bojuka Bog",
+      "type_line": "Land",
+      "oracle_text": "{T}: Add {B}.\nWhen Bojuka Bog enters the battlefield, exile target player's graveyard.",
+      "mana_cost": "",
+      "cmc": 0,
+      "color_identity": [],
+      "price_usd": 0.9,
+      "released_at": "2010-04-23",
+      "keywords": []
+    },
+    {
+      "id": "c-reliquary-tower",
+      "name": "Reliquary Tower",
+      "type_line": "Land",
+      "oracle_text": "You have no maximum hand size.\n{T}: Add {C}.",
+      "mana_cost": "",
+      "cmc": 0,
+      "color_identity": [],
+      "price_usd": 1.4,
+      "released_at": "2008-10-03",
+      "keywords": []
+    },
+    {
+      "id": "c-breeding-pool",
+      "name": "Breeding Pool",
+      "type_line": "Land — Forest Island",
+      "oracle_text": "({T}: Add {G} or {U}.)\nAs Breeding Pool enters the battlefield, you may pay 2 life. If you don't, it enters the battlefield tapped.",
+      "mana_cost": "",
+      "cmc": 0,
+      "color_identity": [
+        "G",
+        "U"
+      ],
+      "price_usd": 10.0,
+      "released_at": "2005-10-07",
+      "keywords": []
+    },
+    {
+      "id": "c-birds",
+      "name": "Birds of Paradise",
+      "type_line": "Creature — Bird",
+      "oracle_text": "Flying\n{T}: Add one mana of any color.",
+      "mana_cost": "{G}",
+      "cmc": 1,
+      "color_identity": [
+        "G"
+      ],
+      "price_usd": 8.5,
+      "released_at": "1993-10-04",
+      "keywords": []
+    },
+    {
+      "id": "c-llanowar-elves",
+      "name": "Llanowar Elves",
+      "type_line": "Creature — Elf Druid",
+      "oracle_text": "{T}: Add {G}.",
+      "mana_cost": "{G}",
+      "cmc": 1,
+      "color_identity": [
+        "G"
+      ],
+      "price_usd": 0.25,
+      "released_at": "1993-10-04",
+      "keywords": []
+    },
+    {
+      "id": "c-eternal-witness",
+      "name": "Eternal Witness",
+      "type_line": "Creature — Human Shaman",
+      "oracle_text": "When Eternal Witness enters the battlefield, you may return target card from your graveyard to your hand.",
+      "mana_cost": "{1}{G}{G}",
+      "cmc": 3,
+      "color_identity": [
+        "G"
+      ],
+      "price_usd": 1.8,
+      "released_at": "2004-12-03",
+      "keywords": []
+    },
+    {
+      "id": "c-sakura-tribe-elder",
+      "name": "Sakura-Tribe Elder",
+      "type_line": "Creature — Snake Shaman",
+      "oracle_text": "Sacrifice Sakura-Tribe Elder: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.",
+      "mana_cost": "{1}{G}",
+      "cmc": 2,
+      "color_identity": [
+        "G"
+      ],
+      "price_usd": 0.4,
+      "released_at": "2004-10-01",
+      "keywords": []
+    },
+    {
+      "id": "c-zulaport-cutthroat",
+      "name": "Zulaport Cutthroat",
+      "type_line": "Creature — Human Rogue Ally",
+      "oracle_text": "Whenever Zulaport Cutthroat or another creature you control dies, each opponent loses 1 life and you gain 1 life.",
+      "mana_cost": "{1}{B}",
+      "cmc": 2,
+      "color_identity": [
+        "B"
+      ],
+      "price_usd": 0.6,
+      "released_at": "2015-08-28",
+      "keywords": []
+    },
+    {
+      "id": "c-blood-artist",
+      "name": "Blood Artist",
+      "type_line": "Creature — Vampire",
+      "oracle_text": "Whenever Blood Artist or another creature dies, target player loses 1 life and you gain 1 life.",
+      "mana_cost": "{1}{B}",
+      "cmc": 2,
+      "color_identity": [
+        "B"
+      ],
+      "price_usd": 1.2,
+      "released_at": "2012-05-04",
+      "keywords": []
+    },
+    {
+      "id": "c-goblin-chieftain",
+      "name": "Goblin Chieftain",
+      "type_line": "Creature — Goblin",
+      "oracle_text": "Other Goblin creatures you control get +1/+1 and have haste.",
+      "mana_cost": "{1}{R}{R}",
+      "cmc": 3,
+      "color_identity": [
+        "R"
+      ],
+      "price_usd": 2.4,
+      "released_at": "2009-07-17",
+      "keywords": []
+    },
+    {
+      "id": "c-goblin-warchief",
+      "name": "Goblin Warchief",
+      "type_line": "Creature — Goblin Warrior",
+      "oracle_text": "Goblin spells you cast cost {1} less to cast. Goblins you control have haste.",
+      "mana_cost": "{1}{R}{R}",
+      "cmc": 3,
+      "color_identity": [
+        "R"
+      ],
+      "price_usd": 1.6,
+      "released_at": "2002-10-07",
+      "keywords": []
+    },
+    {
+      "id": "c-young-pyromancer",
+      "name": "Young Pyromancer",
+      "type_line": "Creature — Human Shaman",
+      "oracle_text": "Whenever you cast an instant or sorcery spell, create a 1/1 red Elemental creature token.",
+      "mana_cost": "{1}{R}",
+      "cmc": 2,
+      "color_identity": [
+        "R"
+      ],
+      "price_usd": 0.7,
+      "released_at": "2013-07-19",
+      "keywords": []
+    },
+    {
+      "id": "c-murmuring-mystic",
+      "name": "Murmuring Mystic",
+      "type_line": "Creature — Human Wizard",
+      "oracle_text": "Whenever you cast an instant or sorcery spell, create a 1/1 blue Bird Illusion creature token with flying.",
+      "mana_cost": "{3}{U}",
+      "cmc": 4,
+      "color_identity": [
+        "U"
+      ],
+      "price_usd": 0.5,
+      "released_at": "2018-10-05",
+      "keywords": []
+    },
+    {
+      "id": "c-elesh-norn",
+      "name": "Elesh Norn, Grand Cenobite",
+      "type_line": "Legendary Creature — Phyrexian Praetor",
+      "oracle_text": "Vigilance\nOther creatures you control get +2/+2.\nCreatures your opponents control get -2/-2.",
+      "mana_cost": "{5}{W}{W}",
+      "cmc": 7,
+      "color_identity": [
+        "W"
+      ],
+      "price_usd": 18.0,
+      "released_at": "2011-05-13",
+      "keywords": []
+    },
+    {
+      "id": "c-atraxa-grand-unifier",
+      "name": "Atraxa, Grand Unifier",
+      "type_line": "Legendary Creature — Phyrexian Angel",
+      "oracle_text": "Flying, vigilance, deathtouch, lifelink\nWhen Atraxa enters the battlefield, reveal the top seven cards of your library.",
+      "mana_cost": "{5}{W}{U}{B}{G}",
+      "cmc": 7,
+      "color_identity": [
+        "W",
+        "U",
+        "B",
+        "G"
+      ],
+      "price_usd": 20.0,
+      "released_at": "2023-02-03",
+      "keywords": []
+    },
+    {
+      "id": "c-etali-primal-conqueror",
+      "name": "Etali, Primal Conqueror",
+      "type_line": "Legendary Creature — Elder Dinosaur",
+      "oracle_text": "When Etali enters the battlefield, exile the top card of each player's library. Until end of turn, you may play cards exiled this way without paying their mana costs.",
+      "mana_cost": "{5}{R}{G}",
+      "cmc": 7,
+      "color_identity": [
+        "R",
+        "G"
+      ],
+      "price_usd": 9.0,
+      "released_at": "2023-04-21",
+      "keywords": []
+    },
+    {
+      "id": "c-abrupt-decay",
+      "name": "Abrupt Decay",
+      "type_line": "Instant",
+      "oracle_text": "This spell can't be countered.\nDestroy target nonland permanent with mana value 3 or less.",
+      "mana_cost": "{B}{G}",
+      "cmc": 2,
+      "color_identity": [
+        "B",
+        "G"
+      ],
+      "price_usd": 3.1,
+      "released_at": "2013-05-03",
+      "keywords": []
+    },
+    {
+      "id": "c-counterspell",
+      "name": "Counterspell",
+      "type_line": "Instant",
+      "oracle_text": "Counter target spell.",
+      "mana_cost": "{U}{U}",
+      "cmc": 2,
+      "color_identity": [
+        "U"
+      ],
+      "price_usd": 1.5,
+      "released_at": "1993-10-04",
+      "keywords": []
+    },
+    {
+      "id": "c-cyclonic-rift",
+      "name": "Cyclonic Rift",
+      "type_line": "Instant",
+      "oracle_text": "Return all nonland permanents you don't control to their owners' hands.",
+      "mana_cost": "{1}{U}",
+      "cmc": 2,
+      "color_identity": [
+        "U"
+      ],
+      "price_usd": 28.0,
+      "released_at": "2013-05-03",
+      "keywords": []
+    },
+    {
+      "id": "c-path-to-exile",
+      "name": "Path to Exile",
+      "type_line": "Instant",
+      "oracle_text": "Exile target creature. Its controller may search their library for a basic land card, put it onto the battlefield tapped, then shuffle.",
+      "mana_cost": "{W}",
+      "cmc": 1,
+      "color_identity": [
+        "W"
+      ],
+      "price_usd": 2.2,
+      "released_at": "2009-04-30",
+      "keywords": []
+    },
+    {
+      "id": "c-swords-to-plowshares",
+      "name": "Swords to Plowshares",
+      "type_line": "Instant",
+      "oracle_text": "Exile target creature. Its controller gains life equal to its power.",
+      "mana_cost": "{W}",
+      "cmc": 1,
+      "color_identity": [
+        "W"
+      ],
+      "price_usd": 1.0,
+      "released_at": "1993-10-04",
+      "keywords": []
+    },
+    {
+      "id": "c-beast-within",
+      "name": "Beast Within",
+      "type_line": "Instant",
+      "oracle_text": "Destroy target permanent. Its controller creates a 3/3 green Beast creature token.",
+      "mana_cost": "{2}{G}",
+      "cmc": 3,
+      "color_identity": [
+        "G"
+      ],
+      "price_usd": 0.6,
+      "released_at": "2011-05-13",
+      "keywords": []
+    },
+    {
+      "id": "c-krosan-grip",
+      "name": "Krosan Grip",
+      "type_line": "Instant",
+      "oracle_text": "Split second\nDestroy target artifact or enchantment.",
+      "mana_cost": "{2}{G}",
+      "cmc": 3,
+      "color_identity": [
+        "G"
+      ],
+      "price_usd": 0.9,
+      "released_at": "2006-10-06",
+      "keywords": []
+    },
+    {
+      "id": "c-rapid-hybridization",
+      "name": "Rapid Hybridization",
+      "type_line": "Instant",
+      "oracle_text": "Destroy target creature. It can't be regenerated. Its controller creates a 3/3 green Frog Lizard creature token.",
+      "mana_cost": "{U}",
+      "cmc": 1,
+      "color_identity": [
+        "U"
+      ],
+      "price_usd": 0.3,
+      "released_at": "2013-02-01",
+      "keywords": []
+    },
+    {
+      "id": "c-time-warp",
+      "name": "Time Warp",
+      "type_line": "Sorcery",
+      "oracle_text": "Target player takes an extra turn after this one.",
+      "mana_cost": "{3}{U}{U}",
+      "cmc": 5,
+      "color_identity": [
+        "U"
+      ],
+      "price_usd": 5.5,
+      "released_at": "1997-10-14",
+      "keywords": []
+    },
+    {
+      "id": "c-cultivate",
+      "name": "Cultivate",
+      "type_line": "Sorcery",
+      "oracle_text": "Search your library for up to two basic land cards, reveal those cards, put one onto the battlefield tapped and the other into your hand, then shuffle.",
+      "mana_cost": "{2}{G}",
+      "cmc": 3,
+      "color_identity": [
+        "G"
+      ],
+      "price_usd": 0.7,
+      "released_at": "2011-07-15",
+      "keywords": []
+    },
+    {
+      "id": "c-kodamas-reach",
+      "name": "Kodama's Reach",
+      "type_line": "Sorcery — Arcane",
+      "oracle_text": "Search your library for up to two basic land cards, reveal those cards, put one onto the battlefield tapped and the other into your hand, then shuffle.",
+      "mana_cost": "{2}{G}",
+      "cmc": 3,
+      "color_identity": [
+        "G"
+      ],
+      "price_usd": 0.5,
+      "released_at": "2004-10-01",
+      "keywords": []
+    },
+    {
+      "id": "c-farseek",
+      "name": "Farseek",
+      "type_line": "Sorcery",
+      "oracle_text": "Search your library for a Plains, Island, Swamp, or Mountain card, put it onto the battlefield tapped, then shuffle.",
+      "mana_cost": "{1}{G}",
+      "cmc": 2,
+      "color_identity": [
+        "G"
+      ],
+      "price_usd": 0.8,
+      "released_at": "2008-10-03",
+      "keywords": []
+    },
+    {
+      "id": "c-damnation",
+      "name": "Damnation",
+      "type_line": "Sorcery",
+      "oracle_text": "Destroy all creatures. They can't be regenerated.",
+      "mana_cost": "{2}{B}{B}",
+      "cmc": 4,
+      "color_identity": [
+        "B"
+      ],
+      "price_usd": 14.0,
+      "released_at": "2007-02-02",
+      "keywords": []
+    },
+    {
+      "id": "c-toxic-deluge",
+      "name": "Toxic Deluge",
+      "type_line": "Sorcery",
+      "oracle_text": "As an additional cost to cast this spell, pay X life.\nAll creatures get -X/-X until end of turn.",
+      "mana_cost": "{2}{B}",
+      "cmc": 3,
+      "color_identity": [
+        "B"
+      ],
+      "price_usd": 6.0,
+      "released_at": "2013-11-01",
+      "keywords": []
+    },
+    {
+      "id": "c-blasphemous-act",
+      "name": "Blasphemous Act",
+      "type_line": "Sorcery",
+      "oracle_text": "This spell costs {1} less to cast for each creature on the battlefield.\nBlasphemous Act deals 13 damage to each creature.",
+      "mana_cost": "{8}{R}",
+      "cmc": 9,
+      "color_identity": [
+        "R"
+      ],
+      "price_usd": 1.9,
+      "released_at": "2011-09-30",
+      "keywords": []
+    },
+    {
+      "id": "c-faithless-looting",
+      "name": "Faithless Looting",
+      "type_line": "Sorcery",
+      "oracle_text": "Draw two cards, then discard two cards.\nFlashback {2}{R}",
+      "mana_cost": "{R}",
+      "cmc": 1,
+      "color_identity": [
+        "R"
+      ],
+      "price_usd": 0.4,
+      "released_at": "2012-02-03",
+      "keywords": []
+    },
+    {
+      "id": "c-ponder",
+      "name": "Ponder",
+      "type_line": "Sorcery",
+      "oracle_text": "Look at the top three cards of your library, then put them back in any order. You may shuffle.\nDraw a card.",
+      "mana_cost": "{U}",
+      "cmc": 1,
+      "color_identity": [
+        "U"
+      ],
+      "price_usd": 0.6,
+      "released_at": "2007-10-12",
+      "keywords": []
+    },
+    {
+      "id": "c-preordain",
+      "name": "Preordain",
+      "type_line": "Sorcery",
+      "oracle_text": "Scry 2, then draw a card.",
+      "mana_cost": "{U}",
+      "cmc": 1,
+      "color_identity": [
+        "U"
+      ],
+      "price_usd": 0.5,
+      "released_at": "2010-07-16",
+      "keywords": []
+    },
+    {
+      "id": "c-triumph-of-the-hordes",
+      "name": "Triumph of the Hordes",
+      "type_line": "Sorcery",
+      "oracle_text": "Until end of turn, creatures you control get +1/+1 and gain trample and infect.",
+      "mana_cost": "{2}{G}{G}",
+      "cmc": 4,
+      "color_identity": [
+        "G"
+      ],
+      "price_usd": 3.4,
+      "released_at": "2011-05-13",
+      "keywords": []
+    },
+    {
+      "id": "c-armageddon",
+      "name": "Armageddon",
+      "type_line": "Sorcery",
+      "oracle_text": "Destroy all lands.",
+      "mana_cost": "{3}{W}",
+      "cmc": 4,
+      "color_identity": [
+        "W"
+      ],
+      "price_usd": 8.0,
+      "released_at": "1993-10-04",
+      "keywords": []
+    },
+    {
+      "id": "c-sunfall",
+      "name": "Sunfall",
+      "type_line": "Sorcery",
+      "oracle_text": "Exile all creatures. Incubate X, where X is the number of creatures exiled this way.",
+      "mana_cost": "{3}{W}{W}",
+      "cmc": 5,
+      "color_identity": [
+        "W"
+      ],
+      "price_usd": 2.5,
+      "released_at": "2023-04-21",
+      "keywords": []
+    },
+    {
+      "id": "c-doubling-season",
+      "name": "Doubling Season",
+      "type_line": "Enchantment",
+      "oracle_text": "If an effect would create one or more tokens under your control, it creates twice that many of those tokens instead.\nIf an effect would put one or more counters on a permanent you control, it puts twice that many of those counters on that permanent instead.",
+      "mana_cost": "{4}{G}",
+      "cmc": 5,
+      "color_identity": [
+        "G"
+      ],
+      "price_usd": 32.0,
+      "released_at": "2005-10-07",
+      "keywords": []
+    },
+    {
+      "id": "c-hardened-scales",
+      "name": "Hardened Scales",
+      "type_line": "Enchantment",
+      "oracle_text": "If one or more +1/+1 counters would be put on a creature you control, that many plus one +1/+1 counters are put on it instead.",
+      "mana_cost": "{G}",
+      "cmc": 1,
+      "color_identity": [
+        "G"
+      ],
+      "price_usd": 0.45,
+      "released_at": "2014-09-26",
+      "keywords": []
+    },
+    {
+      "id": "c-inexorable-tide",
+      "name": "Inexorable Tide",
+      "type_line": "Enchantment",
+      "oracle_text": "Whenever you cast a spell, proliferate.",
+      "mana_cost": "{3}{U}{U}",
+      "cmc": 5,
+      "color_identity": [
+        "U"
+      ],
+      "price_usd": 2.6,
+      "released_at": "2010-10-01",
+      "keywords": []
+    },
+    {
+      "id": "c-phyrexian-arena",
+      "name": "Phyrexian Arena",
+      "type_line": "Enchantment",
+      "oracle_text": "At the beginning of your upkeep, you draw a card and you lose 1 life.",
+      "mana_cost": "{1}{B}{B}",
+      "cmc": 3,
+      "color_identity": [
+        "B"
+      ],
+      "price_usd": 3.2,
+      "released_at": "2001-06-04",
+      "keywords": []
+    },
+    {
+      "id": "c-rhystic-study",
+      "name": "Rhystic Study",
+      "type_line": "Enchantment",
+      "oracle_text": "Whenever an opponent casts a spell, you may draw a card unless that player pays {1}.",
+      "mana_cost": "{2}{U}",
+      "cmc": 3,
+      "color_identity": [
+        "U"
+      ],
+      "price_usd": 12.0,
+      "released_at": "1999-06-07",
+      "keywords": []
+    },
+    {
+      "id": "c-smothering-tithe",
+      "name": "Smothering Tithe",
+      "type_line": "Enchantment",
+      "oracle_text": "Whenever an opponent draws a card, that player may pay {2}. If the player doesn't, you create a Treasure token.",
+      "mana_cost": "{3}{W}",
+      "cmc": 4,
+      "color_identity": [
+        "W"
+      ],
+      "price_usd": 4.5,
+      "released_at": "2019-01-25",
+      "keywords": []
+    },
+    {
+      "id": "c-impact-tremors",
+      "name": "Impact Tremors",
+      "type_line": "Enchantment",
+      "oracle_text": "Whenever a creature enters the battlefield under your control, Impact Tremors deals 1 damage to each opponent.",
+      "mana_cost": "{1}{R}",
+      "cmc": 2,
+      "color_identity": [
+        "R"
+      ],
+      "price_usd": 1.3,
+      "released_at": "2015-03-27",
+      "keywords": []
+    },
+    {
+      "id": "c-phyresis",
+      "name": "Phyresis",
+      "type_line": "Enchantment",
+      "oracle_text": "Enchanted creature has infect.",
+      "mana_cost": "{1}{B}",
+      "cmc": 2,
+      "color_identity": [
+        "B"
+      ],
+      "price_usd": 0.6,
+      "released_at": "2011-02-04",
+      "keywords": []
+    },
+    {
+      "id": "c-vraska-golgari-queen",
+      "name": "Vraska, Golgari Queen",
+      "type_line": "Legendary Planeswalker — Vraska",
+      "oracle_text": "Whenever you sacrifice another permanent, you may draw a card.",
+      "mana_cost": "{2}{B}{G}",
+      "cmc": 4,
+      "color_identity": [
+        "B",
+        "G"
+      ],
+      "price_usd": 5.0,
+      "released_at": "2018-10-05",
+      "keywords": []
+    },
+    {
+      "id": "c-teferi-time-raveler",
+      "name": "Teferi, Time Raveler",
+      "type_line": "Legendary Planeswalker — Teferi",
+      "oracle_text": "Each opponent can cast spells only any time they could cast a sorcery.",
+      "mana_cost": "{1}{W}{U}",
+      "cmc": 3,
+      "color_identity": [
+        "W",
+        "U"
+      ],
+      "price_usd": 9.0,
+      "released_at": "2019-05-03",
+      "keywords": []
+    },
+    {
+      "id": "c-jace-mind-sculptor",
+      "name": "Jace, the Mind Sculptor",
+      "type_line": "Legendary Planeswalker — Jace",
+      "oracle_text": "+2: Look at the top card of target player's library. You may put that card on the bottom of that player's library.",
+      "mana_cost": "{2}{U}{U}",
+      "cmc": 4,
+      "color_identity": [
+        "U"
+      ],
+      "price_usd": 22.0,
+      "released_at": "2010-02-05",
+      "keywords": []
+    }
+  ],
+  "commanders": [
+    {
+      "id": "cmd-atraxa",
+      "card_id": "c-atraxa"
+    },
+    {
+      "id": "cmd-muldrotha",
+      "card_id": "c-muldrotha"
+    },
+    {
+      "id": "cmd-krenko",
+      "card_id": "c-krenko"
+    },
+    {
+      "id": "cmd-talrand",
+      "card_id": "c-talrand"
+    }
+  ],
+  "decks": [
+    {
+      "id": "d-a1",
+      "name": "Atraxa Counters",
+      "commander": "atraxa-praetors-voice",
+      "saved_at": "2023-01-10",
+      "bracket": 3,
+      "budget_usd": 180.0,
+      "source": "fixture:synthetic-sample",
+      "cards": [
+        {
+          "name": "Abrupt Decay",
+          "qty": 1
+        },
+        {
+          "name": "Arcane Signet",
+          "qty": 1
+        },
+        {
+          "name": "Atraxa, Grand Unifier",
+          "qty": 1
+        },
+        {
+          "name": "Command Tower",
+          "qty": 1
+        },
+        {
+          "name": "Counterspell",
+          "qty": 1
+        },
+        {
+          "name": "Cultivate",
+          "qty": 1
+        },
+        {
+          "name": "Doubling Season",
+          "qty": 1
+        },
+        {
+          "name": "Elesh Norn, Grand Cenobite",
+          "qty": 1
+        },
+        {
+          "name": "Forest",
+          "qty": 1
+        },
+        {
+          "name": "Hardened Scales",
+          "qty": 1
+        },
+        {
+          "name": "Inexorable Tide",
+          "qty": 1
+        },
+        {
+          "name": "Island",
+          "qty": 1
+        },
+        {
+          "name": "Lightning Greaves",
+          "qty": 1
+        },
+        {
+          "name": "Phyrexian Arena",
+          "qty": 1
+        },
+        {
+          "name": "Plains",
+          "qty": 1
+        },
+        {
+          "name": "Sol Ring",
+          "qty": 1
+        },
+        {
+          "name": "Swamp",
+          "qty": 1
+        },
+        {
+          "name": "Swords to Plowshares",
+          "qty": 1
+        },
+        {
+          "name": "Vraska, Golgari Queen",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "d-a2",
+      "name": "Atraxa Superfriends",
+      "commander": "atraxa-praetors-voice",
+      "saved_at": "2023-03-05",
+      "bracket": 4,
+      "budget_usd": 640.0,
+      "source": "fixture:synthetic-sample",
+      "cards": [
+        {
+          "name": "Sol Ring",
+          "qty": 1
+        },
+        {
+          "name": "Arcane Signet",
+          "qty": 1
+        },
+        {
+          "name": "Command Tower",
+          "qty": 1
+        },
+        {
+          "name": "Island",
+          "qty": 1
+        },
+        {
+          "name": "Forest",
+          "qty": 1
+        },
+        {
+          "name": "Plains",
+          "qty": 1
+        },
+        {
+          "name": "Swamp",
+          "qty": 1
+        },
+        {
+          "name": "Doubling Season",
+          "qty": 1
+        },
+        {
+          "name": "Inexorable Tide",
+          "qty": 1
+        },
+        {
+          "name": "Teferi, Time Raveler",
+          "qty": 1
+        },
+        {
+          "name": "Vraska, Golgari Queen",
+          "qty": 1
+        },
+        {
+          "name": "Jace, the Mind Sculptor",
+          "qty": 1
+        },
+        {
+          "name": "Atraxa, Grand Unifier",
+          "qty": 1
+        },
+        {
+          "name": "Elesh Norn, Grand Cenobite",
+          "qty": 1
+        },
+        {
+          "name": "Phyrexian Arena",
+          "qty": 1
+        },
+        {
+          "name": "Cyclonic Rift",
+          "qty": 1
+        },
+        {
+          "name": "Smothering Tithe",
+          "qty": 1
+        },
+        {
+          "name": "Rhystic Study",
+          "qty": 1
+        },
+        {
+          "name": "Sunfall",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "d-a3",
+      "name": "Budget Atraxa Infect",
+      "commander": "atraxa-praetors-voice",
+      "saved_at": "2023-05-22",
+      "bracket": 2,
+      "budget_usd": 85.0,
+      "source": "fixture:synthetic-sample",
+      "cards": [
+        {
+          "name": "Sol Ring",
+          "qty": 1
+        },
+        {
+          "name": "Command Tower",
+          "qty": 1
+        },
+        {
+          "name": "Forest",
+          "qty": 1
+        },
+        {
+          "name": "Island",
+          "qty": 1
+        },
+        {
+          "name": "Swamp",
+          "qty": 1
+        },
+        {
+          "name": "Plains",
+          "qty": 1
+        },
+        {
+          "name": "Hardened Scales",
+          "qty": 1
+        },
+        {
+          "name": "Triumph of the Hordes",
+          "qty": 1
+        },
+        {
+          "name": "Inexorable Tide",
+          "qty": 1
+        },
+        {
+          "name": "Llanowar Elves",
+          "qty": 1
+        },
+        {
+          "name": "Sakura-Tribe Elder",
+          "qty": 1
+        },
+        {
+          "name": "Eternal Witness",
+          "qty": 1
+        },
+        {
+          "name": "Cultivate",
+          "qty": 1
+        },
+        {
+          "name": "Kodama's Reach",
+          "qty": 1
+        },
+        {
+          "name": "Farseek",
+          "qty": 1
+        },
+        {
+          "name": "Swords to Plowshares",
+          "qty": 1
+        },
+        {
+          "name": "Ponder",
+          "qty": 1
+        },
+        {
+          "name": "Preordain",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "d-a4",
+      "name": "Atraxa Phyrexian Value",
+      "commander": "atraxa-praetors-voice",
+      "saved_at": "2023-06-18",
+      "bracket": 5,
+      "budget_usd": 920.0,
+      "source": "fixture:synthetic-sample",
+      "cards": [
+        {
+          "name": "Sol Ring",
+          "qty": 1
+        },
+        {
+          "name": "Arcane Signet",
+          "qty": 1
+        },
+        {
+          "name": "Command Tower",
+          "qty": 1
+        },
+        {
+          "name": "Breeding Pool",
+          "qty": 1
+        },
+        {
+          "name": "Island",
+          "qty": 1
+        },
+        {
+          "name": "Forest",
+          "qty": 1
+        },
+        {
+          "name": "Swamp",
+          "qty": 1
+        },
+        {
+          "name": "Plains",
+          "qty": 1
+        },
+        {
+          "name": "Reliquary Tower",
+          "qty": 1
+        },
+        {
+          "name": "Doubling Season",
+          "qty": 1
+        },
+        {
+          "name": "Atraxa, Grand Unifier",
+          "qty": 1
+        },
+        {
+          "name": "Elesh Norn, Grand Cenobite",
+          "qty": 1
+        },
+        {
+          "name": "Phyrexian Arena",
+          "qty": 1
+        },
+        {
+          "name": "Cyclonic Rift",
+          "qty": 1
+        },
+        {
+          "name": "Smothering Tithe",
+          "qty": 1
+        },
+        {
+          "name": "Rhystic Study",
+          "qty": 1
+        },
+        {
+          "name": "Teferi, Time Raveler",
+          "qty": 1
+        },
+        {
+          "name": "Vraska, Golgari Queen",
+          "qty": 1
+        },
+        {
+          "name": "Jace, the Mind Sculptor",
+          "qty": 1
+        },
+        {
+          "name": "Time Warp",
+          "qty": 1
+        },
+        {
+          "name": "Damnation",
+          "qty": 1
+        },
+        {
+          "name": "Toxic Deluge",
+          "qty": 1
+        },
+        {
+          "name": "Abrupt Decay",
+          "qty": 1
+        },
+        {
+          "name": "Counterspell",
+          "qty": 1
+        },
+        {
+          "name": "Swords to Plowshares",
+          "qty": 1
+        },
+        {
+          "name": "Beast Within",
+          "qty": 1
+        },
+        {
+          "name": "Eternal Witness",
+          "qty": 1
+        },
+        {
+          "name": "Sakura-Tribe Elder",
+          "qty": 1
+        },
+        {
+          "name": "Farseek",
+          "qty": 1
+        },
+        {
+          "name": "Cultivate",
+          "qty": 1
+        },
+        {
+          "name": "Sunfall",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "d-m1",
+      "name": "Muldrotha Value",
+      "commander": "muldrotha-the-gravetide",
+      "saved_at": "2023-02-02",
+      "bracket": 3,
+      "budget_usd": 240.0,
+      "source": "fixture:synthetic-sample",
+      "cards": [
+        {
+          "name": "Sol Ring",
+          "qty": 1
+        },
+        {
+          "name": "Arcane Signet",
+          "qty": 1
+        },
+        {
+          "name": "Command Tower",
+          "qty": 1
+        },
+        {
+          "name": "Island",
+          "qty": 1
+        },
+        {
+          "name": "Swamp",
+          "qty": 1
+        },
+        {
+          "name": "Forest",
+          "qty": 1
+        },
+        {
+          "name": "Sakura-Tribe Elder",
+          "qty": 1
+        },
+        {
+          "name": "Eternal Witness",
+          "qty": 1
+        },
+        {
+          "name": "Zulaport Cutthroat",
+          "qty": 1
+        },
+        {
+          "name": "Blood Artist",
+          "qty": 1
+        },
+        {
+          "name": "Phyrexian Arena",
+          "qty": 1
+        },
+        {
+          "name": "Doubling Season",
+          "qty": 1
+        },
+        {
+          "name": "Phyresis",
+          "qty": 1
+        },
+        {
+          "name": "Beast Within",
+          "qty": 1
+        },
+        {
+          "name": "Rapid Hybridization",
+          "qty": 1
+        },
+        {
+          "name": "Counterspell",
+          "qty": 1
+        },
+        {
+          "name": "Ponder",
+          "qty": 1
+        },
+        {
+          "name": "Preordain",
+          "qty": 1
+        },
+        {
+          "name": "Cultivate",
+          "qty": 1
+        },
+        {
+          "name": "Kodama's Reach",
+          "qty": 1
+        },
+        {
+          "name": "Farseek",
+          "qty": 1
+        },
+        {
+          "name": "Vraska, Golgari Queen",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "d-m2",
+      "name": "Muldrotha Sacrifice",
+      "commander": "muldrotha-the-gravetide",
+      "saved_at": "2023-04-11",
+      "bracket": 4,
+      "budget_usd": 560.0,
+      "source": "fixture:synthetic-sample",
+      "cards": [
+        {
+          "name": "Sol Ring",
+          "qty": 1
+        },
+        {
+          "name": "Arcane Signet",
+          "qty": 1
+        },
+        {
+          "name": "Command Tower",
+          "qty": 1
+        },
+        {
+          "name": "Island",
+          "qty": 1
+        },
+        {
+          "name": "Swamp",
+          "qty": 1
+        },
+        {
+          "name": "Forest",
+          "qty": 1
+        },
+        {
+          "name": "Breeding Pool",
+          "qty": 1
+        },
+        {
+          "name": "Sakura-Tribe Elder",
+          "qty": 1
+        },
+        {
+          "name": "Eternal Witness",
+          "qty": 1
+        },
+        {
+          "name": "Zulaport Cutthroat",
+          "qty": 1
+        },
+        {
+          "name": "Blood Artist",
+          "qty": 1
+        },
+        {
+          "name": "Phyrexian Arena",
+          "qty": 1
+        },
+        {
+          "name": "Phyresis",
+          "qty": 1
+        },
+        {
+          "name": "Vraska, Golgari Queen",
+          "qty": 1
+        },
+        {
+          "name": "Doubling Season",
+          "qty": 1
+        },
+        {
+          "name": "Beast Within",
+          "qty": 1
+        },
+        {
+          "name": "Rapid Hybridization",
+          "qty": 1
+        },
+        {
+          "name": "Counterspell",
+          "qty": 1
+        },
+        {
+          "name": "Cyclonic Rift",
+          "qty": 1
+        },
+        {
+          "name": "Damnation",
+          "qty": 1
+        },
+        {
+          "name": "Toxic Deluge",
+          "qty": 1
+        },
+        {
+          "name": "Farseek",
+          "qty": 1
+        },
+        {
+          "name": "Cultivate",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "d-m3",
+      "name": "Budget Muldrotha",
+      "commander": "muldrotha-the-gravetide",
+      "saved_at": "2023-05-30",
+      "bracket": 2,
+      "budget_usd": 72.0,
+      "source": "fixture:synthetic-sample",
+      "cards": [
+        {
+          "name": "Sol Ring",
+          "qty": 1
+        },
+        {
+          "name": "Command Tower",
+          "qty": 1
+        },
+        {
+          "name": "Island",
+          "qty": 1
+        },
+        {
+          "name": "Swamp",
+          "qty": 1
+        },
+        {
+          "name": "Forest",
+          "qty": 1
+        },
+        {
+          "name": "Sakura-Tribe Elder",
+          "qty": 1
+        },
+        {
+          "name": "Eternal Witness",
+          "qty": 1
+        },
+        {
+          "name": "Zulaport Cutthroat",
+          "qty": 1
+        },
+        {
+          "name": "Blood Artist",
+          "qty": 1
+        },
+        {
+          "name": "Phyresis",
+          "qty": 1
+        },
+        {
+          "name": "Rapid Hybridization",
+          "qty": 1
+        },
+        {
+          "name": "Ponder",
+          "qty": 1
+        },
+        {
+          "name": "Preordain",
+          "qty": 1
+        },
+        {
+          "name": "Cultivate",
+          "qty": 1
+        },
+        {
+          "name": "Kodama's Reach",
+          "qty": 1
+        },
+        {
+          "name": "Farseek",
+          "qty": 1
+        },
+        {
+          "name": "Llanowar Elves",
+          "qty": 1
+        },
+        {
+          "name": "Beast Within",
+          "qty": 1
+        },
+        {
+          "name": "Counterspell",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "d-m4",
+      "name": "Muldrotha Midrange",
+      "commander": "muldrotha-the-gravetide",
+      "saved_at": "2023-06-12",
+      "bracket": 3,
+      "budget_usd": 310.0,
+      "source": "fixture:synthetic-sample",
+      "cards": [
+        {
+          "name": "Sol Ring",
+          "qty": 1
+        },
+        {
+          "name": "Arcane Signet",
+          "qty": 1
+        },
+        {
+          "name": "Command Tower",
+          "qty": 1
+        },
+        {
+          "name": "Breeding Pool",
+          "qty": 1
+        },
+        {
+          "name": "Island",
+          "qty": 1
+        },
+        {
+          "name": "Swamp",
+          "qty": 1
+        },
+        {
+          "name": "Forest",
+          "qty": 1
+        },
+        {
+          "name": "Sakura-Tribe Elder",
+          "qty": 1
+        },
+        {
+          "name": "Eternal Witness",
+          "qty": 1
+        },
+        {
+          "name": "Zulaport Cutthroat",
+          "qty": 1
+        },
+        {
+          "name": "Blood Artist",
+          "qty": 1
+        },
+        {
+          "name": "Phyrexian Arena",
+          "qty": 1
+        },
+        {
+          "name": "Vraska, Golgari Queen",
+          "qty": 1
+        },
+        {
+          "name": "Doubling Season",
+          "qty": 1
+        },
+        {
+          "name": "Inexorable Tide",
+          "qty": 1
+        },
+        {
+          "name": "Rapid Hybridization",
+          "qty": 1
+        },
+        {
+          "name": "Counterspell",
+          "qty": 1
+        },
+        {
+          "name": "Beast Within",
+          "qty": 1
+        },
+        {
+          "name": "Farseek",
+          "qty": 1
+        },
+        {
+          "name": "Cultivate",
+          "qty": 1
+        },
+        {
+          "name": "Kodama's Reach",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "d-k1",
+      "name": "Krenko Goblins",
+      "commander": "krenko-mob-boss",
+      "saved_at": "2023-01-25",
+      "bracket": 2,
+      "budget_usd": 95.0,
+      "source": "fixture:synthetic-sample",
+      "cards": [
+        {
+          "name": "Sol Ring",
+          "qty": 1
+        },
+        {
+          "name": "Arcane Signet",
+          "qty": 1
+        },
+        {
+          "name": "Command Tower",
+          "qty": 1
+        },
+        {
+          "name": "Mountain",
+          "qty": 12
+        },
+        {
+          "name": "Goblin Chieftain",
+          "qty": 1
+        },
+        {
+          "name": "Goblin Warchief",
+          "qty": 1
+        },
+        {
+          "name": "Young Pyromancer",
+          "qty": 1
+        },
+        {
+          "name": "Faithless Looting",
+          "qty": 1
+        },
+        {
+          "name": "Blasphemous Act",
+          "qty": 1
+        },
+        {
+          "name": "Mind Stone",
+          "qty": 1
+        },
+        {
+          "name": "Lightning Greaves",
+          "qty": 1
+        },
+        {
+          "name": "Swiftfoot Boots",
+          "qty": 1
+        },
+        {
+          "name": "Impact Tremors",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "d-k2",
+      "name": "Krenko Tokens",
+      "commander": "krenko-mob-boss",
+      "saved_at": "2023-03-18",
+      "bracket": 3,
+      "budget_usd": 210.0,
+      "source": "fixture:synthetic-sample",
+      "cards": [
+        {
+          "name": "Sol Ring",
+          "qty": 1
+        },
+        {
+          "name": "Arcane Signet",
+          "qty": 1
+        },
+        {
+          "name": "Command Tower",
+          "qty": 1
+        },
+        {
+          "name": "Mountain",
+          "qty": 14
+        },
+        {
+          "name": "Goblin Chieftain",
+          "qty": 1
+        },
+        {
+          "name": "Goblin Warchief",
+          "qty": 1
+        },
+        {
+          "name": "Young Pyromancer",
+          "qty": 1
+        },
+        {
+          "name": "Faithless Looting",
+          "qty": 1
+        },
+        {
+          "name": "Blasphemous Act",
+          "qty": 1
+        },
+        {
+          "name": "Mind Stone",
+          "qty": 1
+        },
+        {
+          "name": "Thought Vessel",
+          "qty": 1
+        },
+        {
+          "name": "Lightning Greaves",
+          "qty": 1
+        },
+        {
+          "name": "Swiftfoot Boots",
+          "qty": 1
+        },
+        {
+          "name": "Etali, Primal Conqueror",
+          "qty": 1
+        },
+        {
+          "name": "Impact Tremors",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "d-k3",
+      "name": "Krenko Midrange",
+      "commander": "krenko-mob-boss",
+      "saved_at": "2023-04-29",
+      "bracket": 4,
+      "budget_usd": 450.0,
+      "source": "fixture:synthetic-sample",
+      "cards": [
+        {
+          "name": "Sol Ring",
+          "qty": 1
+        },
+        {
+          "name": "Arcane Signet",
+          "qty": 1
+        },
+        {
+          "name": "Command Tower",
+          "qty": 1
+        },
+        {
+          "name": "Mountain",
+          "qty": 12
+        },
+        {
+          "name": "Goblin Chieftain",
+          "qty": 1
+        },
+        {
+          "name": "Goblin Warchief",
+          "qty": 1
+        },
+        {
+          "name": "Young Pyromancer",
+          "qty": 1
+        },
+        {
+          "name": "Faithless Looting",
+          "qty": 1
+        },
+        {
+          "name": "Blasphemous Act",
+          "qty": 1
+        },
+        {
+          "name": "Mind Stone",
+          "qty": 1
+        },
+        {
+          "name": "Thought Vessel",
+          "qty": 1
+        },
+        {
+          "name": "Lightning Greaves",
+          "qty": 1
+        },
+        {
+          "name": "Swiftfoot Boots",
+          "qty": 1
+        },
+        {
+          "name": "Etali, Primal Conqueror",
+          "qty": 1
+        },
+        {
+          "name": "Impact Tremors",
+          "qty": 1
+        },
+        {
+          "name": "Bojuka Bog",
+          "qty": 1
+        },
+        {
+          "name": "Reliquary Tower",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "d-k4",
+      "name": "Krenko Budget Burn",
+      "commander": "krenko-mob-boss",
+      "saved_at": "2023-06-01",
+      "bracket": 2,
+      "budget_usd": 68.0,
+      "source": "fixture:synthetic-sample",
+      "cards": [
+        {
+          "name": "Sol Ring",
+          "qty": 1
+        },
+        {
+          "name": "Command Tower",
+          "qty": 1
+        },
+        {
+          "name": "Mountain",
+          "qty": 16
+        },
+        {
+          "name": "Goblin Chieftain",
+          "qty": 1
+        },
+        {
+          "name": "Goblin Warchief",
+          "qty": 1
+        },
+        {
+          "name": "Young Pyromancer",
+          "qty": 1
+        },
+        {
+          "name": "Faithless Looting",
+          "qty": 1
+        },
+        {
+          "name": "Blasphemous Act",
+          "qty": 1
+        },
+        {
+          "name": "Impact Tremors",
+          "qty": 1
+        },
+        {
+          "name": "Lightning Greaves",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "d-t1",
+      "name": "Talrand Spellslinger",
+      "commander": "talrand-sky-summoner",
+      "saved_at": "2023-02-14",
+      "bracket": 3,
+      "budget_usd": 160.0,
+      "source": "fixture:synthetic-sample",
+      "cards": [
+        {
+          "name": "Sol Ring",
+          "qty": 1
+        },
+        {
+          "name": "Arcane Signet",
+          "qty": 1
+        },
+        {
+          "name": "Command Tower",
+          "qty": 1
+        },
+        {
+          "name": "Island",
+          "qty": 14
+        },
+        {
+          "name": "Murmuring Mystic",
+          "qty": 1
+        },
+        {
+          "name": "Ponder",
+          "qty": 1
+        },
+        {
+          "name": "Preordain",
+          "qty": 1
+        },
+        {
+          "name": "Counterspell",
+          "qty": 1
+        },
+        {
+          "name": "Cyclonic Rift",
+          "qty": 1
+        },
+        {
+          "name": "Rapid Hybridization",
+          "qty": 1
+        },
+        {
+          "name": "Time Warp",
+          "qty": 1
+        },
+        {
+          "name": "Inexorable Tide",
+          "qty": 1
+        },
+        {
+          "name": "Rhystic Study",
+          "qty": 1
+        },
+        {
+          "name": "Mind Stone",
+          "qty": 1
+        },
+        {
+          "name": "Thought Vessel",
+          "qty": 1
+        },
+        {
+          "name": "Lightning Greaves",
+          "qty": 1
+        },
+        {
+          "name": "Swiftfoot Boots",
+          "qty": 1
+        },
+        {
+          "name": "Jace, the Mind Sculptor",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "d-t2",
+      "name": "Talrand Control",
+      "commander": "talrand-sky-summoner",
+      "saved_at": "2023-03-27",
+      "bracket": 4,
+      "budget_usd": 680.0,
+      "source": "fixture:synthetic-sample",
+      "cards": [
+        {
+          "name": "Sol Ring",
+          "qty": 1
+        },
+        {
+          "name": "Arcane Signet",
+          "qty": 1
+        },
+        {
+          "name": "Command Tower",
+          "qty": 1
+        },
+        {
+          "name": "Island",
+          "qty": 12
+        },
+        {
+          "name": "Murmuring Mystic",
+          "qty": 1
+        },
+        {
+          "name": "Ponder",
+          "qty": 1
+        },
+        {
+          "name": "Preordain",
+          "qty": 1
+        },
+        {
+          "name": "Counterspell",
+          "qty": 1
+        },
+        {
+          "name": "Cyclonic Rift",
+          "qty": 1
+        },
+        {
+          "name": "Rapid Hybridization",
+          "qty": 1
+        },
+        {
+          "name": "Time Warp",
+          "qty": 1
+        },
+        {
+          "name": "Jace, the Mind Sculptor",
+          "qty": 1
+        },
+        {
+          "name": "Rhystic Study",
+          "qty": 1
+        },
+        {
+          "name": "Inexorable Tide",
+          "qty": 1
+        },
+        {
+          "name": "Mind Stone",
+          "qty": 1
+        },
+        {
+          "name": "Thought Vessel",
+          "qty": 1
+        },
+        {
+          "name": "Lightning Greaves",
+          "qty": 1
+        },
+        {
+          "name": "Swiftfoot Boots",
+          "qty": 1
+        },
+        {
+          "name": "Reliquary Tower",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "d-t3",
+      "name": "Budget Talrand",
+      "commander": "talrand-sky-summoner",
+      "saved_at": "2023-05-09",
+      "bracket": 1,
+      "budget_usd": 55.0,
+      "source": "fixture:synthetic-sample",
+      "cards": [
+        {
+          "name": "Sol Ring",
+          "qty": 1
+        },
+        {
+          "name": "Command Tower",
+          "qty": 1
+        },
+        {
+          "name": "Island",
+          "qty": 18
+        },
+        {
+          "name": "Murmuring Mystic",
+          "qty": 1
+        },
+        {
+          "name": "Ponder",
+          "qty": 1
+        },
+        {
+          "name": "Preordain",
+          "qty": 1
+        },
+        {
+          "name": "Counterspell",
+          "qty": 1
+        },
+        {
+          "name": "Rapid Hybridization",
+          "qty": 1
+        },
+        {
+          "name": "Mind Stone",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "d-t4",
+      "name": "Talrand Tempo",
+      "commander": "talrand-sky-summoner",
+      "saved_at": "2023-06-20",
+      "bracket": 3,
+      "budget_usd": 280.0,
+      "source": "fixture:synthetic-sample",
+      "cards": [
+        {
+          "name": "Sol Ring",
+          "qty": 1
+        },
+        {
+          "name": "Arcane Signet",
+          "qty": 1
+        },
+        {
+          "name": "Command Tower",
+          "qty": 1
+        },
+        {
+          "name": "Island",
+          "qty": 14
+        },
+        {
+          "name": "Murmuring Mystic",
+          "qty": 1
+        },
+        {
+          "name": "Ponder",
+          "qty": 1
+        },
+        {
+          "name": "Preordain",
+          "qty": 1
+        },
+        {
+          "name": "Counterspell",
+          "qty": 1
+        },
+        {
+          "name": "Cyclonic Rift",
+          "qty": 1
+        },
+        {
+          "name": "Rapid Hybridization",
+          "qty": 1
+        },
+        {
+          "name": "Inexorable Tide",
+          "qty": 1
+        },
+        {
+          "name": "Rhystic Study",
+          "qty": 1
+        },
+        {
+          "name": "Jace, the Mind Sculptor",
+          "qty": 1
+        },
+        {
+          "name": "Mind Stone",
+          "qty": 1
+        },
+        {
+          "name": "Thought Vessel",
+          "qty": 1
+        }
+      ]
+    }
+  ]
+}
