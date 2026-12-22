@@ -300,7 +300,9 @@ try:
     report_html = http('GET', f'/report.php?match_id={match2["id"]}').decode()
     assert 'Submit match result' in report_html and 'reportForm' in report_html
     assert 'Standings' in http('GET', f'/standings?event={q("Smoke 1.01")}').decode()
-    assert b'P10 Gatherling local port' in http('GET', '/assets/index.html')
+    ui10 = http('GET', '/assets/index.html')
+    assert b'P10 Gatherling local port' in ui10
+    assert b'name="viewport"' in ui10 and b'@media' in ui10 and b'#a33b2a' in ui10
     print('HTTP walk PASS (api.php actions, REST reads/writes/auth, pages, deck download, embedded UI)')
     # Restart and verify state persisted under --data-dir.
     server.terminate(); server.wait(timeout=10)

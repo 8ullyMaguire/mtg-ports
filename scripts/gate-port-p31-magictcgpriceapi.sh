@@ -349,9 +349,10 @@ assert health["cards"] == 5 and health["printings"] == 6 and health["observation
 assert health["cache_ttl_seconds"] == 300 and health["ui_assets"] == 3 and health["shared_ui_assets"] >= 1
 assert any(h["name"] == "fixtures/price-book.json" and h["sha256"] == fixture_sha for h in health["fixture_hashes"])
 
-hello, hello_h = req("/", raw=True)
-assert hello == b"Hello world", hello
-assert hello_h.get("Content-Type", "").startswith("text/html")
+root_bytes, root_h = req("/", raw=True)
+assert root_h.get("Content-Type", "").startswith("text/html")
+assert b"MagicTCGPriceAPI" in root_bytes and b'id="quote-form"' in root_bytes
+assert root_bytes == req("/ui", raw=True)[0]
 
 def legacy_quote(path, expected_bytes, expect_cache=None):
     payload, hdrs = req(path, raw=True)
@@ -406,7 +407,7 @@ assert "/api/tcgplayer/price.json" in appjs and "URLSearchParams" in appjs and '
 assert "https://" not in appjs and "http://" not in appjs
 css_bytes, css_h = req("/static/style.css", raw=True)
 css = css_bytes.decode()
-assert "text/css" in css_h.get("Content-Type", "") and "@media (max-width: 820px)" in css and "@media (max-width: 520px)" in css
+assert "text/css" in css_h.get("Content-Type", "") and "@media (max-width: 820px)" in css and "@media (max-width: 520px)" in css and "--accent" in css
 shared, _ = req("/assets/README.txt", raw=True)
 assert shared, "shared port-ui asset missing"
 sample, _ = req("/api/sample-book")

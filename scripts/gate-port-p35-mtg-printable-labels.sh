@@ -464,7 +464,8 @@ try:
     assert f'Sheet #{gen_sum["id"]}' in sheet_html and 'Guilds of Ravnica' in sheet_html and 'GRN' in sheet_html
     assert b'P35 mtg-printable-labels local port' in http('GET', '/assets/index.html')
     assert b'<form' in http('GET', '/assets/index.html') and b'label for="sets"' in http('GET', '/assets/index.html')
-    assert b':root' in http('GET', '/assets/app.css')
+    p35css = http('GET', '/assets/app.css')
+    assert b':root' in p35css and b'@media' in p35css and b'overflow-wrap' in p35css
     assert b'fetch("/api/layout?' in http('GET', '/assets/app.js')
     assert b'fetch("/api/import' in http('GET', '/assets/app.js')
     assert b'Static assets for mtg-ports are embedded' in http('GET', '/assets/README.txt')

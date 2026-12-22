@@ -2334,7 +2334,7 @@ impl App {
 
     fn ui_header(&self, title: &str) -> String {
         format!(
-            "<!DOCTYPE html>\n<html><head><meta charset=\"UTF-8\"><title>{}</title><link rel=\"stylesheet\" href=\"/static/app.css\"><meta name=\"keywords\" content=\"heirloom, heirloom format, magic: the gathering, mtg, mtgo\"></head><body><header><a href=\"/\">Heirloom Port</a><a href=\"/v1\">v1 Checker</a><a href=\"/v2\">v2 Search</a><a href=\"/heirloom\">Legal List</a><a href=\"/check\">Deck Check</a><a href=\"/prices\">Prices</a><a href=\"/trends\">Trends</a><a href=\"/history\">History</a><a href=\"/sets\">Sets</a><a href=\"/admin\">Monthly</a></header><main><h1>{}</h1>",
+            "<!DOCTYPE html>\n<html><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>{}</title><link rel=\"stylesheet\" href=\"/static/app.css\"><meta name=\"keywords\" content=\"heirloom, heirloom format, magic: the gathering, mtg, mtgo\"></head><body><header><a href=\"/\">Heirloom Port</a><a href=\"/v1\">v1 Checker</a><a href=\"/v2\">v2 Search</a><a href=\"/heirloom\">Legal List</a><a href=\"/check\">Deck Check</a><a href=\"/prices\">Prices</a><a href=\"/trends\">Trends</a><a href=\"/history\">History</a><a href=\"/sets\">Sets</a><a href=\"/admin\">Monthly</a></header><main><h1>{}</h1>",
             html_escape(title),
             html_escape(title)
         )

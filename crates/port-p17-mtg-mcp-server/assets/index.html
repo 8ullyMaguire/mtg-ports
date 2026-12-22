@@ -7,11 +7,20 @@
 <style>
 body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 74rem; padding: 0 1rem; color: #17202a; background: #f7f8fa; }
 h1 { font-size: 1.4rem; } code, pre { background: #eef1f5; border-radius: 4px; }
-pre { padding: 0.75rem; overflow: auto; } .card { background: #fff; border: 1px solid #d9dee7; border-radius: 8px; padding: 1rem; margin: 1rem 0; }
+pre { padding: 0.75rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; } .card { background: #fff; border: 1px solid #d9dee7; border-radius: 8px; padding: 1rem; margin: 1rem 0; }
 button { background: #1f4e79; border: 0; border-radius: 5px; color: #fff; cursor: pointer; padding: 0.45rem 0.8rem; }
 input, select { border: 1px solid #c5ccd6; border-radius: 4px; padding: 0.35rem; }
 table { border-collapse: collapse; width: 100%; font-size: 0.85rem; } th, td { border-bottom: 1px solid #e4e8ef; padding: 0.3rem; text-align: left; vertical-align: top; }
 .muted { color: #5b6b7d; font-size: 0.85rem; }
+* { box-sizing: border-box; }
+input { max-width: 100%; }
+.card { overflow-x: auto; }
+@media (max-width: 720px) {
+  body { margin: 1rem auto; padding: 0 0.75rem; }
+  .card { padding: 0.75rem; }
+  input { width: 100%; }
+  table { display: block; overflow-x: auto; white-space: nowrap; }
+}
 </style>
 </head>
 <body>

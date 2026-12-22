@@ -344,6 +344,7 @@ try:
     cardpage = request('/card/Promo%20Jewel')[1].decode()
     assert 'promo_original_rarity' in cardpage and 'Printings and per-set prices' in cardpage
     css = request('/static/app.css')[1].decode()
+    assert '@media' in css and 'overflow-wrap' in css and 'max-width: 720px' in css
     assert 'color-scheme' in css
     assert 'rust-embed' in request('/assets/README.txt')[1].decode()
     s404, raw404 = request('/nope')

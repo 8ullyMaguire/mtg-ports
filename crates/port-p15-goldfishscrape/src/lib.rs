@@ -2561,7 +2561,7 @@ fn join_strings(value: &Value) -> String {
 
 fn page(title: &str, body: &str) -> String {
     format!(
-        "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>{} — GoldfishScrape P15</title><link rel=\"stylesheet\" href=\"/static/app.css\"></head><body><header><a href=\"/\">GoldfishScrape</a><a href=\"/decks\">Decks</a><a href=\"/prices\">Prices</a><a href=\"/formats\">Formats</a><a href=\"/sources\">Sources</a><a href=\"/import\">Import</a><a href=\"/provenance\">Provenance</a></header><main><h1>{}</h1>{}</main></body></html>",
+        "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>{} — GoldfishScrape P15</title><link rel=\"stylesheet\" href=\"/static/app.css\"></head><body><header><a href=\"/\">GoldfishScrape</a><a href=\"/decks\">Decks</a><a href=\"/prices\">Prices</a><a href=\"/formats\">Formats</a><a href=\"/sources\">Sources</a><a href=\"/import\">Import</a><a href=\"/provenance\">Provenance</a></header><main><h1>{}</h1>{}</main></body></html>",
         esc(title),
         esc(title),
         body

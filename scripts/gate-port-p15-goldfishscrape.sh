@@ -36,7 +36,7 @@ expected = {
     'fixtures/formats.json': '280ee01780d7b1135abe10a0272b84d80aa92f51d36daceb934933c78efb189c',
     'fixtures/prices.json': '194fd85d2f8e22e368c45293a36e882f551b20caa2dd5390d84d046c9f1bf515',
     'fixtures/sources.json': '2595e695c81fe94942ac9403c6355e3e30095bcec7d6d1362c1cc8709f6be63f',
-    'assets/app.css': '7c77dafa7d211a6ac8ae5093677a56a630aad0c5f6b7a0a78d8fef18424d9ee1',
+    'assets/app.css': '26c2a796557ad4bbae2fb0c9e69eaed07eac58767034b384aeba5d5b93e194a0',
     'migrations/0001_init.sql': '03bb1b782dcd86f64b88f1e394cf0c1bfa596b76c87c0a3856bd9c04fe394bc4',
 }
 print('fixture hashes:')
@@ -387,6 +387,7 @@ assert "Standard" in format_page and "Mono-Red Aggro" in format_page and "Contro
 price_page = request("/prices/Lightning%20Bolt").decode()
 assert "Lightning Bolt" in price_page and "$1.25" in price_page
 css = request("/static/app.css").decode()
+assert "@media" in css and "overflow-wrap" in css and "max-width: 720px" in css
 assert "color-scheme" in css
 assert "rust-embed" in request("/assets/README.txt").decode()
 assert jget("/nope", code=404)["error"] == "not_found"

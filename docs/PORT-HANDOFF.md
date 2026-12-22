@@ -190,6 +190,50 @@ pixel identity. The live sites' card art, fonts and imagery are not copied.
   upstream mtgoncurve.com is a parked domain now, so mobile layout is accepted on
   responsive behaviour rather than an upstream screenshot; P26-18 flipped to pass.
 
+## Full 46-port visual pass (2026-12-22)
+
+Method: every one of the 46 release binaries was started from a fresh `--data-dir`,
+loaded with Playwright/Chromium at 1280×900 desktop and 390×844 mobile, measured for
+`documentElement.scrollWidth` vs `clientWidth`, overflowing elements, stylesheet
+presence, `<meta name=viewport>`, computed body font/background, and screenshotted.
+All 46 pages now have embedded CSS and a viewport meta; `scrollWidth == clientWidth`
+on all 92 views (desktop + mobile), with zero overflowing elements. Full evidence:
+`docs/visual-pass/audit-2026-12-22/` (`<port>-desktop.png`, `<port>-mobile.png`,
+`contact-desktop.jpg`, `contact-mobile.jpg`; `contact-*.jpg` are the 46-page index).
+
+Defects found and fixed:
+
+| Port | Defect measured | Fix |
+|---|---|---|
+| P04 Draftmancer | root HTML had no CSS, no viewport meta, default Times serif body (`NO-CSS`) | styled clean-room Draftmancer dark/purple page with hero, API panels, responsive breakpoint and `--accent` tokens |
+| P31 MagicTCGPriceAPI | `/` route returned literal `Hello world` instead of the embedded UI (root reported `NO-CSS`) | root now serves the same embedded index as `/ui`; gate asserts root asset and CSS tokens |
+| P09 Penny Dreadful | desktop header nav overflowed to 1327px at 1280px; default blue links on dark; palette inverted from upstream light/cream+rust | light cream/rust palette, dark text, link/button/focus contrast, wrapping header at all widths, mobile table/pre containment |
+| P38 WordPress tooltips | mobile header title overflowed to 405px at 390px | wrapping `h1`, `overflow-wrap:anywhere`, mobile `h1` size |
+| P12 Heirloom | mobile pre overflow (891px in 390px viewport) | `pre { max-width:100%; overflow-x:auto }`, mobile table scroll, viewport meta |
+| P14/P34/P35/P39 | mobile tables/cards overflow (802/807/391/635px in 390px) | shared dark template: mobile table scroll, card/pre containment, input max-width, wrapping header nav |
+| P15 GoldfishScrape | mobile header overflow (540px); default blue links on dark | wrapping header, link color, responsive pre/table rules |
+| P16 Validator Badaro | mobile inline code overflow (540px) | `code { overflow-wrap:anywhere }`, responsive section/table rules |
+| P17 MTG MCP Server | mobile arg input overflow (463px) | box-sizing, `input max-width:100%`, mobile width, wrapping `pre` |
+| P18 DeckScraper | mobile table overflow (541px) | mobile table scroll, nav wrap, pre containment |
+| P23 Macaco | muted text contrast (`#787878` on light) and no mobile breakpoint | darker `--font-dark` `#5a5a5a` / dark-theme `#b0b0b0`, responsive table/pre/forms |
+| P36 CardConjurer | palette inverted from upstream dark-green UI; mobile grid overflow risk | dark-green palette, dark header/panels/inputs, preview panel, focus outline, single-column mobile editor |
+| P40 CardDetector | mobile table overflow (815px) | mobile table scroll, label/input stacking, nav wrap |
+| P06/P10/P12/P15 | missing viewport meta (`NO-VIEWPORT`) | added `width=device-width, initial-scale=1` and responsive rules |
+| P10 Gatherling | palette lacked upstream dark fiery banner/accent | dark header band with red/gold accent and red primary buttons |
+
+Live upstream comparison: `https://pennydreadfulmagic.com/`, `https://gatherling.com/`,
+`https://mtg.wtf/`, `https://whatsinstandard.com/`, `https://mtgoncurve.com/`,
+`https://cardconjurer.com/` were loaded at 1280×900 alongside local ports.
+P09 now matches the upstream light cream/rust palette; P10 matches the dark portal with
+red/orange accents; P36 matches the dark-green card-maker palette; P29/P33 already
+matched closely; P26 upstream is a parked domain (no visual reference). Screenshots:
+`docs/visual-pass/audit-2026-12-22/p09-live.png`, `p10-live.png`, `p36-live.png`,
+`compare-p09-p10-p36.jpg`; native art/fonts were not copied.
+
+Gate assertions added for the fixed CSS (`@media`, viewport, color tokens, overflow
+rules, P31 root asset) in the 17 affected port gates; all re-ran PASS with mutations
+killed. Screenshots for all 46 are committed under `docs/visual-pass/audit-2026-12-22/`.
+
 ## Parity guard
 
 `scripts/check-parity.sh` validates every `parity/*.csv` contract in ~1 s and is wired

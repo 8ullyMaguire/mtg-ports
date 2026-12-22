@@ -3530,11 +3530,11 @@ fn ui_response(path: &str) -> Response {
     }
     if normalized.is_empty() || normalized == "index.html" {
         let html = r#"<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Cockatrice port (P06)</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cockatrice port (P06)</title>
 <style>body{font-family:system-ui,sans-serif;margin:1.5rem;background:#14151a;color:#e8e8ee}h1{font-size:1.3rem}
 section{border:1px solid #33384a;border-radius:8px;padding:1rem;margin:1rem 0;background:#1b1d25}
 input,button,textarea{font:inherit;margin:.2rem;padding:.35rem;border-radius:4px;border:1px solid #3b4255;background:#101218;color:#e8e8ee}
-button{background:#3157a6;cursor:pointer}pre{white-space:pre-wrap;background:#0c0d12;padding:.6rem;border-radius:6px;min-height:2rem}</style></head>
+button{background:#3157a6;cursor:pointer}pre{white-space:pre-wrap;background:#0c0d12;padding:.6rem;border-radius:6px;min-height:2rem}@media (max-width:720px){body{margin:.75rem}section{padding:.75rem}pre{overflow-x:auto}input,select,textarea,button{max-width:100%;box-sizing:border-box}}</style></head>
 <body><h1>P06 Cockatrice local port</h1>
 <p>Rooms, table seats/life/counters, permanents/tokens, dice/coin, sideboard, chat, buddies, admin and replay share.</p>
 <section><h2>Rooms</h2>

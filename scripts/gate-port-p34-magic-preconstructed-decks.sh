@@ -414,7 +414,8 @@ try:
     assert 'Sets &amp; card annotations' in sets_html and 'Bloomburrow' in sets_html and 'not provided upstream' in sets_html
     assert b'P34 magic-preconstructed-decks local port' in http('GET', '/assets/index.html')
     assert b'<form' in http('GET', '/assets/index.html')
-    assert b':root' in http('GET', '/assets/app.css')
+    p34css = http('GET', '/assets/app.css')
+    assert b':root' in p34css and b'@media' in p34css and b'overflow-wrap' in p34css
     assert b'fetch("/api/decks' in http('GET', '/assets/app.js')
     assert b'Static assets for mtg-ports are embedded' in http('GET', '/assets/README.txt')
     notfound = http('GET', '/no-such-page', expect=404)

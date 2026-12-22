@@ -362,7 +362,8 @@ try:
     assert b'a.deckbox_link' in http('GET', '/assets/wp_deckbox_mtg.css', raw=True)[1]
     assert b'a.deckbox_link' in http('GET', '/wp_deckbox_mtg.css', raw=True)[1]
     assert b'/api/render' in http('GET', '/assets/app.js', raw=True)[1]
-    assert b':root' in http('GET', '/assets/app.css', raw=True)[1]
+    p38css = http('GET', '/assets/app.css', raw=True)[1]
+    assert b':root' in p38css and b'@media' in p38css and b'overflow-wrap' in p38css
     index_asset = http('GET', '/assets/index.html', raw=True)[1]
     assert b'<form' in index_asset and b'shortcodeInput' in index_asset
     assert b'Static assets for mtg-ports are embedded' in http('GET', '/assets/README.txt', raw=True)[1]

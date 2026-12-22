@@ -72,3 +72,12 @@ th, td { border: 1px solid var(--line); padding: .3rem .5rem; text-align: left; 
 th { color: var(--muted); font-weight: 600; }
 .ok { color: var(--good); }
 .bad { color: var(--bad); }
+
+code { overflow-wrap: anywhere; word-break: break-word; }
+@media (max-width: 720px) {
+  body { padding: 0.75rem; }
+  header, main { max-width: 100%; }
+  section { padding: 0.75rem; min-width: 0; }
+  table { display: block; overflow-x: auto; white-space: nowrap; }
+  pre { max-width: 100%; }
+}

@@ -61,3 +61,12 @@ th, td { border: 1px solid var(--border); padding: 0.35rem 0.5rem; text-align: l
 th { background: color-mix(in srgb, var(--accent) 15%, transparent); }
 .empty { font-style: italic; opacity: 0.75; }
 #status { font-size: 0.9rem; }
+
+@media (max-width: 720px) {
+  body { padding: 0.75rem; }
+  nav { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; }
+  nav a { margin-right: 0; }
+  table { display: block; overflow-x: auto; white-space: nowrap; }
+  pre { max-width: 100%; }
+  .row { flex-wrap: wrap; }
+}

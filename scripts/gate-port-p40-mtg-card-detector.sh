@@ -423,7 +423,8 @@ try:
         assert needle in ui_html, f'UI missing {needle!r}'
     assert b'P40 MTG card detector local port' in http('GET', '/assets/index.html')
     assert b'<form' in http('GET', '/assets/index.html')
-    assert b':root' in http('GET', '/assets/app.css')
+    p40css = http('GET', '/assets/app.css')
+    assert b':root' in p40css and b'@media' in p40css and b'max-width: 720px' in p40css
     app_js = http('GET', '/assets/app.js')
     assert b"fetch('/api/index')" in app_js and b'fetch(`/api/${mode}`' in app_js and b'identifyForm' in app_js
     assert b'Static assets for mtg-ports are embedded' in http('GET', '/assets/README.txt')

@@ -236,6 +236,7 @@ try:
 
     ui = request('GET', '/').decode()
     assert 'Cockatrice port' in ui and '<form' in ui and 'replayForm' in ui, 'embedded UI missing expected forms'
+    assert 'name="viewport"' in ui and '@media' in ui and 'max-width:720px' in ui
 
     # Restart server on same data dir to demonstrate state restore.
     server.terminate()

@@ -423,7 +423,8 @@ try:
     assert 'removeCardBtn' in detail_html and '/api/decks/1/tts' in detail_html and '/api/decks/1/json' in detail_html
     assert b'P39 decker local port' in http('GET', '/assets/index.html')
     assert b'<form' in http('GET', '/assets/index.html')
-    assert b':root' in http('GET', '/assets/app.css')
+    p39css = http('GET', '/assets/app.css')
+    assert b':root' in p39css and b'@media' in p39css and b'overflow-wrap' in p39css
     assert b'fetch("/api/decks' in http('GET', '/assets/app.js')
     assert b'Static assets for mtg-ports are embedded' in http('GET', '/assets/README.txt')
     notfound = http('GET', '/no-such-page', expect=404)

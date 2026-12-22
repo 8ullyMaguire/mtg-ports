@@ -1223,7 +1223,58 @@ async fn http_collection_text(State(state): State<AppState>, Path(session): Path
     api_response(result)
 }
 
-const UI_HTML: &str = "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>Draftmancer port (P04)</title></head>\n<body><h1>Draftmancer port (P04)</h1><p>Clean-room Rust parity port. Single binary, SQLite, no Node runtime.</p><p>API: <code>GET /healthz</code>, <code>POST /api/rooms</code>, <code>GET /api/rooms/{room}</code>, <code>GET /api/rooms/{room}/state</code>, <code>GET /api/rooms/{room}/log</code>, <code>GET /api/logs/{session}</code>, <code>WS /ws?room=...&amp;user=...</code>.</p></body></html>";
+const UI_HTML: &str = r#"<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Draftmancer port (P04)</title>
+<style>
+:root { color-scheme: dark; --bg: #12151d; --panel: #1b2030; --ink: #eef1f8; --muted: #aab3c5; --accent: #7c5cff; --line: #30384d; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; background: radial-gradient(900px 420px at 50% -10%, #2a2350 0%, var(--bg) 60%); color: var(--ink); line-height: 1.5; }
+header { padding: 1.5rem 1.25rem 1rem; border-bottom: 1px solid var(--line); background: rgba(18,21,29,.75); }
+header h1 { margin: 0 0 .3rem; font-size: 1.5rem; letter-spacing: .01em; }
+header p { margin: 0; color: var(--muted); max-width: 72ch; }
+main { max-width: 980px; margin: 0 auto; padding: 1.25rem; display: grid; gap: 1rem; }
+section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.1rem; }
+h2 { margin: 0 0 .5rem; font-size: 1.05rem; color: #fff; }
+p { margin: .4rem 0; }
+code { font-family: ui-monospace, SFMono-Regular, monospace; background: #0e1118; border: 1px solid var(--line); border-radius: 5px; padding: .1rem .35rem; color: #d9d2ff; overflow-wrap: anywhere; }
+ul { margin: .4rem 0; padding-left: 1.2rem; }
+li { margin: .25rem 0; }
+a { color: #b9a8ff; }
+.badge { display: inline-block; background: #2a2350; color: #d9d2ff; border: 1px solid #4b3d8f; border-radius: 999px; padding: .1rem .55rem; font-size: .78rem; }
+@media (max-width: 720px) {
+  header { padding: 1rem .85rem .75rem; }
+  main { padding: .85rem .75rem 2rem; }
+  section { padding: .8rem; }
+  code { word-break: break-word; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Draftmancer port (P04)</h1>
+  <p>Clean-room Rust parity port. Single binary, SQLite, no Node runtime.</p>
+</header>
+<main>
+  <section>
+    <h2>Local draft server</h2>
+    <p><span class="badge">offline</span> Rooms, draft logs, picks and WebSocket updates are served from this binary.</p>
+    <p>API: <code>GET /healthz</code>, <code>POST /api/rooms</code>, <code>GET /api/rooms/{room}</code>, <code>GET /api/rooms/{room}/state</code>, <code>GET /api/rooms/{room}/log</code>, <code>GET /api/logs/{session}</code>, <code>WS /ws?room=...&amp;user=...</code>.</p>
+  </section>
+  <section>
+    <h2>Quick start</h2>
+    <ul>
+      <li>Create a room with <code>POST /api/rooms</code>.</li>
+      <li>Connect a draft client to <code>WS /ws?room=...&amp;user=...</code>.</li>
+      <li>Inspect persisted logs with <code>GET /api/logs/{session}</code>.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>"#;
 
 async fn http_ui() -> Response {
     (StatusCode::OK, [(header::CONTENT_TYPE, "text/html; charset=utf-8")], UI_HTML).into_response()

@@ -415,6 +415,7 @@ js, js_ct = req("/app.js", raw=True)
 assert "javascript" in js_ct and b"/api/reverse" in js and b"_average" in js and b"_cube" in js
 assert b"http://" not in js and b"https://" not in js
 css, css_ct = req("/style.css", raw=True)
+assert b"@media" in css and b"max-width: 720px" in css and b"overflow-x: auto" in css
 assert "text/css" in css_ct and b"focus-visible" in css
 assert b"http://" not in css and b"https://" not in css
 

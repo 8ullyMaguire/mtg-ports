@@ -4,6 +4,8 @@ All ports are clean-room single Rust binaries in `crates/port-pXX-*` with `--dat
 `--headless`, `serve`, `/healthz`, an embedded SQLite schema, a parity CSV in `parity/`,
 and a gate script in `scripts/`. Upstream licence notes: `docs/UPSTREAM-LICENSES.md`.
 Blocked-row triage: `docs/BLOCKED-ROWS.md`. Full handoff: `docs/PORT-HANDOFF.md`.
+Visual audit (all 46 embedded UIs at 1280×900 + 390×844, zero horizontal overflow):
+`docs/visual-pass/audit-2026-12-22/` (per-port desktop/mobile screenshots, contact sheets, live comparisons).
 
 | Port | Crate | Binary | Rows | Pass | Blocked | Out-of-scope | Gate |
 |---|---|---|---:|---:|---:|---:|---|

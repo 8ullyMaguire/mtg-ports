@@ -207,6 +207,7 @@ assert code == 200 and body == "ok"
 
 code, ui = req("GET", "/")
 assert code == 200 and "Draftmancer port (P04)" in ui and "no Node runtime" in ui and "WS /ws" in ui
+assert "--accent" in ui and "@media (max-width: 720px)" in ui and "viewport" in ui
 code, asset = req("GET", "/README.txt")
 assert code == 200
 code, nf = req("GET", "/api/does-not-exist", expect=404)

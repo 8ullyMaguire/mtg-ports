@@ -565,7 +565,8 @@ try:
     ui('/fonts', ['Font assets', 'Mana symbols', 'port-serif', 'port-sans', 'W/P', 'advance=9' if False else '95'])
     assert b'P36 cardconjurer local port' in raw('GET', '/assets/index.html')[0]
     assert b'id="cardForm"' in raw('GET', '/assets/index.html')[0]
-    assert b':root' in raw('GET', '/assets/app.css')[0]
+    p36css = raw('GET', '/assets/app.css')[0]
+    assert b':root' in p36css and b'@media (max-width: 720px)' in p36css and b'--bg: #111813' in p36css and b'overflow-wrap' in p36css
     assert b'fetch("/api/render' in raw('GET', '/assets/app.js')[0]
     assert b'saveCard' in raw('GET', '/assets/app.js')[0] and b'saveTemplate' in raw('GET', '/assets/app.js')[0]
     assert b'Static assets for mtg-ports are embedded' in raw('GET', '/assets/README.txt')[0]

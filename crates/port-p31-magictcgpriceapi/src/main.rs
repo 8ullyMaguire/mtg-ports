@@ -724,7 +724,6 @@ fn status_value(conn: &Connection) -> Result<Value> {
 
 fn build_router(state: AppState) -> Router {
     Router::new()
-        .route("/", get(http_hello))
         .route("/api/tcgplayer/price.json", get(http_tcgplayer))
         .route("/api/ebay/price.json", get(http_ebay))
         .route("/api/cfb/price.json", get(http_cfb))
@@ -740,6 +739,7 @@ fn build_router(state: AppState) -> Router {
         .route("/api/import", post(http_import))
         .route("/api/sample-book", get(http_sample_book))
         .route("/healthz", get(http_healthz))
+        .route("/", get(http_ui_root))
         .route("/ui", get(http_ui_root))
         .route("/ui/", get(http_ui_root))
         .route("/static/{*path}", get(http_static))
@@ -857,14 +857,6 @@ fn legacy_http(
     }
 }
 
-async fn http_hello() -> Response {
-    (
-        StatusCode::OK,
-        [(header::CONTENT_TYPE, "text/html; charset=utf-8")],
-        "Hello world",
-    )
-        .into_response()
-}
 
 async fn http_tcgplayer(
     State(state): State<AppState>,

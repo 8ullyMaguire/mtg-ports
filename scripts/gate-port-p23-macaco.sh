@@ -404,6 +404,7 @@ for needle in ["/api/collection/open", "/api/cards", "/api/search", "/api/cache/
     assert needle in js, needle
 assert "http://" not in js and "https://" not in js
 css_bytes, css_ct = req("/style.css", raw=True)
+assert b"@media" in css_bytes and b"#5a5a5a" in css_bytes and b"overflow-x: auto" in css_bytes
 assert "text/css" in css_ct and b"focus-visible" in css_bytes
 assert b"http://" not in css_bytes and b"https://" not in css_bytes
 _, missing_ct = req("/nope.js", code=404, raw=True)

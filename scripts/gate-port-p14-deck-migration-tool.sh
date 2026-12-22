@@ -351,7 +351,8 @@ try:
     assert 'Precon-only card pool' in pool_html and 'label for="board"' in pool_html and 'label for="q"' in pool_html
     assert b'P14 Deck Migration Tool local port' in http('GET', '/assets/index.html')
     assert b'<form' in http('GET', '/assets/index.html')
-    assert b':root' in http('GET', '/assets/app.css')
+    p14css = http('GET', '/assets/app.css')
+    assert b':root' in p14css and b'@media' in p14css and b'overflow-wrap' in p14css
     assert b'fetch("/api/decks' in http('GET', '/assets/app.js')
     assert b'Static assets for mtg-ports are embedded' in http('GET', '/assets/README.txt')
     notfound = http('GET', '/no-such-page', expect=404)

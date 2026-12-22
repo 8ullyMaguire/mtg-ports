@@ -283,6 +283,7 @@ try:
     assert 'id="deckInput"' in root_html and 'for="deckInput"' in root_html and 'cardForm' in root_html and 'importForm' in root_html
     assert '/assets/app.css' in root_html and '/assets/app.js' in root_html and '<label' in root_html
     css = http('GET', '/assets/app.css')[0].decode()
+    assert '@media' in css and 'overflow-wrap' in css and 'max-width: 720px' in css
     assert 'color-scheme' in css and ':focus-visible' in css
     js = http('GET', '/assets/app.js')[0].decode()
     assert '/api/validate' in js and '/api/formats/' in js and 'cardForm' in js
