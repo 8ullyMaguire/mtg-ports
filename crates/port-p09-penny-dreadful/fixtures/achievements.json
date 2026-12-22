@@ -1,0 +1,13 @@
+{
+  "source": "committed clean-room achievement definitions for player-page parity tests",
+  "achievements": [
+    {"key": "league_entries", "name": "League Regular", "description": "Entered at least one Penny Dreadful league."},
+    {"key": "tournament_entries", "name": "Tournament Grinder", "description": "Played in at least one Penny Dreadful tournament."},
+    {"key": "trophy_winner", "name": "Trophy Winner", "description": "Won a league trophy with a 5-0 record."},
+    {"key": "five_win_league", "name": "Perfect League", "description": "Finished a league 5-0."},
+    {"key": "red_mage", "name": "Red Mage", "description": "Played a Red Burn deck."},
+    {"key": "blue_mage", "name": "Blue Mage", "description": "Played a Blue Control deck."},
+    {"key": "black_mage", "name": "Black Mage", "description": "Played a Mono Black Control deck."},
+    {"key": "veteran", "name": "Veteran", "description": "Played at least three matches."}
+  ]
+}
