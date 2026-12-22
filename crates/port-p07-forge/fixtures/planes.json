@@ -1,0 +1,128 @@
+{
+  "schema": "p07.planes.v1",
+  "planes": [
+    {
+      "id": "plane-forest",
+      "name": "Krosan Ground",
+      "type": "plane",
+      "description": "Dense canopy and ancient roots.",
+      "effect": "Creatures you control get +0/+1.",
+      "chaos": "Draw a card."
+    },
+    {
+      "id": "plane-mountain",
+      "name": "Shiv",
+      "type": "plane",
+      "description": "Volcanic ridges and roaring dragons.",
+      "effect": "If a source you control would deal damage, it deals that much plus 1 instead.",
+      "chaos": "Shiv deals 2 damage to each creature."
+    },
+    {
+      "id": "plane-island",
+      "name": "Tolaria",
+      "type": "plane",
+      "description": "Clockwork academies adrift in time.",
+      "effect": "At the beginning of your end step, untap target permanent.",
+      "chaos": "Take an extra turn after this one."
+    },
+    {
+      "id": "plane-throne",
+      "name": "The Throne",
+      "type": "plane",
+      "description": "The seat of the arena's master.",
+      "effect": "Whenever you roll CHAOS, draw a card.",
+      "chaos": "Exile the top card of your library; you may play it this turn."
+    }
+  ],
+  "campaigns": [
+    {
+      "id": "conquest-core",
+      "name": "Planar Conquest \u2014 The Four Reaches",
+      "start_plane": "plane-forest",
+      "final_plane": "plane-throne",
+      "description": "Conquer each reach in order; move only between adjacent planes.",
+      "planes": [
+        {
+          "id": "plane-forest",
+          "name": "Krosan Ground",
+          "adjacent": [
+            "plane-mountain",
+            "plane-island"
+          ],
+          "opponent": "Bram",
+          "life": 20,
+          "seed": 201,
+          "reward_gold": 15,
+          "deck": [
+            "Grizzly Bears",
+            "Forest",
+            "Forest",
+            "Forest",
+            "Forest"
+          ]
+        },
+        {
+          "id": "plane-mountain",
+          "name": "Shiv",
+          "adjacent": [
+            "plane-forest",
+            "plane-throne"
+          ],
+          "opponent": "Sora",
+          "life": 20,
+          "seed": 202,
+          "reward_gold": 25,
+          "deck": [
+            "Hill Giant",
+            "Mountain",
+            "Mountain",
+            "Mountain",
+            "Mountain"
+          ]
+        },
+        {
+          "id": "plane-island",
+          "name": "Tolaria",
+          "adjacent": [
+            "plane-forest",
+            "plane-throne"
+          ],
+          "opponent": "Ilya",
+          "life": 20,
+          "seed": 203,
+          "reward_gold": 25,
+          "deck": [
+            "Wind Drake",
+            "Island",
+            "Island",
+            "Island",
+            "Island"
+          ]
+        },
+        {
+          "id": "plane-throne",
+          "name": "The Throne",
+          "adjacent": [
+            "plane-mountain",
+            "plane-island"
+          ],
+          "opponent": "Master",
+          "life": 20,
+          "seed": 204,
+          "reward_gold": 50,
+          "deck": [
+            "Serra Angel",
+            "Plains",
+            "Plains",
+            "Plains",
+            "Plains"
+          ]
+        }
+      ],
+      "reward": {
+        "gold": 100,
+        "trophy": "Planar Crown"
+      }
+    }
+  ]
+}

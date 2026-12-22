@@ -1,0 +1,131 @@
+{
+  "schema": "p07.quest.v1",
+  "id": "quest-core",
+  "title": "Core Quest \u2014 Chapters of the Arena",
+  "starting_gold": 100,
+  "starting_collection": [
+    "Plains",
+    "Island",
+    "Swamp",
+    "Mountain",
+    "Forest"
+  ],
+  "chapters": [
+    {
+      "id": "chapter-1",
+      "title": "First Steps",
+      "nodes": [
+        {
+          "id": "node-1-1",
+          "title": "Sparring Ground",
+          "event": "event-1-1",
+          "requires": []
+        },
+        {
+          "id": "node-1-2",
+          "title": "Forest Path",
+          "event": "event-1-2",
+          "requires": [
+            "node-1-1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chapter-2",
+      "title": "Arena Trials",
+      "nodes": [
+        {
+          "id": "node-2-1",
+          "title": "Arena Gate",
+          "event": "event-2-1",
+          "requires": [
+            "node-1-2"
+          ]
+        },
+        {
+          "id": "node-2-2",
+          "title": "Final Duel",
+          "event": "event-2-2",
+          "requires": [
+            "node-2-1"
+          ]
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "event-1-1",
+      "title": "Village Duel",
+      "opponent": "Bram",
+      "deck": [
+        "Grizzly Bears",
+        "Forest",
+        "Forest",
+        "Forest",
+        "Mountain"
+      ],
+      "life": 20,
+      "reward_gold": 20,
+      "reward_cards": [
+        "Grizzly Bears"
+      ],
+      "seed": 11
+    },
+    {
+      "id": "event-1-2",
+      "title": "Forest Path Duel",
+      "opponent": "Ilya",
+      "deck": [
+        "Centaur Courser",
+        "Forest",
+        "Forest",
+        "Forest",
+        "Forest"
+      ],
+      "life": 20,
+      "reward_gold": 30,
+      "reward_cards": [
+        "Centaur Courser"
+      ],
+      "seed": 12
+    },
+    {
+      "id": "event-2-1",
+      "title": "Arena Gate Duel",
+      "opponent": "Sora",
+      "deck": [
+        "Wind Drake",
+        "Island",
+        "Island",
+        "Island",
+        "Island"
+      ],
+      "life": 20,
+      "reward_gold": 40,
+      "reward_cards": [
+        "Wind Drake"
+      ],
+      "seed": 13
+    },
+    {
+      "id": "event-2-2",
+      "title": "Final Duel",
+      "opponent": "Master",
+      "deck": [
+        "Serra Angel",
+        "Plains",
+        "Plains",
+        "Plains",
+        "Plains"
+      ],
+      "life": 20,
+      "reward_gold": 100,
+      "reward_cards": [
+        "Serra Angel"
+      ],
+      "seed": 14
+    }
+  ]
+}

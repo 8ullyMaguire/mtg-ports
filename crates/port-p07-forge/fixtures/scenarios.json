@@ -1,0 +1,208 @@
+{
+  "schema": "p07.scenarios.v1",
+  "scenarios": [
+    {
+      "id": "starter_duel",
+      "title": "Starter Duel",
+      "gold_reward": 10,
+      "players": [
+        {
+          "name": "Alice",
+          "life": 20,
+          "hand": [
+            "Forest",
+            "Mountain",
+            "Grizzly Bears",
+            "Lightning Bolt"
+          ],
+          "battlefield": [
+            {
+              "card": "Forest",
+              "tapped": false
+            }
+          ],
+          "library": [
+            "Mountain",
+            "Forest",
+            "Mountain",
+            "Forest",
+            "Grizzly Bears"
+          ],
+          "graveyard": []
+        },
+        {
+          "name": "Bob",
+          "life": 20,
+          "hand": [],
+          "battlefield": [],
+          "library": [
+            "Forest",
+            "Forest",
+            "Forest",
+            "Forest",
+            "Forest"
+          ],
+          "graveyard": []
+        }
+      ],
+      "actions": [
+        {
+          "op": "play_land",
+          "card": "Mountain"
+        },
+        {
+          "op": "cast",
+          "card": "Grizzly Bears"
+        },
+        {
+          "op": "end_turn"
+        },
+        {
+          "op": "end_turn"
+        },
+        {
+          "op": "combat"
+        }
+      ],
+      "expected": {
+        "winner": null,
+        "life": [
+          20,
+          18
+        ],
+        "turn": 3,
+        "battlefield": [
+          [
+            "Forest",
+            "Mountain",
+            "Grizzly Bears"
+          ],
+          []
+        ]
+      }
+    },
+    {
+      "id": "bolt_kill",
+      "title": "Bolt Kill",
+      "gold_reward": 10,
+      "players": [
+        {
+          "name": "Alice",
+          "life": 20,
+          "hand": [
+            "Mountain",
+            "Lightning Bolt"
+          ],
+          "battlefield": [],
+          "library": [
+            "Mountain",
+            "Forest"
+          ],
+          "graveyard": []
+        },
+        {
+          "name": "Bob",
+          "life": 3,
+          "hand": [],
+          "battlefield": [],
+          "library": [
+            "Forest",
+            "Forest"
+          ],
+          "graveyard": []
+        }
+      ],
+      "actions": [
+        {
+          "op": "play_land",
+          "card": "Mountain"
+        },
+        {
+          "op": "cast",
+          "card": "Lightning Bolt",
+          "target": {
+            "kind": "player",
+            "index": 1
+          }
+        }
+      ],
+      "expected": {
+        "winner": 0,
+        "life": [
+          20,
+          0
+        ],
+        "turn": 1,
+        "battlefield": [
+          [
+            "Mountain"
+          ],
+          []
+        ]
+      }
+    },
+    {
+      "id": "deck_duel",
+      "title": "Deterministic Shuffle Duel",
+      "gold_reward": 0,
+      "players": [
+        {
+          "name": "Alice",
+          "life": 20,
+          "deck": [
+            "Mountain",
+            "Mountain",
+            "Mountain",
+            "Lightning Bolt",
+            "Grizzly Bears",
+            "Forest",
+            "Forest",
+            "Shock"
+          ],
+          "library": [],
+          "hand": [],
+          "battlefield": [],
+          "graveyard": []
+        },
+        {
+          "name": "Bob",
+          "life": 20,
+          "deck": [
+            "Forest",
+            "Forest",
+            "Forest",
+            "Grizzly Bears",
+            "Centaur Courser",
+            "Island",
+            "Island",
+            "Wind Drake"
+          ],
+          "library": [],
+          "hand": [],
+          "battlefield": [],
+          "graveyard": []
+        }
+      ],
+      "actions": [
+        {
+          "op": "end_turn"
+        },
+        {
+          "op": "end_turn"
+        }
+      ],
+      "expected": {
+        "winner": null,
+        "life": [
+          20,
+          20
+        ],
+        "turn": 3,
+        "battlefield": [
+          [],
+          []
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "schema": "p07.gauntlets.v1",
+  "gauntlets": [
+    {
+      "id": "gauntlet-core",
+      "name": "Core Gauntlet",
+      "format": "constructed",
+      "rounds": 3,
+      "description": "Three-round constructed gauntlet; win every round for the trophy.",
+      "opponents": [
+        {
+          "name": "Bram",
+          "difficulty": "easy",
+          "life": 20,
+          "seed": 101,
+          "deck": [
+            "Grizzly Bears",
+            "Forest",
+            "Forest",
+            "Mountain",
+            "Mountain"
+          ]
+        },
+        {
+          "name": "Ilya",
+          "difficulty": "normal",
+          "life": 20,
+          "seed": 102,
+          "deck": [
+            "Centaur Courser",
+            "Forest",
+            "Forest",
+            "Forest",
+            "Forest"
+          ]
+        },
+        {
+          "name": "Sora",
+          "difficulty": "hard",
+          "life": 20,
+          "seed": 103,
+          "deck": [
+            "Wind Drake",
+            "Island",
+            "Island",
+            "Island",
+            "Island"
+          ]
+        }
+      ],
+      "trophy": {
+        "name": "Core Trophy",
+        "reward_gold": 75
+      }
+    },
+    {
+      "id": "gauntlet-limited",
+      "name": "Limited Gauntlet",
+      "format": "limited",
+      "rounds": 2,
+      "description": "Two-round limited gauntlet.",
+      "opponents": [
+        {
+          "name": "Nadia",
+          "difficulty": "easy",
+          "life": 20,
+          "seed": 111,
+          "deck": [
+            "Wind Drake",
+            "Island",
+            "Island",
+            "Island",
+            "Island"
+          ]
+        },
+        {
+          "name": "Orin",
+          "difficulty": "normal",
+          "life": 20,
+          "seed": 112,
+          "deck": [
+            "Hill Giant",
+            "Mountain",
+            "Mountain",
+            "Mountain",
+            "Mountain"
+          ]
+        }
+      ],
+      "trophy": {
+        "name": "Limited Trophy",
+        "reward_gold": 50
+      }
+    }
+  ]
+}

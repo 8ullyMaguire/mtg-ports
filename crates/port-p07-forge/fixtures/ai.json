@@ -1,0 +1,63 @@
+{
+  "schema": "p07.ai.v1",
+  "difficulties": [
+    {
+      "id": "easy",
+      "name": "Easy",
+      "mistake_rate": 0.4,
+      "lookahead": 0,
+      "attack_threshold": 1
+    },
+    {
+      "id": "normal",
+      "name": "Normal",
+      "mistake_rate": 0.15,
+      "lookahead": 1,
+      "attack_threshold": 2
+    },
+    {
+      "id": "hard",
+      "name": "Hard",
+      "mistake_rate": 0.0,
+      "lookahead": 2,
+      "attack_threshold": 3
+    },
+    {
+      "id": "expert",
+      "name": "Expert",
+      "mistake_rate": 0.0,
+      "lookahead": 3,
+      "attack_threshold": 4
+    }
+  ],
+  "deckbuilding": {
+    "formats": {
+      "constructed": {
+        "deck_size": 60,
+        "max_copies": 4,
+        "min_lands": 20
+      },
+      "limited": {
+        "deck_size": 40,
+        "max_copies": 4,
+        "min_lands": 16
+      }
+    },
+    "curve_targets": {
+      "1": 4,
+      "2": 8,
+      "3": 8,
+      "4": 7,
+      "5": 5,
+      "6": 4,
+      "7": 4
+    },
+    "land_basics": {
+      "R": "Mountain",
+      "G": "Forest",
+      "U": "Island",
+      "W": "Plains",
+      "B": "Swamp"
+    }
+  }
+}
