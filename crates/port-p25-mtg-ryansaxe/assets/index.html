@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>P25 mtg-ryansaxe — local parity port</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="top">
+    <h1>P25 mtg-ryansaxe</h1>
+    <p class="sub">Offline single-binary port: feature extraction, permitted-data exploration, deterministic draft recommendations and deckbuilding.</p>
+    <nav aria-label="Sections">
+      <a href="#recommend">Draft helper</a>
+      <a href="#deck">Deckbuilder</a>
+      <a href="#explore">Explore</a>
+      <a href="#charts">Charts</a>
+      <a href="/healthz">Health</a>
+    </nav>
+  </header>
+  <main>
+    <section class="panel" id="recommend">
+      <h2>Draft pick recommendation</h2>
+      <p class="hint">Simple bot (row 7, partial upstream parity). Uses Rust inference only; no TensorFlow and no scraping.</p>
+      <form id="recommend-form">
+        <label for="pack">Pack cards (comma or newline separated)</label>
+        <textarea id="pack" name="pack" rows="4" required></textarea>
+        <label for="pool">Your pool (optional, comma separated)</label>
+        <textarea id="pool" name="pool" rows="2"></textarea>
+        <label for="position">Pick position (0-based)</label>
+        <input id="position" name="position" type="number" min="0" value="0">
+        <button type="submit">Recommend pick</button>
+      </form>
+      <pre id="recommend-result" aria-live="polite"></pre>
+    </section>
+
+    <section class="panel" id="draft-sim">
+      <h2>Draft simulation</h2>
+      <form id="sim-form">
+        <label for="seed">Seed</label>
+        <input id="seed" name="seed" type="number" value="42" min="0">
+        <label for="seats">Seats</label>
+        <input id="seats" name="seats" type="number" value="8" min="2" max="8">
+        <button type="submit">Run simulation</button>
+      </form>
+      <pre id="sim-result" aria-live="polite"></pre>
+    </section>
+
+    <section class="panel" id="deck">
+      <h2>Deckbuilder helper</h2>
+      <p class="hint">Builds a 40-card deck (23 spells + basics) from a supplied pool.</p>
+      <form id="deck-form">
+        <label for="deck-pool">Pool (e.g. <code>2 Lightning Strike, Shock</code>)</label>
+        <textarea id="deck-pool" name="pool" rows="4" required></textarea>
+        <button type="submit">Build deck</button>
+      </form>
+      <pre id="deck-result" aria-live="polite"></pre>
+    </section>
+
+    <section class="panel" id="explore">
+      <h2>Explore permitted corpus</h2>
+      <p class="hint">Embedded synthetic fixtures and user-imported CSV/JSON only. 17Lands scraping is disabled.</p>
+      <button id="explore-button" type="button">Load exploration summary</button>
+      <pre id="explore-result" aria-live="polite"></pre>
+    </section>
+
+    <section class="panel" id="charts">
+      <h2>Visualisation</h2>
+      <label for="chart-kind">Chart</label>
+      <select id="chart-kind">
+        <option value="colors">Colors</option>
+        <option value="cmc">Mana value</option>
+        <option value="picks">Draft picks</option>
+      </select>
+      <button id="chart-button" type="button">Render SVG chart</button>
+      <div id="chart-host" class="chart-host" aria-live="polite"></div>
+    </section>
+  </main>
+  <footer>
+    <p>Live Arena draft application UI is out of scope for this local port. Upstream is Apache-2.0 by Ryan Saxe; this port is GPL-3.0-only and copies no code or data.</p>
+  </footer>
+  <script src="/app.js"></script>
+</body>
+</html>
