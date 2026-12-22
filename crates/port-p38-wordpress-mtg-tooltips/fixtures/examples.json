@@ -1,0 +1,58 @@
+{
+  "examples": [
+    {
+      "id": "card_basic",
+      "label": "Basic card shortcode",
+      "kind": "card",
+      "shortcode": "Check out [card]Lightning Bolt[/card] in this deck!"
+    },
+    {
+      "id": "card_arena",
+      "label": "Arena printing [card]Name (SET) NUMBER[/card]",
+      "kind": "card",
+      "shortcode": "[card]Abrupt Decay (GK1) 57[/card]"
+    },
+    {
+      "id": "card_set_only",
+      "label": "Set code without collector number",
+      "kind": "card",
+      "shortcode": "[card]Mountain (FIN)[/card]"
+    },
+    {
+      "id": "card_embedded",
+      "label": "Embedded card image style",
+      "kind": "card",
+      "shortcode": "[card style=\"embedded\"]Lightning Bolt[/card]"
+    },
+    {
+      "id": "card_alias",
+      "label": "Short [c] alias",
+      "kind": "card",
+      "shortcode": "[c]Tarmogoyf[/c]"
+    },
+    {
+      "id": "card_mtg_alias",
+      "label": "Full [mtg_card] alias",
+      "kind": "card",
+      "shortcode": "[mtg_card]The Darkhold (MDD) 92[/mtg_card]"
+    },
+    {
+      "id": "deck_basic",
+      "label": "Basic deck listing with categories",
+      "kind": "deck",
+      "shortcode": "[d title=\"Really Small Deck\" style=\"embedded\"]\nCreatures\n2 Bloodbraid Elf\n4 Grizzly Bears\n\nSpells\n4 Lightning Bolt\n\nSideboard\n4 Cultivate\n[/d]"
+    },
+    {
+      "id": "deck_arena",
+      "label": "Arena deck format",
+      "kind": "deck",
+      "shortcode": "[deck]\n4 Lightning Bolt (M10) 146\n4 Mountain (FIN)\n2 Snapcaster Mage\n[/deck]"
+    },
+    {
+      "id": "deck_title_escape",
+      "label": "Deck title escaping and column breaks (expected_render fixture)",
+      "kind": "deck",
+      "shortcode": "[deck title=\"My Deck's & Yours\" style=\"embedded\"]\nCreatures\n4 Lightning Bolt\n\nLands\n2 Mountain\n\nSideboard\n3 Pyroblast\n[/deck]"
+    }
+  ]
+}

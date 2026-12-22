@@ -1,0 +1,79 @@
+/* Clean-room parity styles for the embedded deck markup and local tooltip. */
+.mtg_deck_title {
+  text-decoration: underline;
+}
+
+table.mtg_deck {
+  width: 100%;
+  max-width: 510px;
+  margin: 10px;
+  text-align: left;
+  border-collapse: collapse;
+}
+
+table.mtg_deck td {
+  vertical-align: top;
+  padding: 5px 2px;
+}
+
+table.mtg_deck td.card_box img,
+a.deckbox_link img {
+  display: block;
+  max-height: 310px !important;
+  max-width: 310px !important;
+  border-radius: 4.75% / 3.5%;
+}
+
+a.deckbox_link:has(img) {
+  display: block;
+  width: fit-content;
+  margin: 10px auto;
+}
+
+.deckbox_local_tooltip {
+  position: absolute;
+  z-index: 9999;
+  width: 320px;
+  max-width: calc(100vw - 16px);
+  padding: 0.6rem 0.75rem;
+  background: #f7f3e9;
+  color: #1c1a17;
+  border: 1px solid #6d6455;
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+
+.deckbox_local_tooltip .tooltip-name {
+  font-weight: 700;
+  margin-bottom: 0.2rem;
+}
+
+.deckbox_local_tooltip .tooltip-type {
+  font-style: italic;
+  margin-bottom: 0.25rem;
+}
+
+.deckbox_local_tooltip .tooltip-oracle {
+  white-space: pre-wrap;
+  margin-bottom: 0.35rem;
+}
+
+.deckbox_local_tooltip .tooltip-image {
+  display: block;
+  max-width: 100%;
+  max-height: 240px;
+  margin: 0.35rem auto;
+  border-radius: 4.75% / 3.5%;
+}
+
+.deckbox_local_tooltip .tooltip-noimage,
+.deckbox_local_tooltip .tooltip-note {
+  color: #5d564b;
+  margin-bottom: 0.35rem;
+}
+
+.deckbox_local_tooltip .tooltip-link a {
+  color: #1c4c7a;
+}
