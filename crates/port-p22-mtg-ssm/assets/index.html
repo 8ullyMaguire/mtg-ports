@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>mtg-ssm — collection spreadsheet manager</title>
+  <link rel="stylesheet" href="/assets/app.css">
+  <script src="/assets/app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>mtg-ssm collection manager</h1>
+      <p class="sub">Clean-room spreadsheet collection parity port. Local SQLite, embedded fixtures, no external runtime.</p>
+    </div>
+    <nav aria-label="Primary">
+      <a href="/api/status">Status JSON</a>
+      <a href="/api/provenance">Provenance JSON</a>
+      <a href="/healthz">Health</a>
+    </nav>
+  </header>
+
+  <main>
+    <section aria-labelledby="status-heading" class="panel">
+      <h2 id="status-heading">Catalog status</h2>
+      <dl class="stats" id="status-stats">
+        <div><dt>Sets</dt><dd id="stat-sets">…</dd></div>
+        <div><dt>Cards</dt><dd id="stat-cards">…</dd></div>
+        <div><dt>Migrations</dt><dd id="stat-migrations">…</dd></div>
+        <div><dt>Collections</dt><dd id="stat-collections">…</dd></div>
+        <div><dt>Provenance records</dt><dd id="stat-provenance">…</dd></div>
+      </dl>
+    </section>
+
+    <section aria-labelledby="search-heading" class="panel">
+      <h2 id="search-heading">Search cards</h2>
+      <form id="search-form" class="grid-form" novalidate>
+        <label for="q">Search cards</label>
+        <input id="q" name="q" type="search" placeholder="name, collector number, set, artist or type" autocomplete="off">
+        <label for="search-set">Set code</label>
+        <input id="search-set" name="set" type="text" placeholder="e.g. m21" autocomplete="off">
+        <label for="search-type">Set type</label>
+        <select id="search-type" name="set_type">
+          <option value="">any</option>
+          <option value="core">core</option>
+          <option value="expansion">expansion</option>
+          <option value="masters">masters</option>
+          <option value="promo">promo</option>
+        </select>
+        <label for="search-layout">Layout</label>
+        <input id="search-layout" name="layout" type="text" placeholder="e.g. normal, saga" autocomplete="off">
+        <button type="submit">Search</button>
+        <button type="reset">Clear</button>
+      </form>
+      <div id="search-summary" class="muted" aria-live="polite"></div>
+      <div class="table-wrap">
+        <table id="search-results">
+          <caption>Matching catalog printings</caption>
+          <thead>
+            <tr><th scope="col">Set</th><th scope="col">Name</th><th scope="col">Number</th><th scope="col">Layout</th><th scope="col">USD</th><th scope="col">Foil USD</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="collection-heading" class="panel">
+      <h2 id="collection-heading">Collection workshop</h2>
+      <form id="collection-form" class="stack-form" novalidate>
+        <label for="collection-name">Collection name</label>
+        <input id="collection-name" name="name" type="text" placeholder="e.g. Binder A" autocomplete="off">
+        <label for="collection-csv">Collection CSV</label>
+        <textarea id="collection-csv" name="csv" rows="6" placeholder="scryfall_id,nonfoil,foil&#10;paste a csv collection or leave blank for an empty collection"></textarea>
+        <div class="actions">
+          <button type="submit">Save collection</button>
+          <button type="button" id="value-btn">Value summary</button>
+          <button type="button" id="refresh-collections">Refresh collections</button>
+        </div>
+      </form>
+      <div id="collection-summary" aria-live="polite"></div>
+      <div class="table-wrap">
+        <table id="collections-table">
+          <caption>Saved collections</caption>
+          <thead>
+            <tr><th scope="col">Name</th><th scope="col">Nonfoil</th><th scope="col">Foil</th><th scope="col">Export</th><th scope="col">Actions</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="diff-heading" class="panel">
+      <h2 id="diff-heading">Diff collections</h2>
+      <form id="diff-form" class="stack-form" novalidate>
+        <label for="left-csv">Left collection CSV</label>
+        <textarea id="left-csv" name="left_csv" rows="4" placeholder="scryfall_id,nonfoil,foil&#10;…"></textarea>
+        <label for="right-csv">Right collection CSV</label>
+        <textarea id="right-csv" name="right_csv" rows="4" placeholder="scryfall_id,nonfoil,foil&#10;…"></textarea>
+        <div class="actions"><button type="submit">Diff collections</button></div>
+      </form>
+      <pre id="diff-output" class="output" aria-live="polite"></pre>
+    </section>
+
+    <section aria-labelledby="provenance-heading" class="panel">
+      <h2 id="provenance-heading">Provenance</h2>
+      <button type="button" id="load-provenance">Load provenance</button>
+      <pre id="provenance-output" class="output" aria-live="polite"></pre>
+    </section>
+  </main>
+  <footer class="foot">
+    <p>Single binary · axum/tokio · SQLite under <code>--data-dir</code> · fixtures only</p>
+  </footer>
+</body>
+</html>
