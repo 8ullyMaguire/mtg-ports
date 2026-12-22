@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MagicTCGPriceAPI — local price book</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>MagicTCGPriceAPI</h1>
+    <p class="tagline">Clean-room local price book port &middot; no live fetch, no scraping</p>
+  </header>
+  <nav aria-label="Sections">
+    <a href="#lookup">Quote lookup</a>
+    <a href="#history">Price history</a>
+    <a href="#cards">Cards</a>
+    <a href="#import">Import</a>
+    <a href="#status">Status</a>
+  </nav>
+  <main>
+    <section id="lookup" aria-labelledby="lookup-title">
+      <h2 id="lookup-title">Quote lookup</h2>
+      <form id="quote-form">
+        <label for="cardname">Card name</label>
+        <input id="cardname" name="cardname" autocomplete="off" required>
+        <label for="cardset">Set name or code (optional)</label>
+        <input id="cardset" name="cardset" autocomplete="off">
+        <label for="provider">Provider</label>
+        <select id="provider" name="provider">
+          <option value="tcgplayer">TCGPlayer (low / mid / high)</option>
+          <option value="ebay">eBay (lowest buy-it-now)</option>
+          <option value="cfb">Channel Fireball</option>
+          <option value="imageurl">Card image URL</option>
+        </select>
+        <button type="submit">Check price</button>
+      </form>
+      <div id="quote-result" role="status" aria-live="polite"></div>
+    </section>
+
+    <section id="history" aria-labelledby="history-title">
+      <h2 id="history-title">Price history</h2>
+      <form id="history-form">
+        <label for="history-cardname">Card name</label>
+        <input id="history-cardname" name="history-cardname" autocomplete="off" required>
+        <label for="history-cardset">Set name or code (optional)</label>
+        <input id="history-cardset" name="history-cardset" autocomplete="off">
+        <button type="submit">Load history</button>
+      </form>
+      <div id="history-result" role="status" aria-live="polite"></div>
+      <div class="table-wrap">
+        <table id="history-table">
+          <thead>
+            <tr><th>Provider</th><th>Set</th><th>Observed</th><th>Low</th><th>Mid</th><th>High</th><th>Price</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="cards" aria-labelledby="cards-title">
+      <h2 id="cards-title">Cards and printings</h2>
+      <form id="cards-form">
+        <label for="cards-query">Filter by name or set</label>
+        <input id="cards-query" name="cards-query" autocomplete="off">
+        <button type="submit">Browse</button>
+      </form>
+      <div id="cards-result" role="status" aria-live="polite"></div>
+      <div class="table-wrap">
+        <table id="cards-table">
+          <thead>
+            <tr><th>Name</th><th>Set</th><th>Code</th><th>TCG low</th><th>eBay</th><th>CFB</th><th>Image</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="import" aria-labelledby="import-title">
+      <h2 id="import-title">Import a local price book</h2>
+      <p class="hint">Paste a JSON price book. Only local user-supplied data is accepted; imports are hashed and recorded in provenance.</p>
+      <label for="book-json">Price book JSON</label>
+      <textarea id="book-json" rows="10" spellcheck="false" placeholder='{"version":"my-book","cards":[]}'></textarea>
+      <div class="actions">
+        <button id="import-button" type="button">Import price book</button>
+        <button id="load-sample" type="button">Load sample book</button>
+      </div>
+      <div id="import-result" role="status" aria-live="polite"></div>
+    </section>
+
+    <section id="status" aria-labelledby="status-title">
+      <h2 id="status-title">Status and provenance</h2>
+      <button id="refresh-status" type="button">Refresh status</button>
+      <div id="status-panel" role="status" aria-live="polite"></div>
+      <h3>Snapshots</h3>
+      <div class="table-wrap">
+        <table id="snapshots-table">
+          <thead>
+            <tr><th>Id</th><th>Version</th><th>Source</th><th>Cards</th><th>Observations</th><th>Active</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <span id="attribution">Clean-room behavior port of bedoherty/MagicTCGPriceAPI.</span>
+    <span>Local fixtures only &middot; single self-contained binary</span>
+  </footer>
+  <script src="/static/app.js"></script>
+</body>
+</html>

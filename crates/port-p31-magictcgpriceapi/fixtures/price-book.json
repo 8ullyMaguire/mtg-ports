@@ -1,0 +1,73 @@
+{
+  "version": "fixture-1",
+  "currency": "USD",
+  "cards": [
+    {
+      "name": "Tarmogoyf",
+      "set": "Modern Masters",
+      "set_code": "mma",
+      "image_url": "https://fixtures.invalid/scans/en/mma/tarmogoyf.jpg",
+      "quotes": [
+        {"provider": "tcgplayer", "observed_at": "2026-11-01", "low": "$89.50", "mid": "$105.00", "high": "$139.99"},
+        {"provider": "tcgplayer", "observed_at": "2026-12-01", "low": "$97.25", "mid": "$115.20", "high": "$149.98"},
+        {"provider": "ebay", "observed_at": "2026-12-01", "price": "$99.00"},
+        {"provider": "cfb", "observed_at": "2026-12-01", "price": "$110.00"}
+      ]
+    },
+    {
+      "name": "Restoration Angel",
+      "set": "Promo",
+      "set_code": "promo",
+      "image_url": "https://fixtures.invalid/scans/en/promo/restoration-angel.jpg",
+      "quotes": [
+        {"provider": "tcgplayer", "observed_at": "2026-12-01", "low": "$10.50", "mid": "$11.99", "high": "$14.00"},
+        {"provider": "ebay", "observed_at": "2026-12-01", "price": "$11.99"},
+        {"provider": "cfb", "observed_at": "2026-12-01", "price": "$12.49"}
+      ]
+    },
+    {
+      "name": "Dark Confidant",
+      "set": "Ravnica",
+      "set_code": "rav",
+      "image_url": "https://fixtures.invalid/scans/en/rav/dark-confidant.jpg",
+      "quotes": [
+        {"provider": "tcgplayer", "observed_at": "2026-12-01", "low": "$55.00", "mid": "$59.99", "high": "$69.99"},
+        {"provider": "ebay", "observed_at": "2026-12-01", "price": "$58.00"},
+        {"provider": "cfb", "observed_at": "2026-12-01", "price": "$59.99"}
+      ]
+    },
+    {
+      "name": "Pillar of Flame",
+      "set": "Friday Night Magic",
+      "set_code": "fnmp",
+      "image_url": "http://magiccards.info/scans/en/fnmp/150.jpg",
+      "quotes": [
+        {"provider": "tcgplayer", "observed_at": "2026-12-01", "low": "$0.49", "mid": "$1.00", "high": "$2.50"},
+        {"provider": "ebay", "observed_at": "2026-12-01", "price": "$0.75"},
+        {"provider": "cfb", "observed_at": "2026-12-01", "price": "$0.95"}
+      ]
+    },
+    {
+      "name": "Lightning Bolt",
+      "set": "Magic 2010",
+      "set_code": "m10",
+      "image_url": "https://fixtures.invalid/scans/en/m10/lightning-bolt.jpg",
+      "quotes": [
+        {"provider": "tcgplayer", "observed_at": "2026-12-01", "low": "$1.75", "mid": "$2.50", "high": "$4.00"},
+        {"provider": "ebay", "observed_at": "2026-12-01", "price": "$2.10"},
+        {"provider": "cfb", "observed_at": "2026-12-01", "price": "$2.25"}
+      ]
+    },
+    {
+      "name": "Lightning Bolt",
+      "set": "Magic 2011",
+      "set_code": "m11",
+      "image_url": "https://fixtures.invalid/scans/en/m11/lightning-bolt.jpg",
+      "quotes": [
+        {"provider": "tcgplayer", "observed_at": "2026-12-02", "low": "$1.90", "mid": "$2.75", "high": "$4.25"},
+        {"provider": "ebay", "observed_at": "2026-12-02", "price": "$2.20"},
+        {"provider": "cfb", "observed_at": "2026-12-02", "price": "$2.35"}
+      ]
+    }
+  ]
+}
