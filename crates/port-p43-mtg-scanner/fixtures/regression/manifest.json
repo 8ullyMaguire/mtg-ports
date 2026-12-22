@@ -1,0 +1,77 @@
+{
+  "schema": "p43-regression-manifest-v1",
+  "fixtures": [
+    {
+      "id": "m20_common",
+      "image": "images/m20_common.bmp",
+      "text": "M20 EN 032/269 C",
+      "expected": {
+        "number": "032",
+        "extention": "M20",
+        "lang": "EN",
+        "type": "C",
+        "filter_bin": "end_of_line"
+      }
+    },
+    {
+      "id": "dom_mythic",
+      "image": "images/dom_mythic.bmp",
+      "text": "DOM EN 027/269 M",
+      "expected": {
+        "number": "027",
+        "extention": "DOM",
+        "lang": "EN",
+        "type": "M",
+        "filter_bin": "end_of_line"
+      }
+    },
+    {
+      "id": "grn_uncommon_fr",
+      "image": "images/grn_uncommon_fr.bmp",
+      "text": "GRN FR 045/259 U",
+      "expected": {
+        "number": "045",
+        "extention": "GRN",
+        "lang": "FR",
+        "type": "U",
+        "filter_bin": "end_of_line"
+      }
+    },
+    {
+      "id": "znr_land",
+      "image": "images/znr_land.bmp",
+      "text": "ZNR EN 270/280 L",
+      "expected": {
+        "number": "270",
+        "extention": "ZNR",
+        "lang": "EN",
+        "type": "L",
+        "filter_bin": "0"
+      }
+    },
+    {
+      "id": "m19_token",
+      "image": "images/m19_token.bmp",
+      "text": "M19 EN 012/280 T",
+      "expected": {
+        "number": "012",
+        "extention": "M19",
+        "lang": "EN",
+        "type": "T",
+        "filter_bin": "1"
+      }
+    },
+    {
+      "id": "unreadable",
+      "image": "images/unreadable.bmp",
+      "text": "NO CARD",
+      "expected": {
+        "number": "",
+        "extention": "",
+        "lang": "",
+        "type": "",
+        "filter_bin": "2"
+      }
+    }
+  ]
+}

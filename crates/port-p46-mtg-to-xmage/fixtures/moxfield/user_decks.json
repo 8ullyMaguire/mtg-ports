@@ -1,0 +1,19 @@
+{
+  "total": 2,
+  "pageNumber": 1,
+  "pageSize": 99999,
+  "data": [
+    {
+      "name": "Arcades Aggro",
+      "publicId": "arcades-aggro",
+      "publicUrl": "https://www.moxfield.com/decks/arcades-aggro",
+      "format": "commander"
+    },
+    {
+      "name": "Fixture Modern",
+      "publicId": "fixture-modern",
+      "publicUrl": "https://www.moxfield.com/decks/fixture-modern",
+      "format": "modern"
+    }
+  ]
+}

@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>P45 Ironsmith — deterministic MTG rules engine</title>
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+  <header>
+    <h1>Ironsmith P45</h1>
+    <p class="sub">Clean-room single-binary rules engine: Oracle compiler · deterministic stack/priority/combat/layers · lobbies · clocks · WASM bridge</p>
+    <p id="health" role="status" aria-live="polite">Checking health…</p>
+  </header>
+
+  <main>
+    <section aria-labelledby="table-heading">
+      <h2 id="table-heading">Table</h2>
+      <form id="newGameForm">
+        <div class="grid">
+          <label for="seed">Seed
+            <input id="seed" type="number" value="45" min="1">
+          </label>
+          <label for="players">Players (comma separated, 2–4)
+            <input id="players" type="text" value="Alice, Bob">
+          </label>
+          <label for="puzzleSelect">Or load a puzzle
+            <select id="puzzleSelect"><option value="">— random game —</option></select>
+          </label>
+        </div>
+        <div class="actions">
+          <button id="newGameButton" type="submit">Create game</button>
+          <button id="passButton" type="button" title="Shortcut: Space">Pass priority (Space)</button>
+          <button id="attackButton" type="button" title="Shortcut: A">Declare attackers (A)</button>
+          <button id="blockButton" type="button" title="Shortcut: B">Declare blockers (B)</button>
+          <button id="resyncButton" type="button" title="Shortcut: U">Resync (U)</button>
+          <button id="helpButton" type="button" title="Shortcut: ?">Help (?)</button>
+        </div>
+      </form>
+      <div id="phaseTrack" class="phase-track" aria-label="Phase track"></div>
+      <p id="gameStatus" role="status" aria-live="polite">No game yet.</p>
+      <div id="players" class="players"></div>
+      <h3>Stack rail</h3>
+      <div id="stack" class="stack-rail" aria-live="polite">Stack empty</div>
+      <h3>Inspector &amp; game log</h3>
+      <pre id="inspector">No selection.</pre>
+      <pre id="gameLog">No log yet.</pre>
+    </section>
+
+    <section aria-labelledby="panel-heading">
+      <h2 id="panel-heading">Decision / trigger / mana panels</h2>
+      <div id="decisionPanel" class="panel" hidden>
+        <p id="decisionPrompt"></p>
+        <div id="decisionOptions" class="options"></div>
+        <div class="actions">
+          <button id="decisionConfirm" type="button">Confirm choice</button>
+          <button id="decisionCancel" type="button">Close</button>
+        </div>
+      </div>
+      <div id="triggerPanel" class="panel" hidden>
+        <p>Order triggers (first listed resolves last; Order In Stack):</p>
+        <ol id="triggerList"></ol>
+        <div class="actions">
+          <button id="triggerConfirm" type="button">Put on stack</button>
+        </div>
+      </div>
+      <div id="manaPanel" class="panel" hidden>
+        <p>Pay Mana plan panel</p>
+        <div class="grid">
+          <label for="manaCost">Cost (e.g. <code>{2}{R}</code>)
+            <input id="manaCost" type="text" value="{1}{R}">
+          </label>
+          <label for="manaX">X
+            <input id="manaX" type="number" value="0" min="0">
+          </label>
+          <label for="manaRequire">Require colours
+            <input id="manaRequire" type="text" placeholder="G">
+          </label>
+          <label for="manaExclude">Exclude colours
+            <input id="manaExclude" type="text" placeholder="U">
+          </label>
+          <label for="manaPrefer">Prefer colours
+            <input id="manaPrefer" type="text" placeholder="G">
+          </label>
+          <label for="manaPayLife">Phyrexian pays life first
+            <select id="manaPayLife"><option value="true">Yes</option><option value="false">No</option></select>
+          </label>
+        </div>
+        <div class="actions">
+          <button id="manaPlanButton" type="button">Plan mana</button>
+          <button id="manaExecuteButton" type="button">Execute plan</button>
+          <button id="manaUndoButton" type="button" title="Shortcut: Z">Undo taps (Z)</button>
+        </div>
+        <pre id="manaResult">No plan.</pre>
+      </div>
+      <pre id="turnHelp" hidden></pre>
+    </section>
+
+    <section aria-labelledby="decks-heading">
+      <h2 id="decks-heading">Decks, legality &amp; catalogue</h2>
+      <label for="deckText">Deck list (MTGO/Arena: Deck, Commander, Sideboard, Companion, Maybeboard)
+        <textarea id="deckText" rows="6">Deck
+4 Bear Cub
+4 Bolt of Lightning</textarea>
+      </label>
+      <div class="grid">
+        <label for="deckFormat">Format
+          <select id="deckFormat">
+            <option>standard</option><option>pioneer</option><option>modern</option>
+            <option>legacy</option><option>vintage</option><option>pauper</option><option>commander</option>
+          </select>
+        </label>
+        <label for="catalogueQuery">Catalogue search
+          <input id="catalogueQuery" type="text" placeholder="bear / modern / R">
+        </label>
+      </div>
+      <div class="actions">
+        <button id="deckParseButton" type="button">Parse &amp; check legality</button>
+        <button id="catalogueButton" type="button">Search catalogue</button>
+      </div>
+      <pre id="deckResult">No deck checked.</pre>
+    </section>
+
+    <section aria-labelledby="lobby-heading">
+      <h2 id="lobby-heading">Multiplayer lobby &amp; relay</h2>
+      <div class="grid">
+        <label for="lobbyHost">Host / player name
+          <input id="lobbyHost" type="text" value="Alice">
+        </label>
+        <label for="lobbyFormat">Format
+          <select id="lobbyFormat">
+            <option>standard</option><option>pioneer</option><option>modern</option>
+            <option>legacy</option><option>vintage</option><option>pauper</option><option>commander</option>
+          </select>
+        </label>
+        <label for="lobbyCode">Join code
+          <input id="lobbyCode" type="text" placeholder="L0001">
+        </label>
+        <label for="lobbyChat">Chat
+          <input id="lobbyChat" type="text" placeholder="gl hf">
+        </label>
+      </div>
+      <div class="actions">
+        <button id="lobbyCreateButton" type="button">Create lobby</button>
+        <button id="lobbyJoinButton" type="button">Join</button>
+        <button id="lobbyReadyButton" type="button">Ready</button>
+        <button id="lobbyStartButton" type="button">Start</button>
+        <button id="lobbyChatButton" type="button">Send chat</button>
+        <button id="lobbyDisconnectButton" type="button">Disconnect (60 s grace)</button>
+        <button id="lobbyTickButton" type="button">Tick grace</button>
+      </div>
+      <pre id="lobbyResult">No lobby yet (relay hides IPs: no socket addresses are ever sent).</pre>
+    </section>
+
+    <section aria-labelledby="settings-heading">
+      <h2 id="settings-heading">Settings &amp; custom cards</h2>
+      <form id="settingsForm">
+        <div class="grid">
+          <label for="settingKey">Setting
+            <select id="settingKey">
+              <option value="player_name">player_name</option>
+              <option value="theme">theme</option>
+              <option value="animations">animations</option>
+              <option value="card_scale">card_scale</option>
+              <option value="preferred_format">preferred_format</option>
+              <option value="relay_mode">relay_mode</option>
+            </select>
+          </label>
+          <label for="settingValue">Value
+            <input id="settingValue" type="text" value="on">
+          </label>
+        </div>
+        <div class="actions">
+          <button id="settingsSaveButton" type="submit">Save setting</button>
+        </div>
+      </form>
+      <pre id="settingsInfo">Loading settings…</pre>
+      <label for="customCard">Custom card spec (JSON)
+        <textarea id="customCard" rows="5">{"name": "Custom Beast", "mana_cost": "{2}{G}", "types": ["Creature"], "power": 4, "toughness": 4, "oracle_text": "Flying, Trample"}</textarea>
+      </label>
+      <div class="actions">
+        <button id="customCardButton" type="button">Compile custom card</button>
+      </div>
+      <pre id="customCardResult">No custom card compiled.</pre>
+    </section>
+  </main>
+  <script src="/assets/app.js"></script>
+</body>
+</html>
