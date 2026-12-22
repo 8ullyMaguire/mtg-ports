@@ -1,0 +1,554 @@
+[
+  {
+    "name": "Lightning Bolt",
+    "set": "lea",
+    "set_name": "Limited Edition Alpha",
+    "rarity": "common",
+    "prices": {
+      "usd": 0.8,
+      "tix": 0.05
+    },
+    "legalities": {
+      "standard": "not_legal",
+      "modern": "legal",
+      "legacy": "legal"
+    },
+    "colors": [
+      "R"
+    ],
+    "color_identity": [
+      "R"
+    ],
+    "type_line": "Instant",
+    "oracle_text": "Lightning Bolt deals 3 damage to any target.",
+    "mana_cost": "{R}",
+    "cmc": 1.0,
+    "power": null,
+    "toughness": null,
+    "loyalty": null,
+    "lang": "en",
+    "collector_number": "161",
+    "foil": false,
+    "artist": "Christopher Rush",
+    "reserved": false
+  },
+  {
+    "name": "Brainstorm",
+    "set": "ice",
+    "set_name": "Ice Age",
+    "rarity": "common",
+    "prices": {
+      "usd": 0.5,
+      "tix": 0.02
+    },
+    "legalities": {
+      "standard": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal"
+    },
+    "colors": [
+      "U"
+    ],
+    "color_identity": [
+      "U"
+    ],
+    "type_line": "Instant",
+    "oracle_text": "Draw three cards, then put two cards from your hand on top of your library in any order.",
+    "mana_cost": "{U}",
+    "cmc": 1.0,
+    "power": null,
+    "toughness": null,
+    "loyalty": null,
+    "lang": "en",
+    "collector_number": "44",
+    "foil": false,
+    "artist": "Mark Poole",
+    "reserved": false
+  },
+  {
+    "name": "Counterspell",
+    "set": "lea",
+    "set_name": "Limited Edition Alpha",
+    "rarity": "common",
+    "prices": {
+      "usd": 0.6,
+      "tix": 0.03
+    },
+    "legalities": {
+      "standard": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal"
+    },
+    "colors": [
+      "U"
+    ],
+    "color_identity": [
+      "U"
+    ],
+    "type_line": "Instant",
+    "oracle_text": "Counter target spell.",
+    "mana_cost": "{U}{U}",
+    "cmc": 2.0,
+    "power": null,
+    "toughness": null,
+    "loyalty": null,
+    "lang": "en",
+    "collector_number": "56",
+    "foil": false,
+    "artist": "Mark Poole",
+    "reserved": false
+  },
+  {
+    "name": "Swords to Plowshares",
+    "set": "ice",
+    "set_name": "Ice Age",
+    "rarity": "uncommon",
+    "prices": {
+      "usd": 0.4,
+      "tix": 0.04
+    },
+    "legalities": {
+      "standard": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal"
+    },
+    "colors": [
+      "W"
+    ],
+    "color_identity": [
+      "W"
+    ],
+    "type_line": "Instant",
+    "oracle_text": "Exile target creature. Its controller gains life equal to its power.",
+    "mana_cost": "{W}",
+    "cmc": 1.0,
+    "power": null,
+    "toughness": null,
+    "loyalty": null,
+    "lang": "en",
+    "collector_number": "47",
+    "foil": false,
+    "artist": "Jeff A. Menges",
+    "reserved": false
+  },
+  {
+    "name": "Llanowar Elves",
+    "set": "m21",
+    "set_name": "Core Set 2021",
+    "rarity": "common",
+    "prices": {
+      "usd": 0.1,
+      "tix": 0.02
+    },
+    "legalities": {
+      "standard": "legal",
+      "modern": "legal",
+      "legacy": "legal"
+    },
+    "colors": [
+      "G"
+    ],
+    "color_identity": [
+      "G"
+    ],
+    "type_line": "Creature \u2014 Elf Druid",
+    "oracle_text": "{T}: Add {G}.",
+    "mana_cost": "{G}",
+    "cmc": 1.0,
+    "power": "1",
+    "toughness": "1",
+    "loyalty": null,
+    "lang": "en",
+    "collector_number": "195",
+    "foil": false,
+    "artist": "Chris Rahn",
+    "reserved": false
+  },
+  {
+    "name": "Shock",
+    "set": "m21",
+    "set_name": "Core Set 2021",
+    "rarity": "common",
+    "prices": {
+      "usd": "0.15",
+      "tix": 0.01
+    },
+    "legalities": {
+      "standard": "legal",
+      "modern": "legal",
+      "legacy": "legal"
+    },
+    "colors": [
+      "R"
+    ],
+    "color_identity": [
+      "R"
+    ],
+    "type_line": "Instant",
+    "oracle_text": "Shock deals 2 damage to any target.",
+    "mana_cost": "{R}",
+    "cmc": 1.0,
+    "power": null,
+    "toughness": null,
+    "loyalty": null,
+    "lang": "en",
+    "collector_number": "159",
+    "foil": false,
+    "artist": "Jon Foster",
+    "reserved": false
+  },
+  {
+    "name": "Opt",
+    "set": "iko",
+    "set_name": "Ikoria: Lair of Behemoths",
+    "rarity": "common",
+    "prices": {
+      "usd": 0.12,
+      "tix": 0.02
+    },
+    "legalities": {
+      "standard": "legal",
+      "modern": "legal",
+      "legacy": "legal"
+    },
+    "colors": [
+      "U"
+    ],
+    "color_identity": [
+      "U"
+    ],
+    "type_line": "Instant",
+    "oracle_text": "Scry 1.\nDraw a card.",
+    "mana_cost": "{U}",
+    "cmc": 1.0,
+    "power": null,
+    "toughness": null,
+    "loyalty": null,
+    "lang": "en",
+    "collector_number": "59",
+    "foil": false,
+    "artist": "Tyler Jacobson",
+    "reserved": false
+  },
+  {
+    "name": "Fabled Passage",
+    "set": "eld",
+    "set_name": "Throne of Eldraine",
+    "rarity": "rare",
+    "prices": {
+      "usd": 3.5,
+      "tix": 0.2
+    },
+    "legalities": {
+      "standard": "legal",
+      "modern": "legal",
+      "legacy": "legal"
+    },
+    "colors": [],
+    "color_identity": [],
+    "type_line": "Land",
+    "oracle_text": "{T}, Sacrifice Fabled Passage: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle. Activate only if you control four or more lands.",
+    "mana_cost": "",
+    "cmc": 0.0,
+    "power": null,
+    "toughness": null,
+    "loyalty": null,
+    "lang": "en",
+    "collector_number": "244",
+    "foil": false,
+    "artist": "Howard Lyon",
+    "reserved": false
+  },
+  {
+    "name": "Uro, Titan of Nature's Wrath",
+    "set": "thb",
+    "set_name": "Theros Beyond Death",
+    "rarity": "mythic",
+    "prices": {
+      "usd": 6.0,
+      "tix": 0.5
+    },
+    "legalities": {
+      "standard": "legal",
+      "modern": "banned",
+      "legacy": "banned"
+    },
+    "colors": [
+      "G",
+      "U"
+    ],
+    "color_identity": [
+      "B",
+      "G",
+      "U"
+    ],
+    "type_line": "Creature \u2014 Elder Giant",
+    "oracle_text": "When Uro enters, sacrifice it unless it escaped.",
+    "mana_cost": "{1}{G}{U}",
+    "cmc": 3.0,
+    "power": "6",
+    "toughness": "6",
+    "loyalty": null,
+    "lang": "en",
+    "collector_number": "229",
+    "foil": false,
+    "artist": "Vincent Proce",
+    "reserved": false
+  },
+  {
+    "name": "Black Lotus",
+    "set": "lea",
+    "set_name": "Limited Edition Alpha",
+    "rarity": "rare",
+    "prices": {
+      "usd": 12000.0,
+      "tix": 45.0
+    },
+    "legalities": {
+      "standard": "not_legal",
+      "modern": "not_legal",
+      "legacy": "banned"
+    },
+    "colors": [],
+    "color_identity": [],
+    "type_line": "Artifact",
+    "oracle_text": "{T}, Sacrifice Black Lotus: Add three mana of any one color.",
+    "mana_cost": "{0}",
+    "cmc": 0.0,
+    "power": null,
+    "toughness": null,
+    "loyalty": null,
+    "lang": "en",
+    "collector_number": "232",
+    "foil": false,
+    "artist": "Chris Rush",
+    "reserved": true
+  },
+  {
+    "name": "Forest",
+    "set": "m21",
+    "set_name": "Core Set 2021",
+    "rarity": "basic",
+    "prices": {
+      "usd": 0.05,
+      "tix": 0.01
+    },
+    "legalities": {
+      "standard": "legal",
+      "modern": "legal",
+      "legacy": "legal"
+    },
+    "colors": [],
+    "color_identity": [
+      "G"
+    ],
+    "type_line": "Basic Land \u2014 Forest",
+    "oracle_text": "({T}: Add {G}.)",
+    "mana_cost": "",
+    "cmc": 0.0,
+    "power": null,
+    "toughness": null,
+    "loyalty": null,
+    "lang": "en",
+    "collector_number": "277",
+    "foil": false,
+    "artist": "Alayna Danner",
+    "reserved": false
+  },
+  {
+    "name": "Dark Ritual",
+    "set": "lea",
+    "set_name": "Limited Edition Alpha",
+    "rarity": "common",
+    "prices": {
+      "usd": 0.9,
+      "tix": 0.06
+    },
+    "legalities": {
+      "standard": "not_legal",
+      "modern": "not_legal",
+      "legacy": "legal"
+    },
+    "colors": [
+      "B"
+    ],
+    "color_identity": [
+      "B"
+    ],
+    "type_line": "Instant",
+    "oracle_text": "Add {B}{B}{B}.",
+    "mana_cost": "{B}",
+    "cmc": 1.0,
+    "power": null,
+    "toughness": null,
+    "loyalty": null,
+    "lang": "en",
+    "collector_number": "96",
+    "foil": false,
+    "artist": "Sandra Everingham",
+    "reserved": false
+  },
+  {
+    "name": "Tarmogoyf",
+    "set": "fut",
+    "set_name": "Future Sight",
+    "rarity": "mythic",
+    "prices": {
+      "usd": 25.0,
+      "tix": 0.1
+    },
+    "legalities": {
+      "standard": "not_legal",
+      "modern": "legal",
+      "legacy": "legal"
+    },
+    "colors": [
+      "G"
+    ],
+    "color_identity": [
+      "G"
+    ],
+    "type_line": "Creature \u2014 Lhurgoyf",
+    "oracle_text": "Tarmogoyf's power is equal to the number of card types among cards in all graveyards and its toughness is equal to that number plus 1.",
+    "mana_cost": "{1}{G}",
+    "cmc": 2.0,
+    "power": "*",
+    "toughness": "1+*",
+    "loyalty": null,
+    "lang": "en",
+    "collector_number": "153",
+    "foil": false,
+    "artist": "Justin Murray",
+    "reserved": false
+  },
+  {
+    "name": "Path to Exile",
+    "set": "con",
+    "set_name": "Conflux",
+    "rarity": "uncommon",
+    "prices": {
+      "usd": 1.2,
+      "tix": 0.08
+    },
+    "legalities": {
+      "standard": "not_legal",
+      "modern": "legal",
+      "legacy": "legal"
+    },
+    "colors": [
+      "W"
+    ],
+    "color_identity": [
+      "W"
+    ],
+    "type_line": "Instant",
+    "oracle_text": "Exile target creature. Its controller may search their library for a basic land card, put that card onto the battlefield tapped, then shuffle.",
+    "mana_cost": "{W}",
+    "cmc": 1.0,
+    "power": null,
+    "toughness": null,
+    "loyalty": null,
+    "lang": "en",
+    "collector_number": "17",
+    "foil": false,
+    "artist": "Todd Lockwood",
+    "reserved": false
+  },
+  {
+    "name": "Birds of Paradise",
+    "set": "lea",
+    "set_name": "Limited Edition Alpha",
+    "rarity": "rare",
+    "prices": {
+      "usd": 0.45,
+      "tix": 0.03
+    },
+    "legalities": {
+      "standard": "not_legal",
+      "modern": "legal",
+      "legacy": "legal"
+    },
+    "colors": [
+      "G"
+    ],
+    "color_identity": [
+      "G"
+    ],
+    "type_line": "Creature \u2014 Bird",
+    "oracle_text": "Flying\n{T}: Add one mana of any color.",
+    "mana_cost": "{G}",
+    "cmc": 1.0,
+    "power": "0",
+    "toughness": "1",
+    "loyalty": null,
+    "lang": "en",
+    "collector_number": "231",
+    "foil": false,
+    "artist": "Edward P. Beard, Jr.",
+    "reserved": false
+  },
+  {
+    "name": "Island",
+    "set": "m21",
+    "set_name": "Core Set 2021",
+    "rarity": "common",
+    "prices": {
+      "usd": null,
+      "tix": 0.01
+    },
+    "legalities": {
+      "standard": "legal",
+      "modern": "legal",
+      "legacy": "legal"
+    },
+    "colors": [],
+    "color_identity": [
+      "U"
+    ],
+    "type_line": "Basic Land \u2014 Island",
+    "oracle_text": "({T}: Add {U}.)",
+    "mana_cost": "",
+    "cmc": 0.0,
+    "power": null,
+    "toughness": null,
+    "loyalty": null,
+    "lang": "en",
+    "collector_number": "274",
+    "foil": false,
+    "artist": "Jonas De Ro",
+    "reserved": false
+  },
+  {
+    "name": "Snapcaster Mage",
+    "set": "isd",
+    "set_name": "Innistrad",
+    "rarity": "rare",
+    "prices": {
+      "usd": "18.50",
+      "tix": 0.25
+    },
+    "legalities": {
+      "standard": "not_legal",
+      "modern": "legal",
+      "legacy": "legal"
+    },
+    "colors": [
+      "U"
+    ],
+    "color_identity": [
+      "U"
+    ],
+    "type_line": "Creature \u2014 Human Wizard",
+    "oracle_text": "Flash\nWhen Snapcaster Mage enters, target instant or sorcery card in your graveyard gains flashback until end of turn.",
+    "mana_cost": "{1}{U}",
+    "cmc": 2.0,
+    "power": "2",
+    "toughness": "1",
+    "loyalty": null,
+    "lang": "en",
+    "collector_number": "78",
+    "foil": true,
+    "artist": "Volkan Baga",
+    "reserved": false
+  }
+]
