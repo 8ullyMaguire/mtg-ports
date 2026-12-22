@@ -81,6 +81,69 @@ blocked.
 Totals: 812 parity rows — pass=667, blocked=77, out-of-scope=68.
 No row is `todo`; every blocked/out-of-scope row has a measured reason.
 
+
+## Visual pass (2026-12-22, P43–P46)
+
+Method: each release binary was started from a fresh `--data-dir`, loaded in a real
+browser (browser_exec / CDP), screenshotted at desktop 1280×900 and mobile 390×844, and
+inspected with `vision_analyze`; layout metrics (`documentElement.scrollWidth` vs
+`clientWidth`, offending elements) and computed-style contrast ratios were measured in
+the DOM. Upstream originals are not screenshotted here because none of the four has a
+reference GUI running in this workspace (P43 and P45 are upstream desktop apps, P46 is a
+CLI, P44's upstream has no UI); the comparison is therefore against the port family's
+own web-UI conventions and WCAG contrast/overflow rules, not upstream pixels.
+
+Defects found and fixed (commit `d13ea7b`):
+
+| Port | Defect measured | Fix | After |
+|---|---|---|---|
+| P43 | mobile horizontal overflow: scan-history table 443px in a 390px viewport | mobile table scroll wrapper at ≤720px | sw=cw=390; button contrast 6.68 |
+| P44 | `.grid` stayed two-column on mobile; no custom focus outline | ≤720px one-column breakpoint + `:focus-visible` outline | sw=cw=390; button contrast 7.19 |
+| P45 | light theme: button ink #14181d on #1d3a52 (~1.5:1, unreadable); light accent/chips #7cc4ff on white; empty decision section | button colour #e8eef4 (measured 10.1:1); light-theme accent #1f5fa8, good/warn/bad darkened; empty-state placeholder for the decision panel | sw=cw=390/1265; contrast 10.1 |
+| P46 | mobile horizontal overflow: implicit grid column 684px wide (page 700px in 390px viewport); light-theme button contrast ~1.5:1 | `main { grid-template-columns: minmax(0, 1fr) }`, `min-width: 0` on sections/grid children, mobile table scroll; button colour #e8eef4 (10.1:1); light accent #1f5fa8 | sw=cw=390; contrast 10.1 |
+
+All four ports were re-screenshotted after the fixes (desktop and mobile): zero
+horizontal overflow, buttons ≥6.68:1, body text ≥14.49:1; vision QA verdicts PASS, with
+only minor cosmetic notes (native file-input styling, monospace status boxes, tall JSON
+textareas). Screenshots live under the scratch dir
+`~/.hermes/profiles/coding/cache/scratch/visual-pass/` (not committed). The per-port
+gates now assert the fixed CSS and all four were re-run green: P43 12 tests / 7-of-7
+mutations, P44 7 tests / 5-of-5, P45 24 tests / 14-of-14, P46 14 tests / 8-of-8.
+
+## P45 blocked-row backlog (what is worth implementing next)
+
+Ranked by value ÷ risk; recorded as a decision, none implemented in this pass:
+
+1. **P45-10 auto-pass / hold priority** — worth doing first. UI-level scheduler over the
+   existing `legal_actions`; when a seat has only `pass_priority` it may auto-pass, and
+   hold-priority is a toggle that keeps the current priority holder in control after
+   acting. No rules-engine change; add a settings key with a reader (the codebase rule:
+   a config switch must have a reader) and a unit/smoke test.
+2. **P45-07 Playing-as selector + goldfish** — worth doing next. Hotseat already works
+   (actions carry `player`); add a seat selector for the UI and a goldfish mode where
+   the opponent only passes. Low engine risk; moderate UI work.
+3. **P45-15 Objects decision panel** — worth doing once targeting UX is designed;
+   DecisionKind currently has four kinds (modes, number, card names, counters) and
+   targets are chosen at cast time. Adds engine decision kind + UI panel.
+4. **P45-12 targeting arrows / multi-target picker** — visual polish, medium effort;
+   defer until targeting flows are consolidated with P45-15.
+5. **P45-11 drag-and-drop + alternative costs/adventures** — low value against the
+   authored 36-card snapshot (no adventure/alternative-cost cards exist in it); defer
+   until such cards are authored.
+6. **P45-25 WebRTC P2P + LAN discovery** — keep blocked; the local HTTP long-poll relay
+   with hide-IP payloads is the supported transport. WebRTC in a single Rust binary
+   without a Node runtime is a separate project; if done, use the relay as fallback.
+7. **P45-30 Verified mode (mental-poker / ZKP / signed tournament evidence)** — keep
+   blocked; requires a real cryptographic protocol and security review. Do not ship a
+   shallow SHA-256 certificate dressed up as a proof.
+
+## Parity guard
+
+`scripts/check-parity.sh` validates every `parity/*.csv` contract in ~1 s and is wired
+as a tracked pre-commit hook (`.githooks/pre-commit`, installed with
+`git config core.hooksPath .githooks`). The full `scripts/gate-ports-workspace.sh`
+remains the release gate (workspace + release build + 46 `/healthz` probes).
+
 ## Per-port detail
 
 ### P01 — `port-p01-scryfall` — commit `456f54b`

@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Pre-commit guard: parity CSVs must stay contract-valid.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+exec bash scripts/check-parity.sh
