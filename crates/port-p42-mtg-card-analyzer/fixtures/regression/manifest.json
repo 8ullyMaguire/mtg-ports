@@ -1,0 +1,105 @@
+{
+  "schema": "p42-regression-manifest-v1",
+  "fixtures": [
+    {
+      "id": "pacifism_m20",
+      "image": "images/pacifism_m20.bmp",
+      "expected_name": "Pacifism",
+      "expected_title_text": "PACIFISM",
+      "expected_type_line": "ENCHANTMENT",
+      "expected_set_code": "M20",
+      "expected_collector_number": "32",
+      "expected_rarity": "common"
+    },
+    {
+      "id": "pacifism_m10",
+      "image": "images/pacifism_m10.bmp",
+      "expected_name": "Pacifism",
+      "expected_title_text": "PACIFISM",
+      "expected_type_line": "ENCHANTMENT",
+      "expected_set_code": "M10",
+      "expected_collector_number": "24",
+      "expected_rarity": "common"
+    },
+    {
+      "id": "platinum_angel",
+      "image": "images/platinum_angel.bmp",
+      "expected_name": "Platinum Angel",
+      "expected_title_text": "PLATINUM ANGEL",
+      "expected_type_line": "ARTIFACT CREATURE ANGEL",
+      "expected_set_code": "M10",
+      "expected_collector_number": "218",
+      "expected_rarity": "mythic"
+    },
+    {
+      "id": "llanowar_elves",
+      "image": "images/llanowar_elves.bmp",
+      "expected_name": "Llanowar Elves",
+      "expected_title_text": "LLANOWAR ELVES",
+      "expected_type_line": "CREATURE ELF DRUID",
+      "expected_set_code": "M19",
+      "expected_collector_number": "314",
+      "expected_rarity": "common"
+    },
+    {
+      "id": "shivan_dragon",
+      "image": "images/shivan_dragon.bmp",
+      "expected_name": "Shivan Dragon",
+      "expected_title_text": "SHIVAN DRAGON",
+      "expected_type_line": "CREATURE DRAGON",
+      "expected_set_code": "M10",
+      "expected_collector_number": "157",
+      "expected_rarity": "rare"
+    },
+    {
+      "id": "angel_of_sanctions",
+      "image": "images/angel_of_sanctions.bmp",
+      "expected_name": "Angel of Sanctions",
+      "expected_title_text": "ANGEL OF SANCTIONS",
+      "expected_type_line": "CREATURE ANGEL",
+      "expected_set_code": "AKH",
+      "expected_collector_number": "001",
+      "expected_rarity": "mythic"
+    },
+    {
+      "id": "unsummon",
+      "image": "images/unsummon.bmp",
+      "expected_name": "Unsummon",
+      "expected_title_text": "UNSUMMON",
+      "expected_type_line": "INSTANT",
+      "expected_set_code": "M19",
+      "expected_collector_number": "071",
+      "expected_rarity": "common"
+    },
+    {
+      "id": "fireball",
+      "image": "images/fireball.bmp",
+      "expected_name": "Fireball",
+      "expected_title_text": "FIREBALL",
+      "expected_type_line": "SORCERY",
+      "expected_set_code": "M19",
+      "expected_collector_number": "123",
+      "expected_rarity": "uncommon"
+    },
+    {
+      "id": "forest",
+      "image": "images/forest.bmp",
+      "expected_name": "Forest",
+      "expected_title_text": "FOREST",
+      "expected_type_line": "BASIC LAND FOREST",
+      "expected_set_code": "M19",
+      "expected_collector_number": "280",
+      "expected_rarity": "common"
+    },
+    {
+      "id": "thought_reflection",
+      "image": "images/thought_reflection.bmp",
+      "expected_name": "Thought Reflection",
+      "expected_title_text": "THOUGHT REFLECTION",
+      "expected_type_line": "ENCHANTMENT",
+      "expected_set_code": "SHM",
+      "expected_collector_number": "050",
+      "expected_rarity": "rare"
+    }
+  ]
+}

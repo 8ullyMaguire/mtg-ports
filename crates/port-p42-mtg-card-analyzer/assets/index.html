@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>P42 MTG Card Analyzer</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <h1>MTG Card Analyzer</h1>
+    <p class="sub">Clean-room local-first card image analysis, card text/mana/color/curve/synergy reports and collection tracking.</p>
+    <nav aria-label="Primary">
+      <a href="#scan">Scan</a>
+      <a href="#analyze">Analyze</a>
+      <a href="#collection">Collection</a>
+      <a href="#log">Log</a>
+      <a href="#diagnostics">Diagnostics</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="scan" aria-labelledby="scan-heading">
+      <h2 id="scan-heading">Scan card image</h2>
+      <form id="scan-form">
+        <label for="scan-file">Choose a BMP/JPEG/PNG/GIF card image</label>
+        <input id="scan-file" name="file" type="file" accept=".bmp,.png,.jpg,.jpeg,.gif,image/*" required>
+        <button type="submit">Analyze image</button>
+      </form>
+      <p id="scan-status" role="status" aria-live="polite"></p>
+      <pre id="scan-result" aria-label="Scan result JSON"></pre>
+    </section>
+
+    <section id="analyze" aria-labelledby="analyze-heading">
+      <h2 id="analyze-heading">Analyze a card</h2>
+      <form id="analyze-form">
+        <label for="card-name">Card name</label>
+        <input id="card-name" name="name" type="text" list="card-names" placeholder="Pacifism" required>
+        <datalist id="card-names"></datalist>
+        <button type="submit">Analyze card</button>
+      </form>
+      <p id="analyze-status" role="status" aria-live="polite"></p>
+      <pre id="analyze-result" aria-label="Card analysis JSON"></pre>
+    </section>
+
+    <section id="collection" aria-labelledby="collection-heading">
+      <h2 id="collection-heading">Collection</h2>
+      <button id="refresh-collection" type="button">Refresh</button>
+      <div id="collection-list" aria-live="polite"></div>
+      <form id="collection-form">
+        <label for="col-name">Card name</label>
+        <input id="col-name" type="text" required>
+        <label for="col-set">Set code</label>
+        <input id="col-set" type="text" required>
+        <label for="col-qty">Quantity</label>
+        <input id="col-qty" type="number" min="0" value="1" required>
+        <button type="submit">Update quantity</button>
+      </form>
+      <p id="collection-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="log" aria-labelledby="log-heading">
+      <h2 id="log-heading">Scan log</h2>
+      <button id="refresh-log" type="button">Refresh</button>
+      <div id="log-list" aria-live="polite"></div>
+    </section>
+
+    <section id="diagnostics" aria-labelledby="diag-heading">
+      <h2 id="diag-heading">Diagnostics &amp; provenance</h2>
+      <button id="refresh-diag" type="button">Refresh</button>
+      <pre id="diag-result" aria-label="Diagnostics JSON"></pre>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
