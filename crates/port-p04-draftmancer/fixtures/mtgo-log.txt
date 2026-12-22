@@ -1,0 +1,17 @@
+Event #: Fixture Draft 1
+Time: 2026-12-22 12:00:00
+Players:
+--> Alice
+    Bob
+
+------ Pack 1: Core Set 2021 ------
+Pack 1 pick 1:
+    Alpine Watchdog
+    Opt
+--> Shock
+    Duress
+
+Pack 1 pick 2:
+--> Opt
+    Alpine Watchdog
+    Duress

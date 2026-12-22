@@ -1,0 +1,42 @@
+{
+  "name": "Smoke Cube",
+  "cards": {
+    "mainboard": [
+      {
+        "cardID": "m21-01"
+      },
+      {
+        "cardID": "m21-02"
+      },
+      {
+        "cardID": "m21-04"
+      },
+      {
+        "cardID": "m21-05"
+      },
+      {
+        "cardID": "m21-06"
+      },
+      {
+        "cardID": "dom-01"
+      },
+      {
+        "cardID": "dom-05"
+      },
+      {
+        "cardID": "dom-09"
+      },
+      {
+        "cardID": "m21-13"
+      }
+    ],
+    "maybeboard": [
+      {
+        "cardID": "m21-09"
+      },
+      {
+        "cardID": "dom-10"
+      }
+    ]
+  }
+}
