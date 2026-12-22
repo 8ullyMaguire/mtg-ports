@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>P43 MTG Scanner — offline card scan port</title>
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+  <header>
+    <h1>MTG Scanner P43</h1>
+    <p class="sub">Offline clean-room single-binary scanner: OCR of collector number/set, filter bins, batch queue and JSON results.</p>
+    <p id="healthStatus" role="status" aria-live="polite">Checking health…</p>
+  </header>
+
+  <main>
+    <section aria-labelledby="scan-heading">
+      <h2 id="scan-heading">Scan a card</h2>
+      <form id="scanForm">
+        <div class="grid">
+          <label for="scanFile">Card image file (.bmp)
+            <input id="scanFile" name="scanFile" type="file" accept=".bmp,image/bmp">
+          </label>
+          <label for="scanPath">Or local server path
+            <input id="scanPath" name="scanPath" type="text" placeholder="/path/to/card.bmp">
+          </label>
+        </div>
+        <label for="ocrText">Or raw OCR line (manual parse)
+          <textarea id="ocrText" name="ocrText" rows="2" placeholder="M20 EN 032/269 C"></textarea>
+        </label>
+        <div class="actions">
+          <button id="scanButton" type="submit">Scan image</button>
+          <button id="parseButton" type="button">Parse OCR text</button>
+          <button id="refreshButton" type="button">Refresh history</button>
+        </div>
+      </form>
+      <pre id="scanResult" aria-live="polite">No scan yet.</pre>
+    </section>
+
+    <section aria-labelledby="filters-heading">
+      <h2 id="filters-heading">Filter mapping configuration</h2>
+      <p>Bins 0 lands, 1 tokens, 2 unreadable; custom bins 3–15 chain type/ext conditions.</p>
+      <form id="filterForm">
+        <div class="grid">
+          <label for="filterIndex">Filter bin
+            <input id="filterIndex" name="filterIndex" type="number" min="3" max="15" value="3">
+          </label>
+          <label for="filterType">Card type code
+            <select id="filterType" name="filterType">
+              <option value="">(any)</option>
+              <option value="C">C — common</option>
+              <option value="U">U — uncommon</option>
+              <option value="R">R — rare</option>
+              <option value="M">M — mythic rare</option>
+              <option value="L">L — land</option>
+              <option value="T">T — token</option>
+              <option value="S">S — special</option>
+              <option value="E">E — emblem</option>
+            </select>
+          </label>
+          <label for="filterExt">Set extension
+            <input id="filterExt" name="filterExt" type="text" maxlength="3" placeholder="M20">
+          </label>
+        </div>
+        <div class="actions">
+          <button id="filterSetButton" type="submit">Save filter</button>
+          <button id="filterClearButton" type="button">Clear filter</button>
+        </div>
+      </form>
+      <pre id="filterResult" aria-live="polite">Loading filters…</pre>
+    </section>
+
+    <section aria-labelledby="batch-heading">
+      <h2 id="batch-heading">Batch scan queue</h2>
+      <form id="batchForm">
+        <label for="batchDir">Directory of BMP scans
+          <input id="batchDir" name="batchDir" type="text" placeholder="/path/to/scans">
+        </label>
+        <div class="actions">
+          <button id="batchButton" type="submit">Enqueue and process</button>
+        </div>
+      </form>
+      <pre id="batchResult" aria-live="polite">No batch run yet.</pre>
+    </section>
+
+    <section aria-labelledby="history-heading">
+      <h2 id="history-heading">Scan history</h2>
+      <table id="scansTable">
+        <thead>
+          <tr><th>ID</th><th>File</th><th>OCR</th><th>Number</th><th>Set</th><th>Lang</th><th>Type</th><th>Bin</th><th>Status</th></tr>
+        </thead>
+        <tbody id="scansBody"></tbody>
+      </table>
+    </section>
+
+    <section aria-labelledby="prov-heading">
+      <h2 id="prov-heading">Provenance &amp; workflow</h2>
+      <pre id="workflowInfo">Loading workflow…</pre>
+      <pre id="provenance">Loading provenance…</pre>
+    </section>
+  </main>
+  <script src="/assets/app.js"></script>
+</body>
+</html>

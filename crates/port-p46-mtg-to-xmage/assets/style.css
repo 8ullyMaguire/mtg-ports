@@ -1,0 +1,75 @@
+:root {
+  --bg: #101418;
+  --panel: #182029;
+  --ink: #e8eef4;
+  --muted: #9fb0c0;
+  --accent: #7cc4ff;
+  --border: #2a3744;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 1.5rem;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+header { max-width: 960px; margin: 0 auto 1.5rem; }
+h1 { margin: 0 0 .25rem; font-size: 1.6rem; }
+.sub { color: var(--muted); margin: 0 0 .5rem; }
+main { max-width: 960px; margin: 0 auto; display: grid; gap: 1rem; }
+section {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+}
+h2 { margin: 0 0 .75rem; font-size: 1.15rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .75rem; }
+label { display: flex; flex-direction: column; gap: .3rem; color: var(--muted); font-size: .9rem; }
+input, select, textarea, button {
+  font: inherit;
+  color: var(--ink);
+  background: #0d1319;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: .45rem .55rem;
+}
+textarea { width: 100%; margin-top: .5rem; font-family: ui-monospace, monospace; }
+.actions { display: flex; gap: .6rem; margin-top: .75rem; flex-wrap: wrap; }
+button { background: #1d3a52; border-color: #2e5e85; cursor: pointer; }
+button:hover { background: #24496a; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+pre {
+  background: #0d1319;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: .75rem;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+th, td { text-align: left; padding: .4rem .5rem; border-bottom: 1px solid var(--border); }
+th { color: var(--muted); font-weight: 600; }
+code { font-family: ui-monospace, monospace; }
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+@media (max-width: 720px) {
+  body { padding: 1rem; }
+  .grid { grid-template-columns: 1fr; }
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f6f8fa;
+    --panel: #ffffff;
+    --ink: #14181d;
+    --muted: #5a6673;
+    --border: #d8dee6;
+  }
+  input, select, textarea, pre { background: #f0f3f6; }
+}

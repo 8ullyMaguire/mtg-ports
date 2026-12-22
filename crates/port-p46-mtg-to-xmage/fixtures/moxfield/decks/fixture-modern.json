@@ -1,0 +1,49 @@
+{
+  "name": "Fixture Modern",
+  "format": "modern",
+  "commandersCount": 0,
+  "commanders": {},
+  "companionsCount": 1,
+  "companions": {
+    "Jegantha, the Wellspring": {
+      "quantity": 1,
+      "card": {
+        "name": "Jegantha, the Wellspring",
+        "set": "iko",
+        "cn": "226",
+        "layout": "normal"
+      }
+    }
+  },
+  "mainboard": {
+    "Llanowar Elves": {
+      "quantity": 4,
+      "card": {
+        "name": "Llanowar Elves",
+        "set": "m19",
+        "cn": "314",
+        "layout": "normal"
+      }
+    },
+    "Shock": {
+      "quantity": 4,
+      "card": {
+        "name": "Shock",
+        "set": "m21",
+        "cn": "159",
+        "layout": "normal"
+      }
+    }
+  },
+  "sideboard": {
+    "Duress": {
+      "quantity": 2,
+      "card": {
+        "name": "Duress",
+        "set": "m21",
+        "cn": "96",
+        "layout": "normal"
+      }
+    }
+  }
+}

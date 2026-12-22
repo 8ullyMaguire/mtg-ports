@@ -1,0 +1,58 @@
+{
+  "name": "Arcades Aggro",
+  "format": "commander",
+  "commandersCount": 1,
+  "commanders": {
+    "Arcades, the Strategist": {
+      "quantity": 1,
+      "card": {
+        "name": "Arcades, the Strategist",
+        "set": "m19",
+        "cn": "212",
+        "layout": "normal"
+      }
+    }
+  },
+  "companionsCount": 0,
+  "companions": {},
+  "mainboard": {
+    "Lightning Bolt": {
+      "quantity": 4,
+      "card": {
+        "name": "Lightning Bolt",
+        "set": "m21",
+        "cn": "123p",
+        "layout": "normal"
+      }
+    },
+    "Bonecrusher Giant // Stomp": {
+      "quantity": 2,
+      "card": {
+        "name": "Bonecrusher Giant // Stomp",
+        "set": "eld",
+        "cn": "115",
+        "layout": "adventure"
+      }
+    },
+    "Fire // Ice": {
+      "quantity": 1,
+      "card": {
+        "name": "Fire // Ice",
+        "set": "plst",
+        "cn": "M21-456",
+        "layout": "split"
+      }
+    }
+  },
+  "sideboard": {
+    "Negate": {
+      "quantity": 1,
+      "card": {
+        "name": "Negate",
+        "set": "m20",
+        "cn": "62",
+        "layout": "normal"
+      }
+    }
+  }
+}
