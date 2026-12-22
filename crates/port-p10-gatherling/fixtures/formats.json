@@ -1,0 +1,13 @@
+[
+  {"name":"Standard","singleton":0,"commander":0,"min_main_cards_allowed":0,"max_main_cards_allowed":2000,"min_side_cards_allowed":0,"max_side_cards_allowed":15,"legality_key":"standard"},
+  {"name":"Modern","singleton":0,"commander":0,"min_main_cards_allowed":0,"max_main_cards_allowed":2000,"min_side_cards_allowed":0,"max_side_cards_allowed":15,"legality_key":"modern"},
+  {"name":"Legacy","singleton":0,"commander":0,"min_main_cards_allowed":0,"max_main_cards_allowed":2000,"min_side_cards_allowed":0,"max_side_cards_allowed":15,"legality_key":"legacy"},
+  {"name":"Pauper","singleton":0,"commander":0,"min_main_cards_allowed":0,"max_main_cards_allowed":2000,"min_side_cards_allowed":0,"max_side_cards_allowed":15,"legality_key":"pauper"},
+  {"name":"Penny Dreadful","singleton":0,"commander":0,"min_main_cards_allowed":0,"max_main_cards_allowed":2000,"min_side_cards_allowed":0,"max_side_cards_allowed":15,"legality_key":"penny"},
+  {"name":"Commander","singleton":1,"commander":1,"min_main_cards_allowed":0,"max_main_cards_allowed":2000,"min_side_cards_allowed":0,"max_side_cards_allowed":15,"legality_key":"commander"},
+  {"name":"Heirloom","singleton":0,"commander":0,"min_main_cards_allowed":0,"max_main_cards_allowed":2000,"min_side_cards_allowed":0,"max_side_cards_allowed":15,"legality_key":null},
+  {"name":"Tribal Wars","singleton":0,"commander":0,"min_main_cards_allowed":0,"max_main_cards_allowed":2000,"min_side_cards_allowed":0,"max_side_cards_allowed":15,"legality_key":null},
+  {"name":"Classic","singleton":0,"commander":0,"min_main_cards_allowed":0,"max_main_cards_allowed":2000,"min_side_cards_allowed":0,"max_side_cards_allowed":15,"legality_key":null},
+  {"name":"Extended","singleton":0,"commander":0,"min_main_cards_allowed":0,"max_main_cards_allowed":2000,"min_side_cards_allowed":0,"max_side_cards_allowed":15,"legality_key":null},
+  {"name":"SilverBlack","singleton":0,"commander":0,"min_main_cards_allowed":0,"max_main_cards_allowed":2000,"min_side_cards_allowed":0,"max_side_cards_allowed":15,"legality_key":null}
+]
