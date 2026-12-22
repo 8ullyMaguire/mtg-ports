@@ -1,0 +1,102 @@
+card_name,set_code,vendor,price_cents,currency,finish
+Sol Ring,C21,tcgplayer,250,USD,normal
+Sol Ring,C21,cardmarket,230,EUR,normal
+Sol Ring,C21,cardkingdom,265,USD,normal
+Swords to Plowshares,C21,tcgplayer,220,USD,normal
+Swords to Plowshares,C21,cardmarket,202,EUR,normal
+Swords to Plowshares,C21,cardkingdom,233,USD,normal
+Command Tower,C21,tcgplayer,80,USD,normal
+Command Tower,C21,cardmarket,74,EUR,normal
+Command Tower,C21,cardkingdom,85,USD,normal
+Harmonize,C21,tcgplayer,90,USD,normal
+Harmonize,C21,cardmarket,83,EUR,normal
+Harmonize,C21,cardkingdom,95,USD,normal
+Return to Dust,C21,tcgplayer,110,USD,normal
+Return to Dust,C21,cardmarket,101,EUR,normal
+Return to Dust,C21,cardkingdom,117,USD,normal
+Deep Analysis,C21,tcgplayer,25,USD,normal
+Deep Analysis,C21,cardmarket,23,EUR,normal
+Deep Analysis,C21,cardkingdom,26,USD,normal
+Burnished Hart,C21,tcgplayer,35,USD,normal
+Burnished Hart,C21,cardmarket,32,EUR,normal
+Burnished Hart,C21,cardkingdom,37,USD,normal
+Sun Titan,C21,tcgplayer,140,USD,normal
+Sun Titan,C21,cardmarket,129,EUR,normal
+Sun Titan,C21,cardkingdom,148,USD,normal
+Arcane Signet,ELD,tcgplayer,190,USD,normal
+Arcane Signet,ELD,cardmarket,175,EUR,normal
+Arcane Signet,ELD,cardkingdom,201,USD,normal
+Opt,ELD,tcgplayer,20,USD,normal
+Opt,ELD,cardmarket,18,EUR,normal
+Opt,ELD,cardkingdom,21,USD,normal
+Fabled Passage,ELD,tcgplayer,480,USD,normal
+Fabled Passage,ELD,cardmarket,442,EUR,normal
+Fabled Passage,ELD,cardkingdom,509,USD,normal
+Bonecrusher Giant,ELD,tcgplayer,150,USD,normal
+Bonecrusher Giant,ELD,cardmarket,138,EUR,normal
+Bonecrusher Giant,ELD,cardkingdom,159,USD,normal
+Brazen Borrower,ELD,tcgplayer,950,USD,normal
+Brazen Borrower,ELD,cardmarket,874,EUR,normal
+Brazen Borrower,ELD,cardkingdom,1007,USD,normal
+Wishclaw Talisman,ELD,tcgplayer,120,USD,normal
+Wishclaw Talisman,ELD,cardmarket,110,EUR,normal
+Wishclaw Talisman,ELD,cardkingdom,127,USD,normal
+Shock,M21,tcgplayer,15,USD,normal
+Shock,M21,cardmarket,14,EUR,normal
+Shock,M21,cardkingdom,16,USD,normal
+Cultivate,M21,tcgplayer,30,USD,normal
+Cultivate,M21,cardmarket,28,EUR,normal
+Cultivate,M21,cardkingdom,32,USD,normal
+Divination,M21,tcgplayer,18,USD,normal
+Divination,M21,cardmarket,17,EUR,normal
+Divination,M21,cardkingdom,19,USD,normal
+Grizzly Bears,M21,tcgplayer,12,USD,normal
+Grizzly Bears,M21,cardmarket,11,EUR,normal
+Grizzly Bears,M21,cardkingdom,13,USD,normal
+Hill Giant,M21,tcgplayer,10,USD,normal
+Hill Giant,M21,cardmarket,9,EUR,normal
+Hill Giant,M21,cardkingdom,11,USD,normal
+Merfolk Looter,M21,tcgplayer,22,USD,normal
+Merfolk Looter,M21,cardmarket,20,EUR,normal
+Merfolk Looter,M21,cardkingdom,23,USD,normal
+Plains,M21,tcgplayer,3,USD,normal
+Plains,M21,cardmarket,3,EUR,normal
+Island,M21,tcgplayer,4,USD,normal
+Island,M21,cardmarket,4,EUR,normal
+Swamp,M21,tcgplayer,4,USD,normal
+Swamp,M21,cardmarket,4,EUR,normal
+Mountain,M21,tcgplayer,3,USD,normal
+Mountain,M21,cardmarket,3,EUR,normal
+Forest,M21,tcgplayer,3,USD,normal
+Forest,M21,cardmarket,3,EUR,normal
+Solemn Simulacrum,M21,tcgplayer,210,USD,normal
+Solemn Simulacrum,M21,cardmarket,193,EUR,normal
+Solemn Simulacrum,M21,cardkingdom,223,USD,normal
+"Teferi, Master of Time",M21,tcgplayer,1250,USD,normal
+"Teferi, Master of Time",M21,cardmarket,1150,EUR,normal
+Lightning Bolt,M10,tcgplayer,320,USD,normal
+Lightning Bolt,M10,cardmarket,294,EUR,normal
+Lightning Bolt,M10,cardkingdom,339,USD,normal
+Llanowar Elves,M10,tcgplayer,28,USD,normal
+Llanowar Elves,M10,cardmarket,26,EUR,normal
+Llanowar Elves,M10,cardkingdom,30,USD,normal
+Birds of Paradise,M10,tcgplayer,780,USD,normal
+Birds of Paradise,M10,cardmarket,718,EUR,normal
+Birds of Paradise,M10,cardkingdom,827,USD,normal
+Counterspell,MH2,tcgplayer,160,USD,normal
+Counterspell,MH2,cardmarket,147,EUR,normal
+Counterspell,MH2,cardkingdom,170,USD,normal
+Path to Exile,MH2,tcgplayer,240,USD,normal
+Path to Exile,MH2,cardmarket,221,EUR,normal
+Path to Exile,MH2,cardkingdom,254,USD,normal
+"Ragavan, Nimble Pilferer",MH2,tcgplayer,5200,USD,normal
+"Ragavan, Nimble Pilferer",MH2,cardkingdom,5512,USD,normal
+Sol Ring,C21,tcgplayer,600,USD,foil
+Sol Ring,C21,cardmarket,525,EUR,foil
+Lightning Bolt,M10,tcgplayer,768,USD,foil
+Lightning Bolt,M10,cardmarket,672,EUR,foil
+Brazen Borrower,ELD,tcgplayer,2280,USD,foil
+Brazen Borrower,ELD,cardmarket,1995,EUR,foil
+Swords to Plowshares,C21,tcgplayer,528,USD,foil
+Swords to Plowshares,C21,cardmarket,462,EUR,foil
+Sol Ring,C21,tcgplayer,750,USD,etched

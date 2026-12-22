@@ -1,0 +1,72 @@
+{
+  "schema": "port-p19-mtgdesktopcompanion.providers.v1",
+  "attribution": "Synthetic local provider manifests; network providers are disabled by policy and never called.",
+  "providers": [
+    {
+      "id": "fixture-cards",
+      "kind": "cards",
+      "name": "Embedded fixture catalogue",
+      "enabled": true,
+      "permission_mode": "fixture",
+      "config": {
+        "source": "fixtures/cards.json"
+      }
+    },
+    {
+      "id": "fixture-cache",
+      "kind": "cache",
+      "name": "Local fixture cache",
+      "enabled": true,
+      "permission_mode": "fixture",
+      "config": {
+        "dir": "cache"
+      }
+    },
+    {
+      "id": "local-notifications",
+      "kind": "notifications",
+      "name": "Local notification log",
+      "enabled": true,
+      "permission_mode": "local",
+      "config": {
+        "file": "notifications.jsonl"
+      }
+    },
+    {
+      "id": "fixture-shop",
+      "kind": "shops",
+      "name": "Local fixture store",
+      "enabled": true,
+      "permission_mode": "fixture",
+      "config": {
+        "source": "stock"
+      }
+    },
+    {
+      "id": "fixture-dashboards",
+      "kind": "dashboards",
+      "name": "Local price dashboard",
+      "enabled": true,
+      "permission_mode": "fixture",
+      "config": {
+        "source": "prices"
+      }
+    },
+    {
+      "id": "remote-scryfall",
+      "kind": "cards",
+      "name": "Remote card provider (disabled by policy)",
+      "enabled": false,
+      "permission_mode": "disabled",
+      "config": {}
+    },
+    {
+      "id": "remote-notifications",
+      "kind": "notifications",
+      "name": "Remote webhook notifications (disabled by policy)",
+      "enabled": false,
+      "permission_mode": "disabled",
+      "config": {}
+    }
+  ]
+}

@@ -1,0 +1,203 @@
+:root {
+  color-scheme: light dark;
+  --bg: #f4f1ea;
+  --panel: #ffffff;
+  --ink: #1b1b1b;
+  --muted: #5a5a5a;
+  --accent: #6b2e8a;
+  --border: #cfc7bb;
+  --error: #a01616;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #17151c;
+    --panel: #221f2a;
+    --ink: #f3f0f7;
+    --muted: #b9b2c6;
+    --accent: #c792ea;
+    --border: #4b4458;
+    --error: #ff8a8a;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.45;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--panel);
+  color: var(--ink);
+  padding: 0.5rem 1rem;
+  z-index: 10;
+}
+
+.skip-link:focus { left: 0.5rem; top: 0.5rem; }
+
+header, main, footer {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 1rem 1.25rem;
+}
+
+header {
+  border-bottom: 2px solid var(--accent);
+}
+
+h1 { font-size: 1.7rem; margin: 0.25rem 0; }
+h2 { font-size: 1.25rem; margin-top: 1.75rem; border-bottom: 1px solid var(--border); padding-bottom: 0.25rem; }
+h3 { font-size: 1.05rem; margin: 1rem 0 0.35rem; }
+
+.note { color: var(--muted); font-size: 0.92rem; }
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+}
+
+nav a {
+  color: var(--accent);
+  text-decoration: none;
+  padding: 0.2rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+nav a:hover, nav a:focus-visible { text-decoration: underline; }
+
+section {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.85rem 1rem 1rem;
+  margin: 1.1rem 0;
+}
+
+form { margin: 0.6rem 0; }
+
+label { display: block; font-size: 0.9rem; margin: 0.4rem 0 0.15rem; }
+
+input[type="text"], input[type="search"], input[type="number"], select, textarea {
+  width: 100%;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+}
+
+textarea { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.86rem; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.6rem 0.9rem;
+  align-items: end;
+}
+
+.checks {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  padding-bottom: 0.35rem;
+}
+
+.checks label { display: inline-flex; align-items: center; gap: 0.3rem; margin: 0; }
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 0.6rem;
+}
+
+button {
+  background: var(--accent);
+  color: #fff;
+  border: 0;
+  border-radius: 6px;
+  padding: 0.45rem 0.85rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:hover { filter: brightness(1.08); }
+
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.status {
+  background: var(--panel);
+  border-left: 4px solid var(--accent);
+  padding: 0.5rem 0.75rem;
+  margin: 0.5rem 0 1rem;
+  border-radius: 4px;
+}
+
+.status.error, .error { color: var(--error); }
+
+.empty { color: var(--muted); font-style: italic; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.6rem 0 0.9rem;
+  font-size: 0.88rem;
+  overflow-x: auto;
+  display: block;
+}
+
+caption {
+  text-align: left;
+  font-weight: 600;
+  padding: 0.25rem 0;
+}
+
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.3rem 0.45rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+th { background: var(--bg); }
+
+pre {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.65rem;
+  overflow-x: auto;
+  font-size: 0.82rem;
+}
+
+kbd {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0 0.3rem;
+  background: var(--bg);
+  font-family: ui-monospace, monospace;
+}
+
+footer { color: var(--muted); font-size: 0.86rem; }
+
+@media (max-width: 640px) {
+  .grid { grid-template-columns: 1fr; }
+  header, main, footer { padding: 0.75rem; }
+}
