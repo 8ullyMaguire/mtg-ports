@@ -1,0 +1,702 @@
+{
+  "fixture_version": "p30-cleanroom-1",
+  "note": "Hand-authored clean-room fixture for port-p30-mtg-hunter. Prices, artists marked Fixture Artist, multiverse ids, flavor snippets and ratings are deterministic fixture values, not live data or an upstream snapshot.",
+  "cards": [
+    {
+      "id": "lightning-bolt",
+      "name": "Lightning Bolt",
+      "mana_cost": "{R}",
+      "cmc": 1,
+      "type_line": "Instant",
+      "layout": "normal",
+      "colors": [
+        "R"
+      ],
+      "color_identity": [
+        "R"
+      ],
+      "oracle_text": "Lightning Bolt deals 3 damage to any target.",
+      "flavor_text": "A crack of thunder in a single motion.",
+      "rating": 4.8,
+      "legalities": {
+        "standard": "not_legal",
+        "modern": "legal",
+        "legacy": "legal",
+        "vintage": "legal",
+        "pauper": "legal",
+        "commander": "legal"
+      },
+      "rulings": [
+        {
+          "date": "2019-07-12",
+          "text": "You must choose a legal target when casting Lightning Bolt; it can target a creature, player, planeswalker, or battle."
+        },
+        {
+          "date": "2019-07-12",
+          "text": "All damage dealt by Lightning Bolt is dealt at the same time."
+        }
+      ],
+      "printings": [
+        {
+          "multiverseid": 1001,
+          "set_code": "LEA",
+          "set_name": "Limited Edition Alpha",
+          "rarity": "common",
+          "artist": "Christopher Rush",
+          "flavor": null,
+          "number": "161",
+          "low_price": 1.0,
+          "med_price": 3.5,
+          "hi_price": 8.0,
+          "foil_price": null,
+          "mtgo_price": 0.05,
+          "mtgo_foil_price": null,
+          "image_uri": null
+        },
+        {
+          "multiverseid": 1002,
+          "set_code": "M10",
+          "set_name": "Magic 2010",
+          "rarity": "common",
+          "artist": "Fixture Artist",
+          "flavor": null,
+          "number": "146",
+          "low_price": 0.5,
+          "med_price": 2.25,
+          "hi_price": 5.0,
+          "foil_price": 9.99,
+          "mtgo_price": 0.02,
+          "mtgo_foil_price": null,
+          "image_uri": null
+        }
+      ]
+    },
+    {
+      "id": "counterspell",
+      "name": "Counterspell",
+      "mana_cost": "{U}{U}",
+      "cmc": 2,
+      "type_line": "Instant",
+      "layout": "normal",
+      "colors": [
+        "U"
+      ],
+      "color_identity": [
+        "U"
+      ],
+      "oracle_text": "Counter target spell.",
+      "flavor_text": "The spell unravels before it can take shape.",
+      "rating": 4.5,
+      "legalities": {
+        "standard": "not_legal",
+        "modern": "legal",
+        "legacy": "legal",
+        "vintage": "legal",
+        "pauper": "legal",
+        "commander": "legal"
+      },
+      "rulings": [
+        {
+          "date": "2021-06-18",
+          "text": "A spell that can't be countered is still a legal target; it simply won't be countered."
+        }
+      ],
+      "printings": [
+        {
+          "multiverseid": 1011,
+          "set_code": "LEA",
+          "set_name": "Limited Edition Alpha",
+          "rarity": "common",
+          "artist": "Mark Poole",
+          "flavor": null,
+          "number": "65",
+          "low_price": 1.0,
+          "med_price": 2.0,
+          "hi_price": 4.5,
+          "foil_price": null,
+          "mtgo_price": 0.04,
+          "mtgo_foil_price": null,
+          "image_uri": null
+        },
+        {
+          "multiverseid": 1012,
+          "set_code": "MH2",
+          "set_name": "Modern Horizons 2",
+          "rarity": "common",
+          "artist": "Fixture Artist",
+          "flavor": null,
+          "number": "267",
+          "low_price": 0.4,
+          "med_price": 1.5,
+          "hi_price": 3.0,
+          "foil_price": 4.5,
+          "mtgo_price": 0.03,
+          "mtgo_foil_price": null,
+          "image_uri": null
+        }
+      ]
+    },
+    {
+      "id": "llanowar-elves",
+      "name": "Llanowar Elves",
+      "mana_cost": "{G}",
+      "cmc": 1,
+      "type_line": "Creature — Elf Druid",
+      "layout": "normal",
+      "colors": [
+        "G"
+      ],
+      "color_identity": [
+        "G"
+      ],
+      "oracle_text": "{T}: Add {G}.",
+      "flavor_text": "The forest answers when called.",
+      "rating": 4.0,
+      "power": "1",
+      "toughness": "1",
+      "legalities": {
+        "standard": "not_legal",
+        "modern": "legal",
+        "legacy": "legal",
+        "vintage": "legal",
+        "pauper": "legal",
+        "commander": "legal"
+      },
+      "rulings": [
+        {
+          "date": "2018-07-13",
+          "text": "Llanowar Elves's ability can be activated only while it is on the battlefield and you have priority."
+        }
+      ],
+      "printings": [
+        {
+          "multiverseid": 1021,
+          "set_code": "LEA",
+          "set_name": "Limited Edition Alpha",
+          "rarity": "common",
+          "artist": "Anson Maddocks",
+          "flavor": null,
+          "number": "210",
+          "low_price": 0.8,
+          "med_price": 1.75,
+          "hi_price": 4.0,
+          "foil_price": null,
+          "mtgo_price": 0.03,
+          "mtgo_foil_price": null,
+          "image_uri": null
+        },
+        {
+          "multiverseid": 1022,
+          "set_code": "M19",
+          "set_name": "Core Set 2019",
+          "rarity": "common",
+          "artist": "Fixture Artist",
+          "flavor": null,
+          "number": "314",
+          "low_price": 0.05,
+          "med_price": 0.25,
+          "hi_price": 0.75,
+          "foil_price": 1.5,
+          "mtgo_price": 0.01,
+          "mtgo_foil_price": null,
+          "image_uri": null
+        }
+      ]
+    },
+    {
+      "id": "sol-ring",
+      "name": "Sol Ring",
+      "mana_cost": "{1}",
+      "cmc": 1,
+      "type_line": "Artifact",
+      "layout": "normal",
+      "colors": [],
+      "color_identity": [],
+      "oracle_text": "{T}: Add {C}{C}.",
+      "flavor_text": null,
+      "rating": 4.9,
+      "legalities": {
+        "standard": "not_legal",
+        "modern": "not_legal",
+        "legacy": "banned",
+        "vintage": "restricted",
+        "pauper": "not_legal",
+        "commander": "legal"
+      },
+      "rulings": [
+        {
+          "date": "2020-11-20",
+          "text": "Sol Ring's mana can be used to cast any spell or activate any ability."
+        }
+      ],
+      "printings": [
+        {
+          "multiverseid": 1031,
+          "set_code": "LEA",
+          "set_name": "Limited Edition Alpha",
+          "rarity": "uncommon",
+          "artist": "Mark Tedin",
+          "flavor": null,
+          "number": "268",
+          "low_price": 40.0,
+          "med_price": 55.0,
+          "hi_price": 90.0,
+          "foil_price": null,
+          "mtgo_price": 0.1,
+          "mtgo_foil_price": null,
+          "image_uri": null
+        },
+        {
+          "multiverseid": 1032,
+          "set_code": "C21",
+          "set_name": "Commander 2021",
+          "rarity": "uncommon",
+          "artist": "Fixture Artist",
+          "flavor": null,
+          "number": "263",
+          "low_price": 1.5,
+          "med_price": 3.0,
+          "hi_price": 6.0,
+          "foil_price": null,
+          "mtgo_price": 0.02,
+          "mtgo_foil_price": null,
+          "image_uri": null
+        }
+      ]
+    },
+    {
+      "id": "black-lotus",
+      "name": "Black Lotus",
+      "mana_cost": "{0}",
+      "cmc": 0,
+      "type_line": "Artifact",
+      "layout": "normal",
+      "colors": [],
+      "color_identity": [],
+      "oracle_text": "{T}, Sacrifice Black Lotus: Add three mana of any one color.",
+      "flavor_text": null,
+      "rating": 4.7,
+      "legalities": {
+        "standard": "not_legal",
+        "modern": "not_legal",
+        "legacy": "banned",
+        "vintage": "restricted",
+        "pauper": "not_legal",
+        "commander": "banned"
+      },
+      "rulings": [
+        {
+          "date": "2009-10-01",
+          "text": "Sacrificing Black Lotus is part of the cost of its mana ability, so it can't be responded to."
+        }
+      ],
+      "printings": [
+        {
+          "multiverseid": 1041,
+          "set_code": "LEA",
+          "set_name": "Limited Edition Alpha",
+          "rarity": "rare",
+          "artist": "Christopher Rush",
+          "flavor": null,
+          "number": "232",
+          "low_price": 12000.0,
+          "med_price": 15000.0,
+          "hi_price": 25000.0,
+          "foil_price": null,
+          "mtgo_price": null,
+          "mtgo_foil_price": null,
+          "image_uri": null
+        }
+      ]
+    },
+    {
+      "id": "opt",
+      "name": "Opt",
+      "mana_cost": "{U}",
+      "cmc": 1,
+      "type_line": "Instant",
+      "layout": "normal",
+      "colors": [
+        "U"
+      ],
+      "color_identity": [
+        "U"
+      ],
+      "oracle_text": "Scry 1.\nDraw a card.",
+      "flavor_text": "Look twice before choosing.",
+      "rating": 3.8,
+      "legalities": {
+        "standard": "legal",
+        "modern": "legal",
+        "legacy": "legal",
+        "vintage": "legal",
+        "pauper": "legal",
+        "commander": "legal"
+      },
+      "rulings": [
+        {
+          "date": "2017-09-29",
+          "text": "If your library is empty, you can still cast Opt; you just won't draw a card."
+        }
+      ],
+      "printings": [
+        {
+          "multiverseid": 1051,
+          "set_code": "XLN",
+          "set_name": "Ixalan",
+          "rarity": "common",
+          "artist": "Fixture Artist",
+          "flavor": null,
+          "number": "65",
+          "low_price": 0.05,
+          "med_price": 0.15,
+          "hi_price": 0.5,
+          "foil_price": 1.25,
+          "mtgo_price": 0.01,
+          "mtgo_foil_price": null,
+          "image_uri": null
+        },
+        {
+          "multiverseid": 1052,
+          "set_code": "M21",
+          "set_name": "Core Set 2021",
+          "rarity": "common",
+          "artist": "Fixture Artist",
+          "flavor": null,
+          "number": "59",
+          "low_price": 0.05,
+          "med_price": 0.2,
+          "hi_price": 0.6,
+          "foil_price": 1.0,
+          "mtgo_price": 0.01,
+          "mtgo_foil_price": null,
+          "image_uri": null
+        }
+      ]
+    },
+    {
+      "id": "fatal-push",
+      "name": "Fatal Push",
+      "mana_cost": "{B}",
+      "cmc": 1,
+      "type_line": "Instant",
+      "layout": "normal",
+      "colors": [
+        "B"
+      ],
+      "color_identity": [
+        "B"
+      ],
+      "oracle_text": "Destroy target creature if it has mana value 2 or less.\nRevolt — Destroy that creature if it has mana value 4 or less instead if a permanent you controlled left the battlefield this turn.",
+      "flavor_text": null,
+      "rating": 4.2,
+      "legalities": {
+        "standard": "not_legal",
+        "modern": "legal",
+        "legacy": "legal",
+        "vintage": "legal",
+        "pauper": "not_legal",
+        "commander": "legal"
+      },
+      "rulings": [
+        {
+          "date": "2017-02-09",
+          "text": "Fatal Push checks the target creature's mana value when it resolves."
+        }
+      ],
+      "printings": [
+        {
+          "multiverseid": 1061,
+          "set_code": "AER",
+          "set_name": "Aether Revolt",
+          "rarity": "uncommon",
+          "artist": "Fixture Artist",
+          "flavor": null,
+          "number": "57",
+          "low_price": 3.0,
+          "med_price": 4.5,
+          "hi_price": 7.0,
+          "foil_price": 12.0,
+          "mtgo_price": 0.08,
+          "mtgo_foil_price": null,
+          "image_uri": null
+        }
+      ]
+    },
+    {
+      "id": "grizzly-bears",
+      "name": "Grizzly Bears",
+      "mana_cost": "{1}{G}",
+      "cmc": 2,
+      "type_line": "Creature — Bear",
+      "layout": "normal",
+      "colors": [
+        "G"
+      ],
+      "color_identity": [
+        "G"
+      ],
+      "oracle_text": "",
+      "flavor_text": null,
+      "rating": 2.0,
+      "power": "2",
+      "toughness": "2",
+      "legalities": {
+        "standard": "not_legal",
+        "modern": "legal",
+        "legacy": "legal",
+        "vintage": "legal",
+        "pauper": "legal",
+        "commander": "legal"
+      },
+      "rulings": [],
+      "printings": [
+        {
+          "multiverseid": 1071,
+          "set_code": "LEA",
+          "set_name": "Limited Edition Alpha",
+          "rarity": "common",
+          "artist": "Jeff A. Menges",
+          "flavor": null,
+          "number": "200",
+          "low_price": 0.2,
+          "med_price": 0.5,
+          "hi_price": 1.5,
+          "foil_price": null,
+          "mtgo_price": 0.02,
+          "mtgo_foil_price": null,
+          "image_uri": null
+        },
+        {
+          "multiverseid": 1072,
+          "set_code": "8ED",
+          "set_name": "Eighth Edition",
+          "rarity": "common",
+          "artist": "Fixture Artist",
+          "flavor": null,
+          "number": "254",
+          "low_price": 0.05,
+          "med_price": 0.1,
+          "hi_price": 0.4,
+          "foil_price": 0.75,
+          "mtgo_price": 0.01,
+          "mtgo_foil_price": null,
+          "image_uri": null
+        }
+      ]
+    },
+    {
+      "id": "fire-ice",
+      "name": "Fire // Ice",
+      "mana_cost": "{1}{R} // {1}{U}",
+      "cmc": 4,
+      "type_line": "Instant // Instant",
+      "layout": "split",
+      "colors": [
+        "R",
+        "U"
+      ],
+      "color_identity": [
+        "U",
+        "R"
+      ],
+      "oracle_text": "Fire deals 2 damage divided as you choose among one or two targets.\nTap target permanent.\nDraw a card.",
+      "flavor_text": null,
+      "rating": 4.1,
+      "legalities": {
+        "standard": "not_legal",
+        "modern": "not_legal",
+        "legacy": "legal",
+        "vintage": "legal",
+        "pauper": "not_legal",
+        "commander": "legal"
+      },
+      "rulings": [
+        {
+          "date": "2021-06-18",
+          "text": "You may cast either half of a split card from your hand or graveyard as appropriate."
+        }
+      ],
+      "printings": [
+        {
+          "multiverseid": 1081,
+          "set_code": "APC",
+          "set_name": "Apocalypse",
+          "rarity": "uncommon",
+          "artist": "Fixture Artist",
+          "flavor": null,
+          "number": "128",
+          "low_price": 0.4,
+          "med_price": 0.75,
+          "hi_price": 2.0,
+          "foil_price": 8.0,
+          "mtgo_price": 0.03,
+          "mtgo_foil_price": null,
+          "image_uri": null
+        }
+      ]
+    },
+    {
+      "id": "ornithopter",
+      "name": "Ornithopter",
+      "mana_cost": "{0}",
+      "cmc": 0,
+      "type_line": "Artifact Creature — Thopter",
+      "layout": "normal",
+      "colors": [],
+      "color_identity": [],
+      "oracle_text": "Flying",
+      "flavor_text": null,
+      "rating": 3.5,
+      "power": "0",
+      "toughness": "2",
+      "legalities": {
+        "standard": "not_legal",
+        "modern": "legal",
+        "legacy": "legal",
+        "vintage": "legal",
+        "pauper": "legal",
+        "commander": "legal"
+      },
+      "rulings": [],
+      "printings": [
+        {
+          "multiverseid": 1091,
+          "set_code": "M10",
+          "set_name": "Magic 2010",
+          "rarity": "uncommon",
+          "artist": "Fixture Artist",
+          "flavor": null,
+          "number": "218",
+          "low_price": 0.1,
+          "med_price": 0.2,
+          "hi_price": 0.75,
+          "foil_price": 2.0,
+          "mtgo_price": 0.01,
+          "mtgo_foil_price": null,
+          "image_uri": null
+        },
+        {
+          "multiverseid": 1092,
+          "set_code": "AER",
+          "set_name": "Aether Revolt",
+          "rarity": "common",
+          "artist": "Fixture Artist",
+          "flavor": null,
+          "number": "167",
+          "low_price": 0.05,
+          "med_price": 0.1,
+          "hi_price": 0.3,
+          "foil_price": 0.5,
+          "mtgo_price": 0.01,
+          "mtgo_foil_price": null,
+          "image_uri": null
+        }
+      ]
+    },
+    {
+      "id": "wastes",
+      "name": "Wastes",
+      "mana_cost": "",
+      "cmc": 0,
+      "type_line": "Basic Land",
+      "layout": "normal",
+      "colors": [],
+      "color_identity": [],
+      "oracle_text": "({T}: Add {C}.)",
+      "flavor_text": null,
+      "rating": 3.0,
+      "legalities": {
+        "standard": "not_legal",
+        "modern": "legal",
+        "legacy": "legal",
+        "vintage": "legal",
+        "pauper": "legal",
+        "commander": "legal"
+      },
+      "rulings": [],
+      "printings": [
+        {
+          "multiverseid": 1101,
+          "set_code": "OGW",
+          "set_name": "Oath of the Gatewatch",
+          "rarity": "common",
+          "artist": "Fixture Artist",
+          "flavor": null,
+          "number": "184",
+          "low_price": 0.1,
+          "med_price": 0.5,
+          "hi_price": 1.0,
+          "foil_price": 1.5,
+          "mtgo_price": 0.01,
+          "mtgo_foil_price": null,
+          "image_uri": null
+        }
+      ]
+    },
+    {
+      "id": "steam-vents",
+      "name": "Steam Vents",
+      "mana_cost": "",
+      "cmc": 0,
+      "type_line": "Land — Island Mountain",
+      "layout": "normal",
+      "colors": [],
+      "color_identity": [
+        "U",
+        "R"
+      ],
+      "oracle_text": "As Steam Vents enters the battlefield, you may pay 2 life. If you don't, it enters the battlefield tapped.\n{T}: Add {U} or {R}.",
+      "flavor_text": null,
+      "rating": 4.3,
+      "legalities": {
+        "standard": "not_legal",
+        "modern": "legal",
+        "legacy": "legal",
+        "vintage": "legal",
+        "pauper": "not_legal",
+        "commander": "legal"
+      },
+      "rulings": [
+        {
+          "date": "2018-10-05",
+          "text": "If you don't pay 2 life as Steam Vents enters, it enters tapped."
+        }
+      ],
+      "printings": [
+        {
+          "multiverseid": 1111,
+          "set_code": "GRN",
+          "set_name": "Guilds of Ravnica",
+          "rarity": "rare",
+          "artist": "Fixture Artist",
+          "flavor": null,
+          "number": "257",
+          "low_price": 9.0,
+          "med_price": 12.0,
+          "hi_price": 18.0,
+          "foil_price": 20.0,
+          "mtgo_price": 0.15,
+          "mtgo_foil_price": null,
+          "image_uri": null
+        },
+        {
+          "multiverseid": 1112,
+          "set_code": "RTR",
+          "set_name": "Return to Ravnica",
+          "rarity": "rare",
+          "artist": "Fixture Artist",
+          "flavor": null,
+          "number": "247",
+          "low_price": 11.0,
+          "med_price": 15.0,
+          "hi_price": 22.0,
+          "foil_price": 25.0,
+          "mtgo_price": 0.2,
+          "mtgo_foil_price": null,
+          "image_uri": null
+        }
+      ]
+    }
+  ]
+}

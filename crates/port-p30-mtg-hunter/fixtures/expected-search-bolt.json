@@ -1,0 +1,111 @@
+{
+  "hits": [
+    {
+      "_id": "lightning-bolt",
+      "_score": 3.14437,
+      "_source": {
+        "bannedRestricted": [],
+        "cmc": 1,
+        "colorIdentity": [
+          "R"
+        ],
+        "colors": [
+          "R"
+        ],
+        "colourCount": 1,
+        "flavor": "A crack of thunder in a single motion.",
+        "formats": [
+          "commander",
+          "legacy",
+          "modern",
+          "pauper",
+          "vintage"
+        ],
+        "id": "lightning-bolt",
+        "imageName": null,
+        "layout": "normal",
+        "legalities": {
+          "commander": "legal",
+          "legacy": "legal",
+          "modern": "legal",
+          "pauper": "legal",
+          "standard": "not_legal",
+          "vintage": "legal"
+        },
+        "manaCost": "{R}",
+        "multiverseids": [
+          {
+            "artist": "Christopher Rush",
+            "flavor": null,
+            "foilPrice": null,
+            "hiPrice": 8.0,
+            "imageUri": null,
+            "lowPrice": 1.0,
+            "medPrice": 3.5,
+            "mtgoFoilPrice": null,
+            "mtgoPrice": 0.05,
+            "mtgoStoreLink": null,
+            "multiverseid": 1001,
+            "number": "161",
+            "rarity": "common",
+            "setCode": "LEA",
+            "setName": "Limited Edition Alpha",
+            "storeLink": null
+          },
+          {
+            "artist": "Fixture Artist",
+            "flavor": null,
+            "foilPrice": 9.99,
+            "hiPrice": 5.0,
+            "imageUri": null,
+            "lowPrice": 0.5,
+            "medPrice": 2.25,
+            "mtgoFoilPrice": null,
+            "mtgoPrice": 0.02,
+            "mtgoStoreLink": null,
+            "multiverseid": 1002,
+            "number": "146",
+            "rarity": "common",
+            "setCode": "M10",
+            "setName": "Magic 2010",
+            "storeLink": null
+          }
+        ],
+        "name": "Lightning Bolt",
+        "namelessText": "~ deals 3 damage to any target.",
+        "power": null,
+        "prettyCost": "R",
+        "rating": 4.8,
+        "reminderlessText": "~ deals 3 damage to any target.",
+        "rulings": [
+          {
+            "date": "2019-07-12",
+            "text": "You must choose a legal target when casting Lightning Bolt; it can target a creature, player, planeswalker, or battle."
+          },
+          {
+            "date": "2019-07-12",
+            "text": "All damage dealt by Lightning Bolt is dealt at the same time."
+          }
+        ],
+        "subtypes": [],
+        "supertypes": [],
+        "symbols": [
+          "R"
+        ],
+        "text": "Lightning Bolt deals 3 damage to any target.",
+        "toughness": null,
+        "type": "Instant",
+        "types": [
+          "Instant"
+        ]
+      }
+    }
+  ],
+  "limit": 5,
+  "object": "card_search",
+  "order": "desc",
+  "page": 1,
+  "pages": 1,
+  "sort": "relevance",
+  "total": 1
+}

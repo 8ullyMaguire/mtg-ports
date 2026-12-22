@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MtG Hunter — local parity port</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>MtG Hunter</h1>
+      <span class="subtitle">searchable card database · local clean-room parity port</span>
+    </div>
+    <nav aria-label="Primary views">
+      <button class="tab active" data-view="search" id="tab-search" type="button">Card search</button>
+      <button class="tab" data-view="deals" id="tab-deals" type="button">Deals</button>
+      <button class="tab" data-view="alerts" id="tab-alerts" type="button">Hunter alerts</button>
+      <button class="tab" data-view="import" id="tab-import" type="button">Import</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="view-search" class="view active" aria-labelledby="search-heading">
+      <h2 id="search-heading" class="sr-only">Card search and facets</h2>
+      <form id="search-form" class="searchbar" role="search">
+        <div class="field grow">
+          <label for="search-q">Card name query</label>
+          <input id="search-q" name="q" type="search" placeholder='e.g. (fire OR ice) AND a* NOT "sword of"' autofocus>
+        </div>
+        <div class="field">
+          <label for="search-oracle">Rules text</label>
+          <input id="search-oracle" name="oracle" type="search" placeholder="Use ~ for card name">
+        </div>
+        <div class="field">
+          <label for="search-type">Type text</label>
+          <input id="search-type" name="type" type="search" placeholder="Elf AND (spirit OR ally)">
+        </div>
+        <div class="field">
+          <label for="search-flavor">Flavour text</label>
+          <input id="search-flavor" name="flavor" type="search" placeholder="Search flavour text">
+        </div>
+        <div class="field">
+          <label for="sort">Sort</label>
+          <select id="sort" name="sort">
+            <option value="">Auto</option>
+            <option value="relevance">Relevance</option>
+            <option value="name">Name</option>
+            <option value="rating">Rating</option>
+            <option value="color">Colour</option>
+            <option value="cmc">CMC</option>
+            <option value="number">Card number</option>
+            <option value="paper_price">Paper price</option>
+            <option value="mtgo_price">MTGO price</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="order">Order</label>
+          <select id="order" name="order">
+            <option value="">Auto</option>
+            <option value="asc">Ascending</option>
+            <option value="desc">Descending</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="limit">Page size</label>
+          <select id="limit" name="limit">
+            <option value="12">12</option>
+            <option value="24">24</option>
+            <option value="48">48</option>
+            <option value="96">96</option>
+          </select>
+        </div>
+        <div class="field actions">
+          <button type="submit" id="search-submit">Search</button>
+          <button type="button" id="reset-filters" class="secondary">Reset filters</button>
+        </div>
+      </form>
+
+      <div class="layout">
+        <aside id="facets" aria-label="Faceted filters">
+          <div class="facet-static">
+            <h3>Ranges</h3>
+            <label for="cmc-min">Converted cost min</label>
+            <input id="cmc-min" type="number" min="0" max="16" step="1" placeholder="0">
+            <label for="cmc-max">Converted cost max</label>
+            <input id="cmc-max" type="number" min="0" max="16" step="1" placeholder="16">
+            <label for="paper-min">Paper price min ($)</label>
+            <input id="paper-min" type="number" min="0" step="0.01" placeholder="0">
+            <label for="paper-max">Paper price max ($)</label>
+            <input id="paper-max" type="number" min="0" step="0.01" placeholder="10000">
+            <label for="mtgo-min">MTGO price min (TIX)</label>
+            <input id="mtgo-min" type="number" min="0" step="0.01" placeholder="0">
+            <label for="mtgo-max">MTGO price max (TIX)</label>
+            <input id="mtgo-max" type="number" min="0" step="0.01" placeholder="160">
+            <label class="check"><input id="color-only" type="checkbox"> Only selected colours</label>
+            <label class="check"><input id="identity-only" type="checkbox"> Only selected colour identity</label>
+          </div>
+          <div id="facet-groups"></div>
+        </aside>
+
+        <section class="results-area" aria-label="Card results">
+          <div class="results-toolbar">
+            <span id="results-meta" role="status">Loading cards…</span>
+            <div class="viewswitch" role="group" aria-label="Result view">
+              <button type="button" data-mode="grid" class="mode active" id="mode-grid">Grid</button>
+              <button type="button" data-mode="list" class="mode" id="mode-list">List</button>
+              <button type="button" data-mode="table" class="mode" id="mode-table">Table</button>
+            </div>
+          </div>
+          <div id="results" class="results grid" aria-live="polite"></div>
+          <div class="pagination">
+            <button type="button" id="prev-page" class="secondary">Previous</button>
+            <span id="page-meta">Page 1</span>
+            <button type="button" id="next-page" class="secondary">Next</button>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section id="view-deals" class="view" aria-labelledby="deals-heading">
+      <h2 id="deals-heading">Deal finder</h2>
+      <p class="hint">Cheapest printings from the local fixture/card database, sorted by price. No live market or network lookup.</p>
+      <form id="deals-form" class="inline-form">
+        <div class="field"><label for="deals-max">Max price</label><input id="deals-max" type="number" min="0" step="0.01" placeholder="Any"></div>
+        <div class="field"><label for="deals-min-savings">Min savings %</label><input id="deals-min-savings" type="number" min="0" max="100" step="1" placeholder="0"></div>
+        <div class="field"><label for="deals-mode">Price mode</label><select id="deals-mode"><option value="paper">Paper</option><option value="mtgo">MTGO</option></select></div>
+        <div class="field"><label for="deals-set">Set code</label><input id="deals-set" type="text" placeholder="LEA"></div>
+        <div class="field"><label for="deals-rarity">Rarity</label><input id="deals-rarity" type="text" placeholder="rare"></div>
+        <div class="field"><label for="deals-limit">Limit</label><input id="deals-limit" type="number" min="1" max="200" value="20"></div>
+        <div class="field check"><label><input id="deals-foil" type="checkbox"> Foil</label></div>
+        <div class="field actions"><button type="submit" id="deals-submit">Find deals</button></div>
+      </form>
+      <div id="deals-results" aria-live="polite"></div>
+    </section>
+
+    <section id="view-alerts" class="view" aria-labelledby="alerts-heading">
+      <h2 id="alerts-heading">Hunter alerts</h2>
+      <p class="hint">Saved local search filters with optional max paper price. Checks are on demand; nothing is sent off this machine.</p>
+      <form id="alert-form" class="inline-form">
+        <div class="field"><label for="alert-name">Alert name</label><input id="alert-name" type="text" required maxlength="80" placeholder="Cheap red removal"></div>
+        <div class="field"><label for="alert-query">Name query</label><input id="alert-query" type="search" placeholder="lightning OR bolt"></div>
+        <div class="field"><label for="alert-color">Colour</label><input id="alert-color" type="text" placeholder="R"></div>
+        <div class="field"><label for="alert-rarity">Rarity</label><input id="alert-rarity" type="text" placeholder="common"></div>
+        <div class="field"><label for="alert-max-price">Max paper price</label><input id="alert-max-price" type="number" min="0" step="0.01" placeholder="5.00"></div>
+        <div class="field actions"><button type="submit" id="alert-submit">Create alert</button></div>
+      </form>
+      <div class="pagination">
+        <button type="button" id="alerts-check-all">Check all alerts</button>
+        <button type="button" id="alerts-refresh" class="secondary">Refresh list</button>
+      </div>
+      <div id="alerts-results" aria-live="polite"></div>
+    </section>
+
+    <section id="view-import" class="view" aria-labelledby="import-heading">
+      <h2 id="import-heading">Batch card import</h2>
+      <p class="hint">Paste a JSON card array, <code>{"cards":[…]}</code>, Elasticsearch-style hits export or JSONL. Imported records are hashed into provenance.</p>
+      <form id="import-form" class="import-form">
+        <label for="import-body">Card payload (JSON/JSONL)</label>
+        <textarea id="import-body" rows="10" placeholder='{"cards":[{"name":"Example","type_line":"Instant","mana_cost":"{R}","printings":[{"multiverseid":1,"set_code":"TST","set_name":"Test Set","rarity":"common"}]}]}'></textarea>
+        <label for="import-source">Source label</label>
+        <input id="import-source" type="text" placeholder="http:import">
+        <button type="submit" id="import-submit">Import cards</button>
+      </form>
+      <pre id="import-result" aria-live="polite"></pre>
+    </section>
+  </main>
+
+  <div id="card-detail" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="detail-title">
+    <div class="modal-panel">
+      <button type="button" id="detail-close" class="secondary close" aria-label="Close card detail">Close</button>
+      <div id="card-detail-body"></div>
+    </div>
+  </div>
+
+  <footer>
+    <p id="attribution">Clean-room local parity port inspired by PAK90/mtg-hunter (MIT reference). No Wizards artwork or live market data is bundled. Magic: The Gathering is a trademark of Wizards of the Coast; this port is unaffiliated.</p>
+  </footer>
+  <script src="/static/app.js"></script>
+</body>
+</html>
