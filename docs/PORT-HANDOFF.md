@@ -105,8 +105,8 @@ Defects found and fixed (commit `d13ea7b`):
 All four ports were re-screenshotted after the fixes (desktop and mobile): zero
 horizontal overflow, buttons ≥6.68:1, body text ≥14.49:1; vision QA verdicts PASS, with
 only minor cosmetic notes (native file-input styling, monospace status boxes, tall JSON
-textareas). Screenshots live under the scratch dir
-`~/.hermes/profiles/coding/cache/scratch/visual-pass/` (not committed). The per-port
+textareas). Screenshots are committed under `docs/visual-pass/` (`p43..p46-{desktop,mobile}.png`,
+taken after the fixes). The per-port
 gates now assert the fixed CSS and all four were re-run green: P43 12 tests / 7-of-7
 mutations, P44 7 tests / 5-of-5, P45 24 tests / 14-of-14, P46 14 tests / 8-of-8.
 
