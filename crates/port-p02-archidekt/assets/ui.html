@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Archidekt port (P02) — local deck editor</title>
+<style>
+:root{color-scheme:dark}
+body{font-family:system-ui,sans-serif;margin:0;background:#15161c;color:#e9e9f0}
+header{padding:1rem 1.5rem;background:#1f2130;border-bottom:1px solid #33364a}
+h1{font-size:1.25rem;margin:0}
+main{padding:1rem 1.5rem;display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+section{background:#1c1e29;border:1px solid #303246;border-radius:8px;padding:1rem}
+h2{font-size:1rem;margin:0 0 .6rem;color:#b9c4ff}
+input,select,textarea,button{font:inherit;background:#262938;color:#e9e9f0;border:1px solid #42465e;border-radius:5px;padding:.35rem .5rem}
+button{cursor:pointer;background:#3b4a9a;border-color:#5566c9}
+button.secondary{background:#2c2f42}
+label{display:block;font-size:.8rem;color:#a9adc4;margin:.35rem 0 .1rem}
+.row{display:flex;gap:.4rem;flex-wrap:wrap;align-items:end}
+.board-tabs button.active{background:#666;border-color:#999}
+.card-row{border:1px solid #383b50;border-radius:6px;padding:.45rem;margin:.35rem 0;background:#20232f;cursor:grab}
+.badge{font-size:.72rem;padding:.1rem .35rem;border-radius:999px;background:#2d5a3b;color:#b8f0c9;margin-left:.3rem}
+.badge.missing{background:#5a2d2d;color:#f0b8b8}
+nav a{color:#c7d2ff;margin-right:.8rem}
+pre{white-space:pre-wrap;font-size:.78rem;background:#11121a;padding:.5rem;border-radius:5px;max-height:16rem;overflow:auto}
+.tree ul{margin:.2rem 0 .2rem 1rem;padding:0}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+th,td{border:1px solid #383b50;padding:.25rem;text-align:left}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>Archidekt port (P02) — local-first deck editor</h1>
+  <nav>
+    <a href="#browse">Browse</a><a href="#editor">Editor</a><a href="#account">Account</a>
+    <a href="#importexport">Import/Export</a><a href="#folder-tree">Folders</a>
+  </nav>
+</header>
+<main>
+  <section id="browse">
+    <h2>Browse &amp; discover (local public decks)</h2>
+    <div class="row">
+      <input id="browse-q" placeholder="search decks or cards" aria-label="Search public decks">
+      <button id="browse-btn" onclick="loadBrowse()">Search</button>
+    </div>
+    <pre id="browse-out">Loading…</pre>
+  </section>
+
+  <section id="account">
+    <h2>Accounts, sessions, profiles &amp; settings</h2>
+    <div class="row">
+      <input id="reg-user" placeholder="username" aria-label="Username">
+      <input id="reg-pass" placeholder="password" type="password" aria-label="Password">
+      <button onclick="registerUser()">Register</button>
+      <button class="secondary" onclick="loginUser()">Login</button>
+    </div>
+    <pre id="account-out"></pre>
+    <form id="settings-form" onsubmit="saveSettings(event)">
+      <label for="settings-display">Display name</label><input id="settings-display">
+      <label for="settings-bio">Bio</label><textarea id="settings-bio" rows="2"></textarea>
+      <label><input type="checkbox" id="settings-comments" checked> Comment notifications</label>
+      <label><input type="checkbox" id="settings-forks" checked> Fork/like notifications</label>
+      <button type="submit">Save settings</button>
+    </form>
+    <h3>Notifications / activity</h3>
+    <pre id="notifications-out"></pre>
+  </section>
+
+  <section id="editor">
+    <h2>Deck editor (boards, categories &amp; conditions)</h2>
+    <form id="deck-form" onsubmit="createDeck(event)">
+      <div class="row">
+        <input id="deck-owner" placeholder="owner" value="local" aria-label="Owner">
+        <input id="deck-name" placeholder="deck name" aria-label="Deck name">
+        <select id="deck-format" aria-label="Format">
+          <option>casual</option><option>standard</option><option>modern</option><option>pioneer</option>
+          <option>legacy</option><option>vintage</option><option>pauper</option><option>commander</option><option>brawl</option>
+        </select>
+        <select id="deck-visibility" aria-label="Visibility">
+          <option>public</option><option>private</option><option>unlisted</option>
+        </select>
+        <input id="deck-folder" placeholder="folder (a/b)" aria-label="Folder">
+        <button type="submit">Create deck</button>
+      </div>
+    </form>
+    <div class="row">
+      <input id="deck-id" placeholder="deck id" aria-label="Deck id">
+      <button onclick="loadDeck()">Load</button>
+      <button class="secondary" onclick="loadStats()">Stats</button>
+      <button class="secondary" onclick="loadLegality()">Legality</button>
+      <button class="secondary" onclick="startPlaytest()">Playtest</button>
+      <button class="secondary" onclick="loadVersions()">Versions</button>
+      <button class="secondary" onclick="shareDeck()">Share</button>
+    </div>
+    <div class="board-tabs" id="board-tabs">
+      <button data-board="main" class="active" onclick="selectBoard('main')">Main</button>
+      <button data-board="side" onclick="selectBoard('side')">Side</button>
+      <button data-board="maybeboard" onclick="selectBoard('maybeboard')">Maybeboard</button>
+      <button data-board="considering" onclick="selectBoard('considering')">Considering</button>
+      <button data-board="command" onclick="selectBoard('command')">Command</button>
+    </div>
+    <div id="cards-list" aria-label="Deck cards"></div>
+    <form id="add-card-form" onsubmit="addCard(event)">
+      <div class="row">
+        <input id="add-name" placeholder="card name" aria-label="Card name">
+        <input id="add-qty" type="number" value="1" min="1" style="width:4rem" aria-label="Quantity">
+        <input id="add-category" placeholder="category" aria-label="Category">
+        <input id="add-tags" placeholder="tags,comma" aria-label="Tags">
+        <input id="add-note" placeholder="note" aria-label="Note">
+        <button type="submit">Add card</button>
+      </div>
+    </form>
+    <form id="rule-form" onsubmit="addRule(event)">
+      <div class="row">
+        <input id="rule-cat" placeholder="auto category" aria-label="Rule category">
+        <select id="rule-op" aria-label="Operator"><option>any</option><option>all</option><option>none</option></select>
+        <select id="rule-field" aria-label="Field"><option>tag</option><option>type</option><option>name</option><option>color</option><option>text</option><option>mana_cost</option></select>
+        <input id="rule-values" placeholder="values,comma" aria-label="Rule values">
+        <input id="rule-color" placeholder="#cc8844" aria-label="Category colour">
+        <button type="submit">Add condition</button>
+      </div>
+    </form>
+    <div id="category-tree" class="tree"></div>
+    <h3>Playtest table</h3>
+    <table id="playtest-table"><thead><tr><th>Library</th><th>Hand</th><th>Battlefield</th><th>Turn</th></tr></thead><tbody id="playtest-body"><tr><td>—</td><td>—</td><td>—</td><td>—</td></tr></tbody></table>
+    <pre id="deck-out"></pre>
+  </section>
+
+  <section id="folder-tree">
+    <h2>Folders &amp; tags</h2>
+    <div class="row">
+      <input id="folder-owner" placeholder="owner" value="local" aria-label="Folder owner">
+      <button onclick="loadFolders()">Refresh</button>
+    </div>
+    <div id="folders" class="tree"></div>
+  </section>
+
+  <section id="importexport">
+    <h2>Import / export &amp; collections</h2>
+    <label for="import-owner">Owner</label><input id="import-owner" value="local">
+    <label for="import-text">Decklist text (4 Card Name, board headers)</label>
+    <textarea id="import-text" rows="4">4 Abrupt Decay
+4 Mesa Enchantress
+2 Swarmyard</textarea>
+    <button onclick="importDeckText()">Import decklist</button>
+    <div class="row">
+      <input id="url-input" placeholder="file:///path/deck.txt" aria-label="URL to import">
+      <label><input type="checkbox" id="url-permission"> I have permission</label>
+      <button class="secondary" onclick="importUrl()">Import URL</button>
+    </div>
+    <pre id="import-out"></pre>
+  </section>
+</main>
+<script>
+let currentDeck = null, currentBoard = 'main', token = null;
+const api = async (path, opts={}) => {
+  const r = await fetch(path, {headers:{'Content-Type':'application/json'}, ...opts});
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error ? j.error.details : JSON.stringify(j));
+  return j;
+};
+const show = (id, v) => document.getElementById(id).textContent = typeof v === 'string' ? v : JSON.stringify(v, null, 2);
+async function loadBrowse(){ try { show('browse-out', await api('/api/browse?q='+encodeURIComponent(document.getElementById('browse-q').value))); } catch(e){ show('browse-out', e.message); } }
+async function registerUser(){ try { const u=document.getElementById('reg-user').value,p=document.getElementById('reg-pass').value; show('account-out', await api('/api/register',{method:'POST',body:JSON.stringify({username:u,password:p})})); } catch(e){ show('account-out', e.message); } }
+async function loginUser(){ try { const u=document.getElementById('reg-user').value,p=document.getElementById('reg-pass').value; const r=await api('/api/login',{method:'POST',body:JSON.stringify({username:u,password:p})}); token=r.token; show('account-out', r); await loadNotifications(); } catch(e){ show('account-out', e.message); } }
+async function saveSettings(e){ e.preventDefault(); try { const u=document.getElementById('reg-user').value; show('account-out', await api('/api/users/'+encodeURIComponent(u)+'/settings',{method:'POST',body:JSON.stringify({token,display_name:document.getElementById('settings-display').value,bio:document.getElementById('settings-bio').value,settings:{comment_notifications:document.getElementById('settings-comments').checked,fork_notifications:document.getElementById('settings-forks').checked}})})); } catch(e){ show('account-out', e.message); } }
+async function loadNotifications(){ try { const u=document.getElementById('reg-user').value; show('notifications-out', await api('/api/notifications?user='+encodeURIComponent(u)+'&token='+encodeURIComponent(token||''))); } catch(e){ show('notifications-out', e.message); } }
+async function createDeck(e){ e.preventDefault(); try { const d=await api('/api/decks',{method:'POST',body:JSON.stringify({owner:document.getElementById('deck-owner').value,name:document.getElementById('deck-name').value,format:document.getElementById('deck-format').value,visibility:document.getElementById('deck-visibility').value,folder:document.getElementById('deck-folder').value})}); document.getElementById('deck-id').value=d.id; await loadDeck(); } catch(e){ show('deck-out', e.message); } }
+function selectBoard(b){ currentBoard=b; document.querySelectorAll('.board-tabs button').forEach(x=>x.classList.toggle('active',x.dataset.board===b)); renderCards(); }
+async function loadDeck(){ try { const id=document.getElementById('deck-id').value; currentDeck=await api('/api/decks/'+id); renderCards(); show('deck-out', currentDeck); await loadFolders(); } catch(e){ show('deck-out', e.message); } }
+function renderCards(){
+  const el=document.getElementById('cards-list'); el.innerHTML='';
+  if(!currentDeck) return;
+  (currentDeck.cards||[]).filter(c=>c.board===currentBoard).forEach(c=>{
+    const div=document.createElement('div'); div.className='card-row'; div.draggable=true;
+    div.dataset.name=c.name; div.dataset.board=c.board;
+    div.addEventListener('dragstart', ev=>ev.dataTransfer.setData('text/plain', JSON.stringify({name:c.name,from:c.board})));
+    div.addEventListener('dragover', ev=>ev.preventDefault());
+    div.addEventListener('drop', async ev=>{ ev.preventDefault(); const data=JSON.parse(ev.dataTransfer.getData('text/plain')); await moveCard(data.name,data.from,currentBoard); });
+    div.innerHTML=`<strong>${c.qty}× ${c.name}</strong>` +
+      (c.owned!==undefined ? `<span class="badge ${c.owned?'':'missing'}">${c.owned?'owned '+c.owned_qty:'missing '+(c.qty-c.owned_qty)}</span>`:'') +
+      (c.category?`<span class="badge" style="background:${c.category_color||'#444'}">${c.category}</span>`:'') +
+      (c.tags&&c.tags.length?`<small> #${c.tags.join(' #')}</small>`:'') +
+      (c.note?`<small> — ${c.note}</small>`:'') +
+      (c.price!==null&&c.price!==undefined?`<small> · $${c.price}</small>`:'');
+    el.appendChild(div);
+  });
+}
+async function moveCard(name,from,to){ try { const id=document.getElementById('deck-id').value; await api('/api/decks/'+id+'/cards/move',{method:'POST',body:JSON.stringify({name,from_board:from,to_board:to,owner:document.getElementById('deck-owner').value})}); await loadDeck(); } catch(e){ show('deck-out', e.message); } }
+async function addCard(e){ e.preventDefault(); try { const id=document.getElementById('deck-id').value; await api('/api/decks/'+id+'/cards',{method:'POST',body:JSON.stringify({name:document.getElementById('add-name').value,qty:Number(document.getElementById('add-qty').value),board:currentBoard,category:document.getElementById('add-category').value,tags:document.getElementById('add-tags').value.split(',').map(s=>s.trim()).filter(Boolean),note:document.getElementById('add-note').value,owner:document.getElementById('deck-owner').value})}); await loadDeck(); } catch(e){ show('deck-out', e.message); } }
+async function addRule(e){ e.preventDefault(); try { const id=document.getElementById('deck-id').value; await api('/api/decks/'+id+'/category-rules',{method:'POST',body:JSON.stringify({category:document.getElementById('rule-cat').value,operator:document.getElementById('rule-op').value,field:document.getElementById('rule-field').value,values:document.getElementById('rule-values').value.split(','),color:document.getElementById('rule-color').value,owner:document.getElementById('deck-owner').value})}); await loadDeck(); } catch(e){ show('deck-out', e.message); } }
+async function loadStats(){ try { const id=document.getElementById('deck-id').value; show('deck-out', await api('/api/decks/'+id+'/stats')); } catch(e){ show('deck-out', e.message); } }
+async function loadLegality(){ try { const id=document.getElementById('deck-id').value; const f=document.getElementById('deck-format').value; show('deck-out', await api('/api/decks/'+id+'/legality?format='+encodeURIComponent(f))); } catch(e){ show('deck-out', e.message); } }
+async function startPlaytest(){ try { const id=document.getElementById('deck-id').value; const r=await api('/api/decks/'+id+'/playtest/start',{method:'POST',body:JSON.stringify({seed:42,hand_size:7})}); const s=r.state; document.getElementById('playtest-body').innerHTML=`<tr><td>${s.library.length}</td><td>${s.hand.join(', ')}</td><td>${s.battlefield.join(', ')||'—'}</td><td>${s.turn}</td></tr>`; show('deck-out', r); } catch(e){ show('deck-out', e.message); } }
+async function loadVersions(){ try { const id=document.getElementById('deck-id').value; show('deck-out', await api('/api/decks/'+id+'/versions')); } catch(e){ show('deck-out', e.message); } }
+async function shareDeck(){ try { const id=document.getElementById('deck-id').value; show('deck-out', await api('/api/decks/'+id+'/share',{method:'POST',body:JSON.stringify({owner:document.getElementById('deck-owner').value})})); } catch(e){ show('deck-out', e.message); } }
+async function loadFolders(){ try { const o=document.getElementById('folder-owner').value; const r=await api('/api/folders?owner='+encodeURIComponent(o)); const el=document.getElementById('folders'); el.innerHTML=''; const build=(nodes)=>{ const ul=document.createElement('ul'); nodes.forEach(n=>{ const li=document.createElement('li'); li.textContent=`${n.name} (${n.deck_count})`; if(n.children&&n.children.length) li.appendChild(build(n.children)); ul.appendChild(li); }); return ul; }; el.appendChild(build(r.tree||[])); } catch(e){ document.getElementById('folders').textContent=e.message; } }
+async function importDeckText(){ try { show('import-out', await api('/api/decks/import',{method:'POST',body:JSON.stringify({owner:document.getElementById('import-owner').value,shape:'text',data:document.getElementById('import-text').value,name:'Imported deck'})})); } catch(e){ show('import-out', e.message); } }
+async function importUrl(){ try { show('import-out', await api('/api/import/url',{method:'POST',body:JSON.stringify({owner:document.getElementById('import-owner').value,url:document.getElementById('url-input').value,permission:document.getElementById('url-permission').checked})})); } catch(e){ show('import-out', e.message); } }
+loadBrowse(); loadFolders();
+</script>
+</body>
+</html>
