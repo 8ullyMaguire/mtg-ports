@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>P20 mtgap — local MTG Arena log tracker</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <h1>P20 mtgap local port</h1>
+    <p class="note">Local clean-room MTG Arena Player.log tracker: collection, wildcards, boosters/vault, decks, matches and collection-aware deckbuilding. Reads user-supplied files only; never scrapes or uploads.</p>
+    <nav aria-label="Primary">
+      <a href="/">Overview</a>
+      <a href="/api/collection">Collection JSON</a>
+      <a href="/api/decks">Decks JSON</a>
+      <a href="/api/matches">Matches JSON</a>
+      <a href="/provenance">Provenance</a>
+    </nav>
+  </header>
+  <main>
+    <section aria-labelledby="summary-heading">
+      <h2 id="summary-heading">Inventory summary</h2>
+      <div id="summary" class="cards" aria-live="polite">Loading…</div>
+      <button type="button" id="refresh">Refresh summary</button>
+    </section>
+
+    <section aria-labelledby="import-heading">
+      <h2 id="import-heading">Import Player.log</h2>
+      <form id="import-form" aria-label="Import MTG Arena Player.log text">
+        <label for="log-text">Player.log text (InventoryInfo, DeckSummaries, completed match records)</label>
+        <textarea id="log-text" name="log" rows="8" required placeholder="[UnityCrossThreadLogger]...&#10;{&quot;CurrentModule&quot;:&quot;Inventory&quot;,&quot;Payload&quot;:&quot;{...}&quot;}"></textarea>
+        <div class="row">
+          <label for="log-source">Source label</label>
+          <input id="log-source" name="source" type="text" value="ui:player.log">
+        </div>
+        <button type="submit">Import log</button>
+      </form>
+      <p id="import-status" class="status" role="status"></p>
+    </section>
+
+    <section aria-labelledby="search-heading">
+      <h2 id="search-heading">Card search</h2>
+      <form id="search-form" aria-label="Search owned and catalog cards">
+        <div class="grid">
+          <div>
+            <label for="q">Name contains</label>
+            <input id="q" name="q" type="text" placeholder="e.g. Bolt">
+          </div>
+          <div>
+            <label for="rarity">Rarity</label>
+            <select id="rarity" name="rarity">
+              <option value="">any</option>
+              <option value="common">common</option>
+              <option value="uncommon">uncommon</option>
+              <option value="rare">rare</option>
+              <option value="mythic">mythic</option>
+            </select>
+          </div>
+          <div>
+            <label for="set">Set code</label>
+            <input id="set" name="set" type="text" placeholder="e.g. M10">
+          </div>
+          <div>
+            <label for="limit">Limit</label>
+            <input id="limit" name="limit" type="number" min="1" max="500" step="1" placeholder="50">
+          </div>
+        </div>
+        <label class="inline" for="owned">
+          <input id="owned" name="owned" type="checkbox">
+          Owned copies only
+        </label>
+        <button type="submit">Search</button>
+      </form>
+      <p id="search-status" class="status" role="status"></p>
+      <table id="search-results" aria-label="Card search results">
+        <thead>
+          <tr><th scope="col">grpId</th><th scope="col">Name</th><th scope="col">Rarity</th><th scope="col">Set</th><th scope="col">Owned</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section aria-labelledby="deckbuild-heading">
+      <h2 id="deckbuild-heading">Deckbuild from collection</h2>
+      <form id="deckbuild-form" aria-label="Deckbuild using current collection">
+        <label for="deck-id">Saved deck</label>
+        <select id="deck-id" name="deck_id"></select>
+        <button type="submit">Build plan</button>
+      </form>
+      <p id="deckbuild-status" class="status" role="status"></p>
+      <pre id="deckbuild-output" tabindex="0" aria-label="Deckbuild plan JSON"></pre>
+    </section>
+
+    <section aria-labelledby="decks-heading">
+      <h2 id="decks-heading">Decks</h2>
+      <div id="decks" aria-live="polite">Loading…</div>
+    </section>
+
+    <section aria-labelledby="matches-heading">
+      <h2 id="matches-heading">Match history</h2>
+      <div id="matches" aria-live="polite">Loading…</div>
+    </section>
+  </main>
+  <footer>
+    <p>Local port of Razviar/mtgap behavior. Fixtures are synthetic; no network calls, no account sync, no overlay.</p>
+  </footer>
+  <script src="/app.js"></script>
+</body>
+</html>

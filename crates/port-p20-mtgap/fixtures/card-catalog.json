@@ -1,0 +1,16 @@
+{
+  "_note": "Clean-room synthetic grpId catalog fixture authored for P20 tests. grpIds, set codes and mana values are fixture metadata; card names are real Magic card names. Rarities are fixture data for wildcard/deckbuilding tests, not a live Arena catalogue snapshot.",
+  "cards": [
+    {"grp_id": 1001, "name": "Lightning Bolt", "rarity": "common", "set_code": "M10", "mana_value": 1},
+    {"grp_id": 1002, "name": "Mountain", "rarity": "common", "set_code": "M10", "mana_value": 0},
+    {"grp_id": 1003, "name": "Raging Goblin", "rarity": "common", "set_code": "M10", "mana_value": 1},
+    {"grp_id": 1004, "name": "Forest", "rarity": "common", "set_code": "M10", "mana_value": 0},
+    {"grp_id": 1005, "name": "Wrenn and Six", "rarity": "mythic", "set_code": "MH1", "mana_value": 2},
+    {"grp_id": 1006, "name": "Supreme Verdict", "rarity": "rare", "set_code": "RTR", "mana_value": 4},
+    {"grp_id": 1007, "name": "Seasoned Pyromancer", "rarity": "mythic", "set_code": "MH1", "mana_value": 3},
+    {"grp_id": 1008, "name": "Ponder", "rarity": "common", "set_code": "M10", "mana_value": 1},
+    {"grp_id": 1009, "name": "Grizzly Bears", "rarity": "common", "set_code": "M10", "mana_value": 2},
+    {"grp_id": 1010, "name": "Relentless Rats", "rarity": "uncommon", "set_code": "M10", "mana_value": 3},
+    {"grp_id": 1011, "name": "Craw Wurm", "rarity": "common", "set_code": "M10", "mana_value": 6}
+  ]
+}
