@@ -1,0 +1,24 @@
+{
+  "source": "port-p40 clean-room synthetic fixture index",
+  "note": "Synthetic test-card images generated locally for parity tests; not upstream MTG card data.",
+  "cards": [
+    {
+      "name": "Fixture Card A",
+      "set_code": "p40",
+      "collector_number": "001",
+      "image": "cards/card_a.png"
+    },
+    {
+      "name": "Fixture Card B",
+      "set_code": "p40",
+      "collector_number": "002",
+      "image": "cards/card_b.png"
+    },
+    {
+      "name": "Fixture Card C",
+      "set_code": "p40",
+      "collector_number": "003",
+      "image": "cards/card_c.png"
+    }
+  ]
+}

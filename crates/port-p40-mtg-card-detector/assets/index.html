@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>P40 MTG card detector local port</title>
+  <link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+  <header>
+    <h1>P40 MTG card detector local port</h1>
+    <nav aria-label="Primary">
+      <a href="/">Detect &amp; identify</a>
+      <a href="/api/index">Index API</a>
+      <a href="/api/limitations">Limitations API</a>
+      <a href="/api/status">Status API</a>
+    </nav>
+  </header>
+  <main>
+    <section aria-labelledby="run-heading">
+      <h2 id="run-heading">Upload a card image</h2>
+      <p class="muted">Pure-Rust local detector and perceptual-hash matcher. No Python, OpenCV, TensorFlow or network calls.</p>
+      <form id="identifyForm" method="post" action="/api/identify">
+        <div>
+          <label for="image">Card image (PNG)</label>
+          <input id="image" name="image" type="file" accept="image/png" required>
+        </div>
+        <div>
+          <label for="mode">Mode</label>
+          <select id="mode" name="mode">
+            <option value="identify">Identify cards</option>
+            <option value="detect">Detect bounding boxes</option>
+          </select>
+        </div>
+        <button id="runBtn" type="submit">Run</button>
+      </form>
+      <pre id="result" aria-live="polite">No image run yet.</pre>
+    </section>
+    <section aria-labelledby="index-heading">
+      <h2 id="index-heading">Local card index</h2>
+      <p class="muted">Embedded clean-room fixtures seed an empty data directory; import manifests to add user-supplied cards with provenance.</p>
+      <table>
+        <thead><tr><th>ID</th><th>Name</th><th>Set</th><th>Number</th><th>Size</th><th>Image SHA-256</th></tr></thead>
+        <tbody id="indexRows"><tr><td colspan="6">Loading index…</td></tr></tbody>
+      </table>
+    </section>
+    <section aria-labelledby="limits-heading">
+      <h2 id="limits-heading">Known upstream limitations</h2>
+      <ul id="limitationsList"><li>Loading limitations…</li></ul>
+    </section>
+  </main>
+  <script src="/assets/app.js"></script>
+</body>
+</html>

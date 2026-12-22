@@ -1,0 +1,33 @@
+[package]
+name = "port-p40-mtg-card-detector"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "port_p40_mtg_card_detector"
+path = "src/lib.rs"
+
+[[bin]]
+name = "port-p40-mtg-card-detector"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+axum.workspace = true
+base64 = "0.22"
+clap.workspace = true
+flate2 = "1"
+hex.workspace = true
+port-core = { path = "../port-core" }
+port-ui = { path = "../port-ui" }
+rusqlite.workspace = true
+rust-embed.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+tempfile = "3"
