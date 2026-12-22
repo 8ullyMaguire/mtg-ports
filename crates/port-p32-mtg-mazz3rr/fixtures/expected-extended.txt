@@ -1,0 +1,18 @@
+Deck
+4 Eidolon of the Great Revel (JOU) 94
+4 Goblin Guide (ZEN) 126
+4 Lava Spike (CHK) 176
+4 Lightning Bolt (M10) 146
+4 Monastery Swiftspear (KTK) 118
+20 Mountain (M10) 243
+4 Rift Bolt (TSP) 190
+4 Roiling Vortex (ZNR) 156
+4 Searing Blaze (WWK) 88
+4 Shard Volley (MOR) 106
+4 Skullcrack (GTC) 107
+
+Sideboard
+4 Dragon's Claw (M10) 203
+3 Molten Rain (MRD) 102
+4 Searing Blood (BNG) 111
+4 Smash to Smithereens (M13) 148

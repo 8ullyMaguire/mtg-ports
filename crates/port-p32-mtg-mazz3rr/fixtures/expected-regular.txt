@@ -1,0 +1,18 @@
+Deck
+4 Eidolon of the Great Revel
+4 Goblin Guide
+4 Lava Spike
+4 Lightning Bolt
+4 Monastery Swiftspear
+20 Mountain
+4 Rift Bolt
+4 Roiling Vortex
+4 Searing Blaze
+4 Shard Volley
+4 Skullcrack
+
+Sideboard
+4 Dragon's Claw
+3 Molten Rain
+4 Searing Blood
+4 Smash to Smithereens

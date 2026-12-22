@@ -1,0 +1,206 @@
+{
+  "allowed": [
+    {
+      "name": "user-supplied",
+      "reason": "explicit user-supplied local file; no network"
+    },
+    {
+      "name": "permitted-fixture",
+      "reason": "committed clean-room fixture shipped with this port"
+    },
+    {
+      "name": "permitted-snapshot",
+      "reason": "user-supplied openly licensed snapshot; local only"
+    }
+  ],
+  "disabled": [
+    {
+      "name": "youtube",
+      "reason": "live YouTube scraping is not permitted; disabled"
+    },
+    {
+      "name": "17lands",
+      "reason": "live-site scraping of 17lands is not permitted; disabled"
+    },
+    {
+      "name": "aetherhub",
+      "reason": "live-site scraping of aetherhub is not permitted; disabled"
+    },
+    {
+      "name": "archidekt",
+      "reason": "live-site scraping of archidekt is not permitted; disabled"
+    },
+    {
+      "name": "cardboardlive",
+      "reason": "live-site scraping of cardboardlive is not permitted; disabled"
+    },
+    {
+      "name": "cardhoarder",
+      "reason": "live-site scraping of cardhoarder is not permitted; disabled"
+    },
+    {
+      "name": "cardsrealm",
+      "reason": "live-site scraping of cardsrealm is not permitted; disabled"
+    },
+    {
+      "name": "channelfireball",
+      "reason": "live-site scraping of channelfireball is not permitted; disabled"
+    },
+    {
+      "name": "deckbox",
+      "reason": "live-site scraping of deckbox is not permitted; disabled"
+    },
+    {
+      "name": "deckstats",
+      "reason": "live-site scraping of deckstats is not permitted; disabled"
+    },
+    {
+      "name": "draftsim",
+      "reason": "live-site scraping of draftsim is not permitted; disabled"
+    },
+    {
+      "name": "edhrec",
+      "reason": "live-site scraping of edhrec is not permitted; disabled"
+    },
+    {
+      "name": "flexslot",
+      "reason": "live-site scraping of flexslot is not permitted; disabled"
+    },
+    {
+      "name": "goldfish",
+      "reason": "live-site scraping of goldfish is not permitted; disabled"
+    },
+    {
+      "name": "mtggoldfish",
+      "reason": "live-site scraping of mtggoldfish is not permitted; disabled"
+    },
+    {
+      "name": "hareruya",
+      "reason": "live-site scraping of hareruya is not permitted; disabled"
+    },
+    {
+      "name": "magicville",
+      "reason": "live-site scraping of magicville is not permitted; disabled"
+    },
+    {
+      "name": "manabox",
+      "reason": "live-site scraping of manabox is not permitted; disabled"
+    },
+    {
+      "name": "manastack",
+      "reason": "live-site scraping of manastack is not permitted; disabled"
+    },
+    {
+      "name": "manatraders",
+      "reason": "live-site scraping of manatraders is not permitted; disabled"
+    },
+    {
+      "name": "melee",
+      "reason": "live-site scraping of melee is not permitted; disabled"
+    },
+    {
+      "name": "moxfield",
+      "reason": "live-site scraping of moxfield is not permitted; disabled"
+    },
+    {
+      "name": "mtgarenapro",
+      "reason": "live-site scraping of mtgarenapro is not permitted; disabled"
+    },
+    {
+      "name": "mtgazone",
+      "reason": "live-site scraping of mtgazone is not permitted; disabled"
+    },
+    {
+      "name": "mtgdecksnet",
+      "reason": "live-site scraping of mtgdecksnet is not permitted; disabled"
+    },
+    {
+      "name": "mtgjson",
+      "reason": "live-site scraping of mtgjson is not permitted; disabled"
+    },
+    {
+      "name": "mtgmeta",
+      "reason": "live-site scraping of mtgmeta is not permitted; disabled"
+    },
+    {
+      "name": "mtgsearch",
+      "reason": "live-site scraping of mtgsearch is not permitted; disabled"
+    },
+    {
+      "name": "mtgstocks",
+      "reason": "live-site scraping of mtgstocks is not permitted; disabled"
+    },
+    {
+      "name": "mtgotraders",
+      "reason": "live-site scraping of mtgotraders is not permitted; disabled"
+    },
+    {
+      "name": "mtgtop8",
+      "reason": "live-site scraping of mtgtop8 is not permitted; disabled"
+    },
+    {
+      "name": "mtgvault",
+      "reason": "live-site scraping of mtgvault is not permitted; disabled"
+    },
+    {
+      "name": "paupermtg",
+      "reason": "live-site scraping of paupermtg is not permitted; disabled"
+    },
+    {
+      "name": "pennydreadfulmagic",
+      "reason": "live-site scraping of pennydreadfulmagic is not permitted; disabled"
+    },
+    {
+      "name": "playingmtg",
+      "reason": "live-site scraping of playingmtg is not permitted; disabled"
+    },
+    {
+      "name": "scryfall",
+      "reason": "live-site scraping of scryfall is not permitted; disabled"
+    },
+    {
+      "name": "starcitygames",
+      "reason": "live-site scraping of starcitygames is not permitted; disabled"
+    },
+    {
+      "name": "streamdecker",
+      "reason": "live-site scraping of streamdecker is not permitted; disabled"
+    },
+    {
+      "name": "tappedout",
+      "reason": "live-site scraping of tappedout is not permitted; disabled"
+    },
+    {
+      "name": "tcdecks",
+      "reason": "live-site scraping of tcdecks is not permitted; disabled"
+    },
+    {
+      "name": "tcgplayer",
+      "reason": "live-site scraping of tcgplayer is not permitted; disabled"
+    },
+    {
+      "name": "tcgrocks",
+      "reason": "live-site scraping of tcgrocks is not permitted; disabled"
+    },
+    {
+      "name": "topdeck",
+      "reason": "live-site scraping of topdeck is not permitted; disabled"
+    },
+    {
+      "name": "topdecked",
+      "reason": "live-site scraping of topdecked is not permitted; disabled"
+    },
+    {
+      "name": "untapped",
+      "reason": "live-site scraping of untapped is not permitted; disabled"
+    },
+    {
+      "name": "ligamagic",
+      "reason": "live-site scraping of ligamagic is not permitted; disabled"
+    },
+    {
+      "name": "mtgcircle",
+      "reason": "live-site scraping of mtgcircle is not permitted; disabled"
+    }
+  ]
+}
