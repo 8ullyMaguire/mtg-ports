@@ -1,0 +1,79 @@
+:root {
+  color-scheme: light dark;
+  --bg: #f7f7f4;
+  --fg: #1c1c1a;
+  --card: #ffffff;
+  --accent: #2457a6;
+  --muted: #5d5d57;
+  --border: #d9d7cf;
+  --bad: #a4271e;
+  --good: #1f6b3a;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #16171a;
+    --fg: #ecedee;
+    --card: #202226;
+    --accent: #7aa7ff;
+    --muted: #a4a7ad;
+    --border: #343840;
+    --bad: #ff8d82;
+    --good: #7ad39a;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  line-height: 1.5;
+}
+header {
+  border-bottom: 1px solid var(--border);
+  padding: 0.9rem 1.4rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: baseline;
+}
+header h1 { font-size: 1.1rem; margin: 0; }
+nav a { margin-right: 0.9rem; color: var(--accent); text-decoration: none; }
+nav a:hover, nav a:focus { text-decoration: underline; }
+main { max-width: 960px; margin: 0 auto; padding: 1.4rem; }
+section.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin-bottom: 1rem;
+}
+label { display: block; font-weight: 600; margin-bottom: 0.3rem; }
+input[type="text"], select, textarea {
+  width: 100%;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+}
+textarea { min-height: 12rem; font-family: ui-monospace, SFMono-Regular, monospace; }
+button {
+  background: var(--accent);
+  color: #fff;
+  border: 0;
+  border-radius: 6px;
+  padding: 0.55rem 1rem;
+  font: inherit;
+  cursor: pointer;
+}
+button:hover, button:focus { filter: brightness(1.08); }
+table { width: 100%; border-collapse: collapse; margin-top: 0.8rem; }
+th, td { text-align: left; border-bottom: 1px solid var(--border); padding: 0.45rem; }
+th { color: var(--muted); font-weight: 600; }
+.bad { color: var(--bad); font-weight: 600; }
+.good { color: var(--good); font-weight: 600; }
+.muted { color: var(--muted); }
+ul.issues { padding-left: 1.2rem; }
+code { font-family: ui-monospace, SFMono-Regular, monospace; }
