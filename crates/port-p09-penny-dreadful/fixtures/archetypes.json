@@ -1,0 +1,26 @@
+{
+  "source": "committed clean-room archetype definitions for classification and metagame parity tests",
+  "archetypes": [
+    {
+      "id": "mono-black-control",
+      "name": "Mono Black Control",
+      "key_cards": ["Swamp", "Duress", "Hymn to Tourach"],
+      "colors": ["B"],
+      "description": "Black disruption and discard with efficient removal."
+    },
+    {
+      "id": "red-burn",
+      "name": "Red Burn",
+      "key_cards": ["Mountain", "Lightning Bolt", "Shock"],
+      "colors": ["R"],
+      "description": "Low-curve red damage spells aimed at the opponent."
+    },
+    {
+      "id": "blue-control",
+      "name": "Blue Control",
+      "key_cards": ["Island", "Brainstorm", "Counterspell"],
+      "colors": ["U"],
+      "description": "Card selection and countermagic backed by blue mana."
+    }
+  ]
+}

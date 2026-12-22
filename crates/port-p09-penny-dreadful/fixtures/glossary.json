@@ -1,0 +1,11 @@
+{
+  "source": "committed clean-room glossary for bot explain parity tests",
+  "terms": [
+    {"term": "rotation", "definition": "The scheduled change of legal sets between Penny Dreadful seasons; cards without a legal printing rotate out."},
+    {"term": "trophy", "definition": "A league award for finishing all league matches with a 5-0 record."},
+    {"term": "league", "definition": "An asynchronous Penny Dreadful competition where a deck plays five matches."},
+    {"term": "archetype", "definition": "A named deck strategy grouped by characteristic key cards."},
+    {"term": "matchup", "definition": "The win rate of one archetype against another over recorded matches."},
+    {"term": "penny dreadful", "definition": "A Magic: The Gathering format whose legal card pool follows a rotating set window and rotates with new releases."}
+  ]
+}

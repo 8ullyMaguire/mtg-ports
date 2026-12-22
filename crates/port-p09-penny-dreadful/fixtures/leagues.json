@@ -1,0 +1,41 @@
+{
+  "source": "committed clean-room fixture for league/tournament/metagame parity tests; not an upstream database dump",
+  "competitions": [
+    {"id": 1, "name": "Penny Dreadful League 2026-11", "type": "league", "season_id": 44, "format": "Penny Dreadful", "starts": "2026-11-07"},
+    {"id": 2, "name": "Penny Dreadful Tournament 2026-11-14", "type": "tournament", "season_id": 44, "format": "Penny Dreadful", "starts": "2026-11-14"}
+  ],
+  "people": [
+    {"name": "JakeAlmighty", "discord_id": "1001", "mtgo_username": "JakeAlmighty"},
+    {"name": "ManaDork", "discord_id": "1002", "mtgo_username": "ManaDork"},
+    {"name": "StormChaser", "discord_id": "1003", "mtgo_username": "StormChaser"},
+    {"name": "ControlFreak", "discord_id": "1004", "mtgo_username": "ControlFreak"},
+    {"name": "pdt_rookie", "discord_id": "1005", "mtgo_username": "pdt_rookie"}
+  ],
+  "decks": [
+    {"id": 1, "person": "JakeAlmighty", "name": "Mono Black Control", "archetype_id": "mono-black-control", "competition_id": 1, "format": "Penny Dreadful", "cards": ["Swamp", "Swamp", "Duress", "Hymn to Tourach", "Terminate"], "sideboard": []},
+    {"id": 2, "person": "ManaDork", "name": "Red Burn", "archetype_id": "red-burn", "competition_id": 1, "format": "Penny Dreadful", "cards": ["Mountain", "Mountain", "Lightning Bolt", "Shock", "Shock"], "sideboard": []},
+    {"id": 3, "person": "StormChaser", "name": "Blue Control", "archetype_id": "blue-control", "competition_id": 1, "format": "Penny Dreadful", "cards": ["Island", "Island", "Brainstorm", "Counterspell", "Counterspell"], "sideboard": []},
+    {"id": 4, "person": "ControlFreak", "name": "Mono Black Control", "archetype_id": "mono-black-control", "competition_id": 1, "format": "Penny Dreadful", "cards": ["Swamp", "Swamp", "Duress", "Hymn to Tourach", "Cut Down"], "sideboard": []},
+    {"id": 5, "person": "pdt_rookie", "name": "Red Burn", "archetype_id": "red-burn", "competition_id": 1, "format": "Penny Dreadful", "cards": ["Mountain", "Mountain", "Lightning Bolt", "Shock", "Llanowar Elves"], "sideboard": []},
+    {"id": 6, "person": "JakeAlmighty", "name": "Mono Black Control", "archetype_id": "mono-black-control", "competition_id": 2, "format": "Penny Dreadful", "cards": ["Swamp", "Swamp", "Duress", "Hymn to Tourach", "Terminate"], "sideboard": []},
+    {"id": 7, "person": "ManaDork", "name": "Red Burn", "archetype_id": "red-burn", "competition_id": 2, "format": "Penny Dreadful", "cards": ["Mountain", "Mountain", "Lightning Bolt", "Shock", "Shock"], "sideboard": []},
+    {"id": 8, "person": "StormChaser", "name": "Blue Control", "archetype_id": "blue-control", "competition_id": 2, "format": "Penny Dreadful", "cards": ["Island", "Island", "Brainstorm", "Counterspell", "Counterspell"], "sideboard": []},
+    {"id": 9, "person": "ControlFreak", "name": "Mono Black Control", "archetype_id": "mono-black-control", "competition_id": 2, "format": "Penny Dreadful", "cards": ["Swamp", "Swamp", "Duress", "Hymn to Tourach", "Cut Down"], "sideboard": []}
+  ],
+  "matches": [
+    {"id": 1, "competition_id": 1, "season_id": 44, "left_person": "JakeAlmighty", "right_person": "ManaDork", "left_deck_id": 1, "right_deck_id": 2, "left_games": 2, "right_games": 1, "round": 1, "played_at": "2026-11-07T10:00:00Z", "source": "fixture"},
+    {"id": 2, "competition_id": 1, "season_id": 44, "left_person": "JakeAlmighty", "right_person": "StormChaser", "left_deck_id": 1, "right_deck_id": 3, "left_games": 2, "right_games": 0, "round": 2, "played_at": "2026-11-07T11:00:00Z", "source": "fixture"},
+    {"id": 3, "competition_id": 1, "season_id": 44, "left_person": "JakeAlmighty", "right_person": "ControlFreak", "left_deck_id": 1, "right_deck_id": 4, "left_games": 2, "right_games": 1, "round": 3, "played_at": "2026-11-07T12:00:00Z", "source": "fixture"},
+    {"id": 4, "competition_id": 1, "season_id": 44, "left_person": "JakeAlmighty", "right_person": "pdt_rookie", "left_deck_id": 1, "right_deck_id": 5, "left_games": 2, "right_games": 0, "round": 4, "played_at": "2026-11-07T13:00:00Z", "source": "fixture"},
+    {"id": 5, "competition_id": 1, "season_id": 44, "left_person": "JakeAlmighty", "right_person": "ManaDork", "left_deck_id": 1, "right_deck_id": 2, "left_games": 2, "right_games": 0, "round": 5, "played_at": "2026-11-07T14:00:00Z", "source": "fixture"},
+    {"id": 6, "competition_id": 1, "season_id": 44, "left_person": "ManaDork", "right_person": "StormChaser", "left_deck_id": 2, "right_deck_id": 3, "left_games": 2, "right_games": 1, "round": 6, "played_at": "2026-11-07T15:00:00Z", "source": "fixture"},
+    {"id": 7, "competition_id": 1, "season_id": 44, "left_person": "ManaDork", "right_person": "ControlFreak", "left_deck_id": 2, "right_deck_id": 4, "left_games": 1, "right_games": 2, "round": 7, "played_at": "2026-11-07T16:00:00Z", "source": "fixture"},
+    {"id": 8, "competition_id": 1, "season_id": 44, "left_person": "ManaDork", "right_person": "pdt_rookie", "left_deck_id": 2, "right_deck_id": 5, "left_games": 2, "right_games": 0, "round": 8, "played_at": "2026-11-07T17:00:00Z", "source": "fixture"},
+    {"id": 9, "competition_id": 1, "season_id": 44, "left_person": "StormChaser", "right_person": "ControlFreak", "left_deck_id": 3, "right_deck_id": 4, "left_games": 2, "right_games": 1, "round": 9, "played_at": "2026-11-07T18:00:00Z", "source": "fixture"},
+    {"id": 10, "competition_id": 1, "season_id": 44, "left_person": "StormChaser", "right_person": "pdt_rookie", "left_deck_id": 3, "right_deck_id": 5, "left_games": 2, "right_games": 0, "round": 10, "played_at": "2026-11-07T19:00:00Z", "source": "fixture"},
+    {"id": 11, "competition_id": 1, "season_id": 44, "left_person": "ControlFreak", "right_person": "pdt_rookie", "left_deck_id": 4, "right_deck_id": 5, "left_games": 2, "right_games": 1, "round": 11, "played_at": "2026-11-07T20:00:00Z", "source": "fixture"},
+    {"id": 12, "competition_id": 2, "season_id": 44, "left_person": "JakeAlmighty", "right_person": "ManaDork", "left_deck_id": 6, "right_deck_id": 7, "left_games": 2, "right_games": 1, "round": 1, "played_at": "2026-11-14T10:00:00Z", "source": "fixture"},
+    {"id": 13, "competition_id": 2, "season_id": 44, "left_person": "StormChaser", "right_person": "ControlFreak", "left_deck_id": 8, "right_deck_id": 9, "left_games": 2, "right_games": 0, "round": 1, "played_at": "2026-11-14T10:00:00Z", "source": "fixture"},
+    {"id": 14, "competition_id": 2, "season_id": 44, "left_person": "JakeAlmighty", "right_person": "StormChaser", "left_deck_id": 6, "right_deck_id": 8, "left_games": 2, "right_games": 1, "round": 2, "played_at": "2026-11-14T11:00:00Z", "source": "fixture"}
+  ]
+}
