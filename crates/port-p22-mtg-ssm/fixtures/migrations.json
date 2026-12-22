@@ -1,0 +1,26 @@
+{
+  "object": "list",
+  "has_more": false,
+  "data": [
+    {
+      "object": "migration",
+      "id": "10000000-0000-4000-8000-000000000901",
+      "uri": "",
+      "performed_at": "2024-01-01",
+      "migration_strategy": "merge",
+      "old_scryfall_id": "00000000-0000-4000-8000-000000000099",
+      "new_scryfall_id": "00000000-0000-4000-8000-000000000005",
+      "note": "merge test migration"
+    },
+    {
+      "object": "migration",
+      "id": "10000000-0000-4000-8000-000000000902",
+      "uri": "",
+      "performed_at": "2024-01-02",
+      "migration_strategy": "delete",
+      "old_scryfall_id": "00000000-0000-4000-8000-000000000098",
+      "new_scryfall_id": null,
+      "note": "delete test migration"
+    }
+  ]
+}
