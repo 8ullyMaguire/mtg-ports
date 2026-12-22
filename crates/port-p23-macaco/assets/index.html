@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en" data-theme="rounded">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>P23 macaco local port</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>P23 macaco local port</h1>
+    <p class="tagline">File-per-card collection organiser. Local-first, no Electron or Node, no scraping; fixture and user files only.</p>
+  </header>
+
+  <main>
+    <section id="collection-panel" aria-labelledby="collection-title">
+      <h2 id="collection-title">Collection</h2>
+      <form id="open-form">
+        <label for="collection-folder">Collection folder</label>
+        <input id="collection-folder" name="folder" type="text" placeholder="/path/to/collection" required>
+        <label class="check"><input id="remember-folder" name="remember" type="checkbox"> Remember as default collection</label>
+        <button type="submit">Open collection</button>
+      </form>
+      <form id="filter-form">
+        <label for="filter-query">Filter cards</label>
+        <input id="filter-query" name="q" type="search" placeholder="text cmc=+2 rarity=common color=w,u sort=name order=asc">
+        <button type="submit">Apply filter</button>
+      </form>
+      <div id="folders" aria-live="polite"></div>
+      <div id="cards" aria-live="polite"></div>
+    </section>
+
+    <section id="search-panel" aria-labelledby="search-title">
+      <h2 id="search-title">Card search and add</h2>
+      <form id="search-form">
+        <label for="search-query">Search printings</label>
+        <input id="search-query" name="q" type="search" placeholder="Sol Ring or set name" required>
+        <button type="submit">Search</button>
+      </form>
+      <div id="search-results" aria-live="polite"></div>
+      <form id="add-form">
+        <h3>Add or update card</h3>
+        <label for="add-edition">Edition code</label>
+        <input id="add-edition" name="edition" type="text" placeholder="c21" required>
+        <label for="add-number">Collector number</label>
+        <input id="add-number" name="number" type="text" placeholder="263" required>
+        <label for="add-language">Card language</label>
+        <select id="add-language" name="language">
+          <option value="en">English</option>
+          <option value="de">German</option>
+          <option value="fr">French</option>
+          <option value="it">Italian</option>
+          <option value="sp">Spanish</option>
+          <option value="jp">Japanese</option>
+        </select>
+        <label for="add-folder">Folder</label>
+        <input id="add-folder" name="folder" type="text" value="." required>
+        <label class="check"><input id="add-foil" name="foil" type="checkbox"> Foil</label>
+        <button type="submit">Add card</button>
+      </form>
+    </section>
+
+    <section id="sets-panel" aria-labelledby="sets-title">
+      <h2 id="sets-title">Sets and printings</h2>
+      <form id="sets-form">
+        <label for="set-edition">Edition</label>
+        <input id="set-edition" name="edition" type="text" value="C21" required>
+        <button type="submit">Show set cards</button>
+      </form>
+      <div id="set-list" aria-live="polite"></div>
+      <div id="set-cards" aria-live="polite"></div>
+    </section>
+
+    <section id="tools-panel" aria-labelledby="tools-title">
+      <h2 id="tools-title">Import, export and cache</h2>
+      <form id="import-text-form">
+        <label for="import-text">Import text</label>
+        <textarea id="import-text" name="text" rows="4" placeholder="2x Sol Ring [c21.263.en]"></textarea>
+        <label for="import-folder">Destination folder</label>
+        <input id="import-folder" name="folder" type="text" value=".">
+        <button type="submit">Import text</button>
+      </form>
+      <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Drag and drop a collection text file or Delver backup here">
+        <label for="file-input">Drag/drop or choose an import file</label>
+        <input id="file-input" type="file" accept=".txt,.dec,.sqlite,.db,.dlens">
+      </div>
+      <div class="row">
+        <button id="export-macaco" type="button">Export Macaco</button>
+        <button id="export-manabox" type="button">Export ManaBox</button>
+        <button id="export-deckstats" type="button">Export Deckstats</button>
+      </div>
+      <pre id="export-output" aria-live="polite"></pre>
+      <form id="cache-import-form">
+        <h3>Import cached image</h3>
+        <label for="cache-file">JPEG file</label>
+        <input id="cache-file" type="file" accept="image/jpeg">
+        <label for="cache-edition">Edition</label>
+        <input id="cache-edition" type="text" placeholder="c21" required>
+        <label for="cache-number">Number</label>
+        <input id="cache-number" type="text" placeholder="263" required>
+        <label for="cache-language">Language</label>
+        <input id="cache-language" type="text" value="en" required>
+        <button type="submit">Upload to cache</button>
+      </form>
+      <button id="cache-check" type="button">Check cache</button>
+      <pre id="cache-output" aria-live="polite"></pre>
+    </section>
+
+    <section id="statistics-panel" aria-labelledby="statistics-title">
+      <h2 id="statistics-title">Statistics</h2>
+      <p id="settings-summary"></p>
+      <button id="stats-refresh" type="button">Refresh statistics</button>
+      <pre id="statistics-output" aria-live="polite"></pre>
+    </section>
+
+    <section id="settings-panel" aria-labelledby="settings-title">
+      <h2 id="settings-title">Settings and themes</h2>
+      <form id="settings-form">
+        <label for="setting-language">Card language</label>
+        <input id="setting-language" name="language" type="text" value="de">
+        <label for="setting-currency">Currency</label>
+        <select id="setting-currency" name="currency">
+          <option value="eur">EUR (€)</option>
+          <option value="usd">USD ($)</option>
+        </select>
+        <label for="setting-theme">Theme</label>
+        <select id="setting-theme" name="theme">
+          <option value="rounded">Default</option>
+          <option value="legacy">Legacy</option>
+          <option value="glass">Glass</option>
+          <option value="cupertino">Cupertino</option>
+          <option value="oled">OLED</option>
+        </select>
+        <label for="setting-dark">Dark mode</label>
+        <select id="setting-dark" name="darkMode">
+          <option value="auto">Auto</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+        <label class="check"><input id="setting-empty" name="emptyFolders" type="checkbox" checked> Show empty folders</label>
+        <button type="submit">Save settings</button>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <p>Clean-room fixture port. Live Scryfall image download is disabled; images come from user files or fixtures.</p>
+  </footer>
+  <script src="/app.js"></script>
+</body>
+</html>

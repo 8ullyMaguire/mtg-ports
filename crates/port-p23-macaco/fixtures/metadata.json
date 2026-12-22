@@ -1,0 +1,502 @@
+{
+  "schema": "port-p23-macaco.metadata.v1",
+  "attribution": "Clean-room synthetic sample metadata authored for port-p23-macaco tests. Real Magic card and set names are used as identifiers; rules text is shortened/paraphrased and all prices, artists and locale strings are synthetic fixture values. Not scraped, not copied from MTGJSON, Scryfall or macaco data.",
+  "sets": {
+    "C21": "Commander 2021",
+    "ELD": "Throne of Eldraine",
+    "M21": "Core Set 2021",
+    "MID": "Innistrad: Midnight Hunt",
+    "ZNR": "Zendikar Rising"
+  },
+  "locales": {
+    "Sol Ring": {
+      "English": {
+        "name": [
+          "Sol Ring"
+        ],
+        "text": [
+          "{T}: Add {C}{C}."
+        ],
+        "type": [
+          "Artifact"
+        ],
+        "flavor": [
+          ""
+        ]
+      },
+      "German": {
+        "name": [
+          "Sol-Ring"
+        ],
+        "text": [
+          "{T}: Erzeuge {C}{C}."
+        ],
+        "type": [
+          "Artefakt"
+        ],
+        "flavor": [
+          ""
+        ]
+      }
+    },
+    "Cultivate": {
+      "English": {
+        "name": [
+          "Cultivate"
+        ],
+        "text": [
+          "Search your library for up to two basic land cards, reveal those cards, put one onto the battlefield tapped and the other into your hand, then shuffle."
+        ],
+        "type": [
+          "Sorcery"
+        ],
+        "flavor": [
+          ""
+        ]
+      },
+      "German": {
+        "name": [
+          "Kultivieren"
+        ],
+        "text": [
+          "Durchsuche deine Bibliothek nach bis zu zwei Standardlandkarten."
+        ],
+        "type": [
+          "Hexerei"
+        ],
+        "flavor": [
+          ""
+        ]
+      }
+    },
+    "Arcane Signet": {
+      "English": {
+        "name": [
+          "Arcane Signet"
+        ],
+        "text": [
+          "{T}: Add one mana of any color in your commander's color identity."
+        ],
+        "type": [
+          "Artifact"
+        ],
+        "flavor": [
+          ""
+        ]
+      },
+      "German": {
+        "name": [
+          "Arcane Signet"
+        ],
+        "text": [
+          "{T}: Add one mana of any color in your commander's color identity."
+        ],
+        "type": [
+          "Artifact"
+        ],
+        "flavor": [
+          ""
+        ]
+      }
+    },
+    "Opt": {
+      "English": {
+        "name": [
+          "Opt"
+        ],
+        "text": [
+          "Scry 1.\nDraw a card."
+        ],
+        "type": [
+          "Instant"
+        ],
+        "flavor": [
+          ""
+        ]
+      },
+      "German": {
+        "name": [
+          "Opt"
+        ],
+        "text": [
+          "Scry 1.\nDraw a card."
+        ],
+        "type": [
+          "Instant"
+        ],
+        "flavor": [
+          ""
+        ]
+      }
+    },
+    "Cathar Commando": {
+      "English": {
+        "name": [
+          "Cathar Commando"
+        ],
+        "text": [
+          "Flash\n{1}, Sacrifice Cathar Commando: Destroy target artifact or enchantment."
+        ],
+        "type": [
+          "Creature"
+        ],
+        "flavor": [
+          ""
+        ]
+      },
+      "German": {
+        "name": [
+          "Cathar Commando"
+        ],
+        "text": [
+          "Flash\n{1}, Sacrifice Cathar Commando: Destroy target artifact or enchantment."
+        ],
+        "type": [
+          "Creature"
+        ],
+        "flavor": [
+          ""
+        ]
+      }
+    },
+    "Shock": {
+      "English": {
+        "name": [
+          "Shock"
+        ],
+        "text": [
+          "Shock deals 2 damage to any target."
+        ],
+        "type": [
+          "Instant"
+        ],
+        "flavor": [
+          ""
+        ]
+      },
+      "German": {
+        "name": [
+          "Shock"
+        ],
+        "text": [
+          "Shock deals 2 damage to any target."
+        ],
+        "type": [
+          "Instant"
+        ],
+        "flavor": [
+          ""
+        ]
+      }
+    },
+    "Jwari Disruption": {
+      "English": {
+        "name": [
+          "Jwari Disruption"
+        ],
+        "text": [
+          "Counter target spell unless its controller pays {1}."
+        ],
+        "type": [
+          "Instant"
+        ],
+        "flavor": [
+          ""
+        ]
+      },
+      "German": {
+        "name": [
+          "Jwari Disruption"
+        ],
+        "text": [
+          "Counter target spell unless its controller pays {1}."
+        ],
+        "type": [
+          "Instant"
+        ],
+        "flavor": [
+          ""
+        ]
+      }
+    }
+  },
+  "data": {
+    "C21": {
+      "263": {
+        "name": "Sol Ring",
+        "artist": "Fixture Artist",
+        "color": [],
+        "types": [
+          "Artifact"
+        ],
+        "identity": [],
+        "cmc": 1,
+        "mana": "{1}",
+        "rarity": "uncommon",
+        "prices": [
+          1.25,
+          2.5,
+          1.1,
+          2.2
+        ],
+        "text": "{T}: Add {C}{C}.",
+        "type": "Artifact",
+        "flavor": "",
+        "locales": {
+          "English": {
+            "name": 0,
+            "text": 0,
+            "type": 0,
+            "flavor": 0
+          },
+          "German": {
+            "name": 0,
+            "text": 0,
+            "type": 0,
+            "flavor": 0
+          }
+        }
+      }
+    },
+    "M21": {
+      "176": {
+        "name": "Cultivate",
+        "artist": "Fixture Artist",
+        "color": [
+          "G"
+        ],
+        "types": [
+          "Sorcery"
+        ],
+        "identity": [
+          "G"
+        ],
+        "cmc": 3,
+        "mana": "{2}{G}",
+        "rarity": "common",
+        "prices": [
+          0.25,
+          0.5,
+          0.2,
+          0.4
+        ],
+        "text": "Search your library for up to two basic land cards, reveal those cards, put one onto the battlefield tapped and the other into your hand, then shuffle.",
+        "type": "Sorcery",
+        "flavor": "",
+        "locales": {
+          "English": {
+            "name": 0,
+            "text": 0,
+            "type": 0,
+            "flavor": 0
+          },
+          "German": {
+            "name": 0,
+            "text": 0,
+            "type": 0,
+            "flavor": 0
+          }
+        }
+      },
+      "168": {
+        "name": "Shock",
+        "artist": "Fixture Artist",
+        "color": [
+          "R"
+        ],
+        "types": [
+          "Instant"
+        ],
+        "identity": [
+          "R"
+        ],
+        "cmc": 1,
+        "mana": "{R}",
+        "rarity": "common",
+        "prices": [
+          0.1,
+          0.3,
+          0.08,
+          0.25
+        ],
+        "text": "Shock deals 2 damage to any target.",
+        "type": "Instant",
+        "flavor": "",
+        "locales": {
+          "English": {
+            "name": 0,
+            "text": 0,
+            "type": 0,
+            "flavor": 0
+          },
+          "German": {
+            "name": 0,
+            "text": 0,
+            "type": 0,
+            "flavor": 0
+          }
+        }
+      }
+    },
+    "ELD": {
+      "331": {
+        "name": "Arcane Signet",
+        "artist": "Fixture Artist",
+        "color": [],
+        "types": [
+          "Artifact"
+        ],
+        "identity": [],
+        "cmc": 2,
+        "mana": "{2}",
+        "rarity": "common",
+        "prices": [
+          0.5,
+          1.0,
+          0.45,
+          0.9
+        ],
+        "text": "{T}: Add one mana of any color in your commander's color identity.",
+        "type": "Artifact",
+        "flavor": "",
+        "locales": {
+          "English": {
+            "name": 0,
+            "text": 0,
+            "type": 0,
+            "flavor": 0
+          },
+          "German": {
+            "name": 0,
+            "text": 0,
+            "type": 0,
+            "flavor": 0
+          }
+        }
+      },
+      "60": {
+        "name": "Opt",
+        "artist": "Fixture Artist",
+        "color": [
+          "U"
+        ],
+        "types": [
+          "Instant"
+        ],
+        "identity": [
+          "U"
+        ],
+        "cmc": 1,
+        "mana": "{U}",
+        "rarity": "common",
+        "prices": [
+          0.05,
+          0.2,
+          0.04,
+          0.15
+        ],
+        "text": "Scry 1.\nDraw a card.",
+        "type": "Instant",
+        "flavor": "",
+        "locales": {
+          "English": {
+            "name": 0,
+            "text": 0,
+            "type": 0,
+            "flavor": 0
+          },
+          "German": {
+            "name": 0,
+            "text": 0,
+            "type": 0,
+            "flavor": 0
+          }
+        }
+      }
+    },
+    "MID": {
+      "19": {
+        "name": "Cathar Commando",
+        "artist": "Fixture Artist",
+        "color": [
+          "W"
+        ],
+        "types": [
+          "Creature"
+        ],
+        "identity": [
+          "W"
+        ],
+        "cmc": 2,
+        "mana": "{1}{W}",
+        "rarity": "uncommon",
+        "prices": [
+          0.1,
+          0.35,
+          0.09,
+          0.3
+        ],
+        "text": "Flash\n{1}, Sacrifice Cathar Commando: Destroy target artifact or enchantment.",
+        "type": "Creature",
+        "flavor": "",
+        "locales": {
+          "English": {
+            "name": 0,
+            "text": 0,
+            "type": 0,
+            "flavor": 0
+          },
+          "German": {
+            "name": 0,
+            "text": 0,
+            "type": 0,
+            "flavor": 0
+          }
+        },
+        "power": "3",
+        "toughness": "1"
+      }
+    },
+    "ZNR": {
+      "54": {
+        "name": "Jwari Disruption",
+        "artist": "Fixture Artist",
+        "color": [
+          "U"
+        ],
+        "types": [
+          "Instant"
+        ],
+        "identity": [
+          "U"
+        ],
+        "cmc": 2,
+        "mana": "{1}{U}",
+        "rarity": "uncommon",
+        "prices": [
+          0.15,
+          0.4,
+          0.12,
+          0.35
+        ],
+        "text": "Counter target spell unless its controller pays {1}.",
+        "type": "Instant",
+        "flavor": "",
+        "locales": {
+          "English": {
+            "name": 0,
+            "text": 0,
+            "type": 0,
+            "flavor": 0
+          },
+          "German": {
+            "name": 0,
+            "text": 0,
+            "type": 0,
+            "flavor": 0
+          }
+        }
+      }
+    }
+  }
+}
