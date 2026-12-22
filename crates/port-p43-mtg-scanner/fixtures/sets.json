@@ -1,0 +1,1134 @@
+{
+  "schema": "p43-sets-fixture-v1",
+  "note": "Authored clean-room fixture of public MTG set codes/names/release metadata for offline OCR parsing; not a complete card database and not copied from upstream source.",
+  "sets": [
+    {
+      "code": "M20",
+      "name": "Core Set 2020",
+      "release_date": "2019-07-12",
+      "card_count": 344
+    },
+    {
+      "code": "M19",
+      "name": "Core Set 2019",
+      "release_date": "2018-07-13",
+      "card_count": 280
+    },
+    {
+      "code": "M21",
+      "name": "Core Set 2021",
+      "release_date": "2020-07-03",
+      "card_count": 397
+    },
+    {
+      "code": "DOM",
+      "name": "Dominaria",
+      "release_date": "2018-04-27",
+      "card_count": 269
+    },
+    {
+      "code": "GRN",
+      "name": "Guilds of Ravnica",
+      "release_date": "2018-10-05",
+      "card_count": 259
+    },
+    {
+      "code": "RNA",
+      "name": "Ravnica Allegiance",
+      "release_date": "2019-01-25",
+      "card_count": 259
+    },
+    {
+      "code": "WAR",
+      "name": "War of the Spark",
+      "release_date": "2019-05-03",
+      "card_count": 264
+    },
+    {
+      "code": "ELD",
+      "name": "Throne of Eldraine",
+      "release_date": "2019-10-04",
+      "card_count": 269
+    },
+    {
+      "code": "THB",
+      "name": "Theros Beyond Death",
+      "release_date": "2020-01-24",
+      "card_count": 254
+    },
+    {
+      "code": "IKO",
+      "name": "Ikoria: Lair of Behemoths",
+      "release_date": "2020-04-24",
+      "card_count": 274
+    },
+    {
+      "code": "ZNR",
+      "name": "Zendikar Rising",
+      "release_date": "2020-09-25",
+      "card_count": 280
+    },
+    {
+      "code": "KHM",
+      "name": "Kaldheim",
+      "release_date": "2021-02-05",
+      "card_count": 285
+    },
+    {
+      "code": "STX",
+      "name": "Strixhaven: School of Mages",
+      "release_date": "2021-04-23",
+      "card_count": 275
+    },
+    {
+      "code": "AFR",
+      "name": "Adventures in the Forgotten Realms",
+      "release_date": "2021-07-23",
+      "card_count": 281
+    },
+    {
+      "code": "MID",
+      "name": "Innistrad: Midnight Hunt",
+      "release_date": "2021-09-24",
+      "card_count": 277
+    },
+    {
+      "code": "VOW",
+      "name": "Innistrad: Crimson Vow",
+      "release_date": "2021-11-19",
+      "card_count": 277
+    },
+    {
+      "code": "NEO",
+      "name": "Kamigawa: Neon Dynasty",
+      "release_date": "2022-02-18",
+      "card_count": 302
+    },
+    {
+      "code": "SNC",
+      "name": "Streets of New Capenna",
+      "release_date": "2022-04-29",
+      "card_count": 281
+    },
+    {
+      "code": "DMU",
+      "name": "Dominaria United",
+      "release_date": "2022-09-09",
+      "card_count": 281
+    },
+    {
+      "code": "BRO",
+      "name": "The Brothers' War",
+      "release_date": "2022-11-18",
+      "card_count": 287
+    },
+    {
+      "code": "ONE",
+      "name": "Phyrexia: All Will Be One",
+      "release_date": "2023-02-10",
+      "card_count": 271
+    },
+    {
+      "code": "MOM",
+      "name": "March of the Machine",
+      "release_date": "2023-04-21",
+      "card_count": 281
+    },
+    {
+      "code": "LTR",
+      "name": "The Lord of the Rings: Tales of Middle-earth",
+      "release_date": "2023-06-23",
+      "card_count": 303
+    },
+    {
+      "code": "WOE",
+      "name": "Wilds of Eldraine",
+      "release_date": "2023-09-08",
+      "card_count": 261
+    },
+    {
+      "code": "LCI",
+      "name": "The Lost Caverns of Ixalan",
+      "release_date": "2023-11-17",
+      "card_count": 291
+    },
+    {
+      "code": "MKM",
+      "name": "Murders at Karlov Manor",
+      "release_date": "2024-02-09",
+      "card_count": 270
+    },
+    {
+      "code": "OTJ",
+      "name": "Outlaws of Thunder Junction",
+      "release_date": "2024-04-19",
+      "card_count": 276
+    },
+    {
+      "code": "BLB",
+      "name": "Bloomburrow",
+      "release_date": "2024-08-02",
+      "card_count": 261
+    },
+    {
+      "code": "DSK",
+      "name": "Duskmourn: House of Horror",
+      "release_date": "2024-09-27",
+      "card_count": 276
+    },
+    {
+      "code": "FDN",
+      "name": "Foundations",
+      "release_date": "2024-11-15",
+      "card_count": 730
+    },
+    {
+      "code": "XLN",
+      "name": "Ixalan",
+      "release_date": "2017-09-29",
+      "card_count": 279
+    },
+    {
+      "code": "RIX",
+      "name": "Rivals of Ixalan",
+      "release_date": "2018-01-19",
+      "card_count": 196
+    },
+    {
+      "code": "AKH",
+      "name": "Amonkhet",
+      "release_date": "2017-04-28",
+      "card_count": 269
+    },
+    {
+      "code": "HOU",
+      "name": "Hour of Devastation",
+      "release_date": "2017-07-14",
+      "card_count": 199
+    },
+    {
+      "code": "KLD",
+      "name": "Kaladesh",
+      "release_date": "2016-09-30",
+      "card_count": 264
+    },
+    {
+      "code": "AER",
+      "name": "Aether Revolt",
+      "release_date": "2017-01-20",
+      "card_count": 184
+    },
+    {
+      "code": "BFZ",
+      "name": "Battle for Zendikar",
+      "release_date": "2015-10-02",
+      "card_count": 274
+    },
+    {
+      "code": "OGW",
+      "name": "Oath of the Gatewatch",
+      "release_date": "2016-01-22",
+      "card_count": 184
+    },
+    {
+      "code": "SOI",
+      "name": "Shadows over Innistrad",
+      "release_date": "2016-04-08",
+      "card_count": 297
+    },
+    {
+      "code": "EMN",
+      "name": "Eldritch Moon",
+      "release_date": "2016-07-22",
+      "card_count": 205
+    },
+    {
+      "code": "ISD",
+      "name": "Innistrad",
+      "release_date": "2011-09-30",
+      "card_count": 264
+    },
+    {
+      "code": "DKA",
+      "name": "Dark Ascension",
+      "release_date": "2012-02-03",
+      "card_count": 158
+    },
+    {
+      "code": "AVR",
+      "name": "Avacyn Restored",
+      "release_date": "2012-05-04",
+      "card_count": 244
+    },
+    {
+      "code": "RTR",
+      "name": "Return to Ravnica",
+      "release_date": "2012-10-05",
+      "card_count": 274
+    },
+    {
+      "code": "GTC",
+      "name": "Gatecrash",
+      "release_date": "2013-02-01",
+      "card_count": 249
+    },
+    {
+      "code": "DGM",
+      "name": "Dragon's Maze",
+      "release_date": "2013-05-03",
+      "card_count": 156
+    },
+    {
+      "code": "THS",
+      "name": "Theros",
+      "release_date": "2013-09-27",
+      "card_count": 249
+    },
+    {
+      "code": "BNG",
+      "name": "Born of the Gods",
+      "release_date": "2014-02-07",
+      "card_count": 165
+    },
+    {
+      "code": "JOU",
+      "name": "Journey into Nyx",
+      "release_date": "2014-05-02",
+      "card_count": 165
+    },
+    {
+      "code": "KTK",
+      "name": "Khans of Tarkir",
+      "release_date": "2014-09-26",
+      "card_count": 269
+    },
+    {
+      "code": "FRF",
+      "name": "Fate Reforged",
+      "release_date": "2015-01-23",
+      "card_count": 185
+    },
+    {
+      "code": "DTK",
+      "name": "Dragons of Tarkir",
+      "release_date": "2015-03-27",
+      "card_count": 264
+    },
+    {
+      "code": "M10",
+      "name": "Magic 2010",
+      "release_date": "2009-07-17",
+      "card_count": 249
+    },
+    {
+      "code": "M11",
+      "name": "Magic 2011",
+      "release_date": "2010-07-16",
+      "card_count": 249
+    },
+    {
+      "code": "M12",
+      "name": "Magic 2012",
+      "release_date": "2011-07-15",
+      "card_count": 249
+    },
+    {
+      "code": "M13",
+      "name": "Magic 2013",
+      "release_date": "2012-07-13",
+      "card_count": 249
+    },
+    {
+      "code": "M14",
+      "name": "Magic 2014",
+      "release_date": "2013-07-19",
+      "card_count": 249
+    },
+    {
+      "code": "M15",
+      "name": "Magic 2015",
+      "release_date": "2014-07-18",
+      "card_count": 269
+    },
+    {
+      "code": "ORI",
+      "name": "Magic Origins",
+      "release_date": "2015-07-17",
+      "card_count": 272
+    },
+    {
+      "code": "LEA",
+      "name": "Limited Edition Alpha",
+      "release_date": "1993-08-05",
+      "card_count": 295
+    },
+    {
+      "code": "LEB",
+      "name": "Limited Edition Beta",
+      "release_date": "1993-10-04",
+      "card_count": 302
+    },
+    {
+      "code": "2ED",
+      "name": "Unlimited Edition",
+      "release_date": "1993-12-01",
+      "card_count": 302
+    },
+    {
+      "code": "3ED",
+      "name": "Revised Edition",
+      "release_date": "1994-04-01",
+      "card_count": 306
+    },
+    {
+      "code": "4ED",
+      "name": "Fourth Edition",
+      "release_date": "1995-05-01",
+      "card_count": 378
+    },
+    {
+      "code": "5ED",
+      "name": "Fifth Edition",
+      "release_date": "1997-03-24",
+      "card_count": 449
+    },
+    {
+      "code": "6ED",
+      "name": "Classic Sixth Edition",
+      "release_date": "1999-04-27",
+      "card_count": 350
+    },
+    {
+      "code": "7ED",
+      "name": "Seventh Edition",
+      "release_date": "2001-04-02",
+      "card_count": 350
+    },
+    {
+      "code": "8ED",
+      "name": "Eighth Edition",
+      "release_date": "2003-07-28",
+      "card_count": 350
+    },
+    {
+      "code": "9ED",
+      "name": "Ninth Edition",
+      "release_date": "2005-08-29",
+      "card_count": 350
+    },
+    {
+      "code": "10E",
+      "name": "Tenth Edition",
+      "release_date": "2007-07-13",
+      "card_count": 383
+    },
+    {
+      "code": "CHR",
+      "name": "Chronicles",
+      "release_date": "1995-07-01",
+      "card_count": 125
+    },
+    {
+      "code": "ALL",
+      "name": "Alliances",
+      "release_date": "1996-06-10",
+      "card_count": 199
+    },
+    {
+      "code": "MIR",
+      "name": "Mirage",
+      "release_date": "1996-10-07",
+      "card_count": 350
+    },
+    {
+      "code": "VIS",
+      "name": "Visions",
+      "release_date": "1997-02-01",
+      "card_count": 167
+    },
+    {
+      "code": "WTH",
+      "name": "Weatherlight",
+      "release_date": "1997-06-09",
+      "card_count": 167
+    },
+    {
+      "code": "TMP",
+      "name": "Tempest",
+      "release_date": "1997-10-04",
+      "card_count": 350
+    },
+    {
+      "code": "STH",
+      "name": "Stronghold",
+      "release_date": "1998-03-02",
+      "card_count": 143
+    },
+    {
+      "code": "EXO",
+      "name": "Exodus",
+      "release_date": "1998-06-15",
+      "card_count": 143
+    },
+    {
+      "code": "USG",
+      "name": "Urza's Saga",
+      "release_date": "1998-10-08",
+      "card_count": 350
+    },
+    {
+      "code": "ULG",
+      "name": "Urza's Legacy",
+      "release_date": "1999-02-01",
+      "card_count": 143
+    },
+    {
+      "code": "UDS",
+      "name": "Urza's Destiny",
+      "release_date": "1999-06-01",
+      "card_count": 143
+    },
+    {
+      "code": "MMQ",
+      "name": "Mercadian Masques",
+      "release_date": "1999-10-04",
+      "card_count": 350
+    },
+    {
+      "code": "NMS",
+      "name": "Nemesis",
+      "release_date": "2000-02-01",
+      "card_count": 143
+    },
+    {
+      "code": "PCY",
+      "name": "Prophecy",
+      "release_date": "2000-06-05",
+      "card_count": 143
+    },
+    {
+      "code": "INV",
+      "name": "Invasion",
+      "release_date": "2000-10-03",
+      "card_count": 350
+    },
+    {
+      "code": "PLS",
+      "name": "Planeshift",
+      "release_date": "2001-02-05",
+      "card_count": 143
+    },
+    {
+      "code": "APC",
+      "name": "Apocalypse",
+      "release_date": "2001-06-04",
+      "card_count": 143
+    },
+    {
+      "code": "ODY",
+      "name": "Odyssey",
+      "release_date": "2001-09-21",
+      "card_count": 350
+    },
+    {
+      "code": "TOR",
+      "name": "Torment",
+      "release_date": "2002-02-04",
+      "card_count": 143
+    },
+    {
+      "code": "JUD",
+      "name": "Judgment",
+      "release_date": "2002-05-27",
+      "card_count": 143
+    },
+    {
+      "code": "ONS",
+      "name": "Onslaught",
+      "release_date": "2002-10-07",
+      "card_count": 350
+    },
+    {
+      "code": "LGN",
+      "name": "Legions",
+      "release_date": "2003-02-03",
+      "card_count": 145
+    },
+    {
+      "code": "SCG",
+      "name": "Scourge",
+      "release_date": "2003-05-26",
+      "card_count": 143
+    },
+    {
+      "code": "MRD",
+      "name": "Mirrodin",
+      "release_date": "2003-10-03",
+      "card_count": 306
+    },
+    {
+      "code": "DST",
+      "name": "Darksteel",
+      "release_date": "2004-02-06",
+      "card_count": 165
+    },
+    {
+      "code": "5DN",
+      "name": "Fifth Dawn",
+      "release_date": "2004-06-04",
+      "card_count": 165
+    },
+    {
+      "code": "CHK",
+      "name": "Champions of Kamigawa",
+      "release_date": "2004-10-01",
+      "card_count": 306
+    },
+    {
+      "code": "BOK",
+      "name": "Betrayers of Kamigawa",
+      "release_date": "2005-02-04",
+      "card_count": 165
+    },
+    {
+      "code": "SOK",
+      "name": "Saviors of Kamigawa",
+      "release_date": "2005-06-03",
+      "card_count": 165
+    },
+    {
+      "code": "RAV",
+      "name": "Ravnica: City of Guilds",
+      "release_date": "2005-10-07",
+      "card_count": 306
+    },
+    {
+      "code": "GPT",
+      "name": "Guildpact",
+      "release_date": "2006-02-03",
+      "card_count": 165
+    },
+    {
+      "code": "DIS",
+      "name": "Dissension",
+      "release_date": "2006-05-05",
+      "card_count": 180
+    },
+    {
+      "code": "CSP",
+      "name": "Coldsnap",
+      "release_date": "2006-07-21",
+      "card_count": 155
+    },
+    {
+      "code": "TSP",
+      "name": "Time Spiral",
+      "release_date": "2006-10-06",
+      "card_count": 301
+    },
+    {
+      "code": "TSB",
+      "name": "Time Spiral Timeshifted",
+      "release_date": "2006-10-06",
+      "card_count": 121
+    },
+    {
+      "code": "PLC",
+      "name": "Planar Chaos",
+      "release_date": "2007-02-02",
+      "card_count": 165
+    },
+    {
+      "code": "FUT",
+      "name": "Future Sight",
+      "release_date": "2007-05-04",
+      "card_count": 180
+    },
+    {
+      "code": "LRW",
+      "name": "Lorwyn",
+      "release_date": "2007-10-12",
+      "card_count": 301
+    },
+    {
+      "code": "MOR",
+      "name": "Morningtide",
+      "release_date": "2008-02-01",
+      "card_count": 165
+    },
+    {
+      "code": "SHM",
+      "name": "Shadowmoor",
+      "release_date": "2008-05-02",
+      "card_count": 301
+    },
+    {
+      "code": "EVE",
+      "name": "Eventide",
+      "release_date": "2008-07-25",
+      "card_count": 180
+    },
+    {
+      "code": "ALA",
+      "name": "Shards of Alara",
+      "release_date": "2008-10-03",
+      "card_count": 249
+    },
+    {
+      "code": "CFX",
+      "name": "Conflux",
+      "release_date": "2009-02-06",
+      "card_count": 145
+    },
+    {
+      "code": "ARB",
+      "name": "Alara Reborn",
+      "release_date": "2009-04-30",
+      "card_count": 145
+    },
+    {
+      "code": "ZEN",
+      "name": "Zendikar",
+      "release_date": "2009-10-02",
+      "card_count": 249
+    },
+    {
+      "code": "WWK",
+      "name": "Worldwake",
+      "release_date": "2010-02-05",
+      "card_count": 145
+    },
+    {
+      "code": "ROE",
+      "name": "Rise of the Eldrazi",
+      "release_date": "2010-04-23",
+      "card_count": 248
+    },
+    {
+      "code": "SOM",
+      "name": "Scars of Mirrodin",
+      "release_date": "2010-10-01",
+      "card_count": 249
+    },
+    {
+      "code": "MBS",
+      "name": "Mirrodin Besieged",
+      "release_date": "2011-02-04",
+      "card_count": 155
+    },
+    {
+      "code": "NPH",
+      "name": "New Phyrexia",
+      "release_date": "2011-05-13",
+      "card_count": 175
+    },
+    {
+      "code": "MMA",
+      "name": "Modern Masters",
+      "release_date": "2013-06-07",
+      "card_count": 229
+    },
+    {
+      "code": "MM2",
+      "name": "Modern Masters 2015",
+      "release_date": "2015-05-22",
+      "card_count": 249
+    },
+    {
+      "code": "EMA",
+      "name": "Eternal Masters",
+      "release_date": "2016-06-10",
+      "card_count": 249
+    },
+    {
+      "code": "MM3",
+      "name": "Modern Masters 2017",
+      "release_date": "2017-03-17",
+      "card_count": 249
+    },
+    {
+      "code": "IMA",
+      "name": "Iconic Masters",
+      "release_date": "2017-11-17",
+      "card_count": 249
+    },
+    {
+      "code": "A25",
+      "name": "Masters 25",
+      "release_date": "2018-03-16",
+      "card_count": 249
+    },
+    {
+      "code": "BBD",
+      "name": "Battlebond",
+      "release_date": "2018-06-08",
+      "card_count": 256
+    },
+    {
+      "code": "CNS",
+      "name": "Conspiracy",
+      "release_date": "2014-06-06",
+      "card_count": 210
+    },
+    {
+      "code": "CN2",
+      "name": "Conspiracy: Take the Crown",
+      "release_date": "2016-08-26",
+      "card_count": 221
+    },
+    {
+      "code": "C13",
+      "name": "Commander 2013",
+      "release_date": "2013-11-01",
+      "card_count": 356
+    },
+    {
+      "code": "C14",
+      "name": "Commander 2014",
+      "release_date": "2014-11-07",
+      "card_count": 337
+    },
+    {
+      "code": "C15",
+      "name": "Commander 2015",
+      "release_date": "2015-11-13",
+      "card_count": 342
+    },
+    {
+      "code": "C16",
+      "name": "Commander 2016",
+      "release_date": "2016-11-11",
+      "card_count": 351
+    },
+    {
+      "code": "C17",
+      "name": "Commander 2017",
+      "release_date": "2017-08-25",
+      "card_count": 309
+    },
+    {
+      "code": "C18",
+      "name": "Commander 2018",
+      "release_date": "2018-08-10",
+      "card_count": 307
+    },
+    {
+      "code": "E01",
+      "name": "Archenemy: Nicol Bolas",
+      "release_date": "2017-06-16",
+      "card_count": 106
+    },
+    {
+      "code": "EXL",
+      "name": "Explorers of Ixalan",
+      "release_date": "2017-11-24",
+      "card_count": 47
+    },
+    {
+      "code": "HOP",
+      "name": "Planechase 2010",
+      "release_date": "2010-09-03",
+      "card_count": 0
+    },
+    {
+      "code": "ARC",
+      "name": "Archenemy",
+      "release_date": "2010-06-18",
+      "card_count": 0
+    },
+    {
+      "code": "COM",
+      "name": "Magic: The Gathering - Commander",
+      "release_date": "2011-06-17",
+      "card_count": 0
+    },
+    {
+      "code": "PC2",
+      "name": "Planechase 2012",
+      "release_date": "2012-05-25",
+      "card_count": 0
+    },
+    {
+      "code": "CMA",
+      "name": "Commander's Arsenal",
+      "release_date": "2012-11-02",
+      "card_count": 0
+    },
+    {
+      "code": "EVG",
+      "name": "Duel Decks: Elves vs. Goblins",
+      "release_date": "2007-11-16",
+      "card_count": 0
+    },
+    {
+      "code": "JVC",
+      "name": "Duel Decks: Jace vs. Chandra",
+      "release_date": "2008-11-14",
+      "card_count": 0
+    },
+    {
+      "code": "DVD",
+      "name": "Duel Decks: Divine vs. Demonic",
+      "release_date": "2009-04-10",
+      "card_count": 0
+    },
+    {
+      "code": "GVL",
+      "name": "Duel Decks: Garruk vs. Liliana",
+      "release_date": "2009-10-30",
+      "card_count": 0
+    },
+    {
+      "code": "PVC",
+      "name": "Duel Decks: Phyrexia vs. The Coalition",
+      "release_date": "2010-03-19",
+      "card_count": 0
+    },
+    {
+      "code": "DDF",
+      "name": "Duel Decks: Elspeth vs. Tezzeret",
+      "release_date": "2010-09-03",
+      "card_count": 0
+    },
+    {
+      "code": "TBA",
+      "name": "Duel Decks: Knights vs. Dragons",
+      "release_date": "2011-04-01",
+      "card_count": 0
+    },
+    {
+      "code": "DDG",
+      "name": "Duel Decks: Ajani vs. Nicol Bolas",
+      "release_date": "2011-09-02",
+      "card_count": 0
+    },
+    {
+      "code": "DDI",
+      "name": "Duel Decks: Venser vs. Koth",
+      "release_date": "2012-03-30",
+      "card_count": 0
+    },
+    {
+      "code": "DDJ",
+      "name": "Duel Decks: Izzet vs. Golgari",
+      "release_date": "2012-09-07",
+      "card_count": 0
+    },
+    {
+      "code": "DDK",
+      "name": "Duel Decks: Sorin vs. Tibalt",
+      "release_date": "2013-03-15",
+      "card_count": 0
+    },
+    {
+      "code": "DDL",
+      "name": "Duel Decks: Heroes vs. Monsters",
+      "release_date": "2013-09-06",
+      "card_count": 0
+    },
+    {
+      "code": "DDM",
+      "name": "Duel Decks: Jace vs. Vraska",
+      "release_date": "2014-03-14",
+      "card_count": 0
+    },
+    {
+      "code": "DDN",
+      "name": "Duel Decks: Speed vs. Cunning",
+      "release_date": "2014-09-05",
+      "card_count": 0
+    },
+    {
+      "code": "DD3",
+      "name": "Duel Decks: Anthology",
+      "release_date": "2014-12-05",
+      "card_count": 0
+    },
+    {
+      "code": "DDO",
+      "name": "Duel Decks: Elspeth vs. Kiora",
+      "release_date": "2015-02-27",
+      "card_count": 0
+    },
+    {
+      "code": "DDP",
+      "name": "Duel Decks: Zendikar vs. Eldrazi",
+      "release_date": "2015-08-28",
+      "card_count": 0
+    },
+    {
+      "code": "DDQ",
+      "name": "Duel Decks: Blessed vs. Cursed",
+      "release_date": "2016-02-26",
+      "card_count": 0
+    },
+    {
+      "code": "DDR",
+      "name": "Duel Decks: Nissa vs. Ob Nixilis",
+      "release_date": "2016-09-02",
+      "card_count": 0
+    },
+    {
+      "code": "DDS",
+      "name": "Duel Decks: Mind vs. Might",
+      "release_date": "2017-03-31",
+      "card_count": 0
+    },
+    {
+      "code": "DDT",
+      "name": "Duel Decks: Merfolk vs. Goblins",
+      "release_date": "2017-11-10",
+      "card_count": 0
+    },
+    {
+      "code": "GS1",
+      "name": "Global Series Jiang Yanggu & Mu Yanling",
+      "release_date": "2018-06-22",
+      "card_count": 0
+    },
+    {
+      "code": "DRB",
+      "name": "From the Vault: Dragons",
+      "release_date": "2008-08-29",
+      "card_count": 15
+    },
+    {
+      "code": "V09",
+      "name": "From the Vault: Exiled",
+      "release_date": "2009-08-28",
+      "card_count": 15
+    },
+    {
+      "code": "V10",
+      "name": "From the Vault: Relics",
+      "release_date": "2010-08-27",
+      "card_count": 15
+    },
+    {
+      "code": "V11",
+      "name": "From the Vault: Legends",
+      "release_date": "2011-08-26",
+      "card_count": 15
+    },
+    {
+      "code": "V12",
+      "name": "From the Vault: Realms",
+      "release_date": "2012-08-31",
+      "card_count": 15
+    },
+    {
+      "code": "V13",
+      "name": "From the Vault: Twenty",
+      "release_date": "2013-08-23",
+      "card_count": 20
+    },
+    {
+      "code": "V14",
+      "name": "From the Vault: Annihilation",
+      "release_date": "2014-08-22",
+      "card_count": 15
+    },
+    {
+      "code": "V15",
+      "name": "From the Vault: Angels",
+      "release_date": "2015-08-21",
+      "card_count": 15
+    },
+    {
+      "code": "V16",
+      "name": "From the Vault: Lore",
+      "release_date": "2016-08-19",
+      "card_count": 15
+    },
+    {
+      "code": "V17",
+      "name": "From the Vault: Transform",
+      "release_date": "2017-11-24",
+      "card_count": 15
+    },
+    {
+      "code": "PDS",
+      "name": "Premium Deck Series: Slivers",
+      "release_date": "2009-11-20",
+      "card_count": 60
+    },
+    {
+      "code": "FAL",
+      "name": "Premium Deck Series: Fire & Lightning",
+      "release_date": "2010-11-19",
+      "card_count": 60
+    },
+    {
+      "code": "POR",
+      "name": "Portal",
+      "release_date": "1997-05-01",
+      "card_count": 228
+    },
+    {
+      "code": "P02",
+      "name": "Portal Second Age",
+      "release_date": "1998-06-24",
+      "card_count": 165
+    },
+    {
+      "code": "PTK",
+      "name": "Portal Three Kingdoms",
+      "release_date": "1999-07-06",
+      "card_count": 180
+    },
+    {
+      "code": "S99",
+      "name": "Starter 1999",
+      "release_date": "1999-07-01",
+      "card_count": 173
+    },
+    {
+      "code": "S00",
+      "name": "Starter 2000",
+      "release_date": "2000-07-01",
+      "card_count": 57
+    },
+    {
+      "code": "ARN",
+      "name": "Arabian Nights",
+      "release_date": "1993-12-01",
+      "card_count": 78
+    },
+    {
+      "code": "ATQ",
+      "name": "Antiquities",
+      "release_date": "1994-03-01",
+      "card_count": 100
+    },
+    {
+      "code": "LEG",
+      "name": "Legends",
+      "release_date": "1994-06-01",
+      "card_count": 310
+    },
+    {
+      "code": "DRK",
+      "name": "The Dark",
+      "release_date": "1994-08-01",
+      "card_count": 119
+    },
+    {
+      "code": "FEM",
+      "name": "Fallen Empires",
+      "release_date": "1994-11-01",
+      "card_count": 187
+    },
+    {
+      "code": "HML",
+      "name": "Homelands",
+      "release_date": "1995-10-01",
+      "card_count": 140
+    },
+    {
+      "code": "ICE",
+      "name": "Ice Age",
+      "release_date": "1995-06-01",
+      "card_count": 383
+    }
+  ]
+}
