@@ -1,0 +1,147 @@
+{
+  "schema": "port-p17.goldfish.v1",
+  "note": "Synthetic clean-room constructed metagame fixture authored for local parity tests; not MTGGoldfish data and never scraped.",
+  "metagame": {
+    "modern": [
+      {
+        "archetype": "Doom Control",
+        "slug": "doom-control",
+        "meta_share": 18.5,
+        "deck_count": 42,
+        "price_paper": 320.5,
+        "colors": [
+          "U",
+          "B",
+          "R"
+        ],
+        "decklist": [
+          {
+            "name": "Abrupt Decay",
+            "qty": 4
+          },
+          {
+            "name": "Whir of Invention",
+            "qty": 4
+          },
+          {
+            "name": "Doctor Doom, King of Latveria",
+            "qty": 1
+          }
+        ],
+        "sideboard": [
+          {
+            "name": "Swarmyard",
+            "qty": 2
+          }
+        ]
+      },
+      {
+        "archetype": "Pteramander Tempo",
+        "slug": "pteramander-tempo",
+        "meta_share": 8.2,
+        "deck_count": 19,
+        "price_paper": 140.0,
+        "colors": [
+          "U",
+          "R"
+        ],
+        "decklist": [
+          {
+            "name": "Pteramander",
+            "qty": 4
+          },
+          {
+            "name": "Whir of Invention",
+            "qty": 4
+          },
+          {
+            "name": "Mine Security",
+            "qty": 4
+          }
+        ],
+        "sideboard": [
+          {
+            "name": "Abrupt Decay",
+            "qty": 2
+          }
+        ]
+      },
+      {
+        "archetype": "Mesa Ramp",
+        "slug": "mesa-ramp",
+        "meta_share": 2.1,
+        "deck_count": 5,
+        "price_paper": 95.0,
+        "colors": [
+          "W",
+          "G"
+        ],
+        "decklist": [
+          {
+            "name": "Mesa Enchantress",
+            "qty": 4
+          },
+          {
+            "name": "Temple of Khonshu",
+            "qty": 4
+          }
+        ],
+        "sideboard": []
+      }
+    ],
+    "pauper": [
+      {
+        "archetype": "Pauper Sample",
+        "slug": "pauper-sample",
+        "meta_share": 22.0,
+        "deck_count": 11,
+        "price_paper": 18.5,
+        "colors": [
+          "U"
+        ],
+        "decklist": [
+          {
+            "name": "Pteramander",
+            "qty": 4
+          },
+          {
+            "name": "Mine Security",
+            "qty": 4
+          }
+        ],
+        "sideboard": []
+      }
+    ]
+  },
+  "staples": {
+    "modern": [
+      {
+        "name": "Abrupt Decay",
+        "inclusion_pct": 62.0,
+        "decks": 120
+      },
+      {
+        "name": "Whir of Invention",
+        "inclusion_pct": 44.0,
+        "decks": 85
+      },
+      {
+        "name": "Pteramander",
+        "inclusion_pct": 31.0,
+        "decks": 60
+      }
+    ],
+    "pauper": [
+      {
+        "name": "Pteramander",
+        "inclusion_pct": 55.0,
+        "decks": 30
+      },
+      {
+        "name": "Mine Security",
+        "inclusion_pct": 40.0,
+        "decks": 22
+      }
+    ]
+  }
+}

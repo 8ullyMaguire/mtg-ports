@@ -1,0 +1,114 @@
+{
+  "schema": "port-p17.rules.v1",
+  "note": "Clean-room rules facts authored for local parity tests; concise summaries, not official Comprehensive Rules text.",
+  "rules": [
+    {
+      "number": "100.1",
+      "section": "1",
+      "title": "Game Concepts",
+      "text": "Magic games use a deck of cards and a starting life total determined by the format."
+    },
+    {
+      "number": "510.1",
+      "section": "5",
+      "title": "Combat Damage",
+      "text": "During the combat damage step, attacking and blocking creatures assign combat damage equal to their power."
+    },
+    {
+      "number": "510.4",
+      "section": "5",
+      "title": "Combat Damage Assignment",
+      "text": "An attacking creature with trample may assign excess damage beyond lethal to the defending player or planeswalker."
+    },
+    {
+      "number": "702.2",
+      "section": "7",
+      "title": "Deathtouch",
+      "text": "Any nonzero amount of damage dealt by a source with deathtouch to a creature is enough to destroy that creature."
+    },
+    {
+      "number": "702.4",
+      "section": "7",
+      "title": "Double Strike",
+      "text": "Creatures with double strike deal combat damage in both the first strike and regular combat damage steps."
+    },
+    {
+      "number": "702.5",
+      "section": "7",
+      "title": "First Strike",
+      "text": "Creatures with first strike deal combat damage in the first strike combat damage step."
+    },
+    {
+      "number": "702.15",
+      "section": "7",
+      "title": "Lifelink",
+      "text": "Damage dealt by a source with lifelink causes that source's controller to gain that much life."
+    },
+    {
+      "number": "702.19",
+      "section": "7",
+      "title": "Trample",
+      "text": "Trample lets excess combat damage be assigned to the defending player or planeswalker after lethal damage is assigned to blockers."
+    },
+    {
+      "number": "702.20",
+      "section": "7",
+      "title": "Vigilance",
+      "text": "A creature with vigilance does not tap when it attacks."
+    },
+    {
+      "number": "704.5",
+      "section": "7",
+      "title": "State-Based Actions",
+      "text": "State-based actions are checked whenever a player would receive priority; creatures with lethal damage are destroyed."
+    }
+  ],
+  "glossary": [
+    {
+      "term": "deathtouch",
+      "definition": "A keyword ability that makes any nonzero damage from the source lethal to creatures."
+    },
+    {
+      "term": "trample",
+      "definition": "A keyword ability that lets excess combat damage go to the defending player or planeswalker."
+    },
+    {
+      "term": "first strike",
+      "definition": "A keyword ability that creates a separate first combat damage step."
+    },
+    {
+      "term": "lifelink",
+      "definition": "A keyword ability that causes its controller to gain life equal to damage dealt."
+    },
+    {
+      "term": "state-based action",
+      "definition": "A game action checked automatically whenever a player would receive priority."
+    }
+  ],
+  "keywords": [
+    {
+      "name": "Deathtouch",
+      "rule": "702.2"
+    },
+    {
+      "name": "Double Strike",
+      "rule": "702.4"
+    },
+    {
+      "name": "First Strike",
+      "rule": "702.5"
+    },
+    {
+      "name": "Lifelink",
+      "rule": "702.15"
+    },
+    {
+      "name": "Trample",
+      "rule": "702.19"
+    },
+    {
+      "name": "Vigilance",
+      "rule": "702.20"
+    }
+  ]
+}

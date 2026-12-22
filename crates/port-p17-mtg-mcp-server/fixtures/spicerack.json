@@ -1,0 +1,123 @@
+{
+  "schema": "port-p17.spicerack.v1",
+  "note": "Synthetic clean-room tournament fixture authored for local parity tests; not Spicerack data.",
+  "tournaments": [
+    {
+      "id": "t-1",
+      "event_format": "modern",
+      "name": "Synthetic Modern Open 1",
+      "date": "2026-11-20",
+      "player_count": 8
+    },
+    {
+      "id": "t-2",
+      "event_format": "modern",
+      "name": "Synthetic Modern Open 2",
+      "date": "2026-12-05",
+      "player_count": 6
+    },
+    {
+      "id": "t-3",
+      "event_format": "pauper",
+      "name": "Synthetic Pauper Cup",
+      "date": "2026-12-10",
+      "player_count": 4
+    }
+  ],
+  "standings": [
+    {
+      "tournament_id": "t-1",
+      "rank": 1,
+      "player": "Alice",
+      "record": "6-0",
+      "decklist_id": "dl-1",
+      "archetype": "Doom Control"
+    },
+    {
+      "tournament_id": "t-1",
+      "rank": 2,
+      "player": "Bob",
+      "record": "5-1",
+      "decklist_id": "dl-2",
+      "archetype": "Pteramander Tempo"
+    },
+    {
+      "tournament_id": "t-2",
+      "rank": 1,
+      "player": "Cara",
+      "record": "5-0",
+      "decklist_id": "dl-3",
+      "archetype": "Doom Control"
+    },
+    {
+      "tournament_id": "t-3",
+      "rank": 1,
+      "player": "Drew",
+      "record": "4-0",
+      "decklist_id": "dl-4",
+      "archetype": "Pauper Sample"
+    }
+  ],
+  "decklists": [
+    {
+      "id": "dl-1",
+      "tournament_id": "t-1",
+      "player": "Alice",
+      "archetype": "Doom Control",
+      "cards": [
+        {
+          "name": "Abrupt Decay",
+          "qty": 4
+        },
+        {
+          "name": "Whir of Invention",
+          "qty": 4
+        }
+      ]
+    },
+    {
+      "id": "dl-2",
+      "tournament_id": "t-1",
+      "player": "Bob",
+      "archetype": "Pteramander Tempo",
+      "cards": [
+        {
+          "name": "Pteramander",
+          "qty": 4
+        },
+        {
+          "name": "Mine Security",
+          "qty": 4
+        }
+      ]
+    },
+    {
+      "id": "dl-3",
+      "tournament_id": "t-2",
+      "player": "Cara",
+      "archetype": "Doom Control",
+      "cards": [
+        {
+          "name": "Abrupt Decay",
+          "qty": 4
+        },
+        {
+          "name": "Mesa Enchantress",
+          "qty": 4
+        }
+      ]
+    },
+    {
+      "id": "dl-4",
+      "tournament_id": "t-3",
+      "player": "Drew",
+      "archetype": "Pauper Sample",
+      "cards": [
+        {
+          "name": "Pteramander",
+          "qty": 4
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "schema": "port-p17.edhrec.v1",
+  "note": "Synthetic clean-room commander staple fixture authored for local parity tests; not EDHREC data.",
+  "staples": [
+    {
+      "commander": "Doctor Doom, King of Latveria",
+      "name": "Abrupt Decay",
+      "synergy": 0.375,
+      "inclusion": 0.68,
+      "num_decks": 1200
+    },
+    {
+      "commander": "Doctor Doom, King of Latveria",
+      "name": "Whir of Invention",
+      "synergy": 0.25,
+      "inclusion": 0.42,
+      "num_decks": 740
+    },
+    {
+      "commander": "Doctor Doom, King of Latveria",
+      "name": "Temple of Khonshu",
+      "synergy": 0.08,
+      "inclusion": 0.55,
+      "num_decks": 970
+    },
+    {
+      "commander": "Doctor Doom, King of Latveria",
+      "name": "Mesa Enchantress",
+      "synergy": 0.18,
+      "inclusion": 0.5,
+      "num_decks": 880
+    },
+    {
+      "commander": "Doctor Doom, King of Latveria",
+      "name": "Swarmyard",
+      "synergy": 0.12,
+      "inclusion": 0.4,
+      "num_decks": 700
+    },
+    {
+      "commander": "Doctor Doom, King of Latveria",
+      "name": "Pteramander",
+      "synergy": 0.1,
+      "inclusion": 0.35,
+      "num_decks": 610
+    },
+    {
+      "commander": "Doctor Doom, King of Latveria",
+      "name": "Mine Security",
+      "synergy": 0.05,
+      "inclusion": 0.22,
+      "num_decks": 390
+    },
+    {
+      "commander": "Pteramander",
+      "name": "Whir of Invention",
+      "synergy": 0.22,
+      "inclusion": 0.51,
+      "num_decks": 510
+    }
+  ]
+}
