@@ -1,0 +1,73 @@
+{
+  "note": "Clean-room synthetic fixture cards and images for P41 parity tests; no upstream card data, images, descriptors or models are copied.",
+  "cards": [
+    {
+      "sfid": "p41-fixture-alpha-0001",
+      "name": "Fixture Alpha",
+      "set_code": "fix",
+      "set_name": "Clean-Room Fixture Set",
+      "collector_number": "001",
+      "ocr_tokens": [
+        "fixture alpha",
+        "001",
+        "fix"
+      ],
+      "image": "images/fixture_alpha.png",
+      "image_sha256": "4ccd4e96342f6bd02e310be6f61ad83eb891e94e19894061195eca926ea514f2",
+      "width": 96,
+      "height": 128,
+      "origin": "clean-room-generated-fixture"
+    },
+    {
+      "sfid": "p41-fixture-beta-0002",
+      "name": "Fixture Beta",
+      "set_code": "fix",
+      "set_name": "Clean-Room Fixture Set",
+      "collector_number": "002",
+      "ocr_tokens": [
+        "fixture beta",
+        "002",
+        "fix"
+      ],
+      "image": "images/fixture_beta.png",
+      "image_sha256": "856c67576c9d58d7f8aa2a841cfd2847981554ec2ee7a74edd94174016e9bca5",
+      "width": 96,
+      "height": 128,
+      "origin": "clean-room-generated-fixture"
+    },
+    {
+      "sfid": "p41-fixture-gamma-0003",
+      "name": "Fixture Gamma",
+      "set_code": "fix",
+      "set_name": "Clean-Room Fixture Set",
+      "collector_number": "003",
+      "ocr_tokens": [
+        "fixture gamma",
+        "003",
+        "fix"
+      ],
+      "image": "images/fixture_gamma.png",
+      "image_sha256": "f8448419065787dc1915fdc17be32d2f7ce0a00ebe9b8141fb6d3cbd4bbb104c",
+      "width": 96,
+      "height": 128,
+      "origin": "clean-room-generated-fixture"
+    },
+    {
+      "sfid": "p41-fixture-delta-0004",
+      "name": "Fixture Delta",
+      "set_code": "tst",
+      "set_name": "Second Fixture Archive",
+      "collector_number": "001",
+      "ocr_tokens": [
+        "fixture delta",
+        "001",
+        "tst"
+      ],
+      "image": "images/fixture_delta.png",
+      "image_sha256": "3871c7332f9b5bd3f2e2c8a473a89fe70bf7ce5d1b9d2da546c2a50f5115fa2d",
+      "width": 96,
+      "height": 128,
+      "origin": "clean-room-generated-fixture"
+    }
+  ]
+}
