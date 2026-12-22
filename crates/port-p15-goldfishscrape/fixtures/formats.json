@@ -1,0 +1,26 @@
+[
+  {
+    "code": "standard",
+    "name": "Standard",
+    "legal_sets": ["FDN", "BLB", "DSK", "TLA"],
+    "banned": ["Fable of the Mirror-Breaker"]
+  },
+  {
+    "code": "modern",
+    "name": "Modern",
+    "legal_sets": ["MH3", "LTR", "ONE", "MOM", "BRO", "MMA", "KTK", "TSP", "ZEN", "JOU", "ISD", "A25", "C18", "MID", "DKA", "MH2"],
+    "banned": ["Faithless Looting"]
+  },
+  {
+    "code": "pioneer",
+    "name": "Pioneer",
+    "legal_sets": ["FDN", "DSK", "BLB", "MKM"],
+    "banned": ["Fable of the Mirror-Breaker", "Leyline of Abundance"]
+  },
+  {
+    "code": "commander",
+    "name": "Commander",
+    "legal_sets": ["C21", "ELD", "DMU", "ISD", "MH2"],
+    "banned": ["Leyline of Abundance"]
+  }
+]
