@@ -1,0 +1,9 @@
+draft_id,draft_time,event_match_wins,event_match_losses,pack_number,pick_number,pick,user_game_win_rate_bucket,rank,user_n_games_bucket,pack_card_opt,pack_card_shock,pack_card_giant growth,pack_card_raise the alarm,pack_card_doom blade,pack_card_lightning strike,pack_card_divination,pack_card_mind rot,pack_card_llanowar elves,pack_card_savannah lions,pack_card_grizzly bears,pack_card_hill giant,pool_opt,pool_shock,pool_giant growth,pool_raise the alarm,pool_doom blade,pool_lightning strike,pool_divination,pool_mind rot,pool_llanowar elves,pool_savannah lions,pool_grizzly bears,pool_hill giant
+csv1,2026-01-03,4,3,0,0,Opt,0.55,diamond,10,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+csv1,2026-01-03,4,3,0,1,Lightning Strike,0.55,diamond,10,1,1,0,0,1,1,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0
+csv1,2026-01-03,4,3,0,2,Shock,0.55,diamond,10,1,1,0,0,0,1,0,0,1,1,0,0,1,0,0,0,0,1,0,0,0,0,0,0
+csv1,2026-01-03,4,3,0,3,Opt,0.55,diamond,10,1,1,1,0,0,0,1,0,0,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0
+csv2,2026-01-10,3,3,0,0,Doom Blade,0.5,platinum,10,1,1,1,0,1,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0
+csv2,2026-01-10,3,3,0,1,Doom Blade,0.5,platinum,10,1,1,0,1,1,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0
+csv2,2026-01-10,3,3,0,2,Opt,0.5,platinum,10,1,1,0,0,1,0,0,1,0,1,0,0,0,0,0,0,2,0,0,0,0,0,0,0
+csv2,2026-01-10,3,3,0,3,Shock,0.5,platinum,10,1,1,1,0,0,0,0,0,0,0,1,1,1,0,0,0,2,0,0,0,0,0,0,0

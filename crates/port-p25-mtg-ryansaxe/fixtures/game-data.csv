@@ -1,0 +1,4 @@
+draft_id,draft_time,won,user_game_win_rate_bucket,rank,on_play,num_turns,num_mulligans,opp_num_mulligans,deck_opt,deck_shock,deck_giant growth,deck_raise the alarm,deck_doom blade,deck_lightning strike,deck_divination,deck_mind rot,deck_llanowar elves,deck_savannah lions,deck_grizzly bears,deck_hill giant,sideboard_opt,sideboard_shock,sideboard_giant growth,sideboard_raise the alarm,sideboard_doom blade,sideboard_lightning strike,sideboard_divination,sideboard_mind rot,sideboard_llanowar elves,sideboard_savannah lions,sideboard_grizzly bears,sideboard_hill giant
+g1,2026-01-04,1,0.55,diamond,0,8,0,1,1,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0
+g2,2026-01-11,0,0.5,platinum,1,9,1,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0
+g3,2026-01-12,1,0.5,platinum,0,10,0,1,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0
