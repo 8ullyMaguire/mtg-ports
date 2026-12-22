@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>P18 deckscraper — local reverse deck search</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <h1>P18 deckscraper local port</h1>
+    <p class="note">Reverse deck and cube search over local permitted corpora. Never scrapes EDHREC or CubeCobra; no network calls.</p>
+    <nav aria-label="Primary">
+      <a href="/">Reverse search</a>
+      <a href="/api/decks">Decks JSON</a>
+      <a href="/api/cubes">Cubes JSON</a>
+      <a href="/provenance">Provenance</a>
+    </nav>
+  </header>
+  <main>
+    <form id="search-form" aria-label="Reverse search filters">
+      <label for="own">Collection CSV (Deckbox, Deckstats, Manabox, Moxfield, MTGGoldfish, Tappedout or generic)</label>
+      <textarea id="own" name="own" rows="8" required placeholder="Count,Name,Edition,Condition...&#10;1,Sol Ring,C21,Near Mint..."></textarea>
+      <div class="row">
+        <button type="button" id="load-sample">Load sample collection</button>
+      </div>
+      <div class="grid">
+        <div>
+          <label for="format">Collection format</label>
+          <select id="format" name="format">
+            <option value="auto">auto</option>
+            <option value="deckbox">deckbox</option>
+            <option value="deckstats">deckstats</option>
+            <option value="manabox">manabox</option>
+            <option value="moxfield">moxfield</option>
+            <option value="mtggoldfish">mtggoldfish</option>
+            <option value="tappedout">tappedout</option>
+            <option value="generic">generic</option>
+          </select>
+        </div>
+        <div>
+          <label for="min-owned-pct">Minimum ownership %</label>
+          <input id="min-owned-pct" name="min_owned_pct" type="number" min="0" max="100" step="0.1" value="0">
+        </div>
+        <div>
+          <label for="max-missing">Maximum missing cards</label>
+          <input id="max-missing" name="max_missing" type="number" min="0" step="1" placeholder="any">
+        </div>
+        <div>
+          <label for="budget-cents">Budget (cents)</label>
+          <input id="budget-cents" name="budget_cents" type="number" min="0" step="1" placeholder="any">
+        </div>
+        <div>
+          <label for="commander">Commander filter</label>
+          <input id="commander" name="commander" type="text" placeholder="e.g. Krenko, Mob Boss">
+        </div>
+        <div>
+          <label for="kind">Candidate kind</label>
+          <select id="kind" name="kind">
+            <option value="all">all</option>
+            <option value="decks">decks</option>
+            <option value="cubes">cubes</option>
+          </select>
+        </div>
+        <div>
+          <label for="cube-visibility">Cube visibility</label>
+          <select id="cube-visibility" name="cube_visibility">
+            <option value="public_owned">public + owned</option>
+            <option value="public">public</option>
+            <option value="owned">owned</option>
+            <option value="all">all</option>
+          </select>
+        </div>
+        <div class="check">
+          <input id="include-average" name="include_average" type="checkbox" checked>
+          <label for="include-average">Include <code>_average</code> outputs</label>
+        </div>
+      </div>
+      <div class="row">
+        <button type="submit">Search decks</button>
+        <span id="status" role="status" aria-live="polite"></span>
+      </div>
+    </form>
+
+    <section id="summary" aria-live="polite"></section>
+
+    <section id="decks-section" aria-labelledby="decks-heading">
+      <h2 id="decks-heading">Commander-grouped decks</h2>
+      <div id="groups"></div>
+    </section>
+
+    <section id="average-section" aria-labelledby="average-heading">
+      <h2 id="average-heading"><code>_average</code> ownership outputs</h2>
+      <table id="average-table">
+        <thead>
+          <tr><th>Commander</th><th>Owned %</th><th>Required</th><th>Missing</th><th>Basics excluded</th><th>Cost</th><th>Decks</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section id="cube-section" aria-labelledby="cube-heading">
+      <h2 id="cube-heading"><code>_cube</code> outputs</h2>
+      <table id="cube-table">
+        <thead>
+          <tr><th>Cube</th><th>Visibility</th><th>Owned %</th><th>Required</th><th>Missing</th><th>Basics excluded</th><th>Cost</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>

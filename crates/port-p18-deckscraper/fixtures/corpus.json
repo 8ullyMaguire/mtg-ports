@@ -1,0 +1,125 @@
+{
+  "schema": "port-p18-deckscraper.corpus.v1",
+  "attribution": "Clean-room synthetic sample corpus authored for port-p18-deckscraper fixture tests. Real Magic card names are used as identifiers; quantities and prices are synthetic test values, not scraped or market data. Never derived from EDHREC or CubeCobra.",
+  "prices": {
+    "Sol Ring": [{"set": "C21", "price_cents": 150}],
+    "Arcane Signet": [{"set": "ELD", "price_cents": 200}],
+    "Command Tower": [{"set": "CMD", "price_cents": 100}],
+    "Cultivate": [{"set": "M21", "price_cents": 25}],
+    "Swords to Plowshares": [{"set": "C21", "price_cents": 75}],
+    "Krenko, Mob Boss": [{"set": "M13", "price_cents": 300}],
+    "Goblin Guide": [{"set": "ZEN", "price_cents": 800}],
+    "Impact Tremors": [{"set": "DTK", "price_cents": 50}],
+    "Lightning Bolt": [{"set": "M10", "price_cents": 150}],
+    "Shock": [{"set": "M21", "price_cents": 25}],
+    "Opt": [{"set": "ELD", "price_cents": 10}],
+    "Duress": [{"set": "M21", "price_cents": 15}],
+    "Llanowar Elves": [{"set": "M19", "price_cents": 20}]
+  },
+  "decks": [
+    {
+      "id": "d-atraxa-1",
+      "name": "Atraxa Sample One",
+      "commander": "Atraxa, Praetors' Voice",
+      "source": "fixture",
+      "cards": [
+        {"name": "Sol Ring", "qty": 1},
+        {"name": "Arcane Signet", "qty": 1},
+        {"name": "Command Tower", "qty": 1},
+        {"name": "Cultivate", "qty": 1},
+        {"name": "Forest", "qty": 2},
+        {"name": "Plains", "qty": 2}
+      ]
+    },
+    {
+      "id": "d-atraxa-2",
+      "name": "Atraxa Sample Two",
+      "commander": "Atraxa, Praetors' Voice",
+      "source": "fixture",
+      "cards": [
+        {"name": "Sol Ring", "qty": 1},
+        {"name": "Arcane Signet", "qty": 1},
+        {"name": "Cultivate", "qty": 1},
+        {"name": "Swords to Plowshares", "qty": 1},
+        {"name": "Forest", "qty": 1},
+        {"name": "Plains", "qty": 1}
+      ]
+    },
+    {
+      "id": "d-krenko-1",
+      "name": "Krenko Sample One",
+      "commander": "Krenko, Mob Boss",
+      "source": "fixture",
+      "cards": [
+        {"name": "Sol Ring", "qty": 1},
+        {"name": "Arcane Signet", "qty": 1},
+        {"name": "Goblin Guide", "qty": 2},
+        {"name": "Impact Tremors", "qty": 1},
+        {"name": "Mountain", "qty": 20}
+      ]
+    },
+    {
+      "id": "d-krenko-2",
+      "name": "Krenko Sample Two",
+      "commander": "Krenko, Mob Boss",
+      "source": "fixture",
+      "cards": [
+        {"name": "Sol Ring", "qty": 1},
+        {"name": "Goblin Guide", "qty": 2},
+        {"name": "Shock", "qty": 1},
+        {"name": "Lightning Bolt", "qty": 1},
+        {"name": "Mountain", "qty": 20}
+      ]
+    },
+    {
+      "id": "d-krenko-unpriced",
+      "name": "Krenko Unpriced Sample",
+      "commander": "Krenko, Mob Boss",
+      "source": "fixture",
+      "cards": [
+        {"name": "Sol Ring", "qty": 1},
+        {"name": "Shock", "qty": 4},
+        {"name": "Lightning Bolt", "qty": 4},
+        {"name": "Mana Crypt", "qty": 1},
+        {"name": "Mountain", "qty": 18}
+      ]
+    }
+  ],
+  "cubes": [
+    {
+      "id": "cube-public-1",
+      "name": "Public Sample Cube",
+      "visibility": "public",
+      "source": "fixture",
+      "cards": [
+        {"name": "Sol Ring", "qty": 1},
+        {"name": "Arcane Signet", "qty": 1},
+        {"name": "Cultivate", "qty": 1},
+        {"name": "Opt", "qty": 1},
+        {"name": "Island", "qty": 1}
+      ]
+    },
+    {
+      "id": "cube-owned-1",
+      "name": "Owned Sample Cube",
+      "visibility": "owned",
+      "source": "fixture",
+      "cards": [
+        {"name": "Sol Ring", "qty": 1},
+        {"name": "Lightning Bolt", "qty": 1},
+        {"name": "Shock", "qty": 1},
+        {"name": "Duress", "qty": 1}
+      ]
+    },
+    {
+      "id": "cube-private-1",
+      "name": "Private Sample Cube",
+      "visibility": "private",
+      "source": "fixture",
+      "cards": [
+        {"name": "Sol Ring", "qty": 1},
+        {"name": "Opt", "qty": 1}
+      ]
+    }
+  ]
+}
