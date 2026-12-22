@@ -36,3 +36,10 @@ Upstream inspirations
 See `mtg-platform/docs/REFERENCE-PLATFORMS.md` for the complete attribution list. Clean-room
 ports record their behavior source in `parity/<port>.csv`; permissive upstream code keeps its
 notice here when a port adopts any code or fixtures.
+
+P02–P10 clean-room ports
+------------------------
+Each port records its behavior source, fixture provenance hashes and any
+blocked/out-of-scope surfaces in `crates/port-pXX-*/NOTICE.md` and its parity CSV.
+No upstream code or data was copied for closed sources; open-source projects are
+behavior references only unless a crate-local NOTICE states otherwise.

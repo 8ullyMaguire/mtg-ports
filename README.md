@@ -12,6 +12,15 @@ Lightweight single-binary Rust ports of the portable platform inspirations liste
   JVM/Node/Python/PHP/Ruby. No live scraping; imports are user-supplied files or embedded
   clean-room fixtures with provenance recorded in `<data-dir>/provenance.jsonl`.
 
+## Implemented wave 1 checkpoints
+
+P01 Scryfall, P02 Archidekt, P03 CubeCobra, P04 Draftmancer, P05 EDHREC, P06
+Cockatrice+Servatrice, P07 Forge, P08 phase, P09 Penny Dreadful Tools, P10 Gatherling.
+Each has `crates/port-pXX-*`, `parity/PXX-*.csv`, `scripts/gate-port-pXX-*.sh`,
+`scripts/mutate-pXX-*.sh`, and a crate-local `NOTICE.md`. Every checkpoint was
+independently gated in its worktree before merge; `scripts/gate-ports-workspace.sh`
+builds the workspace and validates all parity files.
+
 ## P01 — Scryfall API port (pilot)
 
 Binary: `port-p01-scryfall` (alias suggestion: `scryfall-port`).
