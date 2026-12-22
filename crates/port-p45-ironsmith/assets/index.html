@@ -27,6 +27,12 @@
           <label for="puzzleSelect">Or load a puzzle
             <select id="puzzleSelect"><option value="">— random game —</option></select>
           </label>
+          <label for="playingAs">Playing as
+            <select id="playingAs"><option value="auto">Priority holder (auto)</option></select>
+          </label>
+          <label for="goldfish">Goldfish mode (opponent auto-passes)
+            <input id="goldfish" type="checkbox">
+          </label>
         </div>
         <div class="actions">
           <button id="newGameButton" type="submit">Create game</button>
@@ -35,8 +41,14 @@
           <button id="blockButton" type="button" title="Shortcut: B">Declare blockers (B)</button>
           <button id="resyncButton" type="button" title="Shortcut: U">Resync (U)</button>
           <button id="helpButton" type="button" title="Shortcut: ?">Help (?)</button>
+          <button id="autoPassToggle" type="button" title="Auto-pass when only pass is legal">Auto-pass: off</button>
+          <button id="holdPriorityToggle" type="button" title="Keep priority, do not auto-pass">Hold priority: off</button>
         </div>
       </form>
+      <div id="targetBanner" class="panel" hidden>
+        <p id="targetPrompt" role="status" aria-live="polite">Choose a target</p>
+        <button id="targetCancel" type="button">Cancel targeting</button>
+      </div>
       <div id="phaseTrack" class="phase-track" aria-label="Phase track"></div>
       <p id="gameStatus" role="status" aria-live="polite">No game yet.</p>
       <div id="players" class="players"></div>
@@ -165,6 +177,8 @@
               <option value="card_scale">card_scale</option>
               <option value="preferred_format">preferred_format</option>
               <option value="relay_mode">relay_mode</option>
+              <option value="auto_pass">auto_pass</option>
+              <option value="hold_priority">hold_priority</option>
             </select>
           </label>
           <label for="settingValue">Value
@@ -185,6 +199,7 @@
       <pre id="customCardResult">No custom card compiled.</pre>
     </section>
   </main>
+  <svg id="targetOverlay" aria-hidden="true"></svg>
   <script src="/assets/app.js"></script>
 </body>
 </html>

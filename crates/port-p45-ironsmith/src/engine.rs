@@ -290,6 +290,7 @@ pub enum DecisionKind {
     Number,
     CardNames,
     Counters,
+    Objects,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -440,6 +441,10 @@ pub struct Game {
     pub action_log: Vec<Action>,
     pub setup: Setup,
     pub custom_cards: Vec<CardDef>,
+    #[serde(default)]
+    pub goldfish: bool,
+    #[serde(default)]
+    pub chosen_objects: Vec<u64>,
 }
 
 impl Game {
@@ -636,6 +641,8 @@ fn base_game(seed: u64, players: &[String]) -> Result<Game> {
         action_log: Vec::new(),
         setup: Setup::Random,
         custom_cards: Vec::new(),
+        goldfish: false,
+        chosen_objects: Vec::new(),
     };
     for (i, n) in players.iter().enumerate() {
         player_from_names(&mut game, i, n);
@@ -1500,6 +1507,37 @@ fn resolve_effect_with_targets(
                 return Ok(());
             }
         }
+        Effect::ChooseObject => {
+            if game.pending_decision.is_none() {
+                let options: Vec<String> = game
+                    .battlefield
+                    .iter()
+                    .map(|p| format!("{} (#{})", p.def_name, p.id))
+                    .collect();
+                if options.is_empty() {
+                    game.log.push(LogEntry {
+                        turn: game.turn,
+                        phase: game.phase.name().into(),
+                        text: "Choose an object: no permanents on the battlefield".into(),
+                    });
+                } else {
+                    game.pending_decision = Some(DecisionPanel {
+                        kind: DecisionKind::Objects,
+                        prompt: "Choose a permanent".into(),
+                        options,
+                        min: 1,
+                        max: 1,
+                    });
+                    game.pending_effect = Some(PendingEffect {
+                        controller,
+                        effect: effect.clone(),
+                        targets: targets.to_vec(),
+                        source_perm,
+                    });
+                    return Ok(());
+                }
+            }
+        }
     }
     Ok(())
 }
@@ -2117,8 +2155,25 @@ fn resolve_top_of_stack(game: &mut Game) {
                 } else {
                     def.spell_effects.clone()
                 };
+                let mut slot = 0usize;
                 for effect in &effects {
-                    let e = resolve_effect_with_targets(game, controller, effect, &targets, x, None);
+                    let needs_target = matches!(
+                        effect,
+                        Effect::Damage { .. }
+                            | Effect::Pump { .. }
+                            | Effect::SetBasePt { .. }
+                            | Effect::Destroy { .. }
+                            | Effect::AddCounters { .. }
+                            | Effect::CounterSpell
+                    );
+                    let slice: Vec<Target> = if needs_target {
+                        let t = targets.get(slot).cloned();
+                        slot += 1;
+                        t.into_iter().collect()
+                    } else {
+                        Vec::new()
+                    };
+                    let e = resolve_effect_with_targets(game, controller, effect, &slice, x, None);
                     if let Err(err) = e {
                         game.log.push(LogEntry {
                             turn: game.turn,
@@ -2313,6 +2368,97 @@ fn advance_phase(game: &mut Game) {
 // Legal actions
 // ---------------------------------------------------------------------------
 
+fn legal_target_options(game: &Game, spec: &TargetSpec, caster: usize) -> Vec<Value> {
+    let mut out = Vec::new();
+    match spec {
+        TargetSpec::TargetCreature | TargetSpec::AnyTarget => {
+            if matches!(spec, TargetSpec::AnyTarget) {
+                for (i, p) in game.players.iter().enumerate() {
+                    let t = Target::Player { player: i };
+                    if validate_target(game, spec, &t, caster).is_ok() {
+                        out.push(json!({"kind": "player", "player": i, "name": p.name}));
+                    }
+                }
+            }
+            for perm in &game.battlefield {
+                let t = Target::Permanent { id: perm.id };
+                if validate_target(game, spec, &t, caster).is_ok() {
+                    out.push(json!({
+                        "kind": "permanent",
+                        "id": perm.id,
+                        "name": perm.def_name,
+                        "controller": perm.controller
+                    }));
+                }
+            }
+        }
+        TargetSpec::TargetSpell => {
+            for item in &game.stack {
+                match item {
+                    StackItem::Spell { id, name, .. }
+                    | StackItem::Triggered { id, name, .. }
+                    | StackItem::Activated { id, name, .. } => {
+                        let t = Target::Spell { id: *id };
+                        if validate_target(game, spec, &t, caster).is_ok() {
+                            out.push(json!({"kind": "spell", "id": id, "name": name}));
+                        }
+                    }
+                }
+            }
+        }
+    }
+    out
+}
+
+/// Auto-pass priority while the current player has only `pass_priority` legal.
+/// With `hold_priority = true`, nothing is passed. Returns the auto-pass event texts.
+pub fn auto_pass(game: &mut Game, hold_priority: bool) -> Result<Vec<String>> {
+    if hold_priority {
+        return Ok(vec!["hold priority: auto-pass skipped".to_string()]);
+    }
+    let mut events = Vec::new();
+    for _ in 0..64 {
+        if game.game_over.is_some()
+            || game.pending_decision.is_some()
+            || !game.pending_triggers.is_empty()
+        {
+            break;
+        }
+        let acts = legal_actions(game, game.priority);
+        if acts.len() != 1 || acts[0]["type"].as_str() != Some("pass_priority") {
+            break;
+        }
+        let player = game.priority;
+        let action = Action::PassPriority { player };
+        let ev = apply_action_inner(game, action.clone())?;
+        game.action_log.push(action);
+        events.extend(ev);
+    }
+    Ok(events)
+}
+
+/// Goldfish: the human seat is player 0. Whenever priority is elsewhere or the
+/// opponent's turn is active, the opponent (and the human on the opponent's turn)
+/// passes automatically until it is player 0's turn and priority again.
+fn goldfish_advance(game: &mut Game) -> Result<Vec<String>> {
+    let mut events = Vec::new();
+    for _ in 0..256 {
+        if game.game_over.is_some()
+            || game.pending_decision.is_some()
+            || !game.pending_triggers.is_empty()
+        {
+            break;
+        }
+        if game.active == 0 && game.priority == 0 {
+            break;
+        }
+        let player = game.priority;
+        let ev = apply_action_inner(game, Action::PassPriority { player })?;
+        events.extend(ev);
+    }
+    Ok(events)
+}
+
 pub fn legal_actions(game: &Game, player: usize) -> Vec<Value> {
     let mut out = Vec::new();
     if game.game_over.is_some() || player >= game.players.len() {
@@ -2374,6 +2520,24 @@ pub fn legal_actions(game: &Game, player: usize) -> Vec<Value> {
                         && matches!(game.phase, Phase::PrecombatMain | Phase::PostcombatMain)
                         && game.stack.is_empty();
                     if instant || main_ok {
+                        let specs: Vec<TargetSpec> = def
+                            .modes
+                            .iter()
+                            .flat_map(|m| m.effects.clone())
+                            .chain(def.spell_effects.clone())
+                            .flat_map(|e| match e {
+                                Effect::Damage { target, .. }
+                                | Effect::Pump { target, .. }
+                                | Effect::SetBasePt { target, .. }
+                                | Effect::Destroy { target }
+                                | Effect::AddCounters { target, .. } => vec![target],
+                                _ => vec![],
+                            })
+                            .collect();
+                        let target_options: Vec<Vec<Value>> = specs
+                            .iter()
+                            .map(|spec| legal_target_options(game, spec, player))
+                            .collect();
                         out.push(json!({
                             "type": "cast_spell",
                             "player": player,
@@ -2381,10 +2545,8 @@ pub fn legal_actions(game: &Game, player: usize) -> Vec<Value> {
                             "name": def.name,
                             "mana_cost": def.mana_cost.render(),
                             "modes": def.modes.iter().map(|m| m.label.clone()).collect::<Vec<_>>(),
-                            "targets": def.modes.iter().flat_map(|m| m.effects.clone()).chain(def.spell_effects.clone()).flat_map(|e| match e {
-                                Effect::Damage { target, .. } | Effect::Pump { target, .. } | Effect::SetBasePt { target, .. } | Effect::Destroy { target } | Effect::AddCounters { target, .. } => vec![target],
-                                _ => vec![],
-                            }).collect::<Vec<_>>()
+                            "targets": specs.iter().map(|s| s.label()).collect::<Vec<_>>(),
+                            "target_options": target_options
                         }));
                     }
                 }
@@ -2429,6 +2591,9 @@ pub fn apply_action(game: &mut Game, action: Action) -> Result<Vec<String>> {
     let result = apply_action_inner(game, action);
     if result.is_ok() {
         game.action_log.push(recordable);
+        if game.goldfish {
+            let _ = goldfish_advance(game);
+        }
     }
     result
 }
@@ -2840,6 +3005,23 @@ fn apply_action_inner(game: &mut Game, action: Action) -> Result<Vec<String>> {
                     game.log.push(LogEntry { turn: game.turn, phase: game.phase.name().into(), text: text.clone() });
                     return Ok(vec![text]);
                 }
+                DecisionKind::Objects => {
+                    let label = choice[0].clone();
+                    let Some(perm) = game
+                        .battlefield
+                        .iter()
+                        .find(|p| format!("{} (#{})", p.def_name, p.id) == label)
+                        .cloned()
+                    else {
+                        bail!("bad_target: '{label}' is not on the battlefield");
+                    };
+                    game.pending_effect = None;
+                    game.pending_decision = None;
+                    game.chosen_objects.push(perm.id);
+                    let text = format!("Chooses {} (#{})", perm.def_name, perm.id);
+                    game.log.push(LogEntry { turn: game.turn, phase: game.phase.name().into(), text: text.clone() });
+                    return Ok(vec![text]);
+                }
             }
         }
         Action::OrderTriggers { player, order } => {
@@ -2956,6 +3138,7 @@ pub fn replay_and_verify(game: &Game) -> Result<(Game, bool)> {
             new_game(game.seed, &names)?
         }
     };
+    fresh.goldfish = game.goldfish;
     if let Setup::Custom = game.setup {
         fresh.players = game.players.clone();
         fresh.cards = game.cards.clone();

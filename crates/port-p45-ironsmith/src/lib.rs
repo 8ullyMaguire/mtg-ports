@@ -288,6 +288,7 @@ pub enum Effect {
     CreateToken { power: u32, toughness: u32, colors: Vec<String>, subtype: String },
     AddCounters { counter_kind: String, count: u32, target: TargetSpec },
     ChooseCardName,
+    ChooseObject,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -550,6 +551,9 @@ fn compile_effect_text(text: &str, ctx: &str) -> Result<Effect> {
     }
     if lower == "choose a card name" {
         return Ok(Effect::ChooseCardName);
+    }
+    if lower == "choose a creature" || lower == "choose a permanent" {
+        return Ok(Effect::ChooseObject);
     }
     bail!("bad_oracle: unsupported effect in {ctx}: '{t}'")
 }

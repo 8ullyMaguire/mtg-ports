@@ -1,7 +1,7 @@
 /* P45 Ironsmith UI — plain JS, no build step, talks only to the local binary. */
 'use strict';
 
-const S = { gameId: null, game: null, legal: [], selectedPerm: null, pendingPlan: null };
+const S = { gameId: null, game: null, legal: [], selectedPerm: null, pendingPlan: null, playingAs: 'auto', targeting: null, autoPass: false, holdPriority: false, autoPassBusy: false, lastAutoHash: null, decisionSelection: null };
 
 function $(id) { return document.getElementById(id); }
 
@@ -83,17 +83,39 @@ function permLabel(game, perm) {
   return label;
 }
 
+function viewSeat() {
+  if (!S.game) return 0;
+  return S.playingAs === 'auto' ? S.game.priority : Number(S.playingAs);
+}
+
+function currentTargetSlot() {
+  if (!S.targeting) return null;
+  return S.targeting.slots[S.targeting.chosen.length] || null;
+}
+
+function targetableOpt(kind, key, value) {
+  const slot = currentTargetSlot();
+  if (!slot) return false;
+  return slot.options.some(o => o.kind === kind && o[key] === value);
+}
+
 function renderPlayers() {
   const wrap = $('players');
   wrap.innerHTML = '';
   if (!S.game) return;
   const g = S.game;
+  const seat = viewSeat();
   g.players.forEach((p, idx) => {
     const card = document.createElement('div');
     card.className = 'player-card' + (idx === g.active ? ' active' : '');
     const head = document.createElement('div');
     head.className = 'player-head';
-    head.innerHTML = `<strong>${p.name}${idx === g.active ? ' (active)' : ''}${idx === g.priority ? ' · priority' : ''}</strong><span class="life">${p.life} life</span>`;
+    head.dataset.playerIdx = String(idx);
+    head.innerHTML = `<strong>${p.name}${idx === g.active ? ' (active)' : ''}${idx === g.priority ? ' · priority' : ''}${idx === seat ? ' · playing' : ''}</strong><span class="life">${p.life} life</span>`;
+    if (targetableOpt('player', 'player', idx)) {
+      head.classList.add('targetable');
+      head.onclick = () => selectTargetOption({ kind: 'player', player: idx });
+    }
     card.appendChild(head);
 
     const handPile = document.createElement('div');
@@ -101,10 +123,11 @@ function renderPlayers() {
     handPile.innerHTML = '<div class="pile-title">Hand (' + p.hand.length + ')</div>';
     const handRow = document.createElement('div');
     handRow.className = 'battle-row';
+    const canAct = idx === seat && !S.targeting;
     p.hand.forEach(cid => {
       const name = cardName(g, cid);
-      const legalPlay = S.legal.find(a => a.type === 'play_land' && a.card === cid);
-      const legalCast = S.legal.find(a => a.type === 'cast_spell' && a.card === cid);
+      const legalPlay = canAct ? S.legal.find(a => a.type === 'play_land' && a.card === cid) : undefined;
+      const legalCast = canAct ? S.legal.find(a => a.type === 'cast_spell' && a.card === cid) : undefined;
       const chip = document.createElement('span');
       chip.className = 'card-chip';
       chip.textContent = name;
@@ -120,7 +143,7 @@ function renderPlayers() {
         btn.type = 'button';
         btn.textContent = 'Cast';
         btn.title = `Cost ${legalCast.mana_cost}` + (legalCast.modes && legalCast.modes.length ? ' · choose mode' : '');
-        btn.onclick = () => castFromLegal(idx, legalCast);
+        btn.onclick = (ev) => castFromLegal(idx, legalCast, ev.currentTarget);
         chip.appendChild(btn);
       }
       if (idx === g.priority && p.land_played && g.phase.match(/main/) && legalPlay === undefined && !legalCast) {
@@ -140,8 +163,14 @@ function renderPlayers() {
     mine.forEach(perm => {
       const el = document.createElement('span');
       el.className = 'perm' + (perm.tapped ? ' tapped' : '');
+      el.dataset.permId = String(perm.id);
       el.textContent = permLabel(g, perm);
-      el.onclick = () => inspectPerm(perm.id);
+      if (targetableOpt('permanent', 'id', perm.id)) {
+        el.classList.add('targetable');
+        el.onclick = () => selectTargetOption({ kind: 'permanent', id: perm.id });
+      } else {
+        el.onclick = () => inspectPerm(perm.id);
+      }
       bfRow.appendChild(el);
     });
     bfPile.appendChild(bfRow);
@@ -165,13 +194,73 @@ function renderStack() {
   S.game.stack.forEach((item, i) => {
     const div = document.createElement('div');
     div.className = 'stack-item';
+    if (item.id !== undefined) div.dataset.stackId = String(item.id);
     if (item.name) {
       div.textContent = `${i + 1}. ${item.name} (${item.kind}) — controller ${item.controller}${item.mode !== undefined && item.mode !== null ? ' · mode ' + item.mode : ''}${item.x !== undefined && item.x !== null ? ' · X=' + item.x : ''}`;
     } else {
       div.textContent = JSON.stringify(item);
     }
+    if (item.id !== undefined && targetableOpt('spell', 'id', item.id)) {
+      div.classList.add('targetable');
+      div.onclick = () => selectTargetOption({ kind: 'spell', id: item.id });
+    }
     el.appendChild(div);
   });
+}
+
+function renderSeatSelect() {
+  const sel = $('playingAs');
+  if (!sel) return;
+  const g = S.game;
+  const wanted = g ? ['auto', ...g.players.map((_, i) => String(i))] : ['auto'];
+  const have = [...sel.options].map(o => o.value);
+  if (JSON.stringify(wanted) !== JSON.stringify(have)) {
+    sel.innerHTML = '';
+    const auto = document.createElement('option');
+    auto.value = 'auto';
+    auto.textContent = 'Priority holder (auto)';
+    sel.appendChild(auto);
+    if (g) g.players.forEach((p, i) => {
+      const o = document.createElement('option');
+      o.value = String(i);
+      o.textContent = `${i}: ${p.name}`;
+      sel.appendChild(o);
+    });
+  }
+  if (![...sel.options].some(o => o.value === String(S.playingAs))) S.playingAs = 'auto';
+  sel.value = String(S.playingAs);
+}
+
+function targetElement(t) {
+  if (t.kind === 'permanent') return document.querySelector(`[data-perm-id="${t.id}"]`);
+  if (t.kind === 'player') return document.querySelector(`.player-head[data-player-idx="${t.player}"]`);
+  if (t.kind === 'spell') return document.querySelector(`[data-stack-id="${t.id}"]`);
+  return null;
+}
+
+function renderTargeting() {
+  const banner = $('targetBanner');
+  const overlay = $('targetOverlay');
+  if (!banner || !overlay) return;
+  if (!S.targeting || !S.game) {
+    banner.hidden = true;
+    overlay.innerHTML = '';
+    return;
+  }
+  const slot = currentTargetSlot();
+  banner.hidden = false;
+  setText('targetPrompt', `Choose ${slot ? slot.spec : 'target'} (${S.targeting.chosen.length + 1} of ${S.targeting.slots.length}) — click a highlighted target`);
+  overlay.setAttribute('viewBox', `0 0 ${window.innerWidth} ${window.innerHeight}`);
+  let markup = '';
+  for (const t of S.targeting.chosen) {
+    const el = targetElement(t);
+    if (!el) continue;
+    const r = el.getBoundingClientRect();
+    const x = r.left + r.width / 2;
+    const y = r.top + r.height / 2;
+    markup += `<line class="target-arrow" x1="${S.targeting.source.x}" y1="${S.targeting.source.y}" x2="${x}" y2="${y}"></line><circle cx="${x}" cy="${y}" r="5"></circle>`;
+  }
+  overlay.innerHTML = markup;
 }
 
 function renderLog() {
@@ -220,10 +309,13 @@ function renderPanels() {
 
 function render() {
   renderPhases();
+  renderSeatSelect();
   renderPlayers();
   renderStack();
   renderLog();
   renderPanels();
+  renderTargeting();
+  updateAutoLabels();
   if (!S.game) {
     setText('gameStatus', 'No game yet.');
     return;
@@ -234,6 +326,7 @@ function render() {
     `turn ${g.turn}`,
     `phase ${g.phase}`,
     `priority ${g.players[g.priority].name}`,
+    g.goldfish ? 'goldfish' : '',
     `hash ${(g.state_hash || '').slice(0, 12)}`,
     g.game_over ? `GAME OVER: ${g.game_over.winner} wins (${g.game_over.reason})` : '',
     g.clock ? `clock: ${Math.round(Math.min(...g.clock.remaining_ms) / 1000)}s min remaining` : ''
@@ -258,7 +351,14 @@ async function refreshGame() {
   const data = await api(`/api/games/${S.gameId}`);
   S.game = data.game;
   S.legal = data.legal || [];
+  if (S.playingAs !== 'auto') {
+    try {
+      const legal = await api(`/api/games/${S.gameId}/legal?player=${S.playingAs}`);
+      S.legal = legal.actions || [];
+    } catch (e) { /* keep priority legal */ }
+  }
   render();
+  scheduleAutoPass();
 }
 
 async function doAction(action) {
@@ -267,8 +367,10 @@ async function doAction(action) {
     const data = await api(`/api/games/${S.gameId}/action`, 'POST', { action });
     S.game = data.game;
     S.legal = data.legal || [];
+    S.targeting = null;
     render();
     renderEvents(data.events);
+    scheduleAutoPass();
   } catch (e) {
     setText('gameStatus', 'Action rejected: ' + e.message);
   }
@@ -280,25 +382,7 @@ function renderEvents(events) {
   el.textContent = 'Last events:\n' + events.join('\n') + '\n\n' + el.textContent;
 }
 
-function castFromLegal(playerIdx, legalCast) {
-  const g = S.game;
-  const opponent = g.players.findIndex((_, i) => i !== playerIdx);
-  let targets = [];
-  const needs = legalCast.targets || [];
-  if (needs.length) {
-    const kind = needs[0];
-    if (kind === 'player' || kind === 'any') {
-      targets = [{ kind: 'player', player: opponent >= 0 ? opponent : 0 }];
-    } else if (kind === 'creature' || kind === 'permanent') {
-      const candidate = g.battlefield.find(p => p.controller !== playerIdx) || g.battlefield[0];
-      if (!candidate) { setText('gameStatus', 'No permanent on the battlefield to target.'); return; }
-      targets = [{ kind: 'permanent', id: candidate.id }];
-    } else if (kind === 'spell') {
-      const spell = g.stack.find(s => s.kind === 'spell');
-      if (!spell) { setText('gameStatus', 'No spell on the stack to target.'); return; }
-      targets = [{ kind: 'spell', id: spell.id }];
-    }
-  }
+function finishCastAction(playerIdx, legalCast, targets, sourceEl) {
   const action = { type: 'cast_spell', player: playerIdx, card: legalCast.card, targets };
   if (legalCast.modes && legalCast.modes.length > 1) {
     const choice = window.prompt('Choose mode (0-based index):\n' + legalCast.modes.map((m, i) => `${i}: ${m}`).join('\n'), '0');
@@ -306,6 +390,102 @@ function castFromLegal(playerIdx, legalCast) {
     action.mode = parseInt(choice, 10) || 0;
   }
   doAction(action);
+}
+
+function castFromLegal(playerIdx, legalCast, sourceEl) {
+  if (!legalCast) return;
+  const needs = legalCast.targets || [];
+  if (!needs.length) {
+    finishCastAction(playerIdx, legalCast, [], sourceEl);
+    return;
+  }
+  const slotOpts = legalCast.target_options || [];
+  const slots = needs.map((spec, i) => ({ spec, options: slotOpts[i] || [] }));
+  const empty = slots.find(s => !s.options.length);
+  if (empty) {
+    setText('gameStatus', `No legal ${empty.spec} available.`);
+    return;
+  }
+  const r = sourceEl ? sourceEl.getBoundingClientRect() : { left: 20, top: 20, width: 0, height: 0 };
+  S.targeting = {
+    playerIdx,
+    legalCast,
+    slots,
+    chosen: [],
+    source: { x: r.left + r.width / 2, y: r.top + r.height / 2 },
+    sourceEl
+  };
+  render();
+}
+
+function selectTargetOption(opt) {
+  if (!S.targeting || !S.game) return;
+  const slot = currentTargetSlot();
+  if (!slot) return;
+  const legal = slot.options.find(o => o.kind === opt.kind && (opt.kind === 'player' ? o.player === opt.player : o.id === opt.id));
+  if (!legal) return;
+  const target = legal.kind === 'player'
+    ? { kind: 'player', player: legal.player }
+    : legal.kind === 'permanent'
+      ? { kind: 'permanent', id: legal.id }
+      : { kind: 'spell', id: legal.id };
+  S.targeting.chosen.push(target);
+  if (S.targeting.chosen.length >= S.targeting.slots.length) {
+    const { playerIdx, legalCast, chosen, sourceEl } = S.targeting;
+    S.targeting = null;
+    finishCastAction(playerIdx, legalCast, chosen, sourceEl);
+  } else {
+    render();
+  }
+}
+
+function cancelTargeting() {
+  S.targeting = null;
+  render();
+}
+
+function scheduleAutoPass() {
+  setTimeout(() => { maybeAutoPass(); }, 0);
+}
+
+async function maybeAutoPass() {
+  if (!S.gameId || !S.game || !S.autoPass || S.holdPriority || S.autoPassBusy || S.targeting) return;
+  const g = S.game;
+  if (g.game_over || g.pending_decision || (g.pending_triggers && g.pending_triggers.length)) return;
+  if (S.playingAs !== 'auto' && Number(S.playingAs) !== g.priority) return;
+  if (!(S.legal.length === 1 && S.legal[0].type === 'pass_priority')) return;
+  if (S.lastAutoHash === g.state_hash) return;
+  S.autoPassBusy = true;
+  S.lastAutoHash = g.state_hash;
+  try {
+    const data = await api(`/api/games/${S.gameId}/auto-pass`, 'POST', { hold_priority: false });
+    S.game = data.game;
+    S.legal = data.legal || [];
+    render();
+    renderEvents(data.events);
+  } catch (e) {
+    setText('gameStatus', 'Auto-pass failed: ' + e.message);
+  } finally {
+    S.autoPassBusy = false;
+  }
+}
+
+function updateAutoLabels() {
+  setText('autoPassToggle', `Auto-pass: ${S.autoPass ? 'on' : 'off'}`);
+  setText('holdPriorityToggle', `Hold priority: ${S.holdPriority ? 'on' : 'off'}`);
+}
+
+async function toggleAutoSetting(key) {
+  const value = key === 'auto_pass' ? !S.autoPass : !S.holdPriority;
+  try {
+    await api('/api/settings/set', 'POST', { key, value });
+    if (key === 'auto_pass') S.autoPass = value;
+    else S.holdPriority = value;
+    updateAutoLabels();
+    if (S.autoPass && !S.holdPriority && !S.holdPriority) scheduleAutoPass();
+  } catch (e) {
+    setText('gameStatus', 'Setting failed: ' + e.message);
+  }
 }
 
 function selectedPlayer() {
@@ -322,10 +502,14 @@ async function onNewGame(ev) {
     const players = $('players').value.split(',').map(s => s.trim()).filter(Boolean);
     body = { seed: parseInt($('seed').value, 10) || 45, players };
   }
+  body.goldfish = Boolean($('goldfish') && $('goldfish').checked);
   try {
     const data = await api('/api/games', 'POST', body);
     S.gameId = data.game.id;
     S.game = data.game;
+    S.playingAs = 'auto';
+    S.targeting = null;
+    S.lastAutoHash = null;
     await refreshGame();
     setText('inspector', 'New game ' + S.gameId + '\n' + (data.game.phase_explanation || ''));
   } catch (e) {
@@ -484,6 +668,11 @@ function applySettings(settings) {
       if (sel && [...sel.options].some(o => o.value === settings.preferred_format)) sel.value = settings.preferred_format;
     }
   }
+  const truthy = (v) => v === true || ['on', 'true', '1'].includes(String(v).toLowerCase());
+  S.autoPass = truthy(settings.auto_pass);
+  S.holdPriority = truthy(settings.hold_priority);
+  updateAutoLabels();
+  if (S.game) scheduleAutoPass();
 }
 
 async function loadSettings() {
@@ -523,7 +712,7 @@ function onKey(ev) {
   else if (k === 'z' || k === 'Z') onManaUndo();
   else if (k === 'm' || k === 'M') { $('manaPanel').hidden = false; }
   else if (k === '?') onHelp();
-  else if (k === 'Escape') { $('manaPanel').hidden = true; $('turnHelp').hidden = true; }
+  else if (k === 'Escape') { if (S.targeting) cancelTargeting(); $('manaPanel').hidden = true; $('turnHelp').hidden = true; }
 }
 
 function wire() {
@@ -550,6 +739,15 @@ function wire() {
   $('lobbyTickButton').addEventListener('click', () => lobbyCall('tick', {}));
   $('settingsForm').addEventListener('submit', onSettingsSave);
   $('customCardButton').addEventListener('click', onCustomCard);
+  $('autoPassToggle').addEventListener('click', () => toggleAutoSetting('auto_pass'));
+  $('holdPriorityToggle').addEventListener('click', () => toggleAutoSetting('hold_priority'));
+  $('targetCancel').addEventListener('click', cancelTargeting);
+  $('playingAs').addEventListener('change', () => {
+    const v = $('playingAs').value;
+    S.playingAs = v === 'auto' ? 'auto' : Number(v);
+    if (S.gameId) refreshGame();
+  });
+  window.addEventListener('resize', () => { if (S.targeting) renderTargeting(); });
   document.addEventListener('keydown', onKey);
 }
 

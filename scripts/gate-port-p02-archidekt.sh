@@ -248,7 +248,7 @@ assert nf['object'] == 'error' and nf['status'] == 404 and nf['code'] == 'deck_n
 nf2 = jreq('/api/does-not-exist', code=404)
 assert nf2['object'] == 'error' and nf2['code'] == 'not_found'
 ui = req('/').decode()
-assert '<title>Archidekt port (P02)' in ui and '<form' in ui
+assert '<title>Archidekt port (P02)' in ui and '<form' in ui and '--accent:#f58a1f' in ui and '(max-width:720px)' in ui
 for marker in ['draggable=true', 'playtest-table', 'folder-tree', 'board-tabs', 'category-tree', 'settings-form', 'import-text', 'data-board="command"', 'owned']:
     assert marker in ui, f'UI missing {marker}'
 assert 'Browse &amp; discover' in ui and req('/browse').decode() == ui

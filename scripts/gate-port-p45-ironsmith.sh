@@ -49,11 +49,7 @@ for f in sources:
     if f.is_file():
         bootstrapping.append((str(f), f.read_text(errors='ignore')))
 blocked_patterns = {
-    'P45-07 playing-as/goldfish': r'playing_as|goldfish',
-    'P45-10 auto-pass/hold priority': r'auto_pass|hold_priority',
     'P45-11 drag/alternative costs': r'dragstart|adventure|alternative_cost',
-    'P45-12 targeting overlay': r'\barrow\b|highlightTarget',
-    'P45-15 objects panel': r'DecisionKind::Objects',
     'P45-25 webrtc/lan discovery': r'webrtc|datachannel|mdns|lan_discovery',
     'P45-30 zkp/mental poker': r'zkp|mental_poker|mental-poker|zero.knowledge',
 }
@@ -83,7 +79,7 @@ sha256sum crates/port-p45-ironsmith/fixtures/*.json \
 echo "unit tests:"
 TEST_OUT="$(cargo test -p port-p45-ironsmith --quiet 2>&1)"
 echo "$TEST_OUT" | grep -E "test result:" | head -4
-echo "$TEST_OUT" | grep -q "24 passed"
+echo "$TEST_OUT" | grep -q "28 passed"
 
 echo "release build:"
 cargo build --release -p port-p45-ironsmith
@@ -230,7 +226,7 @@ try:
         except Exception:
             time.sleep(0.1)
     assert health and health['status'] == 'ok' and health['port'] == 'p45-ironsmith'
-    assert health['routes'] == 44 and health['cards'] == 36 and health['ui_assets'] == 3
+    assert health['routes'] == 45 and health['cards'] == 36 and health['ui_assets'] == 3
     assert health['wasm_exports'] == ['p45_alloc', 'p45_free', 'p45_call', 'p45_last_len']
     assert health['disconnect_grace_seconds'] == 60 and 'ironsmith' in health['attribution']
     assert health['max_players'] == 4 and health['shared_ui_assets'] >= 1
@@ -239,6 +235,11 @@ try:
     assert 'Ironsmith P45' in root and 'aria-live' in root
     assert 'prefers-reduced-motion' in http('GET', '/assets/style.css')
     assert 'applySettings' in http('GET', '/assets/app.js')
+    js = http('GET', '/assets/app.js')
+    css = http('GET', '/assets/style.css')
+    assert 'target-arrow' in js and 'targetOverlay' in js and 'auto_pass' in js and 'goldfish' in js
+    assert '#targetOverlay line' in css and '.targetable' in css and 'targetOverlay' in css
+    assert 'playingAs' in root and 'goldfish' in root and 'autoPassToggle' in root
     http('GET', '/assets/missing.css', expect=404)
     http('GET', '/api/nope', expect=404)
 
@@ -335,6 +336,65 @@ try:
     over = http('GET', f'/api/games/{bid}')
     assert over['game']['game_over']['winner'] == 1
 
+    apgame = http('POST', '/api/games', {'board': {
+        'seed': 45, 'active': 0, 'turn': 1, 'phase': 'precombat_main',
+        'players': [
+            {'name': 'A', 'life': 20, 'hand': [], 'library': []},
+            {'name': 'B', 'life': 20, 'hand': [], 'library': []}
+        ]}})
+    apid = apgame['game']['id']
+    ap_hold = http('POST', f'/api/games/{apid}/auto-pass', {'hold_priority': True})
+    assert ap_hold['game']['phase'] == 'precombat_main' and ap_hold['events'][0].startswith('hold priority')
+    ap_run = http('POST', f'/api/games/{apid}/auto-pass', {'hold_priority': False})
+    assert ap_run['game']['phase'] == 'declare_attackers' and len(ap_run['events']) >= 4
+
+    gf = http('POST', '/api/games', {'seed': 45, 'players': ['Solo', 'Bot'], 'goldfish': True})
+    assert gf['game']['goldfish'] is True
+    gfig = gf['game']['id']
+    gfp = http('POST', f'/api/games/{gfig}/action', {'action': {'type': 'pass_priority', 'player': 0}})
+    assert gfp['game']['phase'] == 'begin_combat' and gfp['game']['priority'] == 0
+
+    tg = http('POST', '/api/games', {'board': {
+        'seed': 45, 'active': 0, 'turn': 1, 'phase': 'precombat_main',
+        'custom_cards': [{'name': 'Twin Spark', 'mana_cost': '{2}', 'types': ['Instant'],
+                          'oracle_text': 'Deal 1 damage to any target. Deal 1 damage to any target.'},
+                         {'name': 'Muster', 'mana_cost': '{1}', 'types': ['Instant'], 'oracle_text': 'Choose a creature.'}],
+        'players': [
+            {'name': 'A', 'life': 20, 'hand': ['Twin Spark'], 'battlefield': [{'name': 'Forge Mountain'}, {'name': 'Forge Mountain'}]},
+            {'name': 'B', 'life': 20, 'battlefield': [{'name': 'Bear Cub'}]}
+        ]}})
+    tgid = tg['game']['id']
+    tgl = http('GET', f'/api/games/{tgid}')['legal']
+    cast = next(a for a in tgl if a['type'] == 'cast_spell')
+    assert len(cast['targets']) == 2 and len(cast['target_options']) == 2
+    assert any(o['kind'] == 'player' for o in cast['target_options'][0])
+    bear_id = next(p['id'] for p in tg['game']['battlefield'] if p['def_name'] == 'Bear Cub')
+    http('POST', f'/api/games/{tgid}/action', {'action': {
+        'type': 'cast_spell', 'player': 0, 'card': cast['card'],
+        'targets': [{'kind': 'player', 'player': 1}, {'kind': 'permanent', 'id': bear_id}]}})
+    http('POST', f'/api/games/{tgid}/action', {'action': {'type': 'pass_priority', 'player': 0}})
+    tgdone = http('POST', f'/api/games/{tgid}/action', {'action': {'type': 'pass_priority', 'player': 1}})
+    assert tgdone['game']['players'][1]['life'] == 19
+    assert next(p for p in tgdone['game']['battlefield'] if p['id'] == bear_id)['damage'] == 1
+
+    obj = http('POST', '/api/games', {'board': {
+        'seed': 45, 'active': 0, 'turn': 1, 'phase': 'precombat_main',
+        'custom_cards': [{'name': 'Muster', 'mana_cost': '{1}', 'types': ['Instant'], 'oracle_text': 'Choose a creature.'}],
+        'players': [
+            {'name': 'A', 'life': 20, 'hand': ['Muster'], 'battlefield': [{'name': 'Forge Mountain'}]},
+            {'name': 'B', 'life': 20, 'battlefield': [{'name': 'Bear Cub'}]}
+        ]}})
+    oid = obj['game']['id']
+    oc = next(a for a in http('GET', f'/api/games/{oid}')['legal'] if a['type'] == 'cast_spell')
+    http('POST', f'/api/games/{oid}/action', {'action': {'type': 'cast_spell', 'player': 0, 'card': oc['card'], 'targets': []}})
+    http('POST', f'/api/games/{oid}/action', {'action': {'type': 'pass_priority', 'player': 0}})
+    http('POST', f'/api/games/{oid}/action', {'action': {'type': 'pass_priority', 'player': 1}})
+    ostate = http('GET', f'/api/games/{oid}')
+    assert ostate['game']['pending_decision']['kind']['kind'] == 'objects' and ostate['game']['pending_decision']['options']
+    olabel = ostate['game']['pending_decision']['options'][0]
+    och = http('POST', f'/api/games/{oid}/action', {'action': {'type': 'choose_decision', 'player': 0, 'choice': [olabel]}})
+    assert och['game']['chosen_objects'] and 'Chooses' in och['events'][0]
+
     wv = http('POST', '/api/wasm/call', {'op': 'version'})
     assert wv['port'] == 'p45-ironsmith'
     wc = http('POST', '/api/wasm/call', {'op': 'compile_oracle', 'payload': {'oracle_text': 'Flying'}})
@@ -345,7 +405,7 @@ try:
 
     help_json = http('GET', '/api/help')
     assert len(help_json['shortcuts']) == 14 and len(help_json['phases']) == 12
-    assert http('GET', '/api/settings')['keys'] == ['player_name', 'theme', 'animations', 'card_scale', 'preferred_format', 'relay_mode']
+    assert http('GET', '/api/settings')['keys'] == ['player_name', 'theme', 'animations', 'card_scale', 'preferred_format', 'relay_mode', 'auto_pass', 'hold_priority']
     assert http('POST', '/api/settings/set', {'key': 'theme', 'value': 'light'})['updated'] is True
     assert http('GET', '/api/settings')['settings']['theme'] == 'light'
     http('POST', '/api/settings/set', {'key': 'bogus', 'value': 1}, expect=400)

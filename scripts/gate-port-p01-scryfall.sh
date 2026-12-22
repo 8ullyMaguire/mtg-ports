@@ -89,7 +89,7 @@ manifest = json.loads((urllib.request.urlopen(urllib.request.Request(base + '/ca
 assert manifest['object'] == 'manifest'
 assert jget('/cards/migrations')['object'] == 'list'
 ui = get('/').decode()
-assert '<form' in ui and 'Scryfall' in ui
+assert '<form' in ui and 'Scryfall' in ui and '<style' in ui and '@media' in ui and '--bg' in ui
 print('smoke walk: p01-scryfall CLI search/named/export + HTTP health/cards/sets/symbology/catalog/bulk/prices/autocomplete/errors/manifest/migrations/UI PASS')
 PY
 bash "$ROOT/scripts/mutate-p01-scryfall.sh"

@@ -10,7 +10,7 @@ use clap::{Parser as ClapParser, Subcommand};
 use port_core::{health_payload, open_db, resolve_data_dir};
 use port_p45_ironsmith as lib;
 use port_p45_ironsmith::{
-    apply_action, board_setup, card_by_name, cards, check_legality, compile_custom_card,
+    apply_action, auto_pass, board_setup, card_by_name, cards, check_legality, compile_custom_card,
     compile_oracle, deck_catalogue, execute_mana_plan, legal_actions, layers_trace, load_puzzle, new_game,
     parse_decklist, plan_mana, puzzle, puzzle_from_link, puzzle_share_link, puzzles, replay_and_verify,
     resync_snapshot, search_catalogue, sha256_hex, state_hash, undo_mana_taps, wasm_dispatch, Action,
@@ -27,7 +27,7 @@ use std::fs;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
-const ROUTE_COUNT: usize = 44;
+const ROUTE_COUNT: usize = 45;
 const DEFAULT_HTTP_ADDR: &str = "127.0.0.1:18145";
 
 #[derive(RustEmbed)]
@@ -58,6 +58,8 @@ const SETTINGS_KEYS: &[&str] = &[
     "card_scale",
     "preferred_format",
     "relay_mode",
+    "auto_pass",
+    "hold_priority",
 ];
 
 #[derive(ClapParser)]
@@ -795,6 +797,10 @@ async fn http_game_create(State(state): State<AppState>, body: String) -> Respon
                 .unwrap_or_else(|| vec!["Player 1".into(), "Player 2".into()]);
             new_game(seed, &names)?
         };
+        let mut game = game;
+        if doc["goldfish"].as_bool().unwrap_or(false) {
+            game.goldfish = true;
+        }
         {
             let conn = state.db.lock().map_err(|_| anyhow!("lock_poisoned"))?;
             save_game(&conn, &game)?;
@@ -847,6 +853,27 @@ async fn http_game_action(State(state): State<AppState>, AxPath(id): AxPath<Stri
             .get_mut(&id)
             .ok_or_else(|| anyhow!("not_found: game '{id}' does not exist"))?;
         let events = apply_action(game, action)?;
+        let snapshot = resync_snapshot(game);
+        let hash = state_hash(game);
+        let legal = legal_actions(game, game.priority);
+        {
+            let conn = state.db.lock().map_err(|_| anyhow!("lock_poisoned"))?;
+            save_game(&conn, game)?;
+        }
+        Ok(json!({"events": events, "game": snapshot, "state_hash": hash, "legal": legal}))
+    })())
+}
+
+async fn http_game_auto_pass(State(state): State<AppState>, AxPath(id): AxPath<String>, body: String) -> Response {
+    api_response_400((|| {
+        let doc = if body.trim().is_empty() { json!({}) } else { parse_body(&body)? };
+        let hold = doc["hold_priority"].as_bool().unwrap_or(false);
+        let mut s = state.store.lock().map_err(|_| anyhow!("lock_poisoned"))?;
+        let game = s
+            .games
+            .get_mut(&id)
+            .ok_or_else(|| anyhow!("not_found: game '{id}' does not exist"))?;
+        let events = auto_pass(game, hold)?;
         let snapshot = resync_snapshot(game);
         let hash = state_hash(game);
         let legal = legal_actions(game, game.priority);
@@ -1282,6 +1309,7 @@ fn build_router(state: AppState) -> Router {
         .route("/api/games/{id}", get(http_game_get))
         .route("/api/games/{id}/legal", get(http_game_legal))
         .route("/api/games/{id}/action", post(http_game_action))
+        .route("/api/games/{id}/auto-pass", post(http_game_auto_pass))
         .route("/api/games/{id}/layers/{perm}", get(http_game_layers))
         .route("/api/games/{id}/resync", get(http_game_resync))
         .route("/api/games/{id}/clock", post(http_game_clock))

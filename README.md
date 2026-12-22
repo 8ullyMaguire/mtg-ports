@@ -148,7 +148,10 @@ over the authored offline snapshot, puzzles with `ironsmith://puzzle/…` share
 links, local lobbies (up to 4 seats, ready/start/rematch/chat), a local
 long-poll relay with hide-IP payloads, disconnect grace/forfeit/reconnect,
 chess + tournament clocks with SHA-256 timeout certificates, replay-based
-resync, custom cards/boards, keyboard shortcuts, persisted settings, and a
+resync, custom cards/boards, keyboard shortcuts, persisted settings, auto-pass and
+hold-priority toggles, Playing-as seat selection and goldfish mode (opponent
+auto-passes/skips), click-to-target overlay with SVG arrows and multi-target
+pickers backed by engine `target_options`, Objects decision panels, and a
 RustEmbed UI. The library also builds for `wasm32-unknown-unknown` and exports
 `p45_alloc`/`p45_free`/`p45_call`/`p45_last_len` (pure Rust, no Node runtime).
 
@@ -163,19 +166,18 @@ curl http://127.0.0.1:18145/healthz
 cargo build -p port-p45-ironsmith --lib --target wasm32-unknown-unknown --release
 ```
 
-HTTP: 44 routes (`/healthz`, `/api/cards`, `/api/compile`, `/api/cards/custom`,
+HTTP: 45 routes (`/healthz`, `/api/cards`, `/api/compile`, `/api/cards/custom`,
 `/api/decks/{catalogue,parse,legality}`, `/api/puzzles…`, `/api/games…`
-including `legal`, `action`, `layers/{perm}`, `resync`, `clock`, `mana-plan`,
+including `legal`, `action`, `auto-pass`, `layers/{perm}`, `resync`, `clock`, `mana-plan`,
 `mana-undo`, `/api/wasm`, `/api/wasm/call`, `/api/help`, `/api/settings`,
 `/api/lobbies…` including `relay`, `/api/export`, `/api/import`) plus `/`,
 `/app.js`, `/style.css`, `/assets/*`.
 
-Parity: `parity/P45-ironsmith.csv` — 33 rows, pass=26, blocked=7 (no todo; each
-blocked row names its measured reason: no goldfish/Playing-as selector, no
-auto-pass/hold priority, no drag/alternative costs, no targeting overlay, no
-Objects panel, no WebRTC/LAN transport, no ZKP/mental-poker Verified mode).
+Parity: `parity/P45-ironsmith.csv` — 33 rows, pass=30, blocked=3 (no todo; each
+blocked row names its measured reason: no drag/alternative costs, no WebRTC/LAN
+transport, no ZKP/mental-poker Verified mode).
 Gate: `bash scripts/gate-port-p45-ironsmith.sh` (parity validation, blocked-row
-absence greps, fixture hashes, 24 unit tests, release build, wasm32 build with
+absence greps, fixture hashes, 28 unit tests, release build, wasm32 build with
 export inspection, CLI + HTTP + UI + wasm + lobby smoke walk, and
 `scripts/mutate-p45-ironsmith.sh` mutation battery). See
 `crates/port-p45-ironsmith/NOTICE.md`.
@@ -216,3 +218,8 @@ CLI + HTTP + UI smoke with synthetic non-MTG harness self-test snapshots,
 counts, recorded gate output, and every `blocked` / `out-of-scope` row with its measured
 reason. The close-out workspace gate (46 parity files, 812 rows, release build of every
 binary, `/healthz` on 46/46) passes via `bash scripts/gate-ports-workspace.sh`.
+
+## Upstream licences
+
+Every crate is GPL-3.0-only with a crate-local `LICENSE` and `NOTICE.md`; the
+per-port upstream-reference table is `docs/UPSTREAM-LICENSES.md`.

@@ -1,0 +1,7 @@
+SPDX-License-Identifier: GPL-3.0-only
+
+This crate is part of the mtg-ports workspace and is distributed under
+GPL-3.0-only. The full licence text is in the repository root LICENSE file.
+
+Port: port-core
+mtg-ports shared support crate; no upstream port target.

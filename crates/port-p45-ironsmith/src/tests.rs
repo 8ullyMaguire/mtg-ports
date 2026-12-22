@@ -1105,3 +1105,110 @@ fn custom_board_setup_and_wasm_dispatch() {
     let v: Value = serde_json::from_str(&wasm_dispatch("nope_op", "{}")).unwrap();
     assert!(v["error"].as_str().unwrap().contains("bad_op"));
 }
+
+#[test]
+fn auto_pass_and_hold_priority_toggles() {
+    let mut game = board(json!({
+        "seed": 45, "active": 0, "turn": 1, "phase": "precombat_main",
+        "players": [
+            {"name": "Alice", "life": 20, "hand": [], "library": []},
+            {"name": "Bob", "life": 20, "hand": [], "library": []}
+        ]
+    }));
+    let before = state_hash(&game);
+    let events = auto_pass(&mut game, true).unwrap();
+    assert_eq!(state_hash(&game), before, "hold priority must not pass");
+    assert!(events[0].contains("hold priority"));
+
+    let events = auto_pass(&mut game, false).unwrap();
+    assert!(events.len() >= 4, "auto-pass walked empty priority windows");
+    assert_eq!(game.phase, Phase::DeclareAttackers);
+    assert_eq!(game.priority, 0);
+    let acts = legal_actions(&game, game.priority);
+    assert!(acts.iter().any(|a| a["type"] == "declare_attackers"));
+    let stopped = auto_pass(&mut game, false).unwrap();
+    assert!(stopped.is_empty(), "auto-pass stops when a real action is legal");
+}
+
+#[test]
+fn goldfish_auto_passes_opponent_and_replays() {
+    let mut game = new_game(45, &["Solo".into(), "Bot".into()]).unwrap();
+    game.goldfish = true;
+    let before_log = game.action_log.len();
+    apply_action(&mut game, Action::PassPriority { player: 0 }).unwrap();
+    assert_eq!(game.phase, Phase::BeginCombat);
+    assert_eq!(game.priority, 0);
+    assert_eq!(game.active, 0);
+    assert_eq!(game.action_log.len(), before_log + 1, "auto passes are not logged");
+    let (fresh, verified) = replay_and_verify(&game).unwrap();
+    assert!(verified);
+    assert_eq!(state_hash(&fresh), state_hash(&game));
+}
+
+#[test]
+fn objects_decision_panel_chooses_a_permanent() {
+    let mut game = board(json!({
+        "seed": 45, "active": 0, "turn": 1, "phase": "precombat_main",
+        "custom_cards": [
+            {"name": "Muster", "mana_cost": "{1}", "types": ["Instant"], "oracle_text": "Choose a creature."}
+        ],
+        "players": [
+            {"name": "Alice", "life": 20, "hand": ["Muster"], "battlefield": [{"name": "Forge Mountain"}]},
+            {"name": "Bob", "life": 20, "battlefield": [{"name": "Bear Cub"}]}
+        ]
+    }));
+    let bear = bf_id(&game, "Bear Cub");
+    let muster = hand_id(&game, 0, "Muster");
+    apply_action(&mut game, Action::CastSpell {
+        player: 0, card: muster, targets: vec![], x: None, mode: None, pay_life: None,
+    })
+    .unwrap();
+    pass2(&mut game);
+    let panel = game.pending_decision.clone().expect("objects panel");
+    assert!(matches!(panel.kind, DecisionKind::Objects));
+    let label = format!("Bear Cub (#{bear})");
+    assert!(panel.options.contains(&label), "options: {:?}", panel.options);
+    apply_action(&mut game, Action::ChooseDecision { player: 0, choice: vec![label] }).unwrap();
+    assert!(game.pending_decision.is_none());
+    assert_eq!(game.chosen_objects, vec![bear]);
+    assert!(game.log.iter().any(|l| l.text.contains("Chooses Bear Cub")));
+}
+
+#[test]
+fn multi_target_casting_uses_target_options_per_slot() {
+    let mut game = board(json!({
+        "seed": 45, "active": 0, "turn": 1, "phase": "precombat_main",
+        "custom_cards": [
+            {"name": "Twin Spark", "mana_cost": "{2}", "types": ["Instant"],
+             "oracle_text": "Deal 1 damage to any target. Deal 1 damage to any target."}
+        ],
+        "players": [
+            {"name": "Alice", "life": 20, "hand": ["Twin Spark"],
+             "battlefield": [{"name": "Forge Mountain"}, {"name": "Forge Mountain"}]},
+            {"name": "Bob", "life": 20, "battlefield": [{"name": "Bear Cub"}]}
+        ]
+    }));
+    let legal = legal_actions(&game, 0);
+    let cast = legal.iter().find(|a| a["type"] == "cast_spell").expect("cast legal");
+    let specs = cast["targets"].as_array().unwrap();
+    assert_eq!(specs.len(), 2, "two target slots");
+    let opts = cast["target_options"].as_array().unwrap();
+    assert_eq!(opts.len(), 2);
+    for slot in opts {
+        let arr = slot.as_array().unwrap();
+        assert!(arr.iter().any(|o| o["kind"] == "player"));
+        assert!(arr.iter().any(|o| o["kind"] == "permanent" && o["name"] == "Bear Cub"));
+    }
+    let bear = bf_id(&game, "Bear Cub");
+    let card = hand_id(&game, 0, "Twin Spark");
+    apply_action(&mut game, Action::CastSpell {
+        player: 0, card,
+        targets: vec![Target::Player { player: 1 }, Target::Permanent { id: bear }],
+        x: None, mode: None, pay_life: None,
+    })
+    .unwrap();
+    pass2(&mut game);
+    assert_eq!(game.players[1].life, 19);
+    let perm = game.battlefield.iter().find(|p| p.id == bear).unwrap();
+    assert_eq!(perm.damage, 1);
+}

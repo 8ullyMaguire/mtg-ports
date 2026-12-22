@@ -11,7 +11,7 @@ invented MTG data.
 `bash scripts/gate-ports-workspace.sh` (with `CARGO_TARGET_DIR=$HOME/.cache/cargo-target`):
 
 ```
-workspace gate: 46 parity files, 812 rows, pass=667 blocked=77 out-of-scope=68
+workspace gate: 46 parity files, 812 rows, pass=671 blocked=73 out-of-scope=68
 healthz probe: 46/46 release binaries answered /healthz
 PASS
 EXIT=0
@@ -75,10 +75,10 @@ blocked.
 | P42 | `port-p42-mtg-card-analyzer` / `port-p42-mtg-card-analyzer` | `b24ae10` | 25 | 20 | 4 | 1 |
 | P43 | `port-p43-mtg-scanner` / `port-p43-mtg-scanner` | `78a8299` | 25 | 23 | 0 | 2 |
 | P44 | `port-p44-mage-xmage` / `port-p44-mage-xmage` | `4d59897` | 6 | 2 | 2 | 2 |
-| P45 | `port-p45-ironsmith` / `port-p45-ironsmith` | `863cb49` | 33 | 26 | 7 | 0 |
+| P45 | `port-p45-ironsmith` / `port-p45-ironsmith` | `863cb49` | 33 | 30 | 3 | 0 |
 | P46 | `port-p46-mtg-to-xmage` / `port-p46-mtg-to-xmage` | `2288015` | 22 | 22 | 0 | 0 |
 
-Totals: 812 parity rows — pass=667, blocked=77, out-of-scope=68.
+Totals: 812 parity rows — pass=671, blocked=73, out-of-scope=68.
 No row is `todo`; every blocked/out-of-scope row has a measured reason.
 
 
@@ -106,13 +106,22 @@ All four ports were re-screenshotted after the fixes (desktop and mobile): zero
 horizontal overflow, buttons ≥6.68:1, body text ≥14.49:1; vision QA verdicts PASS, with
 only minor cosmetic notes (native file-input styling, monospace status boxes, tall JSON
 textareas). Screenshots are committed under `docs/visual-pass/` (`p43..p46-{desktop,mobile}.png`,
-taken after the fixes). The per-port
+taken after the fixes; updated `p01-{desktop,mobile}.png` and `p02-{desktop,mobile}.png`
+for the upstream-comparison pass). The per-port
 gates now assert the fixed CSS and all four were re-run green: P43 12 tests / 7-of-7
-mutations, P44 7 tests / 5-of-5, P45 24 tests / 14-of-14, P46 14 tests / 8-of-8.
+mutations, P44 7 tests / 5-of-5, P45 28 tests / 14-of-14, P46 14 tests / 8-of-8.
 
-## P45 blocked-row backlog (what is worth implementing next)
+## P45 blocked-row backlog (implemented rows and remaining work)
 
-Ranked by value ÷ risk; recorded as a decision, none implemented in this pass:
+Ranked by value ÷ risk. Rows 1–4 were implemented in the P45 UI pass (P45-10,
+P45-15, P45-07, P45-12, with engine/HTTP/UI tests and gate smoke assertions):
+
+- **Implemented:** P45-10 auto-pass / hold priority (POST `/api/games/{id}/auto-pass`,
+  settings keys `auto_pass`/`hold_priority`, UI toggles); P45-07 Playing-as seat
+  selector + goldfish mode; P45-15 Objects decision panel; P45-12 click-to-target
+  overlay with SVG arrows and per-slot `target_options` multi-target picker.
+
+Remaining (still blocked, with measured reasons):
 
 1. **P45-10 auto-pass / hold priority** — worth doing first. UI-level scheduler over the
    existing `legal_actions`; when a seat has only `pass_priority` it may auto-pass, and
@@ -136,6 +145,32 @@ Ranked by value ÷ risk; recorded as a decision, none implemented in this pass:
 7. **P45-30 Verified mode (mental-poker / ZKP / signed tournament evidence)** — keep
    blocked; requires a real cryptographic protocol and security review. Do not ship a
    shallow SHA-256 certificate dressed up as a proof.
+
+### Upstream site visual comparison (P01, P02)
+
+Live `https://scryfall.com/` and `https://archidekt.com/` were loaded in the same
+browser at 1280x900 on 2026-12-22 and screenshotted alongside the local ports:
+
+- **P01 (Scryfall):** the local root was an unstyled inline page (raw HTML, no CSS,
+  raw JSON only), a clear visual gap against Scryfall's deep-purple hero with
+  centred gold-bordered search bar and card grid. Fixed in
+  `crates/port-p01-scryfall/src/main.rs`: embedded Scryfall-like dark purple
+  radial hero, brand mark, centred search form, example query chips, responsive
+  card grid rendering `/cards/search` results (name/mana/type/oracle/set), raw
+  JSON kept under `<details>`, mobile breakpoint. Gate asserts `<style`, `--bg`,
+  `@media` and form/title.
+- **P02 (Archidekt):** the local UI used a dark utility palette while Archidekt is
+  a light page with a dark charcoal header, orange brand accent, search hero and
+  card grid. The form-heavy port now uses a light body, dark header with orange
+  underline, orange primary buttons with dark ink (readable), light panels and a
+  single-column mobile breakpoint in `crates/port-p02-archidekt/assets/ui.html`.
+  Layout remains the port's functional deck/category/collection panels, not
+  Archidekt's artwork/news hero; no claim of pixel fidelity.
+- **P03 (CubeCobra):** own dark cube UI kept as-is; no palette change.
+
+Method caveat: upstream screenshots are live public web pages, while ports run
+local fixtures only; this pass fixes obvious palette/layout/mobile gaps, not
+pixel identity. The live sites' card art, fonts and imagery are not copied.
 
 ## Parity guard
 

@@ -1,0 +1,10 @@
+SPDX-License-Identifier: GPL-3.0-only
+
+This crate is part of the mtg-ports workspace and is distributed under
+GPL-3.0-only. The full licence text is in the repository root LICENSE file.
+
+Port: port-p02-archidekt
+Upstream behaviour reference: Archidekt site
+Upstream licence: closed-source site (no upstream code/data copied)
+Clean-room: see NOTICE.md; no upstream source code, assets or data are copied
+unless NOTICE.md explicitly records a permitted fixture with provenance.
