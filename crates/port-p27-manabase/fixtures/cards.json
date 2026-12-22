@@ -1,0 +1,375 @@
+{
+  "Abzan Banner": {
+    "cmc": 3,
+    "manaCost": "{3}",
+    "name": "Abzan Banner",
+    "subtypes": [],
+    "supertypes": [],
+    "text": "{T}: Add {W}, {B}, or {G} to your mana pool.\n{W}{B}{G}, {T}, Sacrifice Abzan Banner: Draw a card.",
+    "types": [
+      "Artifact"
+    ]
+  },
+  "Avacyn's Pilgrim": {
+    "cmc": 1,
+    "manaCost": "{G}",
+    "name": "Avacyn's Pilgrim",
+    "subtypes": [
+      "Human",
+      "Monk"
+    ],
+    "supertypes": [],
+    "text": "{T}: Add {W} to your mana pool.",
+    "types": [
+      "Creature"
+    ]
+  },
+  "Chained to the Rocks": {
+    "cmc": 1,
+    "manaCost": "{W}",
+    "name": "Chained to the Rocks",
+    "subtypes": [],
+    "supertypes": [],
+    "text": "Enchant Mountain\nWhen Chained to the Rocks enters the battlefield, exile target creature an opponent controls until Chained to the Rocks leaves the battlefield.",
+    "types": [
+      "Enchantment"
+    ]
+  },
+  "Courser of Kruphix": {
+    "cmc": 3,
+    "manaCost": "{1}{G}{G}",
+    "name": "Courser of Kruphix",
+    "subtypes": [
+      "Centaur"
+    ],
+    "supertypes": [],
+    "text": "Play with the top card of your library revealed.\nYou may play lands from the top of your library.\nWhenever a land enters the battlefield under your control, you gain 1 life.",
+    "types": [
+      "Creature"
+    ]
+  },
+  "Elvish Mystic": {
+    "cmc": 1,
+    "manaCost": "{G}",
+    "name": "Elvish Mystic",
+    "subtypes": [
+      "Elf",
+      "Druid"
+    ],
+    "supertypes": [],
+    "text": "{T}: Add {G} to your mana pool.",
+    "types": [
+      "Creature"
+    ]
+  },
+  "Evolving Wilds": {
+    "cmc": 0,
+    "manaCost": "",
+    "name": "Evolving Wilds",
+    "subtypes": [],
+    "supertypes": [],
+    "text": "Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.",
+    "types": [
+      "Land"
+    ]
+  },
+  "Flooded Strand": {
+    "cmc": 0,
+    "manaCost": "",
+    "name": "Flooded Strand",
+    "subtypes": [],
+    "supertypes": [],
+    "text": "Search your library for a Plains or Island card, put it onto the battlefield, then shuffle.",
+    "types": [
+      "Land"
+    ]
+  },
+  "Forest": {
+    "cmc": 0,
+    "manaCost": "",
+    "name": "Forest",
+    "subtypes": [
+      "Forest"
+    ],
+    "supertypes": [
+      "Basic"
+    ],
+    "text": "({T}: Add {G}.)",
+    "types": [
+      "Land"
+    ]
+  },
+  "Glacial Fortress": {
+    "cmc": 0,
+    "manaCost": "",
+    "name": "Glacial Fortress",
+    "subtypes": [],
+    "supertypes": [],
+    "text": "Glacial Fortress enters the battlefield tapped unless you control a Plains or an Island.\n{T}: Add {W} or {U}.",
+    "types": [
+      "Land"
+    ]
+  },
+  "Hallowed Fountain": {
+    "cmc": 0,
+    "manaCost": "",
+    "name": "Hallowed Fountain",
+    "subtypes": [
+      "Plains",
+      "Island"
+    ],
+    "supertypes": [],
+    "text": "({T}: Add {W} or {U}.)\nAs Hallowed Fountain enters the battlefield, you may pay 2 life. If you don't, it enters the battlefield tapped.",
+    "types": [
+      "Land"
+    ]
+  },
+  "Island": {
+    "cmc": 0,
+    "manaCost": "",
+    "name": "Island",
+    "subtypes": [
+      "Island"
+    ],
+    "supertypes": [
+      "Basic"
+    ],
+    "text": "({T}: Add {U}.)",
+    "types": [
+      "Land"
+    ]
+  },
+  "Lightning Bolt": {
+    "cmc": 1,
+    "manaCost": "{R}",
+    "name": "Lightning Bolt",
+    "subtypes": [],
+    "supertypes": [],
+    "text": "Lightning Bolt deals 3 damage to any target.",
+    "types": [
+      "Instant"
+    ]
+  },
+  "Mantis Rider": {
+    "cmc": 3,
+    "manaCost": "{U}{R}{W}",
+    "name": "Mantis Rider",
+    "subtypes": [
+      "Human",
+      "Monk"
+    ],
+    "supertypes": [],
+    "text": "Flying, vigilance, haste",
+    "types": [
+      "Creature"
+    ]
+  },
+  "Mountain": {
+    "cmc": 0,
+    "manaCost": "",
+    "name": "Mountain",
+    "subtypes": [
+      "Mountain"
+    ],
+    "supertypes": [
+      "Basic"
+    ],
+    "text": "({T}: Add {R}.)",
+    "types": [
+      "Land"
+    ]
+  },
+  "Noble Hierarch": {
+    "cmc": 1,
+    "manaCost": "{G}",
+    "name": "Noble Hierarch",
+    "subtypes": [
+      "Human",
+      "Monk"
+    ],
+    "supertypes": [],
+    "text": "Exalted\n{T}: Add {G}, {W}, or {U} to your mana pool.",
+    "types": [
+      "Creature"
+    ]
+  },
+  "Plains": {
+    "cmc": 0,
+    "manaCost": "",
+    "name": "Plains",
+    "subtypes": [
+      "Plains"
+    ],
+    "supertypes": [
+      "Basic"
+    ],
+    "text": "({T}: Add {W}.)",
+    "types": [
+      "Land"
+    ]
+  },
+  "Satyr Wayfinder": {
+    "cmc": 2,
+    "manaCost": "{1}{G}",
+    "name": "Satyr Wayfinder",
+    "subtypes": [
+      "Satyr",
+      "Scout"
+    ],
+    "supertypes": [],
+    "text": "When Satyr Wayfinder enters the battlefield, reveal the top four cards of your library. You may put a land card from among them into your hand. Put the rest into your graveyard.",
+    "types": [
+      "Creature"
+    ]
+  },
+  "Savage Knuckleblade": {
+    "cmc": 3,
+    "manaCost": "{G}{U}{R}",
+    "name": "Savage Knuckleblade",
+    "subtypes": [
+      "Ogre",
+      "Warrior"
+    ],
+    "supertypes": [],
+    "text": "{2}{G}: Return Savage Knuckleblade to its owner's hand.\n{R}: Savage Knuckleblade gets +2/+0 until end of turn.\n{2}{U}: Target creature gains haste until end of turn.",
+    "types": [
+      "Creature"
+    ]
+  },
+  "Siege Rhino": {
+    "cmc": 4,
+    "manaCost": "{1}{W}{B}{G}",
+    "name": "Siege Rhino",
+    "subtypes": [
+      "Rhino"
+    ],
+    "supertypes": [],
+    "text": "Trample\nWhen Siege Rhino enters the battlefield, each opponent loses 3 life and you gain 3 life.",
+    "types": [
+      "Creature"
+    ]
+  },
+  "Sunpetal Grove": {
+    "cmc": 0,
+    "manaCost": "",
+    "name": "Sunpetal Grove",
+    "subtypes": [],
+    "supertypes": [],
+    "text": "Sunpetal Grove enters the battlefield tapped unless you control a Forest or a Plains.\n{T}: Add {G} or {W}.",
+    "types": [
+      "Land"
+    ]
+  },
+  "Swamp": {
+    "cmc": 0,
+    "manaCost": "",
+    "name": "Swamp",
+    "subtypes": [
+      "Swamp"
+    ],
+    "supertypes": [
+      "Basic"
+    ],
+    "text": "({T}: Add {B}.)",
+    "types": [
+      "Land"
+    ]
+  },
+  "Sylvan Caryatid": {
+    "cmc": 2,
+    "manaCost": "{1}{G}",
+    "name": "Sylvan Caryatid",
+    "subtypes": [
+      "Plant"
+    ],
+    "supertypes": [],
+    "text": "Defender, hexproof\n{T}: Add one mana of any color to your mana pool.",
+    "types": [
+      "Creature"
+    ]
+  },
+  "Temple Garden": {
+    "cmc": 0,
+    "manaCost": "",
+    "name": "Temple Garden",
+    "subtypes": [
+      "Forest",
+      "Plains"
+    ],
+    "supertypes": [],
+    "text": "({T}: Add {G} or {W}.)\nAs Temple Garden enters the battlefield, you may pay 2 life. If you don't, it enters the battlefield tapped.",
+    "types": [
+      "Land"
+    ]
+  },
+  "Temple of Epiphany": {
+    "cmc": 0,
+    "manaCost": "",
+    "name": "Temple of Epiphany",
+    "subtypes": [],
+    "supertypes": [],
+    "text": "Temple of Epiphany enters the battlefield tapped.\nWhen Temple of Epiphany enters the battlefield, scry 1.\n{T}: Add {U} or {R}.",
+    "types": [
+      "Land"
+    ]
+  },
+  "Temple of Malady": {
+    "cmc": 0,
+    "manaCost": "",
+    "name": "Temple of Malady",
+    "subtypes": [],
+    "supertypes": [],
+    "text": "Temple of Malady enters the battlefield tapped.\nWhen Temple of Malady enters the battlefield, scry 1.\n{T}: Add {B} or {G}.",
+    "types": [
+      "Land"
+    ]
+  },
+  "Temple of Triumph": {
+    "cmc": 0,
+    "manaCost": "",
+    "name": "Temple of Triumph",
+    "subtypes": [],
+    "supertypes": [],
+    "text": "Temple of Triumph enters the battlefield tapped.\nWhen Temple of Triumph enters the battlefield, scry 1.\n{T}: Add {W} or {R}.",
+    "types": [
+      "Land"
+    ]
+  },
+  "Urborg, Tomb of Yawgmoth": {
+    "cmc": 0,
+    "manaCost": "",
+    "name": "Urborg, Tomb of Yawgmoth",
+    "subtypes": [],
+    "supertypes": [
+      "Legendary"
+    ],
+    "text": "Each land is a Swamp in addition to its other land types.",
+    "types": [
+      "Land"
+    ]
+  },
+  "Windswept Heath": {
+    "cmc": 0,
+    "manaCost": "",
+    "name": "Windswept Heath",
+    "subtypes": [],
+    "supertypes": [],
+    "text": "Search your library for a Forest or Plains card, put it onto the battlefield, then shuffle.",
+    "types": [
+      "Land"
+    ]
+  },
+  "Wingmate Roc": {
+    "cmc": 5,
+    "manaCost": "{3}{W}{W}",
+    "name": "Wingmate Roc",
+    "subtypes": [
+      "Bird"
+    ],
+    "supertypes": [],
+    "text": "Flying\nRaid \u2014 When Wingmate Roc enters the battlefield, if you attacked this turn, create a 3/4 white Bird creature token with flying.",
+    "types": [
+      "Creature"
+    ]
+  }
+}
