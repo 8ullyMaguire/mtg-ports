@@ -15,7 +15,9 @@ Lightweight single-binary Rust ports of the portable platform inspirations liste
 ## Implemented wave 1 checkpoints
 
 P01 Scryfall, P02 Archidekt, P03 CubeCobra, P04 Draftmancer, P05 EDHREC, P06
-Cockatrice+Servatrice, P07 Forge, P08 phase, P09 Penny Dreadful Tools, P10 Gatherling.
+Cockatrice+Servatrice, P07 Forge, P08 phase, P09 Penny Dreadful Tools, P10 Gatherling,
+P11 legality_checker, P12 Heirloom, P13 Best-MTG-Deck, P14 deck migration tool,
+P15 GoldfishScrape, P16 validator-badaro, P17 mtg-mcp-server, P18 deckscraper.
 Each has `crates/port-pXX-*`, `parity/PXX-*.csv`, `scripts/gate-port-pXX-*.sh`,
 `scripts/mutate-pXX-*.sh`, and a crate-local `NOTICE.md`. Every checkpoint was
 independently gated in its worktree before merge; `scripts/gate-ports-workspace.sh`
