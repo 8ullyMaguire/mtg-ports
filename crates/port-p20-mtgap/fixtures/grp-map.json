@@ -1,0 +1,14 @@
+{
+  "_note": "Clean-room fixture grpId map for fixtures/player.log. MTG Arena client logs record numeric grpIds only; the ids are synthetic test identifiers, and the names are real Magic card names. No data is scraped or copied from a live Arena/MTGA Pro tracker export.",
+  "1001": "Lightning Bolt",
+  "1002": "Mountain",
+  "1003": "Raging Goblin",
+  "1004": "Forest",
+  "1005": "Wrenn and Six",
+  "1006": "Supreme Verdict",
+  "1007": "Seasoned Pyromancer",
+  "1008": "Ponder",
+  "1009": "Grizzly Bears",
+  "1010": "Relentless Rats",
+  "1011": "Craw Wurm"
+}

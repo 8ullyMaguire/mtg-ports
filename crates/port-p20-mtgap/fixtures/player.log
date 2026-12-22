@@ -1,0 +1,15 @@
+[UnityCrossThreadLogger]2/12/2026 10:14:58 AM
+[UnityCrossThreadLogger]2/12/2026 10:15:03 AM
+{"CurrentModule":"Inventory","Payload":"{\"InventoryInfo\": {\"Cards\": {\"1001\": 2, \"1002\": 18, \"1003\": 4, \"1004\": 20, \"1005\": 1, \"1006\": 2, \"1007\": 1, \"1008\": 3, \"1009\": 4, \"9999\": 1}, \"WildCard\": {\"Common\": 3, \"Uncommon\": 1, \"Rare\": 2, \"Mythic\": 0}, \"Boosters\": [{\"SetCode\": \"ELD\", \"Count\": 3}, {\"SetCode\": \"M20\", \"Count\": 1}], \"VaultProgress\": 42.5}}"}
+[UnityCrossThreadLogger]2/12/2026 10:15:03 AM
+{"CurrentModule":"Decks","Payload":"{\"DeckSummaries\": [{\"DeckId\": \"deck-burn\", \"Name\": \"Bolt Burn\", \"CardsMain1\": [[1001, 4], [1002, 20], [1003, 4], [1009, 4], [1005, 2], [1008, 2]], \"CardsSideboard\": [[1006, 2]]}, {\"DeckId\": \"deck-stompy\", \"Name\": \"Green Stompy\", \"CardsMain1\": [[1004, 22], [1009, 4], [1011, 2]], \"CardsSideboard\": []}]}"}
+[UnityCrossThreadLogger]2/12/2026 10:15:03 AM
+{"CurrentModule":"Match","Payload":"{\"MatchGameRoomStateChangedEvent\": {\"matchGameRoom\": {\"matchId\": \"m-1\", \"stateType\": \"MatchCompleted\", \"finalMatchResult\": {\"winningTeamId\": 1, \"resultList\": []}}}}"}
+[UnityCrossThreadLogger]2/12/2026 10:15:03 AM
+{"CurrentModule":"Match","Payload":"{\"MatchGameRoomStateChangedEvent\": {\"matchGameRoom\": {\"matchId\": \"m-2\", \"stateType\": \"MatchCompleted\", \"finalMatchResult\": {\"winningTeamId\": 2, \"resultList\": []}}}}"}
+[UnityCrossThreadLogger]2/12/2026 10:15:03 AM
+{"CurrentModule":"Match","Payload":"{\"MatchGameRoomStateChangedEvent\": {\"matchGameRoom\": {\"matchId\": \"m-2\", \"stateType\": \"MatchCompleted\", \"finalMatchResult\": {\"winningTeamId\": 2, \"resultList\": []}}}}"}
+[UnityCrossThreadLogger]2/12/2026 10:15:03 AM
+{"CurrentModule":"Match","Payload":"{\"MatchGameRoomStateChangedEvent\": {\"matchGameRoom\": {\"matchId\": \"m-3\", \"stateType\": \"MatchCompleted\", \"finalMatchResult\": {\"winningTeamId\": 1, \"resultList\": []}}}}"}
+[UnityCrossThreadLogger]2/12/2026 10:15:03 AM
+{"CurrentModule":"Match","Payload":"{\"MatchGameRoomStateChangedEvent\": {\"matchGameRoom\": {\"matchId\": \"m-4\", \"stateType\": \"MatchLoading\"}}}"}
