@@ -1,0 +1,195 @@
+{
+  "format": "heirloom",
+  "source": "clean-room synthetic parity fixture authored for port-p12-heirloom tests; not upstream data and not a claim about live card prices",
+  "snapshot_date": "2026-12-01",
+  "month": "2026-12",
+  "sets": [
+    {"code": "LEG", "name": "Legacy Core (synthetic)", "release_date": "1994-06-01"},
+    {"code": "MOD", "name": "Modern Frame (synthetic)", "release_date": "2010-07-01"},
+    {"code": "PROMO", "name": "Promo Pack (synthetic)", "release_date": "2020-01-01"},
+    {"code": "PRECON", "name": "Precon Deck (synthetic)", "release_date": "2021-01-01"},
+    {"code": "NEW", "name": "New Set (synthetic)", "release_date": "2027-01-01"}
+  ],
+  "cards": [
+    {
+      "name": "Hollow Ember", "layout": "normal", "mana_cost": "{R}", "cmc": "1",
+      "type": "Instant", "text": "Synthetic fixture card.", "power": null, "toughness": null,
+      "loyalty": null, "image_name": null, "colors": ["R"], "color_identity": ["R"],
+      "legacy_legal": true,
+      "legalities": {"Legacy": "Legal", "Modern": "Legal", "Standard": "Legal", "Penny Dreadful": "Legal"},
+      "printings": [
+        {"set": "LEG", "collector_number": "101", "rarity": "Common", "original_rarity": null, "is_promo": false, "is_precon": false, "usd": 0.04, "tix": 0.02, "eur": 0.10},
+        {"set": "MOD", "collector_number": "055", "rarity": "Common", "original_rarity": null, "is_promo": false, "is_precon": false, "usd": 0.50, "tix": 0.80, "eur": 0.90}
+      ]
+    },
+    {
+      "name": "Glimmering Vault", "layout": "normal", "mana_cost": "{2}{U}", "cmc": "3",
+      "type": "Artifact", "text": "Synthetic fixture card.", "power": null, "toughness": null,
+      "loyalty": null, "image_name": null, "colors": ["U"], "color_identity": ["U"],
+      "legacy_legal": true,
+      "legalities": {"Legacy": "Legal", "Modern": "Legal", "Standard": "Legal", "Penny Dreadful": "Legal"},
+      "printings": [
+        {"set": "LEG", "collector_number": "102", "rarity": "Rare", "original_rarity": null, "is_promo": false, "is_precon": false, "usd": 0.18, "tix": 0.15, "eur": 0.35},
+        {"set": "MOD", "collector_number": "056", "rarity": "Rare", "original_rarity": null, "is_promo": false, "is_precon": false, "usd": 1.20, "tix": 1.50, "eur": 1.80}
+      ]
+    },
+    {
+      "name": "Titan's Requiem", "layout": "normal", "mana_cost": "{3}{B}{R}", "cmc": "5",
+      "type": "Creature — Giant", "text": "Synthetic fixture card.", "power": "4", "toughness": "4",
+      "loyalty": null, "image_name": null, "colors": ["B", "R"], "color_identity": ["B", "R"],
+      "legacy_legal": true,
+      "legalities": {"Legacy": "Legal", "Modern": "Legal", "Standard": "Not Legal", "Penny Dreadful": "Legal"},
+      "printings": [
+        {"set": "LEG", "collector_number": "103", "rarity": "Mythic Rare", "original_rarity": null, "is_promo": false, "is_precon": false, "usd": 0.95, "tix": 0.90, "eur": 0.38},
+        {"set": "MOD", "collector_number": "057", "rarity": "Mythic Rare", "original_rarity": null, "is_promo": false, "is_precon": false, "usd": 2.50, "tix": 2.00, "eur": 2.20}
+      ]
+    },
+    {
+      "name": "Promo Jewel", "layout": "normal", "mana_cost": "{1}{G}", "cmc": "2",
+      "type": "Sorcery", "text": "Synthetic fixture card with a promo printing.", "power": null, "toughness": null,
+      "loyalty": null, "image_name": null, "colors": ["G"], "color_identity": ["G"],
+      "legacy_legal": true,
+      "legalities": {"Legacy": "Legal", "Modern": "Legal", "Standard": "Legal", "Penny Dreadful": "Legal"},
+      "printings": [
+        {"set": "PROMO", "collector_number": "001", "rarity": "Common", "original_rarity": "Rare", "is_promo": true, "is_precon": false, "usd": 0.18, "tix": 0.15, "eur": 0.30}
+      ]
+    },
+    {
+      "name": "Precon Crown", "layout": "normal", "mana_cost": "{2}{W}", "cmc": "3",
+      "type": "Enchantment", "text": "Synthetic fixture card with a precon printing.", "power": null, "toughness": null,
+      "loyalty": null, "image_name": null, "colors": ["W"], "color_identity": ["W"],
+      "legacy_legal": true,
+      "legalities": {"Legacy": "Legal", "Modern": "Legal", "Standard": "Legal", "Penny Dreadful": "Legal"},
+      "printings": [
+        {"set": "PRECON", "collector_number": "002", "rarity": "Common", "original_rarity": "Rare", "is_promo": false, "is_precon": true, "usd": 0.15, "tix": 0.12, "eur": 0.30}
+      ]
+    },
+    {
+      "name": "Verdant Pact", "layout": "normal", "mana_cost": "{G}", "cmc": "1",
+      "type": "Instant", "text": "Synthetic fixture card.", "power": null, "toughness": null,
+      "loyalty": null, "image_name": null, "colors": ["G"], "color_identity": ["G"],
+      "legacy_legal": true,
+      "legalities": {"Legacy": "Legal", "Modern": "Legal", "Standard": "Legal", "Penny Dreadful": "Legal"},
+      "printings": [
+        {"set": "LEG", "collector_number": "104", "rarity": "Common", "original_rarity": null, "is_promo": false, "is_precon": false, "usd": 0.09, "tix": 0.07, "eur": 0.16}
+      ]
+    },
+    {
+      "name": "Obsidian Ledger", "layout": "normal", "mana_cost": "{1}{B}", "cmc": "2",
+      "type": "Sorcery", "text": "Synthetic fixture card.", "power": null, "toughness": null,
+      "loyalty": null, "image_name": null, "colors": ["B"], "color_identity": ["B"],
+      "legacy_legal": true,
+      "legalities": {"Legacy": "Legal", "Modern": "Legal", "Standard": "Legal", "Penny Dreadful": "Legal"},
+      "printings": [
+        {"set": "LEG", "collector_number": "105", "rarity": "Uncommon", "original_rarity": null, "is_promo": false, "is_precon": false, "usd": 0.30, "tix": 0.22, "eur": 0.26}
+      ]
+    },
+    {
+      "name": "Sunlit Archive", "layout": "normal", "mana_cost": "{2}{W}", "cmc": "3",
+      "type": "Artifact", "text": "Synthetic fixture card.", "power": null, "toughness": null,
+      "loyalty": null, "image_name": null, "colors": ["W"], "color_identity": ["W"],
+      "legacy_legal": true,
+      "legalities": {"Legacy": "Legal", "Modern": "Legal", "Standard": "Legal", "Penny Dreadful": "Legal"},
+      "printings": [
+        {"set": "LEG", "collector_number": "106", "rarity": "Rare", "original_rarity": null, "is_promo": false, "is_precon": false, "usd": 0.55, "tix": 0.18, "eur": 0.35}
+      ]
+    },
+    {
+      "name": "Unprinted Legend", "layout": "normal", "mana_cost": "{U}", "cmc": "1",
+      "type": "Creature — Wizard", "text": "Synthetic fixture card not legal in Legacy.", "power": "1", "toughness": "1",
+      "loyalty": null, "image_name": null, "colors": ["U"], "color_identity": ["U"],
+      "legacy_legal": false,
+      "legalities": {"Legacy": "Not Legal", "Modern": "Legal", "Standard": "Legal", "Penny Dreadful": "Legal"},
+      "printings": [
+        {"set": "LEG", "collector_number": "107", "rarity": "Common", "original_rarity": null, "is_promo": false, "is_precon": false, "usd": 0.03, "tix": 0.02, "eur": 0.05}
+      ]
+    },
+    {
+      "name": "Basic Isle", "layout": "normal", "mana_cost": "", "cmc": "0",
+      "type": "Basic Land", "text": "Synthetic basic land.", "power": null, "toughness": null,
+      "loyalty": null, "image_name": null, "colors": [], "color_identity": [],
+      "legacy_legal": true,
+      "legalities": {"Legacy": "Legal", "Modern": "Legal", "Standard": "Legal", "Penny Dreadful": "Legal"},
+      "printings": [
+        {"set": "LEG", "collector_number": "108", "rarity": "Basic Land", "original_rarity": null, "is_promo": false, "is_precon": false, "usd": 0.00, "tix": 0.00, "eur": 0.00}
+      ]
+    },
+    {
+      "name": "Moonlit Broker", "layout": "normal", "mana_cost": "{1}{B}", "cmc": "2",
+      "type": "Creature — Human Rogue", "text": "Synthetic fixture card used for monthly refresh tests.", "power": "2", "toughness": "2",
+      "loyalty": null, "image_name": null, "colors": ["B"], "color_identity": ["B"],
+      "legacy_legal": true,
+      "legalities": {"Legacy": "Legal", "Modern": "Legal", "Standard": "Legal", "Penny Dreadful": "Legal"},
+      "printings": [
+        {"set": "LEG", "collector_number": "109", "rarity": "Uncommon", "original_rarity": null, "is_promo": false, "is_precon": false, "usd": 0.19, "tix": 0.09, "eur": 0.22},
+        {"set": "MOD", "collector_number": "059", "rarity": "Uncommon", "original_rarity": null, "is_promo": false, "is_precon": false, "usd": 0.95, "tix": 0.80, "eur": 0.85}
+      ]
+    },
+    {
+      "name": "Promo Relic", "layout": "normal", "mana_cost": "{4}", "cmc": "4",
+      "type": "Artifact", "text": "Synthetic fixture mythic promo card.", "power": null, "toughness": null,
+      "loyalty": null, "image_name": null, "colors": [], "color_identity": [],
+      "legacy_legal": true,
+      "legalities": {"Legacy": "Legal", "Modern": "Legal", "Standard": "Legal", "Penny Dreadful": "Legal"},
+      "printings": [
+        {"set": "PROMO", "collector_number": "003", "rarity": "Mythic Rare", "original_rarity": "Mythic Rare", "is_promo": true, "is_precon": false, "usd": 0.60, "tix": 0.55, "eur": 0.45}
+      ]
+    }
+  ],
+  "history": [
+    {"name": "Hollow Ember", "set": "LEG", "currency": "usd", "price": 0.02, "observed_at": "2026-10-01", "source": "embedded:fixture"},
+    {"name": "Hollow Ember", "set": "LEG", "currency": "usd", "price": 0.03, "observed_at": "2026-11-01", "source": "embedded:fixture"},
+    {"name": "Hollow Ember", "set": "LEG", "currency": "usd", "price": 0.04, "observed_at": "2026-12-01", "source": "embedded:fixture"},
+    {"name": "Hollow Ember", "set": "LEG", "currency": "tix", "price": 0.01, "observed_at": "2026-10-01", "source": "embedded:fixture"},
+    {"name": "Hollow Ember", "set": "LEG", "currency": "tix", "price": 0.02, "observed_at": "2026-11-01", "source": "embedded:fixture"},
+    {"name": "Hollow Ember", "set": "LEG", "currency": "tix", "price": 0.02, "observed_at": "2026-12-01", "source": "embedded:fixture"},
+    {"name": "Hollow Ember", "set": "LEG", "currency": "eur", "price": 0.08, "observed_at": "2026-10-01", "source": "embedded:fixture"},
+    {"name": "Hollow Ember", "set": "LEG", "currency": "eur", "price": 0.09, "observed_at": "2026-11-01", "source": "embedded:fixture"},
+    {"name": "Hollow Ember", "set": "LEG", "currency": "eur", "price": 0.10, "observed_at": "2026-12-01", "source": "embedded:fixture"},
+    {"name": "Glimmering Vault", "set": "LEG", "currency": "usd", "price": 0.15, "observed_at": "2026-10-01", "source": "embedded:fixture"},
+    {"name": "Glimmering Vault", "set": "LEG", "currency": "usd", "price": 0.17, "observed_at": "2026-11-01", "source": "embedded:fixture"},
+    {"name": "Glimmering Vault", "set": "LEG", "currency": "usd", "price": 0.18, "observed_at": "2026-12-01", "source": "embedded:fixture"},
+    {"name": "Glimmering Vault", "set": "LEG", "currency": "tix", "price": 0.12, "observed_at": "2026-10-01", "source": "embedded:fixture"},
+    {"name": "Glimmering Vault", "set": "LEG", "currency": "tix", "price": 0.14, "observed_at": "2026-11-01", "source": "embedded:fixture"},
+    {"name": "Glimmering Vault", "set": "LEG", "currency": "tix", "price": 0.15, "observed_at": "2026-12-01", "source": "embedded:fixture"},
+    {"name": "Glimmering Vault", "set": "LEG", "currency": "eur", "price": 0.30, "observed_at": "2026-10-01", "source": "embedded:fixture"},
+    {"name": "Glimmering Vault", "set": "LEG", "currency": "eur", "price": 0.33, "observed_at": "2026-11-01", "source": "embedded:fixture"},
+    {"name": "Glimmering Vault", "set": "LEG", "currency": "eur", "price": 0.35, "observed_at": "2026-12-01", "source": "embedded:fixture"},
+    {"name": "Titan's Requiem", "set": "LEG", "currency": "usd", "price": 1.10, "observed_at": "2026-10-01", "source": "embedded:fixture"},
+    {"name": "Titan's Requiem", "set": "LEG", "currency": "usd", "price": 0.98, "observed_at": "2026-11-01", "source": "embedded:fixture"},
+    {"name": "Titan's Requiem", "set": "LEG", "currency": "usd", "price": 0.95, "observed_at": "2026-12-01", "source": "embedded:fixture"},
+    {"name": "Titan's Requiem", "set": "LEG", "currency": "tix", "price": 1.00, "observed_at": "2026-10-01", "source": "embedded:fixture"},
+    {"name": "Titan's Requiem", "set": "LEG", "currency": "tix", "price": 0.95, "observed_at": "2026-11-01", "source": "embedded:fixture"},
+    {"name": "Titan's Requiem", "set": "LEG", "currency": "tix", "price": 0.90, "observed_at": "2026-12-01", "source": "embedded:fixture"},
+    {"name": "Titan's Requiem", "set": "LEG", "currency": "eur", "price": 0.41, "observed_at": "2026-10-01", "source": "embedded:fixture"},
+    {"name": "Titan's Requiem", "set": "LEG", "currency": "eur", "price": 0.39, "observed_at": "2026-11-01", "source": "embedded:fixture"},
+    {"name": "Titan's Requiem", "set": "LEG", "currency": "eur", "price": 0.38, "observed_at": "2026-12-01", "source": "embedded:fixture"},
+    {"name": "Obsidian Ledger", "set": "LEG", "currency": "usd", "price": 0.40, "observed_at": "2026-10-01", "source": "embedded:fixture"},
+    {"name": "Obsidian Ledger", "set": "LEG", "currency": "usd", "price": 0.34, "observed_at": "2026-11-01", "source": "embedded:fixture"},
+    {"name": "Obsidian Ledger", "set": "LEG", "currency": "usd", "price": 0.30, "observed_at": "2026-12-01", "source": "embedded:fixture"},
+    {"name": "Obsidian Ledger", "set": "LEG", "currency": "tix", "price": 0.30, "observed_at": "2026-10-01", "source": "embedded:fixture"},
+    {"name": "Obsidian Ledger", "set": "LEG", "currency": "tix", "price": 0.25, "observed_at": "2026-11-01", "source": "embedded:fixture"},
+    {"name": "Obsidian Ledger", "set": "LEG", "currency": "tix", "price": 0.22, "observed_at": "2026-12-01", "source": "embedded:fixture"},
+    {"name": "Obsidian Ledger", "set": "LEG", "currency": "eur", "price": 0.35, "observed_at": "2026-10-01", "source": "embedded:fixture"},
+    {"name": "Obsidian Ledger", "set": "LEG", "currency": "eur", "price": 0.29, "observed_at": "2026-11-01", "source": "embedded:fixture"},
+    {"name": "Obsidian Ledger", "set": "LEG", "currency": "eur", "price": 0.26, "observed_at": "2026-12-01", "source": "embedded:fixture"},
+    {"name": "Sunlit Archive", "set": "LEG", "currency": "usd", "price": 0.70, "observed_at": "2026-10-01", "source": "embedded:fixture"},
+    {"name": "Sunlit Archive", "set": "LEG", "currency": "usd", "price": 0.60, "observed_at": "2026-11-01", "source": "embedded:fixture"},
+    {"name": "Sunlit Archive", "set": "LEG", "currency": "usd", "price": 0.55, "observed_at": "2026-12-01", "source": "embedded:fixture"},
+    {"name": "Sunlit Archive", "set": "LEG", "currency": "tix", "price": 0.25, "observed_at": "2026-10-01", "source": "embedded:fixture"},
+    {"name": "Sunlit Archive", "set": "LEG", "currency": "tix", "price": 0.20, "observed_at": "2026-11-01", "source": "embedded:fixture"},
+    {"name": "Sunlit Archive", "set": "LEG", "currency": "tix", "price": 0.18, "observed_at": "2026-12-01", "source": "embedded:fixture"},
+    {"name": "Sunlit Archive", "set": "LEG", "currency": "eur", "price": 0.45, "observed_at": "2026-10-01", "source": "embedded:fixture"},
+    {"name": "Sunlit Archive", "set": "LEG", "currency": "eur", "price": 0.38, "observed_at": "2026-11-01", "source": "embedded:fixture"},
+    {"name": "Sunlit Archive", "set": "LEG", "currency": "eur", "price": 0.35, "observed_at": "2026-12-01", "source": "embedded:fixture"},
+    {"name": "Moonlit Broker", "set": "LEG", "currency": "usd", "price": 0.15, "observed_at": "2026-10-01", "source": "embedded:fixture"},
+    {"name": "Moonlit Broker", "set": "LEG", "currency": "usd", "price": 0.18, "observed_at": "2026-11-01", "source": "embedded:fixture"},
+    {"name": "Moonlit Broker", "set": "LEG", "currency": "usd", "price": 0.19, "observed_at": "2026-12-01", "source": "embedded:fixture"},
+    {"name": "Moonlit Broker", "set": "LEG", "currency": "tix", "price": 0.05, "observed_at": "2026-10-01", "source": "embedded:fixture"},
+    {"name": "Moonlit Broker", "set": "LEG", "currency": "tix", "price": 0.07, "observed_at": "2026-11-01", "source": "embedded:fixture"},
+    {"name": "Moonlit Broker", "set": "LEG", "currency": "tix", "price": 0.09, "observed_at": "2026-12-01", "source": "embedded:fixture"},
+    {"name": "Moonlit Broker", "set": "LEG", "currency": "eur", "price": 0.18, "observed_at": "2026-10-01", "source": "embedded:fixture"},
+    {"name": "Moonlit Broker", "set": "LEG", "currency": "eur", "price": 0.20, "observed_at": "2026-11-01", "source": "embedded:fixture"},
+    {"name": "Moonlit Broker", "set": "LEG", "currency": "eur", "price": 0.22, "observed_at": "2026-12-01", "source": "embedded:fixture"}
+  ]
+}
