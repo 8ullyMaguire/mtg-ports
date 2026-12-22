@@ -1,0 +1,111 @@
+[
+  {
+    "id": "classic-creature",
+    "name": "Classic Creature Frame",
+    "frame_style": "classic",
+    "border": "black",
+    "description": "Clean-room classic frame layout with the default title, art and text boxes.",
+    "frame": null,
+    "title_y": 26,
+    "art_box": null,
+    "text_box": null,
+    "accent": null,
+    "font": "port-sans",
+    "built_in": true
+  },
+  {
+    "id": "modern-frame",
+    "name": "Modern Frame",
+    "frame_style": "modern",
+    "border": "black",
+    "description": "Modern frame style with a raised title bar.",
+    "frame": null,
+    "title_y": 30,
+    "art_box": null,
+    "text_box": null,
+    "accent": null,
+    "font": "port-sans",
+    "built_in": true
+  },
+  {
+    "id": "borderless-wide-art",
+    "name": "Borderless Wide Art",
+    "frame_style": "modern",
+    "border": "borderless",
+    "description": "Borderless frame with a taller art box and lower text box.",
+    "frame": null,
+    "title_y": 24,
+    "art_box": {
+      "x": 34,
+      "y": 118,
+      "w": 677,
+      "h": 400
+    },
+    "text_box": {
+      "x": 34,
+      "y": 528,
+      "w": 677,
+      "h": 400
+    },
+    "accent": null,
+    "font": "port-sans",
+    "built_in": true
+  },
+  {
+    "id": "gold-showcase",
+    "name": "Gold Showcase",
+    "frame_style": "modern",
+    "border": "gold",
+    "description": "Gold-bordered showcase frame with serif lettering.",
+    "frame": null,
+    "title_y": 30,
+    "art_box": {
+      "x": 32,
+      "y": 136,
+      "w": 681,
+      "h": 330
+    },
+    "text_box": null,
+    "accent": "#b89a52",
+    "font": "port-serif",
+    "built_in": true
+  },
+  {
+    "id": "white-classic",
+    "name": "White Border Classic",
+    "frame_style": "classic",
+    "border": "white",
+    "description": "Classic frame with a white border and serif lettering.",
+    "frame": null,
+    "title_y": 26,
+    "art_box": null,
+    "text_box": null,
+    "accent": null,
+    "font": "port-serif",
+    "built_in": true
+  },
+  {
+    "id": "token-frame",
+    "name": "Token Frame",
+    "frame_style": "classic",
+    "border": "black",
+    "description": "Compact token layout with the art box raised.",
+    "frame": "token",
+    "title_y": 26,
+    "art_box": {
+      "x": 34,
+      "y": 122,
+      "w": 677,
+      "h": 380
+    },
+    "text_box": {
+      "x": 34,
+      "y": 512,
+      "w": 677,
+      "h": 430
+    },
+    "accent": null,
+    "font": "port-sans",
+    "built_in": true
+  }
+]

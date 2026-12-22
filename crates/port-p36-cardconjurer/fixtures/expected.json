@@ -1,0 +1,78 @@
+{
+  "svg": {
+    "creature-classic.svg": {
+      "sha256": "84f95d5f0f57ba8bb07382cd9a8d651def306820287abd5e1485f4d7e3bee7e7",
+      "bytes": 3890
+    },
+    "confluence-modern.svg": {
+      "sha256": "ad76522d64f5879139dffbdfe6fe44347a09d5cc86eae0fd399a4c757f0fd890",
+      "bytes": 4248
+    },
+    "dfc-classic.svg": {
+      "sha256": "d49b24e504ada1ccfa6fa6d41413cc7c57287beb410b662d9dd9687bcdaf657f",
+      "bytes": 4651
+    },
+    "saga-classic.svg": {
+      "sha256": "9dbaccf2a56f3763eb9ac442710b82bf393d95d7fde9b421f98db9defc055ee9",
+      "bytes": 3918
+    },
+    "token-classic.svg": {
+      "sha256": "04a8478e0bb2f80a6990ea7fa2e096c99d1c7351d192b1dabde3b732e5bf9d82",
+      "bytes": 2628
+    },
+    "battle-classic.svg": {
+      "sha256": "70746cd07333e7c11fb05d2e31fd11ac3520d2bf3d033c7b766e092b2b367273",
+      "bytes": 3505
+    },
+    "planeswalker-classic.svg": {
+      "sha256": "f07d2c32252ad8299d9e0b45d4b0b8084d82b54cde06a8e34859485a0a5400c6",
+      "bytes": 3655
+    },
+    "land-classic.svg": {
+      "sha256": "a0a6e75b7662ecf768d1cbc124d12bac4b834ce6249c35239bdf84f15e89680d",
+      "bytes": 2579
+    }
+  },
+  "png": {
+    "creature-classic": {
+      "sha256": "6db0d615c93da6a85a554d41f26e875fb0f0f2b183be13839816e68898e3df8c",
+      "bytes": 2325683
+    },
+    "confluence-modern": {
+      "sha256": "3ccc2d2aee5b2779e9c1224b9295b3279151fe19ef66e38add3172981d360bb6",
+      "bytes": 2325683
+    },
+    "dfc-classic": {
+      "sha256": "9b15f2b89b3c97da0a264ae2fbb43e39f2229eb07aa7b59775bca7468564ebdb",
+      "bytes": 2325683
+    },
+    "saga-classic": {
+      "sha256": "7af8bccf01f5977a08ab7a195e67db6d3d4d594104ffcdefdfbfd2eb5d95e3bd",
+      "bytes": 2325683
+    },
+    "token-classic": {
+      "sha256": "18e1b4cc3982de712bf839393ab6a7d7431aa6fb531e832c56dae16b8a923509",
+      "bytes": 2325683
+    },
+    "battle-classic": {
+      "sha256": "d831b826070f9f46ccef6fbd6117d678d0ad07ca1a384ff7b94b3d68383dc832",
+      "bytes": 2325683
+    },
+    "planeswalker-classic": {
+      "sha256": "98c0c6f8ee518de2cb1439a516078d3db57145c93c130f910b78cb82e9fa3083",
+      "bytes": 2325683
+    },
+    "land-classic": {
+      "sha256": "21d5a537c7606f5b335cf667d70c910be25568a75c0888a405930feacee1eb6c",
+      "bytes": 2325683
+    }
+  },
+  "template": {
+    "gold-showcase": {
+      "sha256": "7bad22cb839c6b5bb37100a11f966809d195e0a1dfd2a1784b5441e95c8dd058",
+      "bytes": 2325683,
+      "spec": "Aether Test Subject with template gold-showcase"
+    }
+  },
+  "notes": "Deterministic clean-room fixture render hashes for P36 (745x1040, no copyrighted art)."
+}

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>P36 cardconjurer local port</title>
+  <link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+  <header>
+    <h1>P36 cardconjurer local port</h1>
+    <nav>
+      <a href="/">Card editor</a>
+      <a href="/cards">Cards</a>
+      <a href="/templates">Templates</a>
+      <a href="/sheet">Card sheet</a>
+      <a href="/fonts">Fonts &amp; mana</a>
+      <a href="/api/status">Status API</a>
+    </nav>
+  </header>
+  <main>
+    <h2>New custom card</h2>
+    <p class="muted">Embedded static UI (no JS/Node runtime, no CDN). Card rendering defaults to clean-room procedural frames at 745×1040.</p>
+    <form id="cardForm" data-card-id="" data-card-slug="" class="editor">
+      <div class="panel">
+        <h3>Text &amp; identity</h3>
+        <div><label for="name">Card name</label><input id="name" name="name" required></div>
+        <div><label for="manaCost">Mana cost</label><input id="manaCost" name="mana_cost" placeholder="{2}{W/U}{W/P}{X}{E}"></div>
+        <div><label for="typeLine">Type line</label><input id="typeLine" name="type_line" required></div>
+        <div><label for="rulesText">Rules text</label><textarea id="rulesText" name="rules_text" rows="6" cols="60"></textarea></div>
+        <div><label for="power">Power</label><input id="power" name="power"></div>
+        <div><label for="toughness">Toughness</label><input id="toughness" name="toughness"></div>
+        <div><label for="loyalty">Loyalty</label><input id="loyalty" name="loyalty"></div>
+        <div><label for="defense">Defense</label><input id="defense" name="defense"></div>
+        <div><label for="rarity">Rarity</label><select id="rarity" name="rarity"><option>common</option><option>uncommon</option><option>rare</option><option>mythic</option></select></div>
+        <div><label for="setCode">Set code</label><input id="setCode" name="set_code"></div>
+        <div><label for="collectorNumber">Collector number</label><input id="collectorNumber" name="collector_number"></div>
+        <div><label for="artist">Artist</label><input id="artist" name="artist"></div>
+      </div>
+      <div class="panel">
+        <h3>Frame, template &amp; font</h3>
+        <div><label for="frame">Frame</label><select id="frame" name="frame"><option>creature</option><option>instant</option><option>sorcery</option><option>enchantment</option><option>artifact</option><option>planeswalker</option><option>land</option><option>battle</option><option>dfc</option><option>token</option><option>saga</option></select></div>
+        <div><label for="frameStyle">Frame style</label><select id="frameStyle" name="frame_style"><option>classic</option><option>modern</option></select></div>
+        <div><label for="border">Border</label><select id="border" name="border"><option>black</option><option>white</option><option>silver</option><option>gold</option><option>borderless</option></select></div>
+        <div><label for="template">Layout template</label><select id="template" name="template"><option value="">(default)</option></select></div>
+        <div><label for="font">Font asset</label><select id="font" name="font"><option value="">(default port-sans)</option></select></div>
+      </div>
+      <div class="panel">
+        <h3>Art &amp; watermark upload</h3>
+        <div><label for="artFile">Artwork upload (PNG or SVG)</label><input id="artFile" type="file" accept="image/png,image/svg+xml"></div>
+        <div><label for="watermarkFile">Watermark image upload</label><input id="watermarkFile" type="file" accept="image/png,image/svg+xml"></div>
+      </div>
+      <div class="actions">
+        <button type="submit" id="saveBtn">Save card</button>
+        <button type="button" id="previewBtn">Render preview</button>
+        <button type="button" id="deleteBtn">Delete card</button>
+      </div>
+    </form>
+    <section class="preview"><h3>Preview</h3><div id="previewBox" aria-live="polite"><p class="muted" id="previewHint">Press Render preview or save the card.</p></div></section>
+    <pre id="saveResult" aria-live="polite"></pre>
+  </main>
+  <script src="/assets/app.js"></script>
+</body>
+</html>
