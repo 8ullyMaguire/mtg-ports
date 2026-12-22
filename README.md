@@ -179,3 +179,33 @@ absence greps, fixture hashes, 24 unit tests, release build, wasm32 build with
 export inspection, CLI + HTTP + UI + wasm + lobby smoke walk, and
 `scripts/mutate-p45-ironsmith.sh` mutation battery). See
 `crates/port-p45-ironsmith/NOTICE.md`.
+
+## P44 — Mage/XMage reference-oracle harness
+
+Binary: `port-p44-mage-xmage` — a local reference-oracle comparison harness for
+the P44 phase/mage inventory, not an XMage client/server and not a rules
+engine (engine parity is owned by P07/P08). It validates, SHA-256 hashes and
+stores user-supplied `card_interaction`, `rules_text`, and `rules_behavior`
+oracle snapshots and engine snapshots, then compares cases exactly (canonical
+JSON equality plus path diffs, missing/extra case detection) with a
+`parity`/`divergent` verdict. Ships `--headless` CLI, `serve` HTTP API,
+embedded UI, `/healthz`, provenance and state export/import; bundled SQLite/WAL.
+
+No MTG data is invented or fetched: the only embedded fixture is the contract
+metadata (`fixtures/contracts.json`) that records the two blocked inputs —
+the full XMage card-interaction oracle corpus (P44-03) and the full XMage
+rules/card-text corpus (P44-05), both absent from the workspace and not
+licensed for bundling. `P44-01` (user-facing XMage client/server) and `P44-02`
+(rule/corpus comparisons) are out-of-scope per the roadmap; `P44-04` (the
+harness) and `P44-06` (no Java runtime or copied code) pass.
+
+```sh
+cargo run -p port-p44-mage-xmage -- --data-dir /tmp/p44 --headless --help
+cargo run -p port-p44-mage-xmage -- --data-dir /tmp/p44 serve --addr 127.0.0.1:18144
+curl http://127.0.0.1:18144/healthz
+```
+
+Parity: `parity/P44-mage-xmage.csv` — 6 rows, pass=2 blocked=2 out=2.
+Gate: `bash scripts/gate-port-p44-mage-xmage.sh` (7 unit tests, release build,
+CLI + HTTP + UI smoke with synthetic non-MTG harness self-test snapshots,
+5/5 mutations killed). See `crates/port-p44-mage-xmage/NOTICE.md`.

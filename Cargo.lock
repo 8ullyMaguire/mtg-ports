@@ -1529,6 +1529,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "port-p44-mage-xmage"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "axum",
+ "clap",
+ "hex",
+ "port-core",
+ "port-ui",
+ "rusqlite",
+ "rust-embed",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tempfile",
+ "tokio",
+]
+
+[[package]]
 name = "port-p45-ironsmith"
 version = "0.1.0"
 dependencies = [
