@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>P24 MTG Analysis Suite — local port</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <h1>P24 MTG Analysis Suite local port</h1>
+    <p class="note">Clean-room single-binary port of mtgas + mtgnode + senseis-top over one shared room protocol. Fixtures only; no scraping, no remote data, no PHP/Node/Socket.IO/React runtime.</p>
+    <nav aria-label="Primary">
+      <a href="#life">Life counter</a>
+      <a href="#tabletop">Tabletop</a>
+      <a href="#lobby">Lobby</a>
+      <a href="#deckbuilder">Deck builder</a>
+      <a href="/provenance">Provenance</a>
+      <a href="/api/rooms">Rooms JSON</a>
+    </nav>
+  </header>
+  <main>
+    <section id="room-panel" aria-labelledby="room-heading">
+      <h2 id="room-heading">Shared room</h2>
+      <form id="room-form" aria-label="Create or join a shared room">
+        <div class="grid">
+          <div>
+            <label for="room-code">Room code</label>
+            <input id="room-code" name="code" type="text" placeholder="leave blank to generate" autocomplete="off">
+          </div>
+          <div>
+            <label for="room-kind">Room kind</label>
+            <select id="room-kind" name="kind">
+              <option value="senseis">senseis-top life counter</option>
+              <option value="mtgas">mtgas tabletop</option>
+              <option value="mtgnode">mtgnode tabletop</option>
+            </select>
+          </div>
+          <div>
+            <label for="room-name">Room name</label>
+            <input id="room-name" name="name" type="text" placeholder="Friday table">
+          </div>
+          <div>
+            <label for="room-password">Password (optional)</label>
+            <input id="room-password" name="password" type="password" autocomplete="off">
+          </div>
+          <div>
+            <label for="max-seats">Max seats (1–5)</label>
+            <input id="max-seats" name="max_seats" type="number" min="1" max="5" value="4">
+          </div>
+          <div>
+            <label for="starting-life">Starting life</label>
+            <input id="starting-life" name="starting_life" type="number" min="-999" max="999" value="20">
+          </div>
+          <div>
+            <label for="user-id">Your user id</label>
+            <input id="user-id" name="user_id" type="text" value="local" autocomplete="off">
+          </div>
+          <div>
+            <label for="player-name">Player name</label>
+            <input id="player-name" name="player_name" type="text" placeholder="Player" autocomplete="off">
+          </div>
+        </div>
+        <div class="row">
+          <label class="check"><input id="self-play" name="self_play" type="checkbox"> Self-play / debug zone (mtgnode)</label>
+        </div>
+        <div class="row">
+          <button type="submit" id="create-room">Create room</button>
+          <button type="button" id="join-room">Join room</button>
+          <button type="button" id="leave-room">Leave room</button>
+          <button type="button" id="reset-game">Reset / restart game</button>
+          <button type="button" id="refresh-rooms">Refresh lobby</button>
+        </div>
+        <div class="row">
+          <label for="share-link">Share room link</label>
+          <input id="share-link" type="text" readonly placeholder="Created room link appears here">
+          <button type="button" id="copy-share">Copy link</button>
+        </div>
+        <p id="status" aria-live="polite" class="status">Not connected.</p>
+        <p id="presence" aria-live="polite">Presence: offline</p>
+      </form>
+    </section>
+
+    <section id="life" aria-labelledby="life-heading">
+      <h2 id="life-heading">Shared life counter (senseis-top)</h2>
+      <p class="note">Each seat controls its own life total; +/- controls sync through the shared room protocol. Includes spectators, turn/player name/colour customization, reset, general table counters and a mobile-friendly layout.</p>
+      <div class="row">
+        <button type="button" id="next-turn">Next turn</button>
+        <span id="turn-indicator" aria-live="polite">Turn: —</span>
+        <a id="spectator-link" href="/spectate/">Open spectator page</a>
+      </div>
+      <div id="seats" class="seats" aria-live="polite"></div>
+      <form id="seat-form" aria-label="Customize seat">
+        <div class="grid">
+          <div>
+            <label for="seat-select">Seat</label>
+            <select id="seat-select" name="seat"></select>
+          </div>
+          <div>
+            <label for="seat-name">Player name</label>
+            <input id="seat-name" name="name" type="text" placeholder="Player name">
+          </div>
+          <div>
+            <label for="seat-color">Player colour</label>
+            <input id="seat-color" name="color" type="text" placeholder="#2563eb or red">
+          </div>
+          <div>
+            <label for="counter-name">Table counter</label>
+            <input id="counter-name" name="counter_name" type="text" placeholder="poison">
+          </div>
+          <div>
+            <label for="counter-delta">Counter delta</label>
+            <input id="counter-delta" name="counter_delta" type="number" value="1">
+          </div>
+        </div>
+        <div class="row">
+          <button type="submit" id="seat-update">Update seat</button>
+          <button type="button" id="add-counter">Add counter</button>
+          <button type="button" id="remove-counter">Remove counter</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="tabletop" aria-labelledby="tabletop-heading">
+      <h2 id="tabletop-heading">Browser tabletop &amp; zones (mtgas / mtgnode)</h2>
+      <p class="note">Import a deck, shuffle, draw, play cards to the battlefield, tap, attack another seat, and drag cards between hand/battlefield/graveyard/exile. Local card images only; no remote image fetches.</p>
+      <form id="deck-search-form" aria-label="Card search">
+        <label for="card-query">Card search (name, t:instant, c:r, set:ELD, cmc&lt;=1)</label>
+        <input id="card-query" name="query" type="text" placeholder="t:instant c:r">
+        <div class="row">
+          <button type="submit">Search cards</button>
+          <button type="button" id="load-deck">Load deck into seat</button>
+          <button type="button" id="shuffle-seat">Shuffle seat library</button>
+          <button type="button" id="draw-card">Draw card</button>
+        </div>
+      </form>
+      <ul id="card-results" aria-live="polite"></ul>
+      <div id="card-image-wrap" class="card-image">
+        <img id="card-image" src="" alt="Local card image preview" hidden>
+        <p id="image-note" class="note">Local card images only; remote fetch disabled.</p>
+      </div>
+      <div class="zones">
+        <div>
+          <h3>Hand</h3>
+          <ul id="zone-hand" class="zone" data-zone="hand"></ul>
+        </div>
+        <div>
+          <h3>Battlefield</h3>
+          <ul id="zone-battlefield" class="zone dropzone" data-zone="battlefield"></ul>
+        </div>
+        <div>
+          <h3>Graveyard</h3>
+          <ul id="zone-graveyard" class="zone dropzone" data-zone="graveyard"></ul>
+        </div>
+        <div>
+          <h3>Exile</h3>
+          <ul id="zone-exile" class="zone dropzone" data-zone="exile"></ul>
+        </div>
+      </div>
+      <div class="row">
+        <label for="target-seat">Attack target seat</label>
+        <input id="target-seat" type="number" min="1" max="5" value="2">
+        <label for="deck-text">Deck list</label>
+      </div>
+      <textarea id="deck-text" rows="6" aria-label="Deck list for import" placeholder="4 Lightning Bolt&#10;2x Shock&#10;1 Sol Ring"></textarea>
+      <div class="row">
+        <label for="deck-name">Deck name</label>
+        <input id="deck-name" type="text" placeholder="My deck">
+        <button type="button" id="save-deck">Save deck</button>
+      </div>
+      <form id="chat-form" aria-label="Room chat">
+        <label for="chat-text">Chat / presence message</label>
+        <input id="chat-text" type="text" placeholder="Say something to the room">
+        <button type="submit">Send chat</button>
+      </form>
+      <h3>Game log &amp; history</h3>
+      <ol id="game-log" aria-live="polite"></ol>
+    </section>
+
+    <section id="lobby" aria-labelledby="lobby-heading">
+      <h2 id="lobby-heading">Main lobby (mtgnode)</h2>
+      <p class="note">Hosted games list, create/join room, self-play/debug zone and local accounts.</p>
+      <div class="row">
+        <button type="button" id="self-play-button">Open self-play debug zone</button>
+      </div>
+      <ul id="lobby-list" aria-live="polite"></ul>
+      <form id="account-form" aria-label="Local player account">
+        <div class="grid">
+          <div>
+            <label for="account-username">Username</label>
+            <input id="account-username" type="text" autocomplete="username">
+          </div>
+          <div>
+            <label for="account-password">Password</label>
+            <input id="account-password" type="password" autocomplete="current-password">
+          </div>
+        </div>
+        <div class="row">
+          <button type="button" id="register-user">Register</button>
+          <button type="button" id="login-user">Login</button>
+          <button type="button" id="refresh-decks">Load my decks</button>
+        </div>
+        <p id="account-status" aria-live="polite">Not signed in.</p>
+      </form>
+      <ul id="deck-list" aria-live="polite"></ul>
+    </section>
+
+    <section id="deckbuilder" aria-labelledby="deckbuilder-heading">
+      <h2 id="deckbuilder-heading">Deck builder (mtgnode)</h2>
+      <p class="note">Search the embedded fixture card catalogue, parse deck lists and store user decks in SQLite.</p>
+      <form id="builder-search-form" aria-label="Deck builder card search">
+        <label for="builder-query">Search cards by name or type</label>
+        <input id="builder-query" type="text" placeholder="Goblin">
+        <button type="submit">Search</button>
+      </form>
+      <ul id="builder-results" aria-live="polite"></ul>
+    </section>
+  </main>
+  <footer>
+    <p>GPL-3.0-only. Clean-room behavior port; Magic: The Gathering is a trademark of Wizards of the Coast. Not affiliated with or endorsed by Wizards. Fixtures are synthetic test data authored for this port.</p>
+  </footer>
+  <script src="/app.js"></script>
+</body>
+</html>

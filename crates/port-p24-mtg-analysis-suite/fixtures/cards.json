@@ -1,0 +1,23 @@
+{
+  "schema": "port-p24-mtg-analysis-suite.cards.v1",
+  "attribution": "Clean-room synthetic sample card catalog authored for port-p24-mtg-analysis-suite fixture tests. Real Magic card names and rules facts are used as identifiers; set/collector identifiers, quantities and any prices are synthetic fixture values, not a Scryfall/MTGJSON snapshot, not scraped and not market data.",
+  "cards": [
+    {"id": "c-sol-ring", "name": "Sol Ring", "set": "C21", "set_name": "Commander 2021", "collector_number": "263", "mana_cost": "{1}", "mana_value": 1, "colors": [], "color_identity": [], "type_line": "Artifact", "rarity": "uncommon"},
+    {"id": "c-arcane-signet", "name": "Arcane Signet", "set": "ELD", "set_name": "Throne of Eldraine", "collector_number": "331", "mana_cost": "{2}", "mana_value": 2, "colors": [], "color_identity": [], "type_line": "Artifact", "rarity": "common"},
+    {"id": "c-command-tower", "name": "Command Tower", "set": "CMD", "set_name": "Commander 2011", "collector_number": "305", "mana_cost": "", "mana_value": 0, "colors": [], "color_identity": [], "type_line": "Land", "rarity": "common"},
+    {"id": "c-cultivate", "name": "Cultivate", "set": "M21", "set_name": "Core Set 2021", "collector_number": "176", "mana_cost": "{2}{G}", "mana_value": 3, "colors": ["G"], "color_identity": ["G"], "type_line": "Sorcery", "rarity": "common"},
+    {"id": "c-swords", "name": "Swords to Plowshares", "set": "C21", "set_name": "Commander 2021", "collector_number": "76", "mana_cost": "{W}", "mana_value": 1, "colors": ["W"], "color_identity": ["W"], "type_line": "Instant", "rarity": "uncommon"},
+    {"id": "c-krenko", "name": "Krenko, Mob Boss", "set": "M13", "set_name": "Magic 2013", "collector_number": "139", "mana_cost": "{2}{R}{R}", "mana_value": 4, "colors": ["R"], "color_identity": ["R"], "type_line": "Legendary Creature - Goblin Warrior", "rarity": "rare"},
+    {"id": "c-goblin-guide", "name": "Goblin Guide", "set": "ZEN", "set_name": "Zendikar", "collector_number": "126", "mana_cost": "{R}", "mana_value": 1, "colors": ["R"], "color_identity": ["R"], "type_line": "Creature - Goblin Scout", "rarity": "rare"},
+    {"id": "c-impact-tremors", "name": "Impact Tremors", "set": "DTK", "set_name": "Dragons of Tarkir", "collector_number": "140", "mana_cost": "{1}{R}", "mana_value": 2, "colors": ["R"], "color_identity": ["R"], "type_line": "Enchantment", "rarity": "common"},
+    {"id": "c-lightning-bolt", "name": "Lightning Bolt", "set": "M10", "set_name": "Magic 2010", "collector_number": "146", "mana_cost": "{R}", "mana_value": 1, "colors": ["R"], "color_identity": ["R"], "type_line": "Instant", "rarity": "common"},
+    {"id": "c-shock", "name": "Shock", "set": "M21", "set_name": "Core Set 2021", "collector_number": "168", "mana_cost": "{R}", "mana_value": 1, "colors": ["R"], "color_identity": ["R"], "type_line": "Instant", "rarity": "common"},
+    {"id": "c-opt", "name": "Opt", "set": "ELD", "set_name": "Throne of Eldraine", "collector_number": "46", "mana_cost": "{U}", "mana_value": 1, "colors": ["U"], "color_identity": ["U"], "type_line": "Instant", "rarity": "common"},
+    {"id": "c-duress", "name": "Duress", "set": "M21", "set_name": "Core Set 2021", "collector_number": "97", "mana_cost": "{B}", "mana_value": 1, "colors": ["B"], "color_identity": ["B"], "type_line": "Sorcery", "rarity": "common"},
+    {"id": "c-llanowar-elves", "name": "Llanowar Elves", "set": "M19", "set_name": "Core Set 2019", "collector_number": "314", "mana_cost": "{G}", "mana_value": 1, "colors": ["G"], "color_identity": ["G"], "type_line": "Creature - Elf Druid", "rarity": "common"},
+    {"id": "c-forest", "name": "Forest", "set": "M21", "set_name": "Core Set 2021", "collector_number": "277", "mana_cost": "", "mana_value": 0, "colors": [], "color_identity": ["G"], "type_line": "Basic Land - Forest", "rarity": "common"},
+    {"id": "c-plains", "name": "Plains", "set": "M21", "set_name": "Core Set 2021", "collector_number": "270", "mana_cost": "", "mana_value": 0, "colors": [], "color_identity": ["W"], "type_line": "Basic Land - Plains", "rarity": "common"},
+    {"id": "c-island", "name": "Island", "set": "M21", "set_name": "Core Set 2021", "collector_number": "265", "mana_cost": "", "mana_value": 0, "colors": [], "color_identity": ["U"], "type_line": "Basic Land - Island", "rarity": "common"},
+    {"id": "c-mountain", "name": "Mountain", "set": "M21", "set_name": "Core Set 2021", "collector_number": "273", "mana_cost": "", "mana_value": 0, "colors": [], "color_identity": ["R"], "type_line": "Basic Land - Mountain", "rarity": "common"}
+  ]
+}
