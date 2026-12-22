@@ -1,0 +1,11 @@
+# Clean-room sample deck for port-p24-mtg-analysis-suite smoke tests
+4 Lightning Bolt
+2x Shock
+1 Sol Ring
+2 Opt
+1 Swords to Plowshares (C21) 76
+1 Krenko, Mob Boss
+
+Sideboard
+2 Duress
+1 Impact Tremors

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="336" viewBox="0 0 240 336" role="img" aria-label="Synthetic local card placeholder">
+  <rect x="4" y="4" width="232" height="328" rx="14" fill="#f8fafc" stroke="#334155" stroke-width="4"/>
+  <rect x="20" y="20" width="200" height="36" rx="6" fill="#e2e8f0"/>
+  <rect x="20" y="72" width="200" height="160" rx="8" fill="#cbd5e1"/>
+  <text x="120" y="152" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#334155">LOCAL CARD SOURCE</text>
+  <text x="120" y="176" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#475569">synthetic placeholder fixture</text>
+  <rect x="20" y="248" width="200" height="64" rx="6" fill="#e2e8f0"/>
+</svg>
