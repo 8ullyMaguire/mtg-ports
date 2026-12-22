@@ -1,0 +1,44 @@
+{
+  "schema": "port-p28-mtgrecommender.corpus.v1",
+  "version": "cleanroom-mini-1",
+  "provenance": {
+    "kind": "hand-authored-cleanroom-fixture",
+    "upstream_copied": false,
+    "license": "GPL-3.0-only",
+    "note": "Two-deck user-import fixture for P28 corpus import/provenance smoke tests."
+  },
+  "decks": [
+    {
+      "id": "mini-burn",
+      "name": "Cleanroom Mini Burn",
+      "archetype": "burn",
+      "commander": null,
+      "cards": [
+        {
+          "name": "Lightning Bolt",
+          "qty": 4
+        },
+        {
+          "name": "Mountain",
+          "qty": 10
+        }
+      ]
+    },
+    {
+      "id": "mini-control",
+      "name": "Cleanroom Mini Control",
+      "archetype": "control",
+      "commander": null,
+      "cards": [
+        {
+          "name": "Counterspell",
+          "qty": 4
+        },
+        {
+          "name": "Island",
+          "qty": 10
+        }
+      ]
+    }
+  ]
+}
