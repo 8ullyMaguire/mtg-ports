@@ -400,6 +400,7 @@ js = request('GET', '/static/app.js')
 assert '/api/compare' in js and 'aria-live' in html
 css = request('GET', '/static/style.css')
 assert 'font-family' in css
+assert '(max-width: 720px)' in css and 'outline' in css
 shared = request('GET', '/assets/README.txt')
 assert isinstance(shared, str) and len(shared) > 0
 for path in ['/nope', '/api/nope']:

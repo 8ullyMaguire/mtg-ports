@@ -308,6 +308,7 @@ try:
     assert '/api/scan' in js and 'image_base64' in js and 'FileReader' in js
     assert '/api/queue/batch' in js and '/api/filters/set' in js
     assert 'prefers-reduced-motion' in css and 'focus-visible' in css
+    assert 'overflow-x: auto' in css and '(max-width: 720px)' in css
     for asset in (html, js, css):
         assert 'http://' not in asset and 'https://' not in asset, 'external URL in UI asset'
 

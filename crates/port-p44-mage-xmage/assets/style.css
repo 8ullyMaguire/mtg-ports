@@ -52,3 +52,13 @@ pre {
 }
 .error { color: #9b1c1c; }
 ul { padding-left: 1.2rem; }
+
+@media (max-width: 720px) {
+  header { padding: 1rem 1.25rem; }
+  main { padding: 1rem 1.25rem 2rem; }
+  .grid { grid-template-columns: 1fr; }
+}
+button:focus-visible, textarea:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid #3453a4;
+  outline-offset: 2px;
+}

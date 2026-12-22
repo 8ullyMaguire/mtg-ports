@@ -29,7 +29,7 @@ label { display: flex; flex-direction: column; gap: .25rem; color: var(--muted);
 input, select, textarea, button { font: inherit; color: var(--ink); background: #0d1319; border: 1px solid var(--border); border-radius: 6px; padding: .4rem .5rem; }
 textarea { width: 100%; margin-top: .3rem; font-family: ui-monospace, monospace; }
 .actions { display: flex; gap: .5rem; margin: .7rem 0; flex-wrap: wrap; }
-button { background: #1d3a52; border-color: #2e5e85; cursor: pointer; }
+button { background: #1d3a52; border-color: #2e5e85; color: #e8eef4; cursor: pointer; }
 button:hover { background: #24496a; }
 button:disabled { opacity: .5; cursor: not-allowed; }
 button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
@@ -58,7 +58,7 @@ pre { background: #0d1319; border: 1px solid var(--border); border-radius: 6px; 
 .panel { border: 1px dashed var(--accent); border-radius: 8px; padding: .7rem; margin-bottom: .6rem; }
 .options { display: flex; flex-wrap: wrap; gap: .4rem; margin: .4rem 0; }
 .option { border: 1px solid var(--border); border-radius: 6px; padding: .25rem .5rem; }
-.option.selected { border-color: var(--accent); background: #1d3a52; }
+.option.selected { border-color: var(--accent); background: #1d3a52; color: #e8eef4; }
 #turnHelp { margin-top: .5rem; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
@@ -74,6 +74,10 @@ pre { background: #0d1319; border: 1px solid var(--border); border-radius: 6px; 
     --ink: #14181d;
     --muted: #5a6673;
     --border: #d8dee6;
+    --accent: #1f5fa8;
+    --good: #1d7a34;
+    --warn: #8a5a00;
+    --bad: #a32626;
   }
   input, select, textarea, pre, .player-card, .card-chip, .perm { background: #eef2f6; }
 }
@@ -84,6 +88,10 @@ pre { background: #0d1319; border: 1px solid var(--border); border-radius: 6px; 
   --ink: #14181d;
   --muted: #5a6673;
   --border: #d8dee6;
+  --accent: #1f5fa8;
+  --good: #1d7a34;
+  --warn: #8a5a00;
+  --bad: #a32626;
 }
 :root[data-theme="light"] input,
 :root[data-theme="light"] select,
@@ -94,3 +102,5 @@ pre { background: #0d1319; border: 1px solid var(--border); border-radius: 6px; 
 :root[data-theme="light"] .perm { background: #eef2f6; }
 :root[data-animations="off"] * { transition: none !important; animation: none !important; }
 .player-card { font-size: calc(1rem * var(--card-scale, 1)); }
+
+#decisionPanel:not([hidden]) + #decisionEmpty { display: none; }

@@ -314,6 +314,7 @@ try:
     assert 'fetchForm' in html and 'importForm' in html and 'decksTable' in html and 'configForm' in html
     assert '/api/fetch' in js and '/api/import-deck' in js and '/api/config/set' in js
     assert 'prefers-reduced-motion' in css and 'focus-visible' in css
+    assert 'minmax(0, 1fr)' in css and 'color: #e8eef4' in css and '(max-width: 720px)' in css
     for asset in (html, js, css):
         assert 'http://' not in asset and 'https://' not in asset, 'external URL in UI asset'
 

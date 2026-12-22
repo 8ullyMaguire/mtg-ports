@@ -33,3 +33,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+@media (max-width: 720px) {
+  header, main { padding: 0.85rem 0.8rem; }
+  table { display: block; width: 100%; overflow-x: auto; white-space: nowrap; }
+}

@@ -192,6 +192,7 @@ assert 'aria-live' in assets['index.html'] and 'role="status"' in assets['index.
 assert 'Ironsmith P45' in assets['index.html']
 assert 'prefers-reduced-motion' in assets['style.css'] and 'focus-visible' in assets['style.css']
 assert 'data-theme' in assets['style.css'] and 'data-animations' in assets['style.css']
+assert 'color: #e8eef4' in assets['style.css'] and '--accent: #1f5fa8' in assets['style.css']
 assert 'keydown' in assets['app.js'] and 'fetch(' in assets['app.js'] and 'applySettings' in assets['app.js']
 for name, text in assets.items():
     assert not re.search(r'https?://', text), f'external URL in {name}'
