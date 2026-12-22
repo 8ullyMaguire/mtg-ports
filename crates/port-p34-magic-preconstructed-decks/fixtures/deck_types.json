@@ -1,0 +1,41 @@
+{
+ "source": "Clean-room deck type validation config matching the observed shape of taw/magic-preconstructed-decks lib/deck_types.yaml for the fixture deck types",
+ "types": {
+  "advanced": {
+   "name": "Advanced Deck",
+   "category": "guide",
+   "format": "standard",
+   "sections": {
+    "Main Deck": 60,
+    "Sideboard": 15
+   }
+  },
+  "cmd-mtgo": {
+   "name": "MTGO Commander Deck",
+   "category": "deck",
+   "format": "commander",
+   "sections": {
+    "Main Deck": 99,
+    "Commander": 1,
+    "Main Deck + Commander": 100,
+    "Display Commander": 0
+   }
+  },
+  "starter-kit-std": {
+   "name": "Starter Kit",
+   "category": "deck",
+   "format": "standard",
+   "sections": {
+    "Main Deck": 60
+   }
+  },
+  "theme-std": {
+   "name": "Theme Deck",
+   "category": "deck",
+   "format": "standard",
+   "sections": {
+    "Main Deck": 60
+   }
+  }
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "source": "Set code/name facts observed in taw/magic-preconstructed-decks lib/sets.rb and the committed precon fixtures; authored clean-room for this port",
+ "symbol_note": "No set symbol artwork exists in the taw/magic-preconstructed-decks repository; symbol asset fields stay null rather than inventing icons.",
+ "sets": {
+  "blb": "Bloomburrow",
+  "dft": "Aetherdrift",
+  "ecl": "Lorwyn Eclipsed",
+  "fdn": "Foundations",
+  "fin": "Final Fantasy",
+  "lci": "The Lost Caverns of Ixalan",
+  "sth": "Stronghold",
+  "td0": "Magic Online Theme Decks",
+  "tdm": "Tarkir: Dragonstorm",
+  "tmp": "Tempest"
+ }
+}
