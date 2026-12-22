@@ -209,3 +209,10 @@ Parity: `parity/P44-mage-xmage.csv` — 6 rows, pass=2 blocked=2 out=2.
 Gate: `bash scripts/gate-port-p44-mage-xmage.sh` (7 unit tests, release build,
 CLI + HTTP + UI smoke with synthetic non-MTG harness self-test snapshots,
 5/5 mutations killed). See `crates/port-p44-mage-xmage/NOTICE.md`.
+
+## Programme handoff
+
+`docs/PORT-HANDOFF.md` lists all 46 ports (P01–P46) with their port commit, parity CSV
+counts, recorded gate output, and every `blocked` / `out-of-scope` row with its measured
+reason. The close-out workspace gate (46 parity files, 812 rows, release build of every
+binary, `/healthz` on 46/46) passes via `bash scripts/gate-ports-workspace.sh`.
