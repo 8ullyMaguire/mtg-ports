@@ -21,7 +21,10 @@ P15 GoldfishScrape, P16 validator-badaro, P17 mtg-mcp-server, P18 deckscraper,
 P19 MTG Desktop Companion, P20 mtgap, P21 mtgtools, P22 mtg-ssm, P23 macaco,
 P24 mtgas/mtgnode/senseis-top suite, P25 mtg-ryansaxe, P26 landlord/mtgoncurve,
 P27 Manabase, P28 MTG Recommender, P29 magic-search-engine, P30 MTG Hunter,
-P31 MagicTCGPriceAPI, P32 mtg-mazz3rr, P33 whatsinstandard, P34 magic-preconstructed-decks.
+P31 MagicTCGPriceAPI, P32 mtg-mazz3rr, P33 whatsinstandard, P34 magic-preconstructed-decks,
+P35 printable labels, P36 CardConjurer, P37 mana/mtg-font/react-mana suite,
+P38 WordPress MTG tooltips, P39 Decker, P40 MTG card detector, P41 card reader
+CLI+web, P42 MTG card analyzer.
 Each has `crates/port-pXX-*`, `parity/PXX-*.csv`, `scripts/gate-port-pXX-*.sh`,
 `scripts/mutate-pXX-*.sh`, and a crate-local `NOTICE.md`. Every checkpoint was
 independently gated in its worktree before merge; `scripts/gate-ports-workspace.sh`
