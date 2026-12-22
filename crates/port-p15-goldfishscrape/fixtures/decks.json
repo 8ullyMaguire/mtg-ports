@@ -1,0 +1,52 @@
+[
+  {
+    "slug": "fixture-standard-mono-red",
+    "name": "Fixture Standard Mono-Red",
+    "author": "fixture_alice",
+    "format": "standard",
+    "archetype": "Mono-Red Aggro",
+    "event": "Fixture Standard Challenge",
+    "date": "2026-12-01",
+    "decklist": "4 Lightning Bolt (M10) 146\n4 Monastery Swiftspear (KTK) 137\n4 Lava Spike (MMA) 120\n\nSideboard\n2 Eidolon of the Great Revel (JOU) 94\n1 Blood Moon (MMA) 110\n"
+  },
+  {
+    "slug": "fixture-standard-azorius-control",
+    "name": "Fixture Standard Azorius Control",
+    "author": "fixture_bob",
+    "format": "standard",
+    "archetype": "Control",
+    "event": "Fixture Standard Challenge",
+    "date": "2026-12-01",
+    "decklist": "Deck\n4 Counterspell (MH2) 267\n2 Snapcaster Mage (ISD) 78\n4 Brainstorm (A25) 47\n4 Ponder (C18) 93\n\nSideboard\n2 Counterspell (MH2) 267\n"
+  },
+  {
+    "slug": "fixture-modern-burn",
+    "name": "Fixture Modern Burn",
+    "author": "fixture_carol",
+    "format": "modern",
+    "archetype": "Burn",
+    "event": "Fixture Modern Trial",
+    "date": "2026-12-02",
+    "decklist": "4 Lightning Bolt (M10) 146\n4 Lava Spike (MMA) 120\n4 Rift Bolt (TSP) 179\n4 Eidolon of the Great Revel (JOU) 94\n2 Blood Moon (MMA) 110\nSB: 2 Goblin Guide (ZEN) 126\n"
+  },
+  {
+    "slug": "fixture-modern-phoenix",
+    "name": "Fixture Modern Phoenix",
+    "author": "fixture_dave",
+    "format": "modern",
+    "archetype": "Prowess",
+    "event": "Fixture Modern Trial",
+    "date": "2026-12-02",
+    "decklist": "4 Monastery Swiftspear (KTK) 137\n4 Lightning Bolt (M10) 146\n4 Consider (MID) 44\n2 Faithless Looting (DKA) 131\n"
+  },
+  {
+    "slug": "fixture-commander-artifacts",
+    "name": "Fixture Commander Artifacts",
+    "author": "fixture_erin",
+    "format": "commander",
+    "archetype": "Artifacts",
+    "event": "Fixture Commander Night",
+    "date": "2026-12-03",
+    "decklist": "Commander\n1 Braids, Arisen Nightmare (DMU) 84\n\nDeck\n1 Sol Ring (C21) 263\n1 Arcane Signet (ELD) 331\n1 Command Tower (C21) 259\n1 Sol Ring (C21) 263\n"
+  }
+]

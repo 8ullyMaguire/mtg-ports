@@ -1,0 +1,22 @@
+[
+  {"card_name": "Lightning Bolt", "set_code": "M10", "collector_number": "146", "vendor": "fixture-vendor", "usd": 1.25, "tix": 0.10, "eur": 1.10},
+  {"card_name": "Lightning Bolt", "set_code": "LEA", "collector_number": "161", "vendor": "fixture-vendor", "usd": 25.00, "tix": 20.00, "eur": 22.00},
+  {"card_name": "Monastery Swiftspear", "set_code": "KTK", "collector_number": "137", "vendor": "fixture-vendor", "usd": 0.99, "tix": 0.05, "eur": 0.90},
+  {"card_name": "Lava Spike", "set_code": "MMA", "collector_number": "120", "vendor": "fixture-vendor", "usd": 0.75, "tix": 0.04, "eur": 0.65},
+  {"card_name": "Rift Bolt", "set_code": "TSP", "collector_number": "179", "vendor": "fixture-vendor", "usd": 0.50, "tix": 0.03, "eur": 0.45},
+  {"card_name": "Goblin Guide", "set_code": "ZEN", "collector_number": "126", "vendor": "fixture-vendor", "usd": 4.50, "tix": 1.20, "eur": 4.00},
+  {"card_name": "Eidolon of the Great Revel", "set_code": "JOU", "collector_number": "94", "vendor": "fixture-vendor", "usd": 3.25, "tix": 1.00, "eur": 2.90},
+  {"card_name": "Blood Moon", "set_code": "MMA", "collector_number": "110", "vendor": "fixture-vendor", "usd": 12.00, "tix": 5.00, "eur": 11.00},
+  {"card_name": "Counterspell", "set_code": "MH2", "collector_number": "267", "vendor": "fixture-vendor", "usd": 0.35, "tix": 0.02, "eur": 0.30},
+  {"card_name": "Snapcaster Mage", "set_code": "ISD", "collector_number": "78", "vendor": "fixture-vendor", "usd": 15.00, "tix": 8.00, "eur": 13.50},
+  {"card_name": "Brainstorm", "set_code": "A25", "collector_number": "47", "vendor": "fixture-vendor", "usd": 0.60, "tix": 0.04, "eur": 0.55},
+  {"card_name": "Ponder", "set_code": "C18", "collector_number": "93", "vendor": "fixture-vendor", "usd": 0.45, "tix": 0.03, "eur": 0.40},
+  {"card_name": "Consider", "set_code": "MID", "collector_number": "44", "vendor": "fixture-vendor", "usd": 0.20, "tix": 0.01, "eur": 0.18},
+  {"card_name": "Faithless Looting", "set_code": "DKA", "collector_number": "131", "vendor": "fixture-vendor", "usd": 0.30, "tix": 0.02, "eur": 0.25},
+  {"card_name": "Sol Ring", "set_code": "C21", "collector_number": "263", "vendor": "fixture-vendor", "usd": 2.00, "tix": 0.20, "eur": 1.80},
+  {"card_name": "Arcane Signet", "set_code": "ELD", "collector_number": "331", "vendor": "fixture-vendor", "usd": 0.40, "tix": 0.03, "eur": 0.35},
+  {"card_name": "Command Tower", "set_code": "C21", "collector_number": "259", "vendor": "fixture-vendor", "usd": 0.50, "tix": 0.04, "eur": 0.45},
+  {"card_name": "Braids, Arisen Nightmare", "set_code": "DMU", "collector_number": "84", "vendor": "fixture-vendor", "usd": 0.70, "tix": 0.05, "eur": 0.60},
+  {"card_name": "Fable of the Mirror-Breaker", "set_code": "NEO", "collector_number": "141", "vendor": "fixture-vendor", "usd": 5.00, "tix": 2.00, "eur": 4.50},
+  {"card_name": "Leyline of Abundance", "set_code": "M20", "collector_number": "173", "vendor": "fixture-vendor", "usd": 1.50, "tix": 0.10, "eur": 1.30}
+]

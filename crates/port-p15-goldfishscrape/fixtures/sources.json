@@ -1,0 +1,8 @@
+[
+  {"name": "permitted-fixture", "enabled": true, "reason": "embedded clean-room fixture corpus"},
+  {"name": "user-supplied", "enabled": true, "reason": "explicit local file supplied by the user"},
+  {"name": "permitted-snapshot", "enabled": true, "reason": "user-imported openly licensed or permission-granted snapshot"},
+  {"name": "mtggoldfish", "enabled": false, "reason": "live scraping disabled: upstream terms/robots do not permit automated collection"},
+  {"name": "aetherhub", "enabled": false, "reason": "live scraping disabled: upstream terms/robots do not permit automated collection"},
+  {"name": "mtgazone", "enabled": false, "reason": "live scraping disabled: upstream terms/robots do not permit automated collection"}
+]
