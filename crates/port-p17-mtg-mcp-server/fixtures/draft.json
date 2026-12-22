@@ -1,0 +1,105 @@
+{
+  "schema": "port-p17.draft.v1",
+  "note": "Synthetic clean-room draft rating fixture authored for local parity tests; not 17Lands data.",
+  "sets": {
+    "demo": {
+      "event_type": "PremierDraft",
+      "ratings": [
+        {
+          "name": "Doctor Doom, King of Latveria",
+          "color": "UBR",
+          "rarity": "mythic",
+          "gih_wr": 0.601,
+          "alsa": 2.1,
+          "iwd": 0.062,
+          "game_count": 41000
+        },
+        {
+          "name": "Abrupt Decay",
+          "color": "BG",
+          "rarity": "rare",
+          "gih_wr": 0.584,
+          "alsa": 3.1,
+          "iwd": 0.053,
+          "game_count": 354741
+        },
+        {
+          "name": "Pteramander",
+          "color": "U",
+          "rarity": "uncommon",
+          "gih_wr": 0.562,
+          "alsa": 4.2,
+          "iwd": 0.041,
+          "game_count": 180230
+        },
+        {
+          "name": "Whir of Invention",
+          "color": "U",
+          "rarity": "rare",
+          "gih_wr": 0.551,
+          "alsa": 5.1,
+          "iwd": 0.022,
+          "game_count": 99010
+        },
+        {
+          "name": "Mesa Enchantress",
+          "color": "W",
+          "rarity": "rare",
+          "gih_wr": 0.547,
+          "alsa": 4.8,
+          "iwd": 0.018,
+          "game_count": 88400
+        },
+        {
+          "name": "Mine Security",
+          "color": "R",
+          "rarity": "uncommon",
+          "gih_wr": 0.532,
+          "alsa": 4.9,
+          "iwd": 0.007,
+          "game_count": 121000
+        },
+        {
+          "name": "Swarmyard",
+          "color": "G",
+          "rarity": "rare",
+          "gih_wr": 0.498,
+          "alsa": 6.2,
+          "iwd": -0.031,
+          "game_count": 42000
+        },
+        {
+          "name": "Temple of Khonshu",
+          "color": "W",
+          "rarity": "common",
+          "gih_wr": 0.489,
+          "alsa": 7.4,
+          "iwd": -0.044,
+          "game_count": 76000
+        }
+      ],
+      "archetypes": [
+        {
+          "colors": "WU",
+          "wins": 120,
+          "games": 220
+        },
+        {
+          "colors": "UB",
+          "wins": 130,
+          "games": 210
+        },
+        {
+          "colors": "BR",
+          "wins": 95,
+          "games": 190
+        },
+        {
+          "colors": "BG",
+          "wins": 105,
+          "games": 200
+        }
+      ]
+    }
+  }
+}

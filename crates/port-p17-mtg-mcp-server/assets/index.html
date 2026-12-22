@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>port-p17-mtg-mcp-server</title>
+<style>
+body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 74rem; padding: 0 1rem; color: #17202a; background: #f7f8fa; }
+h1 { font-size: 1.4rem; } code, pre { background: #eef1f5; border-radius: 4px; }
+pre { padding: 0.75rem; overflow: auto; } .card { background: #fff; border: 1px solid #d9dee7; border-radius: 8px; padding: 1rem; margin: 1rem 0; }
+button { background: #1f4e79; border: 0; border-radius: 5px; color: #fff; cursor: pointer; padding: 0.45rem 0.8rem; }
+input, select { border: 1px solid #c5ccd6; border-radius: 4px; padding: 0.35rem; }
+table { border-collapse: collapse; width: 100%; font-size: 0.85rem; } th, td { border-bottom: 1px solid #e4e8ef; padding: 0.3rem; text-align: left; vertical-align: top; }
+.muted { color: #5b6b7d; font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<h1>port-p17-mtg-mcp-server</h1>
+<p>Clean-room, single-binary local parity port of <code>j4th/mtg-mcp-server</code>.
+MCP JSON-RPC over stdio (<code>stdio</code> subcommand) or streamable HTTP
+(<code>POST /mcp</code>); all responses come from embedded/local fixtures and
+include provenance. No network calls, no scraping.</p>
+<div class="card">
+  <strong>Live status</strong>
+  <pre id="health">loading…</pre>
+  <button onclick="loadHealth()">Refresh</button>
+  <a href="/provenance">/provenance</a> · <a href="/config">/config</a> · <a href="/stats">/stats</a> ·
+  <a href="/api/tools">/api/tools</a> · <a href="/api/prompts">/api/prompts</a> · <a href="/api/resources">/api/resources</a>
+</div>
+<div class="card">
+  <strong>Call a tool (MCP JSON-RPC via POST /mcp)</strong><br><br>
+  <input id="tool" value="ping" size="30">
+  <input id="args" value="{}" size="50">
+  <button onclick="callTool()">Call</button>
+  <pre id="result">—</pre>
+</div>
+<div class="card">
+  <strong>Catalogue</strong>
+  <p class="muted">69 tools · 19 prompts · 21 resource templates. See the CLI:
+  <code>--headless tools|prompts|resources|call TOOL --args JSON|resource mtg://…|health|provenance</code>.</p>
+  <pre id="counts">loading…</pre>
+</div>
+<script>
+async function loadHealth() {
+  const r = await fetch('/healthz'); document.getElementById('health').textContent = JSON.stringify(await r.json(), null, 2);
+}
+async function callTool() {
+  let args = {};
+  try { args = JSON.parse(document.getElementById('args').value); } catch (e) { document.getElementById('result').textContent = 'Bad args JSON: ' + e; return; }
+  const r = await fetch('/mcp', {method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({jsonrpc: '2.0', id: 1, method: 'tools/call', params: {name: document.getElementById('tool').value, arguments: args}})});
+  document.getElementById('result').textContent = JSON.stringify(await r.json(), null, 2);
+}
+(async () => {
+  await loadHealth();
+  const r = await fetch('/stats'); document.getElementById('counts').textContent = JSON.stringify(await r.json(), null, 2);
+})();
+</script>
+</body>
+</html>

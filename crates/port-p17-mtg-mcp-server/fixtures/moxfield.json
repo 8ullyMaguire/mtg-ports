@@ -1,0 +1,92 @@
+{
+  "schema": "port-p17.moxfield.v1",
+  "note": "Synthetic clean-room decklist fixture authored for local parity tests; not Moxfield data and never fetched from Moxfield.",
+  "decks": [
+    {
+      "id": "demo-deck-1",
+      "name": "Synthetic Doom Control",
+      "format": "commander",
+      "author": "fixture-user",
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-02T00:00:00Z",
+      "cards": [
+        {
+          "name": "Doctor Doom, King of Latveria",
+          "qty": 1
+        },
+        {
+          "name": "Abrupt Decay",
+          "qty": 1
+        },
+        {
+          "name": "Whir of Invention",
+          "qty": 1
+        },
+        {
+          "name": "Mesa Enchantress",
+          "qty": 1
+        },
+        {
+          "name": "Swarmyard",
+          "qty": 1
+        },
+        {
+          "name": "Temple of Khonshu",
+          "qty": 1
+        }
+      ],
+      "sideboard": []
+    },
+    {
+      "id": "demo-deck-2",
+      "name": "Synthetic Pteramander Tempo",
+      "format": "modern",
+      "author": "fixture-user",
+      "created_at": "2026-02-03T00:00:00Z",
+      "updated_at": "2026-02-04T00:00:00Z",
+      "cards": [
+        {
+          "name": "Pteramander",
+          "qty": 4
+        },
+        {
+          "name": "Whir of Invention",
+          "qty": 4
+        },
+        {
+          "name": "Mine Security",
+          "qty": 4
+        },
+        {
+          "name": "Abrupt Decay",
+          "qty": 4
+        }
+      ],
+      "sideboard": [
+        {
+          "name": "Swarmyard",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "demo-deck-3",
+      "name": "Synthetic Ramp Sample",
+      "format": "modern",
+      "author": "other-user",
+      "created_at": "2026-03-05T00:00:00Z",
+      "updated_at": "2026-03-06T00:00:00Z",
+      "cards": [
+        {
+          "name": "Mesa Enchantress",
+          "qty": 4
+        },
+        {
+          "name": "Temple of Khonshu",
+          "qty": 4
+        }
+      ],
+      "sideboard": []
+    }
+  ]
+}

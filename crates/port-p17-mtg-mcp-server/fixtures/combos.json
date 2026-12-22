@@ -1,0 +1,55 @@
+{
+  "schema": "port-p17.combos.v1",
+  "note": "Synthetic clean-room sample fixture authored for local parity tests; not Commander Spellbook data.",
+  "combos": [
+    {
+      "id": "combo-1",
+      "cards": [
+        "Whir of Invention",
+        "Pteramander"
+      ],
+      "results": [
+        "Synthetic infinite combo fixture"
+      ],
+      "color_identity": [
+        "U"
+      ],
+      "bracket": 3,
+      "description": "Synthetic sample combo used by local parity tests."
+    },
+    {
+      "id": "combo-2",
+      "cards": [
+        "Doctor Doom, King of Latveria",
+        "Mine Security"
+      ],
+      "results": [
+        "Synthetic value engine fixture"
+      ],
+      "color_identity": [
+        "U",
+        "B",
+        "R"
+      ],
+      "bracket": 2,
+      "description": "Synthetic sample combo used by local parity tests."
+    },
+    {
+      "id": "combo-3",
+      "cards": [
+        "Mesa Enchantress",
+        "Abrupt Decay"
+      ],
+      "results": [
+        "Synthetic enchantment loop fixture"
+      ],
+      "color_identity": [
+        "W",
+        "B",
+        "G"
+      ],
+      "bracket": 4,
+      "description": "Synthetic sample combo used by local parity tests."
+    }
+  ]
+}
