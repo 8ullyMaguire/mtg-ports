@@ -1,0 +1,3569 @@
+{
+  "source": "Best-MTG-Deck / best_deck_local (Apache-2.0) fixture snapshot",
+  "note": "Sample card metadata copied as committed fixture from the Apache-2.0 upstream data snapshot for deterministic clean-room tests; not the full card corpus.",
+  "cards": [
+    {
+      "name": "Abrade",
+      "rarity": "Common",
+      "card_type": "Instant",
+      "prices_usd": 0.18,
+      "prices_eur": 0.11
+    },
+    {
+      "name": "Abrupt Decay",
+      "rarity": null,
+      "card_type": "Instant",
+      "prices_usd": 4.54,
+      "prices_eur": 6.85
+    },
+    {
+      "name": "Ad Nauseam",
+      "rarity": null,
+      "card_type": "Instant",
+      "prices_usd": 9.37,
+      "prices_eur": 4.79
+    },
+    {
+      "name": "Aegis of the Gods",
+      "rarity": null,
+      "card_type": "Enchantment Creature",
+      "prices_usd": 1.42,
+      "prices_eur": 1.15
+    },
+    {
+      "name": "Aether Spellbomb",
+      "rarity": "Common",
+      "card_type": "Artifact",
+      "prices_usd": 0.22,
+      "prices_eur": 0.1
+    },
+    {
+      "name": "Aether Vial",
+      "rarity": null,
+      "card_type": "Artifact",
+      "prices_usd": 28.9,
+      "prices_eur": 21.99
+    },
+    {
+      "name": "Aethersphere Harvester",
+      "rarity": "Rare",
+      "card_type": "Artifact",
+      "prices_usd": 0.44,
+      "prices_eur": 0.32
+    },
+    {
+      "name": "Agent of Treachery",
+      "rarity": "Rare",
+      "card_type": "Creature",
+      "prices_usd": 8.18,
+      "prices_eur": 6.3
+    },
+    {
+      "name": "Agonizing Remorse",
+      "rarity": "Uncommon",
+      "card_type": "Sorcery",
+      "prices_usd": 0.02,
+      "prices_eur": 0.1
+    },
+    {
+      "name": "Altar of the Pantheon",
+      "rarity": "Common",
+      "card_type": "Artifact",
+      "prices_usd": 0.06,
+      "prices_eur": 0.02
+    },
+    {
+      "name": "Anafenza, Kin-Tree Spirit",
+      "rarity": null,
+      "card_type": "Legendary Creature",
+      "prices_usd": 1.5,
+      "prices_eur": 1.37
+    },
+    {
+      "name": "Anax, Hardened in the Forge",
+      "rarity": "Uncommon",
+      "card_type": "Legendary Enchantment Creature",
+      "prices_usd": 0.12,
+      "prices_eur": 0.1
+    },
+    {
+      "name": "Ancestral Recall",
+      "rarity": null,
+      "card_type": "Instant",
+      "prices_usd": 1942.0,
+      "prices_eur": 1942.0
+    },
+    {
+      "name": "Ancient Tomb",
+      "rarity": null,
+      "card_type": "Land",
+      "prices_usd": 56.38,
+      "prices_eur": 36.9
+    },
+    {
+      "name": "Angel's Grace",
+      "rarity": null,
+      "card_type": "Instant",
+      "prices_usd": 2.25,
+      "prices_eur": 1.71
+    },
+    {
+      "name": "Animate Dead",
+      "rarity": null,
+      "card_type": "Enchantment",
+      "prices_usd": 4.55,
+      "prices_eur": 3.48
+    },
+    {
+      "name": "Arbor Elf",
+      "rarity": null,
+      "card_type": "Creature",
+      "prices_usd": 0.57,
+      "prices_eur": 0.75
+    },
+    {
+      "name": "Arcane Signet",
+      "rarity": "Common",
+      "card_type": "Artifact",
+      "prices_usd": 1.03,
+      "prices_eur": 0.82
+    },
+    {
+      "name": "Archive Trap",
+      "rarity": null,
+      "card_type": "Instant",
+      "prices_usd": 20.51,
+      "prices_eur": 18.42
+    },
+    {
+      "name": "Ashen Rider",
+      "rarity": null,
+      "card_type": "Creature",
+      "prices_usd": 0.62,
+      "prices_eur": 0.67
+    },
+    {
+      "name": "Ashiok's Erasure",
+      "rarity": "Rare",
+      "card_type": "Enchantment",
+      "prices_usd": 0.12,
+      "prices_eur": 0.1
+    },
+    {
+      "name": "Ashiok, Dream Render",
+      "rarity": "Uncommon",
+      "card_type": "Legendary Planeswalker",
+      "prices_usd": 1.52,
+      "prices_eur": 1.11
+    },
+    {
+      "name": "Assassin's Trophy",
+      "rarity": "Rare",
+      "card_type": "Instant",
+      "prices_usd": 14.11,
+      "prices_eur": 11.11
+    },
+    {
+      "name": "Athreos, Shroud-Veiled",
+      "rarity": "Mythic",
+      "card_type": "Legendary Enchantment Creature",
+      "prices_usd": 3.25,
+      "prices_eur": 1.9
+    },
+    {
+      "name": "Auriok Salvagers",
+      "rarity": null,
+      "card_type": "Creature",
+      "prices_usd": 0.1,
+      "prices_eur": 0.05
+    },
+    {
+      "name": "Autumn's Veil",
+      "rarity": null,
+      "card_type": "Instant",
+      "prices_usd": 1.0,
+      "prices_eur": 0.02
+    },
+    {
+      "name": "Axgard Cavalry",
+      "rarity": "Common",
+      "card_type": "Creature",
+      "prices_usd": 0.01,
+      "prices_eur": 0.17
+    },
+    {
+      "name": "Back to Nature",
+      "rarity": null,
+      "card_type": "Instant",
+      "prices_usd": 0.26,
+      "prices_eur": 0.2
+    },
+    {
+      "name": "Balance",
+      "rarity": null,
+      "card_type": "Sorcery",
+      "prices_usd": 2.85,
+      "prices_eur": 1.98
+    },
+    {
+      "name": "Banisher Priest",
+      "rarity": null,
+      "card_type": "Creature",
+      "prices_usd": 0.07,
+      "prices_eur": 0.18
+    },
+    {
+      "name": "Bazaar of Baghdad",
+      "rarity": null,
+      "card_type": "Land",
+      "prices_usd": 971.31,
+      "prices_eur": 971.31
+    },
+    {
+      "name": "Behold the Multiverse",
+      "rarity": "Common",
+      "card_type": "Instant",
+      "prices_usd": 0.21,
+      "prices_eur": 0.07
+    },
+    {
+      "name": "Benevolent Bodyguard",
+      "rarity": null,
+      "card_type": "Creature",
+      "prices_usd": 0.2,
+      "prices_eur": 0.21
+    },
+    {
+      "name": "Bident of Thassa",
+      "rarity": null,
+      "card_type": "Legendary Enchantment Artifact",
+      "prices_usd": 3.88,
+      "prices_eur": 2.03
+    },
+    {
+      "name": "Birgi, God of Storytelling",
+      "rarity": "Rare",
+      "card_type": "Legendary Creature",
+      "prices_usd": 5.17,
+      "prices_eur": 4.43
+    },
+    {
+      "name": "Blast Zone",
+      "rarity": "Rare",
+      "card_type": "Land",
+      "prices_usd": 2.99,
+      "prices_eur": 2.88
+    },
+    {
+      "name": "Blightsteel Colossus",
+      "rarity": null,
+      "card_type": "Artifact Creature",
+      "prices_usd": 55.39,
+      "prices_eur": 30.81
+    },
+    {
+      "name": "Bloodchief's Thirst",
+      "rarity": "Uncommon",
+      "card_type": "Sorcery",
+      "prices_usd": 0.3,
+      "prices_eur": 0.35
+    },
+    {
+      "name": "Bloodline Culling",
+      "rarity": "Rare",
+      "card_type": "Instant",
+      "prices_usd": 0.14,
+      "prices_eur": 0.31
+    },
+    {
+      "name": "Bloodsoaked Champion",
+      "rarity": null,
+      "card_type": "Creature",
+      "prices_usd": 1.0,
+      "prices_eur": 1.1
+    },
+    {
+      "name": "Bomat Courier",
+      "rarity": "Rare",
+      "card_type": "Artifact Creature",
+      "prices_usd": 0.2,
+      "prices_eur": 0.28
+    },
+    {
+      "name": "Bonecrusher Giant",
+      "rarity": "Rare",
+      "card_type": "Creature",
+      "prices_usd": 0.34,
+      "prices_eur": 0.58
+    },
+    {
+      "name": "Brain Maggot",
+      "rarity": "Uncommon",
+      "card_type": "Enchantment Creature",
+      "prices_usd": 0.1,
+      "prices_eur": 0.14
+    },
+    {
+      "name": "Brainstorm",
+      "rarity": "Rare",
+      "card_type": "Instant",
+      "prices_usd": 0.54,
+      "prices_eur": 0.5
+    },
+    {
+      "name": "Brazen Borrower",
+      "rarity": "Mythic",
+      "card_type": "Creature",
+      "prices_usd": 9.37,
+      "prices_eur": 13.56
+    },
+    {
+      "name": "Breakneck Berserker",
+      "rarity": "Common",
+      "card_type": "Creature",
+      "prices_usd": 0.01,
+      "prices_eur": 0.02
+    },
+    {
+      "name": "Bridge from Below",
+      "rarity": null,
+      "card_type": "Enchantment",
+      "prices_usd": 1.26,
+      "prices_eur": 1.99
+    },
+    {
+      "name": "Brightclimb Pathway",
+      "rarity": "Rare",
+      "card_type": "Land",
+      "prices_usd": 3.75,
+      "prices_eur": 4.44
+    },
+    {
+      "name": "Bring to Light",
+      "rarity": null,
+      "card_type": "Sorcery",
+      "prices_usd": 0.98,
+      "prices_eur": 0.99
+    },
+    {
+      "name": "Bruse Tarl, Boorish Herder",
+      "rarity": null,
+      "card_type": "Legendary Creature",
+      "prices_usd": 4.64,
+      "prices_eur": 4.64
+    },
+    {
+      "name": "Brutal Cathar",
+      "rarity": "Rare",
+      "card_type": "Creature",
+      "prices_usd": 0.9,
+      "prices_eur": 1.03
+    },
+    {
+      "name": "Cabal Therapy",
+      "rarity": null,
+      "card_type": "Sorcery",
+      "prices_usd": 0.88,
+      "prices_eur": 0.8
+    },
+    {
+      "name": "Careful Study",
+      "rarity": null,
+      "card_type": "Sorcery",
+      "prices_usd": 1.63,
+      "prices_eur": 2.66
+    },
+    {
+      "name": "Castle Locthwain",
+      "rarity": "Rare",
+      "card_type": "Land",
+      "prices_usd": 3.82,
+      "prices_eur": 3.5
+    },
+    {
+      "name": "Castle Vantress",
+      "rarity": "Rare",
+      "card_type": "Land",
+      "prices_usd": 1.86,
+      "prices_eur": 1.41
+    },
+    {
+      "name": "Cave of the Frost Dragon",
+      "rarity": "Rare",
+      "card_type": "Land",
+      "prices_usd": 1.12,
+      "prices_eur": 1.19
+    },
+    {
+      "name": "Chain Lightning",
+      "rarity": null,
+      "card_type": "Sorcery",
+      "prices_usd": 1.92,
+      "prices_eur": 2.19
+    },
+    {
+      "name": "Chalice of the Void",
+      "rarity": null,
+      "card_type": "Artifact",
+      "prices_usd": 63.1,
+      "prices_eur": 50.4
+    },
+    {
+      "name": "Chancellor of the Annex",
+      "rarity": null,
+      "card_type": "Creature",
+      "prices_usd": 2.36,
+      "prices_eur": 1.54
+    },
+    {
+      "name": "Chandra, Acolyte of Flame",
+      "rarity": "Rare",
+      "card_type": "Legendary Planeswalker",
+      "prices_usd": 0.78,
+      "prices_eur": 0.42
+    },
+    {
+      "name": "Channel",
+      "rarity": null,
+      "card_type": "Sorcery",
+      "prices_usd": 0.49,
+      "prices_eur": 1.08
+    },
+    {
+      "name": "Charming Prince",
+      "rarity": "Rare",
+      "card_type": "Creature",
+      "prices_usd": 1.48,
+      "prices_eur": 2.03
+    },
+    {
+      "name": "Chrome Mox",
+      "rarity": null,
+      "card_type": "Artifact",
+      "prices_usd": 69.54,
+      "prices_eur": 42.81
+    },
+    {
+      "name": "City of Brass",
+      "rarity": null,
+      "card_type": "Land",
+      "prices_usd": 29.42,
+      "prices_eur": 29.99
+    },
+    {
+      "name": "City of Traitors",
+      "rarity": null,
+      "card_type": "Land",
+      "prices_usd": 116.14,
+      "prices_eur": 116.14
+    },
+    {
+      "name": "Clearwater Pathway",
+      "rarity": "Rare",
+      "card_type": "Land",
+      "prices_usd": 5.26,
+      "prices_eur": 5.58
+    },
+    {
+      "name": "Cloudshredder Sliver",
+      "rarity": "Rare",
+      "card_type": "Creature",
+      "prices_usd": 1.63,
+      "prices_eur": 1.07
+    },
+    {
+      "name": "Coldsteel Heart",
+      "rarity": "Uncommon",
+      "card_type": "Snow Artifact",
+      "prices_usd": 4.65,
+      "prices_eur": 2.0
+    },
+    {
+      "name": "Collective Brutality",
+      "rarity": null,
+      "card_type": "Sorcery",
+      "prices_usd": 3.94,
+      "prices_eur": 4.68
+    },
+    {
+      "name": "Commit // Memory",
+      "rarity": "Rare",
+      "card_type": "Instant",
+      "prices_usd": 1.62,
+      "prices_eur": 0.89
+    },
+    {
+      "name": "Confounding Conundrum",
+      "rarity": "Rare",
+      "card_type": "Enchantment",
+      "prices_usd": 0.16,
+      "prices_eur": 0.15
+    },
+    {
+      "name": "Conjurer's Bauble",
+      "rarity": null,
+      "card_type": "Artifact",
+      "prices_usd": 0.46,
+      "prices_eur": 0.28
+    },
+    {
+      "name": "Containment Priest",
+      "rarity": "Rare",
+      "card_type": "Creature",
+      "prices_usd": 0.29,
+      "prices_eur": 0.31
+    },
+    {
+      "name": "Cosima, God of the Voyage",
+      "rarity": "Rare",
+      "card_type": "Legendary Creature",
+      "prices_usd": 0.7,
+      "prices_eur": 0.53
+    },
+    {
+      "name": "Council's Judgment",
+      "rarity": null,
+      "card_type": "Sorcery",
+      "prices_usd": 1.65,
+      "prices_eur": 2.31
+    },
+    {
+      "name": "Counterspell",
+      "rarity": "Rare",
+      "card_type": "Instant",
+      "prices_usd": 1.52,
+      "prices_eur": 0.96
+    },
+    {
+      "name": "Creeping Chill",
+      "rarity": "Uncommon",
+      "card_type": "Sorcery",
+      "prices_usd": 0.37,
+      "prices_eur": 0.15
+    },
+    {
+      "name": "Cultivate",
+      "rarity": "Uncommon",
+      "card_type": "Sorcery",
+      "prices_usd": 0.49,
+      "prices_eur": 0.34
+    },
+    {
+      "name": "Curse of the Pierced Heart",
+      "rarity": null,
+      "card_type": "Enchantment",
+      "prices_usd": 0.29,
+      "prices_eur": 0.02
+    },
+    {
+      "name": "Dancing Sword",
+      "rarity": "Rare",
+      "card_type": "Artifact",
+      "prices_usd": 0.12,
+      "prices_eur": 0.15
+    },
+    {
+      "name": "Dark Depths",
+      "rarity": null,
+      "card_type": "Legendary Snow Land",
+      "prices_usd": 16.64,
+      "prices_eur": 13.28
+    },
+    {
+      "name": "Dark Ritual",
+      "rarity": "Rare",
+      "card_type": "Instant",
+      "prices_usd": 0.72,
+      "prices_eur": 1.32
+    },
+    {
+      "name": "Darkslick Shores",
+      "rarity": null,
+      "card_type": "Land",
+      "prices_usd": 14.62,
+      "prices_eur": 13.49
+    },
+    {
+      "name": "Dauthi Voidwalker",
+      "rarity": null,
+      "card_type": "Creature",
+      "prices_usd": 9.2,
+      "prices_eur": 9.73
+    },
+    {
+      "name": "Day of Judgment",
+      "rarity": "Rare",
+      "card_type": "Sorcery",
+      "prices_usd": 2.65,
+      "prices_eur": 1.45
+    },
+    {
+      "name": "Daze",
+      "rarity": null,
+      "card_type": "Instant",
+      "prices_usd": 0.94,
+      "prices_eur": 0.66
+    },
+    {
+      "name": "Desert of the Mindful",
+      "rarity": "Common",
+      "card_type": "Land",
+      "prices_usd": 0.08,
+      "prices_eur": 0.05
+    },
+    {
+      "name": "Destiny Spinner",
+      "rarity": "Uncommon",
+      "card_type": "Enchantment Creature",
+      "prices_usd": 4.23,
+      "prices_eur": 1.2
+    },
+    {
+      "name": "Didn't Say Please",
+      "rarity": "Common",
+      "card_type": "Instant",
+      "prices_usd": 0.18,
+      "prices_eur": 0.15
+    },
+    {
+      "name": "Dismember",
+      "rarity": null,
+      "card_type": "Instant",
+      "prices_usd": 2.02,
+      "prices_eur": 1.47
+    },
+    {
+      "name": "Disrupting Shoal",
+      "rarity": null,
+      "card_type": "Instant",
+      "prices_usd": 0.56,
+      "prices_eur": 0.72
+    },
+    {
+      "name": "Dragon's Fire",
+      "rarity": "Common",
+      "card_type": "Instant",
+      "prices_usd": 0.16,
+      "prices_eur": 0.1
+    },
+    {
+      "name": "Dragonkin Berserker",
+      "rarity": "Rare",
+      "card_type": "Creature",
+      "prices_usd": 0.18,
+      "prices_eur": 0.18
+    },
+    {
+      "name": "Drannith Magistrate",
+      "rarity": "Rare",
+      "card_type": "Creature",
+      "prices_usd": 6.59,
+      "prices_eur": 5.34
+    },
+    {
+      "name": "Dread Wanderer",
+      "rarity": "Rare",
+      "card_type": "Creature",
+      "prices_usd": 0.75,
+      "prices_eur": 0.51
+    },
+    {
+      "name": "Drowned Secrets",
+      "rarity": "Rare",
+      "card_type": "Enchantment",
+      "prices_usd": 0.84,
+      "prices_eur": 0.51
+    },
+    {
+      "name": "Duress",
+      "rarity": "Common",
+      "card_type": "Sorcery",
+      "prices_usd": 0.03,
+      "prices_eur": 0.05
+    },
+    {
+      "name": "Dwarven Mine",
+      "rarity": "Common",
+      "card_type": "Land",
+      "prices_usd": 0.16,
+      "prices_eur": 0.17
+    },
+    {
+      "name": "Dwarven Reinforcements",
+      "rarity": "Common",
+      "card_type": "Sorcery",
+      "prices_usd": 0.01,
+      "prices_eur": 0.3
+    },
+    {
+      "name": "Earthshaker Khenra",
+      "rarity": "Rare",
+      "card_type": "Creature",
+      "prices_usd": 0.37,
+      "prices_eur": 0.21
+    },
+    {
+      "name": "Echoing Truth",
+      "rarity": null,
+      "card_type": "Instant",
+      "prices_usd": 0.24,
+      "prices_eur": 0.23
+    },
+    {
+      "name": "Eidolon of Blossoms",
+      "rarity": null,
+      "card_type": "Enchantment Creature",
+      "prices_usd": 1.53,
+      "prices_eur": 0.89
+    },
+    {
+      "name": "Eidolon of the Great Revel",
+      "rarity": null,
+      "card_type": "Enchantment Creature",
+      "prices_usd": 15.9,
+      "prices_eur": 18.22
+    },
+    {
+      "name": "Elite Spellbinder",
+      "rarity": "Rare",
+      "card_type": "Creature",
+      "prices_usd": 1.3,
+      "prices_eur": 2.31
+    },
+    {
+      "name": "Elixir of Immortality",
+      "rarity": null,
+      "card_type": "Artifact",
+      "prices_usd": 0.66,
+      "prices_eur": 0.31
+    },
+    {
+      "name": "Elvish Archdruid",
+      "rarity": "Rare",
+      "card_type": "Creature",
+      "prices_usd": 1.16,
+      "prices_eur": 1.49
+    },
+    {
+      "name": "Elvish Harbinger",
+      "rarity": null,
+      "card_type": "Creature",
+      "prices_usd": 12.61,
+      "prices_eur": 2.0
+    },
+    {
+      "name": "Elvish Mystic",
+      "rarity": null,
+      "card_type": "Creature",
+      "prices_usd": 0.55,
+      "prices_eur": 1.5
+    },
+    {
+      "name": "Elvish Spirit Guide",
+      "rarity": null,
+      "card_type": "Creature",
+      "prices_usd": 3.8,
+      "prices_eur": 3.8
+    },
+    {
+      "name": "Embercleave",
+      "rarity": "Mythic",
+      "card_type": "Legendary Artifact",
+      "prices_usd": 5.18,
+      "prices_eur": 6.0
+    },
+    {
+      "name": "Emrakul, the Aeons Torn",
+      "rarity": null,
+      "card_type": "Legendary Creature",
+      "prices_usd": 48.16,
+      "prices_eur": 34.83
+    },
+    {
+      "name": "Emry, Lurker of the Loch",
+      "rarity": "Rare",
+      "card_type": "Legendary Creature",
+      "prices_usd": 1.47,
+      "prices_eur": 2.1
+    },
+    {
+      "name": "Enchantress's Presence",
+      "rarity": "Rare",
+      "card_type": "Enchantment",
+      "prices_usd": 0.74,
+      "prices_eur": 0.54
+    },
+    {
+      "name": "Endurance",
+      "rarity": null,
+      "card_type": "Creature",
+      "prices_usd": 30.7,
+      "prices_eur": 36.85
+    },
+    {
+      "name": "Engineered Explosives",
+      "rarity": null,
+      "card_type": "Artifact",
+      "prices_usd": 16.1,
+      "prices_eur": 13.88
+    },
+    {
+      "name": "Ensnaring Bridge",
+      "rarity": null,
+      "card_type": "Artifact",
+      "prices_usd": 18.19,
+      "prices_eur": 17.95
+    },
+    {
+      "name": "Erebos, God of the Dead",
+      "rarity": null,
+      "card_type": "Legendary Enchantment Creature",
+      "prices_usd": 11.31,
+      "prices_eur": 10.39
+    },
+    {
+      "name": "Esika, God of the Tree",
+      "rarity": "Mythic",
+      "card_type": "Legendary Creature",
+      "prices_usd": 8.81,
+      "prices_eur": 7.27
+    },
+    {
+      "name": "Ethereal Forager",
+      "rarity": null,
+      "card_type": "Creature",
+      "prices_usd": 0.27,
+      "prices_eur": 1.65
+    },
+    {
+      "name": "Ethersworn Canonist",
+      "rarity": null,
+      "card_type": "Artifact Creature",
+      "prices_usd": 7.5,
+      "prices_eur": 4.59
+    },
+    {
+      "name": "Evolving Wilds",
+      "rarity": "Common",
+      "card_type": "Land",
+      "prices_usd": 0.11,
+      "prices_eur": 0.05
+    },
+    {
+      "name": "Experimental Frenzy",
+      "rarity": "Rare",
+      "card_type": "Enchantment",
+      "prices_usd": 0.2,
+      "prices_eur": 0.14
+    },
+    {
+      "name": "Fabled Passage",
+      "rarity": "Rare",
+      "card_type": "Land",
+      "prices_usd": 4.83,
+      "prices_eur": 4.0
+    },
+    {
+      "name": "Faceless Haven",
+      "rarity": "Rare",
+      "card_type": "Snow Land",
+      "prices_usd": 1.67,
+      "prices_eur": 1.86
+    },
+    {
+      "name": "Faithless Looting",
+      "rarity": "Common",
+      "card_type": "Sorcery",
+      "prices_usd": 0.47,
+      "prices_eur": 0.47
+    },
+    {
+      "name": "Farseek",
+      "rarity": null,
+      "card_type": "Sorcery",
+      "prices_usd": 1.91,
+      "prices_eur": 1.72
+    },
+    {
+      "name": "Fatal Push",
+      "rarity": "Uncommon",
+      "card_type": "Instant",
+      "prices_usd": 1.97,
+      "prices_eur": 2.1
+    },
+    {
+      "name": "Fearless Liberator",
+      "rarity": "Uncommon",
+      "card_type": "Creature",
+      "prices_usd": 0.04,
+      "prices_eur": 0.06
+    },
+    {
+      "name": "Feed the Swarm",
+      "rarity": "Common",
+      "card_type": "Sorcery",
+      "prices_usd": 0.46,
+      "prices_eur": 0.22
+    },
+    {
+      "name": "Feldon's Cane",
+      "rarity": null,
+      "card_type": "Artifact",
+      "prices_usd": 0.97,
+      "prices_eur": 0.76
+    },
+    {
+      "name": "Field of Ruin",
+      "rarity": "Uncommon",
+      "card_type": "Land",
+      "prices_usd": 0.27,
+      "prices_eur": 0.16
+    },
+    {
+      "name": "Fiend Hunter",
+      "rarity": null,
+      "card_type": "Creature",
+      "prices_usd": 0.2,
+      "prices_eur": 0.14
+    },
+    {
+      "name": "Fiery Emancipation",
+      "rarity": "Mythic",
+      "card_type": "Enchantment",
+      "prices_usd": 19.24,
+      "prices_eur": 11.45
+    },
+    {
+      "name": "Figure of Destiny",
+      "rarity": null,
+      "card_type": "Creature",
+      "prices_usd": 0.89,
+      "prices_eur": 0.2
+    },
+    {
+      "name": "Fireblast",
+      "rarity": null,
+      "card_type": "Instant",
+      "prices_usd": 2.05,
+      "prices_eur": 2.42
+    },
+    {
+      "name": "Firja's Retribution",
+      "rarity": "Rare",
+      "card_type": "Enchantment",
+      "prices_usd": 0.15,
+      "prices_eur": 0.31
+    },
+    {
+      "name": "Flash",
+      "rarity": null,
+      "card_type": "Instant",
+      "prices_usd": 0.41,
+      "prices_eur": 0.99
+    },
+    {
+      "name": "Flooded Strand",
+      "rarity": null,
+      "card_type": "Land",
+      "prices_usd": 37.54,
+      "prices_eur": 26.63
+    },
+    {
+      "name": "Flunk",
+      "rarity": "Uncommon",
+      "card_type": "Instant",
+      "prices_usd": 0.07,
+      "prices_eur": 0.02
+    },
+    {
+      "name": "Flusterstorm",
+      "rarity": null,
+      "card_type": "Instant",
+      "prices_usd": 20.21,
+      "prices_eur": 19.75
+    },
+    {
+      "name": "Foil",
+      "rarity": null,
+      "card_type": "Instant",
+      "prices_usd": 0.44,
+      "prices_eur": 0.12
+    },
+    {
+      "name": "Folio of Fancies",
+      "rarity": "Rare",
+      "card_type": "Artifact",
+      "prices_usd": 0.73,
+      "prices_eur": 0.48
+    },
+    {
+      "name": "Forbidden Orchard",
+      "rarity": null,
+      "card_type": "Land",
+      "prices_usd": 19.93,
+      "prices_eur": 10.6
+    },
+    {
+      "name": "Force of Despair",
+      "rarity": null,
+      "card_type": "Instant",
+      "prices_usd": 1.51,
+      "prices_eur": 0.6
+    },
+    {
+      "name": "Force of Negation",
+      "rarity": null,
+      "card_type": "Instant",
+      "prices_usd": 65.03,
+      "prices_eur": 68.22
+    },
+    {
+      "name": "Force of Vigor",
+      "rarity": null,
+      "card_type": "Instant",
+      "prices_usd": 24.78,
+      "prices_eur": 26.12
+    },
+    {
+      "name": "Force of Virtue",
+      "rarity": null,
+      "card_type": "Enchantment",
+      "prices_usd": 0.38,
+      "prices_eur": 0.26
+    },
+    {
+      "name": "Force of Will",
+      "rarity": null,
+      "card_type": "Instant",
+      "prices_usd": 102.31,
+      "prices_eur": 70.0
+    },
+    {
+      "name": "Force Spike",
+      "rarity": null,
+      "card_type": "Instant",
+      "prices_usd": 0.26,
+      "prices_eur": 0.39
+    },
+    {
+      "name": "Forest",
+      "rarity": "Basic Land",
+      "card_type": "Basic Land",
+      "prices_usd": 0.37,
+      "prices_eur": 0.07
+    },
+    {
+      "name": "Fractured Sanity",
+      "rarity": null,
+      "card_type": "Sorcery",
+      "prices_usd": 0.95,
+      "prices_eur": 0.69
+    },
+    {
+      "name": "Frost Bite",
+      "rarity": "Common",
+      "card_type": "Snow Instant",
+      "prices_usd": 0.04,
+      "prices_eur": 0.11
+    },
+    {
+      "name": "Gadrak, the Crown-Scourge",
+      "rarity": "Rare",
+      "card_type": "Legendary Creature",
+      "prices_usd": 0.8,
+      "prices_eur": 0.43
+    },
+    {
+      "name": "Gemstone Caverns",
+      "rarity": null,
+      "card_type": "Legendary Land",
+      "prices_usd": 29.81,
+      "prices_eur": 15.88
+    },
+    {
+      "name": "Gemstone Mine",
+      "rarity": null,
+      "card_type": "Land",
+      "prices_usd": 6.75,
+      "prices_eur": 5.46
+    },
+    {
+      "name": "Genesis Wave",
+      "rarity": null,
+      "card_type": "Sorcery",
+      "prices_usd": 8.53,
+      "prices_eur": 4.5
+    },
+    {
+      "name": "Ghitu Lavarunner",
+      "rarity": "Common",
+      "card_type": "Creature",
+      "prices_usd": 0.15,
+      "prices_eur": 0.14
+    },
+    {
+      "name": "Ghost Quarter",
+      "rarity": "Uncommon",
+      "card_type": "Land",
+      "prices_usd": 1.4,
+      "prices_eur": 0.98
+    },
+    {
+      "name": "Giant Killer",
+      "rarity": "Rare",
+      "card_type": "Creature",
+      "prices_usd": 0.26,
+      "prices_eur": 0.36
+    },
+    {
+      "name": "Gideon of the Trials",
+      "rarity": "Mythic",
+      "card_type": "Legendary Planeswalker",
+      "prices_usd": 3.01,
+      "prices_eur": 2.99
+    },
+    {
+      "name": "Gilded Drake",
+      "rarity": null,
+      "card_type": "Creature",
+      "prices_usd": 302.52,
+      "prices_eur": 175.0
+    },
+    {
+      "name": "Gilt-Leaf Archdruid",
+      "rarity": null,
+      "card_type": "Creature",
+      "prices_usd": 9.73,
+      "prices_eur": 6.32
+    },
+    {
+      "name": "Gitaxian Probe",
+      "rarity": null,
+      "card_type": "Sorcery",
+      "prices_usd": 2.05,
+      "prices_eur": 1.45
+    },
+    {
+      "name": "Giver of Runes",
+      "rarity": null,
+      "card_type": "Creature",
+      "prices_usd": 5.08,
+      "prices_eur": 6.28
+    },
+    {
+      "name": "Glasspool Mimic",
+      "rarity": "Rare",
+      "card_type": "Creature",
+      "prices_usd": 3.43,
+      "prices_eur": 2.33
+    },
+    {
+      "name": "Goblin Bombardment",
+      "rarity": null,
+      "card_type": "Enchantment",
+      "prices_usd": 1.01,
+      "prices_eur": 0.53
+    },
+    {
+      "name": "Goblin Bushwhacker",
+      "rarity": null,
+      "card_type": "Creature",
+      "prices_usd": 0.68,
+      "prices_eur": 1.08
+    },
+    {
+      "name": "Goblin Cratermaker",
+      "rarity": "Uncommon",
+      "card_type": "Creature",
+      "prices_usd": 0.18,
+      "prices_eur": 0.11
+    },
+    {
+      "name": "Goblin Engineer",
+      "rarity": "Rare",
+      "card_type": "Creature",
+      "prices_usd": 3.07,
+      "prices_eur": 1.38
+    },
+    {
+      "name": "Goblin Guide",
+      "rarity": null,
+      "card_type": "Creature",
+      "prices_usd": 4.66,
+      "prices_eur": 5.05
+    },
+    {
+      "name": "Goblin Instigator",
+      "rarity": "Common",
+      "card_type": "Creature",
+      "prices_usd": 0.21,
+      "prices_eur": 0.07
+    },
+    {
+      "name": "Goblin Welder",
+      "rarity": null,
+      "card_type": "Creature",
+      "prices_usd": 9.8,
+      "prices_eur": 6.68
+    },
+    {
+      "name": "God-Eternal Oketra",
+      "rarity": "Mythic",
+      "card_type": "Legendary Creature",
+      "prices_usd": 6.35,
+      "prices_eur": 4.32
+    },
+    {
+      "name": "God-Eternal Rhonas",
+      "rarity": "Mythic",
+      "card_type": "Legendary Creature",
+      "prices_usd": 7.29,
+      "prices_eur": 3.58
+    },
+    {
+      "name": "God-Pharaoh's Statue",
+      "rarity": "Uncommon",
+      "card_type": "Legendary Artifact",
+      "prices_usd": 0.35,
+      "prices_eur": 0.11
+    },
+    {
+      "name": "Goldspan Dragon",
+      "rarity": "Mythic",
+      "card_type": "Creature",
+      "prices_usd": 29.32,
+      "prices_eur": 23.0
+    },
+    {
+      "name": "Goldvein Pick",
+      "rarity": "Common",
+      "card_type": "Artifact",
+      "prices_usd": 0.17,
+      "prices_eur": 0.23
+    },
+    {
+      "name": "Golgari Grave-Troll",
+      "rarity": null,
+      "card_type": "Creature",
+      "prices_usd": 3.77,
+      "prices_eur": 0.84
+    },
+    {
+      "name": "Golgari Thug",
+      "rarity": null,
+      "card_type": "Creature",
+      "prices_usd": 0.83,
+      "prices_eur": 0.15
+    },
+    {
+      "name": "Grand Abolisher",
+      "rarity": null,
+      "card_type": "Creature",
+      "prices_usd": 24.02,
+      "prices_eur": 17.99
+    },
+    {
+      "name": "Grief",
+      "rarity": null,
+      "card_type": "Creature",
+      "prices_usd": 9.87,
+      "prices_eur": 13.01
+    },
+    {
+      "name": "Grim Lavamancer",
+      "rarity": "Rare",
+      "card_type": "Creature",
+      "prices_usd": 0.39,
+      "prices_eur": 0.65
+    },
+    {
+      "name": "Growth Spiral",
+      "rarity": "Common",
+      "card_type": "Instant",
+      "prices_usd": 0.42,
+      "prices_eur": 0.25
+    },
+    {
+      "name": "Gustha's Scepter",
+      "rarity": null,
+      "card_type": "Artifact",
+      "prices_usd": 1.42,
+      "prices_eur": 1.42
+    },
+    {
+      "name": "Haktos the Unscarred",
+      "rarity": "Rare",
+      "card_type": "Legendary Creature",
+      "prices_usd": 0.1,
+      "prices_eur": 0.65
+    },
+    {
+      "name": "Hallowed Fountain",
+      "rarity": "Rare",
+      "card_type": "Land",
+      "prices_usd": 8.29,
+      "prices_eur": 8.42
+    },
+    {
+      "name": "Heartless Act",
+      "rarity": "Uncommon",
+      "card_type": "Instant",
+      "prices_usd": 0.25,
+      "prices_eur": 0.55
+    },
+    {
+      "name": "Hedron Crab",
+      "rarity": null,
+      "card_type": "Creature",
+      "prices_usd": 5.56,
+      "prices_eur": 4.61
+    },
+    {
+      "name": "Herald of the Pantheon",
+      "rarity": null,
+      "card_type": "Creature",
+      "prices_usd": 1.73,
+      "prices_eur": 0.7
+    },
+    {
+      "name": "Heraldic Banner",
+      "rarity": "Uncommon",
+      "card_type": "Artifact",
+      "prices_usd": 1.16,
+      "prices_eur": 0.22
+    },
+    {
+      "name": "Heroes' Podium",
+      "rarity": null,
+      "card_type": "Legendary Artifact",
+      "prices_usd": 0.35,
+      "prices_eur": 0.32
+    },
+    {
+      "name": "Hive of the Eye Tyrant",
+      "rarity": "Rare",
+      "card_type": "Land",
+      "prices_usd": 1.98,
+      "prices_eur": 1.98
+    },
+    {
+      "name": "Hollow One",
+      "rarity": "Rare",
+      "card_type": "Artifact Creature",
+      "prices_usd": 1.09,
+      "prices_eur": 0.89
+    },
+    {
+      "name": "Honden of Cleansing Fire",
+      "rarity": "Uncommon",
+      "card_type": "Legendary Enchantment",
+      "prices_usd": 6.63,
+      "prices_eur": 2.41
+    },
+    {
+      "name": "Honden of Infinite Rage",
+      "rarity": "Uncommon",
+      "card_type": "Legendary Enchantment",
+      "prices_usd": 2.77,
+      "prices_eur": 0.71
+    },
+    {
+      "name": "Honden of Life's Web",
+      "rarity": "Uncommon",
+      "card_type": "Legendary Enchantment",
+      "prices_usd": 3.9,
+      "prices_eur": 0.82
+    },
+    {
+      "name": "Honden of Night's Reach",
+      "rarity": "Uncommon",
+      "card_type": "Legendary Enchantment",
+      "prices_usd": 2.82,
+      "prices_eur": 0.72
+    },
+    {
+      "name": "Honden of Seeing Winds",
+      "rarity": "Uncommon",
+      "card_type": "Legendary Enchantment",
+      "prices_usd": 7.54,
+      "prices_eur": 2.4
+    },
+    {
+      "name": "Hope of Ghirapur",
+      "rarity": "Rare",
+      "card_type": "Legendary Artifact Creature",
+      "prices_usd": 1.8,
+      "prices_eur": 1.11
+    },
+    {
+      "name": "Hushbringer",
+      "rarity": "Rare",
+      "card_type": "Creature",
+      "prices_usd": 0.67,
+      "prices_eur": 0.76
+    },
+    {
+      "name": "Icehide Golem",
+      "rarity": null,
+      "card_type": "Snow Artifact Creature",
+      "prices_usd": 0.09,
+      "prices_eur": 0.05
+    },
+    {
+      "name": "Ichorid",
+      "rarity": null,
+      "card_type": "Creature",
+      "prices_usd": 0.59,
+      "prices_eur": 0.74
+    },
+    {
+      "name": "Idyllic Tutor",
+      "rarity": "Rare",
+      "card_type": "Sorcery",
+      "prices_usd": 7.35,
+      "prices_eur": 2.36
+    },
+    {
+      "name": "Ilharg, the Raze-Boar",
+      "rarity": "Mythic",
+      "card_type": "Legendary Creature",
+      "prices_usd": 6.52,
+      "prices_eur": 3.32
+    },
+    {
+      "name": "Inferno of the Star Mounts",
+      "rarity": "Mythic",
+      "card_type": "Legendary Creature",
+      "prices_usd": 4.6,
+      "prices_eur": 7.24
+    },
+    {
+      "name": "Inkwell Leviathan",
+      "rarity": null,
+      "card_type": "Artifact Creature",
+      "prices_usd": 0.48,
+      "prices_eur": 0.15
+    },
+    {
+      "name": "Inquisition of Kozilek",
+      "rarity": "Uncommon",
+      "card_type": "Sorcery",
+      "prices_usd": 2.7,
+      "prices_eur": 3.2
+    },
+    {
+      "name": "Intrepid Adversary",
+      "rarity": "Mythic",
+      "card_type": "Creature",
+      "prices_usd": 5.99,
+      "prices_eur": 6.0
+    },
+    {
+      "name": "Inverter of Truth",
+      "rarity": null,
+      "card_type": "Creature",
+      "prices_usd": 0.62,
+      "prices_eur": 0.5
+    },
+    {
+      "name": "Iona, Shield of Emeria",
+      "rarity": null,
+      "card_type": "Legendary Creature",
+      "prices_usd": 6.64,
+      "prices_eur": 5.0
+    },
+    {
+      "name": "Ipnu Rivulet",
+      "rarity": "Uncommon",
+      "card_type": "Land",
+      "prices_usd": 0.14,
+      "prices_eur": 0.27
+    },
+    {
+      "name": "Iroas, God of Victory",
+      "rarity": null,
+      "card_type": "Legendary Enchantment Creature",
+      "prices_usd": 11.22,
+      "prices_eur": 13.79
+    },
+    {
+      "name": "Isamaru, Hound of Konda",
+      "rarity": "Rare",
+      "card_type": "Legendary Creature",
+      "prices_usd": 0.94,
+      "prices_eur": 0.65
+    },
+    {
+      "name": "Island",
+      "rarity": "Basic Land",
+      "card_type": "Basic Land",
+      "prices_usd": 0.36,
+      "prices_eur": 0.06
+    },
+    {
+      "name": "Jace, Wielder of Mysteries",
+      "rarity": "Rare",
+      "card_type": "Legendary Planeswalker",
+      "prices_usd": 7.24,
+      "prices_eur": 2.64
+    },
+    {
+      "name": "Jegantha, the Wellspring",
+      "rarity": "Rare",
+      "card_type": "Legendary Creature",
+      "prices_usd": 2.4,
+      "prices_eur": 0.68
+    },
+    {
+      "name": "Jeweled Amulet",
+      "rarity": null,
+      "card_type": "Artifact",
+      "prices_usd": 1.76,
+      "prices_eur": 1.76
+    },
+    {
+      "name": "Jhoira, Weatherlight Captain",
+      "rarity": "Rare",
+      "card_type": "Legendary Creature",
+      "prices_usd": 2.34,
+      "prices_eur": 0.93
+    },
+    {
+      "name": "Joraga Treespeaker",
+      "rarity": null,
+      "card_type": "Creature",
+      "prices_usd": 3.64,
+      "prices_eur": 2.5
+    },
+    {
+      "name": "Judge's Familiar",
+      "rarity": null,
+      "card_type": "Creature",
+      "prices_usd": 0.25,
+      "prices_eur": 0.25
+    },
+    {
+      "name": "Kalitas, Traitor of Ghet",
+      "rarity": null,
+      "card_type": "Legendary Creature",
+      "prices_usd": 14.48,
+      "prices_eur": 12.5
+    },
+    {
+      "name": "Karametra, God of Harvests",
+      "rarity": null,
+      "card_type": "Legendary Enchantment Creature",
+      "prices_usd": 2.34,
+      "prices_eur": 1.54
+    },
+    {
+      "name": "Kargan Intimidator",
+      "rarity": "Rare",
+      "card_type": "Creature",
+      "prices_usd": 0.13,
+      "prices_eur": 0.25
+    },
+    {
+      "name": "Karn's Temporal Sundering",
+      "rarity": "Rare",
+      "card_type": "Legendary Sorcery",
+      "prices_usd": 2.1,
+      "prices_eur": 0.6
+    },
+    {
+      "name": "Keranos, God of Storms",
+      "rarity": null,
+      "card_type": "Legendary Enchantment Creature",
+      "prices_usd": 4.5,
+      "prices_eur": 4.65
+    },
+    {
+      "name": "Kethis, the Hidden Hand",
+      "rarity": "Mythic",
+      "card_type": "Legendary Creature",
+      "prices_usd": 2.63,
+      "prices_eur": 2.23
+    },
+    {
+      "name": "Kiln Fiend",
+      "rarity": "Common",
+      "card_type": "Creature",
+      "prices_usd": 0.11,
+      "prices_eur": 0.1
+    },
+    {
+      "name": "Kitesail Freebooter",
+      "rarity": "Uncommon",
+      "card_type": "Creature",
+      "prices_usd": 0.13,
+      "prices_eur": 0.2
+    },
+    {
+      "name": "Klothys, God of Destiny",
+      "rarity": "Mythic",
+      "card_type": "Legendary Enchantment Creature",
+      "prices_usd": 6.79,
+      "prices_eur": 9.95
+    },
+    {
+      "name": "Knight of the Ebon Legion",
+      "rarity": "Rare",
+      "card_type": "Creature",
+      "prices_usd": 1.65,
+      "prices_eur": 1.76
+    },
+    {
+      "name": "Kodama's Reach",
+      "rarity": null,
+      "card_type": "Sorcery",
+      "prices_usd": 0.99,
+      "prices_eur": 0.75
+    },
+    {
+      "name": "Kolvori, God of Kinship",
+      "rarity": "Rare",
+      "card_type": "Legendary Creature",
+      "prices_usd": 0.2,
+      "prices_eur": 0.16
+    },
+    {
+      "name": "Kozilek, Butcher of Truth",
+      "rarity": null,
+      "card_type": "Legendary Creature",
+      "prices_usd": 65.33,
+      "prices_eur": 49.85
+    },
+    {
+      "name": "Kruphix, God of Horizons",
+      "rarity": null,
+      "card_type": "Legendary Enchantment Creature",
+      "prices_usd": 4.13,
+      "prices_eur": 3.0
+    },
+    {
+      "name": "Lantern of the Lost",
+      "rarity": "Uncommon",
+      "card_type": "Artifact",
+      "prices_usd": 0.13,
+      "prices_eur": 0.47
+    },
+    {
+      "name": "Lava Spike",
+      "rarity": null,
+      "card_type": "Sorcery",
+      "prices_usd": 3.82,
+      "prices_eur": 0.95
+    },
+    {
+      "name": "Legion Loyalist",
+      "rarity": null,
+      "card_type": "Creature",
+      "prices_usd": 7.51,
+      "prices_eur": 3.88
+    },
+    {
+      "name": "Legion Warboss",
+      "rarity": "Rare",
+      "card_type": "Creature",
+      "prices_usd": 1.89,
+      "prices_eur": 1.81
+    },
+    {
+      "name": "Legion's End",
+      "rarity": "Rare",
+      "card_type": "Sorcery",
+      "prices_usd": 0.34,
+      "prices_eur": 0.98
+    },
+    {
+      "name": "Legion's Landing",
+      "rarity": "Rare",
+      "card_type": "Legendary Enchantment",
+      "prices_usd": 3.68,
+      "prices_eur": 2.09
+    },
+    {
+      "name": "Leonin Relic-Warder",
+      "rarity": null,
+      "card_type": "Creature",
+      "prices_usd": 0.33,
+      "prices_eur": 0.15
+    },
+    {
+      "name": "Leyline of Anticipation",
+      "rarity": "Rare",
+      "card_type": "Enchantment",
+      "prices_usd": 7.28,
+      "prices_eur": 4.58
+    },
+    {
+      "name": "Leyline of the Void",
+      "rarity": "Rare",
+      "card_type": "Enchantment",
+      "prices_usd": 5.12,
+      "prices_eur": 3.77
+    },
+    {
+      "name": "Liesa, Forgotten Archangel",
+      "rarity": "Rare",
+      "card_type": "Legendary Creature",
+      "prices_usd": 1.29,
+      "prices_eur": 0.9
+    },
+    {
+      "name": "Light Up the Stage",
+      "rarity": "Uncommon",
+      "card_type": "Sorcery",
+      "prices_usd": 0.27,
+      "prices_eur": 0.16
+    },
+    {
+      "name": "Lightning Bolt",
+      "rarity": "Rare",
+      "card_type": "Instant",
+      "prices_usd": 2.3,
+      "prices_eur": 2.8
+    },
+    {
+      "name": "Liliana of the Veil",
+      "rarity": null,
+      "card_type": "Legendary Planeswalker",
+      "prices_usd": 60.34,
+      "prices_eur": 50.0
+    },
+    {
+      "name": "Liliana's Triumph",
+      "rarity": "Uncommon",
+      "card_type": "Instant",
+      "prices_usd": 0.2,
+      "prices_eur": 0.14
+    },
+    {
+      "name": "Liliana, the Last Hope",
+      "rarity": null,
+      "card_type": "Legendary Planeswalker",
+      "prices_usd": 15.98,
+      "prices_eur": 17.33
+    },
+    {
+      "name": "Lion's Eye Diamond",
+      "rarity": null,
+      "card_type": "Artifact",
+      "prices_usd": 170.16,
+      "prices_eur": 170.16
+    },
+    {
+      "name": "Llanowar Elves",
+      "rarity": "Common",
+      "card_type": "Token Creature",
+      "prices_usd": 0.65,
+      "prices_eur": 0.17
+    },
+    {
+      "name": "Llanowar Tribe",
+      "rarity": "Uncommon",
+      "card_type": "Creature",
+      "prices_usd": 0.3,
+      "prices_eur": 0.12
+    },
+    {
+      "name": "Lodestone Golem",
+      "rarity": null,
+      "card_type": "Artifact Creature",
+      "prices_usd": 1.46,
+      "prices_eur": 0.58
+    },
+    {
+      "name": "Lonely Sandbar",
+      "rarity": "Uncommon",
+      "card_type": "Land",
+      "prices_usd": 0.11,
+      "prices_eur": 0.11
+    },
+    {
+      "name": "Lose Focus",
+      "rarity": null,
+      "card_type": "Instant",
+      "prices_usd": 0.04,
+      "prices_eur": 0.07
+    },
+    {
+      "name": "Lotus Bloom",
+      "rarity": null,
+      "card_type": "Artifact",
+      "prices_usd": 1.43,
+      "prices_eur": 1.39
+    },
+    {
+      "name": "Lotus Petal",
+      "rarity": null,
+      "card_type": "Artifact",
+      "prices_usd": 4.34,
+      "prices_eur": 4.34
+    },
+    {
+      "name": "Loyal Apprentice",
+      "rarity": null,
+      "card_type": "Creature",
+      "prices_usd": 0.36,
+      "prices_eur": 0.25
+    },
+    {
+      "name": "Luminarch Aspirant",
+      "rarity": "Rare",
+      "card_type": "Creature",
+      "prices_usd": 2.56,
+      "prices_eur": 3.01
+    },
+    {
+      "name": "Luminous Broodmoth",
+      "rarity": "Mythic",
+      "card_type": "Creature",
+      "prices_usd": 8.07,
+      "prices_eur": 7.84
+    },
+    {
+      "name": "Lurrus of the Dream-Den",
+      "rarity": "Rare",
+      "card_type": "Legendary Creature",
+      "prices_usd": 6.64,
+      "prices_eur": 9.97
+    },
+    {
+      "name": "Maddening Cacophony",
+      "rarity": "Rare",
+      "card_type": "Sorcery",
+      "prices_usd": 2.33,
+      "prices_eur": 1.92
+    },
+    {
+      "name": "Maelstrom Nexus",
+      "rarity": null,
+      "card_type": "Enchantment",
+      "prices_usd": 1.91,
+      "prices_eur": 0.86
+    },
+    {
+      "name": "Magda, Brazen Outlaw",
+      "rarity": "Rare",
+      "card_type": "Legendary Creature",
+      "prices_usd": 1.59,
+      "prices_eur": 2.36
+    },
+    {
+      "name": "Magus of the Moon",
+      "rarity": null,
+      "card_type": "Creature",
+      "prices_usd": 3.44,
+      "prices_eur": 3.16
+    },
+    {
+      "name": "Mana Confluence",
+      "rarity": null,
+      "card_type": "Land",
+      "prices_usd": 24.62,
+      "prices_eur": 22.48
+    },
+    {
+      "name": "Mana Drain",
+      "rarity": null,
+      "card_type": "Instant",
+      "prices_usd": 42.72,
+      "prices_eur": 41.99
+    },
+    {
+      "name": "Mana Leak",
+      "rarity": null,
+      "card_type": "Instant",
+      "prices_usd": 0.24,
+      "prices_eur": 0.12
+    },
+    {
+      "name": "Mana Tithe",
+      "rarity": "Common",
+      "card_type": "Instant",
+      "prices_usd": 0.2,
+      "prices_eur": 0.14
+    },
+    {
+      "name": "Mana Vault",
+      "rarity": null,
+      "card_type": "Artifact",
+      "prices_usd": 83.35,
+      "prices_eur": 72.32
+    },
+    {
+      "name": "Marwyn, the Nurturer",
+      "rarity": "Rare",
+      "card_type": "Legendary Creature",
+      "prices_usd": 0.96,
+      "prices_eur": 0.74
+    },
+    {
+      "name": "Maul of the Skyclaves",
+      "rarity": "Rare",
+      "card_type": "Artifact",
+      "prices_usd": 1.02,
+      "prices_eur": 0.96
+    },
+    {
+      "name": "Memorial to Genius",
+      "rarity": "Uncommon",
+      "card_type": "Land",
+      "prices_usd": 0.06,
+      "prices_eur": 0.02
+    },
+    {
+      "name": "Mental Misstep",
+      "rarity": null,
+      "card_type": "Instant",
+      "prices_usd": 5.14,
+      "prices_eur": 3.36
+    },
+    {
+      "name": "Merfolk Secretkeeper",
+      "rarity": "Common",
+      "card_type": "Creature",
+      "prices_usd": 0.08,
+      "prices_eur": 0.15
+    },
+    {
+      "name": "Merfolk Windrobber",
+      "rarity": "Uncommon",
+      "card_type": "Creature",
+      "prices_usd": 0.13,
+      "prices_eur": 0.07
+    },
+    {
+      "name": "Mesmeric Fiend",
+      "rarity": null,
+      "card_type": "Creature",
+      "prices_usd": 0.18,
+      "prices_eur": 0.23
+    },
+    {
+      "name": "Midnight Clock",
+      "rarity": "Rare",
+      "card_type": "Artifact",
+      "prices_usd": 0.46,
+      "prices_eur": 0.28
+    },
+    {
+      "name": "Mila, Crafty Companion",
+      "rarity": "Mythic",
+      "card_type": "Legendary Creature",
+      "prices_usd": 1.06,
+      "prices_eur": 1.58
+    },
+    {
+      "name": "Miscast",
+      "rarity": "Uncommon",
+      "card_type": "Instant",
+      "prices_usd": 1.84,
+      "prices_eur": 0.49
+    },
+    {
+      "name": "Mishra's Workshop",
+      "rarity": null,
+      "card_type": "Land",
+      "prices_usd": 832.38,
+      "prices_eur": 832.38
+    },
+    {
+      "name": "Misty Rainforest",
+      "rarity": null,
+      "card_type": "Land",
+      "prices_usd": 23.58,
+      "prices_eur": 24.04
+    },
+    {
+      "name": "Molten Rain",
+      "rarity": null,
+      "card_type": "Sorcery",
+      "prices_usd": 0.26,
+      "prices_eur": 0.99
+    },
+    {
+      "name": "Monastery Swiftspear",
+      "rarity": null,
+      "card_type": "Creature",
+      "prices_usd": 0.86,
+      "prices_eur": 1.67
+    },
+    {
+      "name": "Mother of Runes",
+      "rarity": null,
+      "card_type": "Creature",
+      "prices_usd": 4.59,
+      "prices_eur": 6.0
+    },
+    {
+      "name": "Mountain",
+      "rarity": "Basic Land",
+      "card_type": "Basic Land",
+      "prices_usd": 0.36,
+      "prices_eur": 0.06
+    },
+    {
+      "name": "Mox Diamond",
+      "rarity": null,
+      "card_type": "Artifact",
+      "prices_usd": 210.55,
+      "prices_eur": 210.55
+    },
+    {
+      "name": "Mox Opal",
+      "rarity": null,
+      "card_type": "Legendary Artifact",
+      "prices_usd": 50.42,
+      "prices_eur": 39.4
+    },
+    {
+      "name": "Murderous Rider",
+      "rarity": "Rare",
+      "card_type": "Creature",
+      "prices_usd": 1.61,
+      "prices_eur": 1.64
+    },
+    {
+      "name": "Mutavault",
+      "rarity": null,
+      "card_type": "Land",
+      "prices_usd": 7.88,
+      "prices_eur": 8.85
+    },
+    {
+      "name": "Mystic Sanctuary",
+      "rarity": "Common",
+      "card_type": "Land",
+      "prices_usd": 1.0,
+      "prices_eur": 0.39
+    },
+    {
+      "name": "Narcomoeba",
+      "rarity": "Rare",
+      "card_type": "Creature",
+      "prices_usd": 0.31,
+      "prices_eur": 0.17
+    },
+    {
+      "name": "Narset's Reversal",
+      "rarity": "Rare",
+      "card_type": "Instant",
+      "prices_usd": 5.68,
+      "prices_eur": 2.77
+    },
+    {
+      "name": "Nature's Claim",
+      "rarity": null,
+      "card_type": "Instant",
+      "prices_usd": 1.11,
+      "prices_eur": 0.25
+    },
+    {
+      "name": "Needle Drop",
+      "rarity": null,
+      "card_type": "Instant",
+      "prices_usd": 1.13,
+      "prices_eur": 0.35
+    },
+    {
+      "name": "Negate",
+      "rarity": "Common",
+      "card_type": "Instant",
+      "prices_usd": 0.13,
+      "prices_eur": 0.05
+    },
+    {
+      "name": "Nighthawk Scavenger",
+      "rarity": "Rare",
+      "card_type": "Creature",
+      "prices_usd": 1.27,
+      "prices_eur": 1.51
+    },
+    {
+      "name": "Niv-Mizzet Reborn",
+      "rarity": "Mythic",
+      "card_type": "Legendary Creature",
+      "prices_usd": 2.17,
+      "prices_eur": 3.83
+    },
+    {
+      "name": "Noxious Revival",
+      "rarity": null,
+      "card_type": "Instant",
+      "prices_usd": 10.57,
+      "prices_eur": 5.92
+    },
+    {
+      "name": "Null Rod",
+      "rarity": null,
+      "card_type": "Artifact",
+      "prices_usd": 20.65,
+      "prices_eur": 20.65
+    },
+    {
+      "name": "Nylea, Keen-Eyed",
+      "rarity": "Mythic",
+      "card_type": "Legendary Enchantment Creature",
+      "prices_usd": 3.92,
+      "prices_eur": 3.0
+    },
+    {
+      "name": "Oath of Druids",
+      "rarity": null,
+      "card_type": "Enchantment",
+      "prices_usd": 2.75,
+      "prices_eur": 0.79
+    },
+    {
+      "name": "Oboro, Palace in the Clouds",
+      "rarity": null,
+      "card_type": "Legendary Land",
+      "prices_usd": 85.92,
+      "prices_eur": 29.67
+    },
+    {
+      "name": "Oko, Thief of Crowns",
+      "rarity": null,
+      "card_type": "Legendary Planeswalker",
+      "prices_usd": 11.62,
+      "prices_eur": 12.5
+    },
+    {
+      "name": "On Thin Ice",
+      "rarity": null,
+      "card_type": "Snow Enchantment",
+      "prices_usd": 2.14,
+      "prices_eur": 2.87
+    },
+    {
+      "name": "Once Upon a Time",
+      "rarity": "Rare",
+      "card_type": "Instant",
+      "prices_usd": 0.85,
+      "prices_eur": 2.4
+    },
+    {
+      "name": "Opportunistic Dragon",
+      "rarity": "Rare",
+      "card_type": "Creature",
+      "prices_usd": 0.11,
+      "prices_eur": 0.09
+    },
+    {
+      "name": "Overwhelmed Apprentice",
+      "rarity": "Uncommon",
+      "card_type": "Creature",
+      "prices_usd": 0.21,
+      "prices_eur": 0.25
+    },
+    {
+      "name": "Pacification Array",
+      "rarity": "Uncommon",
+      "card_type": "Artifact",
+      "prices_usd": 0.08,
+      "prices_eur": 0.07
+    },
+    {
+      "name": "Pact of Negation",
+      "rarity": "Rare",
+      "card_type": "Instant",
+      "prices_usd": 11.99,
+      "prices_eur": 10.48
+    },
+    {
+      "name": "Palace Jailer",
+      "rarity": null,
+      "card_type": "Creature",
+      "prices_usd": 1.42,
+      "prices_eur": 1.83
+    },
+    {
+      "name": "Path to Exile",
+      "rarity": null,
+      "card_type": "Instant",
+      "prices_usd": 4.21,
+      "prices_eur": 2.95
+    },
+    {
+      "name": "Patient Rebuilding",
+      "rarity": "Rare",
+      "card_type": "Enchantment",
+      "prices_usd": 0.67,
+      "prices_eur": 0.7
+    },
+    {
+      "name": "Pentad Prism",
+      "rarity": null,
+      "card_type": "Artifact",
+      "prices_usd": 0.21,
+      "prices_eur": 0.3
+    },
+    {
+      "name": "Persistent Petitioners",
+      "rarity": "Common",
+      "card_type": "Creature",
+      "prices_usd": 1.84,
+      "prices_eur": 0.4
+    },
+    {
+      "name": "Phyrexian Metamorph",
+      "rarity": null,
+      "card_type": "Artifact Creature",
+      "prices_usd": 6.11,
+      "prices_eur": 2.98
+    },
+    {
+      "name": "Phyrexian Revoker",
+      "rarity": null,
+      "card_type": "Artifact Creature",
+      "prices_usd": 1.28,
+      "prices_eur": 1.05
+    },
+    {
+      "name": "Phyrexian Unlife",
+      "rarity": null,
+      "card_type": "Enchantment",
+      "prices_usd": 5.25,
+      "prices_eur": 4.24
+    },
+    {
+      "name": "Pia and Kiran Nalaar",
+      "rarity": null,
+      "card_type": "Legendary Creature",
+      "prices_usd": 0.24,
+      "prices_eur": 0.17
+    },
+    {
+      "name": "Pia Nalaar",
+      "rarity": "Rare",
+      "card_type": "Legendary Creature",
+      "prices_usd": 0.1,
+      "prices_eur": 0.05
+    },
+    {
+      "name": "Pillar of Flame",
+      "rarity": "Common",
+      "card_type": "Sorcery",
+      "prices_usd": 0.1,
+      "prices_eur": 0.05
+    },
+    {
+      "name": "Pithing Needle",
+      "rarity": "Rare",
+      "card_type": "Artifact",
+      "prices_usd": 0.71,
+      "prices_eur": 0.6
+    },
+    {
+      "name": "Plains",
+      "rarity": "Basic Land",
+      "card_type": "Basic Land",
+      "prices_usd": 0.42,
+      "prices_eur": 0.07
+    },
+    {
+      "name": "Plundering Barbarian",
+      "rarity": "Common",
+      "card_type": "Creature",
+      "prices_usd": 0.06,
+      "prices_eur": 0.07
+    },
+    {
+      "name": "Polluted Delta",
+      "rarity": null,
+      "card_type": "Land",
+      "prices_usd": 45.84,
+      "prices_eur": 31.82
+    },
+    {
+      "name": "Price of Progress",
+      "rarity": null,
+      "card_type": "Instant",
+      "prices_usd": 2.26,
+      "prices_eur": 0.59
+    },
+    {
+      "name": "Prismatic Ending",
+      "rarity": null,
+      "card_type": "Sorcery",
+      "prices_usd": 2.27,
+      "prices_eur": 2.44
+    },
+    {
+      "name": "Prized Amalgam",
+      "rarity": null,
+      "card_type": "Creature",
+      "prices_usd": 1.13,
+      "prices_eur": 1.01
+    },
+    {
+      "name": "Profane Tutor",
+      "rarity": null,
+      "card_type": "Sorcery",
+      "prices_usd": 1.68,
+      "prices_eur": 2.15
+    },
+    {
+      "name": "Psychic Corrosion",
+      "rarity": "Uncommon",
+      "card_type": "Enchantment",
+      "prices_usd": 2.82,
+      "prices_eur": 1.39
+    },
+    {
+      "name": "Purphoros, Bronze-Blooded",
+      "rarity": "Mythic",
+      "card_type": "Legendary Enchantment Creature",
+      "prices_usd": 2.39,
+      "prices_eur": 2.14
+    },
+    {
+      "name": "Purphoros, God of the Forge",
+      "rarity": null,
+      "card_type": "Legendary Enchantment Creature",
+      "prices_usd": 20.57,
+      "prices_eur": 12.0
+    },
+    {
+      "name": "Pyrite Spellbomb",
+      "rarity": null,
+      "card_type": "Artifact",
+      "prices_usd": 0.19,
+      "prices_eur": 0.1
+    },
+    {
+      "name": "Pyroblast",
+      "rarity": null,
+      "card_type": "Instant",
+      "prices_usd": 4.88,
+      "prices_eur": 4.41
+    },
+    {
+      "name": "Pyrostatic Pillar",
+      "rarity": null,
+      "card_type": "Enchantment",
+      "prices_usd": 0.54,
+      "prices_eur": 0.28
+    },
+    {
+      "name": "Quandrix Command",
+      "rarity": "Rare",
+      "card_type": "Instant",
+      "prices_usd": 0.42,
+      "prices_eur": 0.75
+    },
+    {
+      "name": "Raise the Alarm",
+      "rarity": "Common",
+      "card_type": "Instant",
+      "prices_usd": 0.01,
+      "prices_eur": 0.05
+    },
+    {
+      "name": "Rampaging Ferocidon",
+      "rarity": "Rare",
+      "card_type": "Creature",
+      "prices_usd": 3.29,
+      "prices_eur": 3.55
+    },
+    {
+      "name": "Rampant Growth",
+      "rarity": null,
+      "card_type": "Sorcery",
+      "prices_usd": 0.24,
+      "prices_eur": 0.35
+    },
+    {
+      "name": "Ramunap Ruins",
+      "rarity": "Uncommon",
+      "card_type": "Land",
+      "prices_usd": 0.25,
+      "prices_eur": 0.3
+    },
+    {
+      "name": "Ranger-Captain of Eos",
+      "rarity": "Mythic",
+      "card_type": "Creature",
+      "prices_usd": 15.35,
+      "prices_eur": 12.77
+    },
+    {
+      "name": "Rankle, Master of Pranks",
+      "rarity": "Mythic",
+      "card_type": "Legendary Creature",
+      "prices_usd": 3.68,
+      "prices_eur": 4.71
+    },
+    {
+      "name": "Ratchet Bomb",
+      "rarity": "Rare",
+      "card_type": "Artifact",
+      "prices_usd": 0.72,
+      "prices_eur": 0.84
+    },
+    {
+      "name": "Reanimate",
+      "rarity": null,
+      "card_type": "Sorcery",
+      "prices_usd": 9.15,
+      "prices_eur": 6.92
+    },
+    {
+      "name": "Reidane, God of the Worthy",
+      "rarity": "Rare",
+      "card_type": "Legendary Creature",
+      "prices_usd": 0.92,
+      "prices_eur": 0.9
+    },
+    {
+      "name": "Reki, the History of Kamigawa",
+      "rarity": null,
+      "card_type": "Legendary Creature",
+      "prices_usd": 8.1,
+      "prices_eur": 3.0
+    },
+    {
+      "name": "Reliquary Tower",
+      "rarity": "Uncommon",
+      "card_type": "Land",
+      "prices_usd": 3.59,
+      "prices_eur": 1.5
+    },
+    {
+      "name": "Remand",
+      "rarity": null,
+      "card_type": "Instant",
+      "prices_usd": 2.59,
+      "prices_eur": 1.82
+    },
+    {
+      "name": "Remorseful Cleric",
+      "rarity": "Rare",
+      "card_type": "Creature",
+      "prices_usd": 0.14,
+      "prices_eur": 0.24
+    },
+    {
+      "name": "Replicating Ring",
+      "rarity": "Uncommon",
+      "card_type": "Snow Artifact",
+      "prices_usd": 0.31,
+      "prices_eur": 0.13
+    },
+    {
+      "name": "Reverent Mantra",
+      "rarity": null,
+      "card_type": "Instant",
+      "prices_usd": 2.54,
+      "prices_eur": 32.0
+    },
+    {
+      "name": "Rift Bolt",
+      "rarity": null,
+      "card_type": "Sorcery",
+      "prices_usd": 0.38,
+      "prices_eur": 0.15
+    },
+    {
+      "name": "Rimrock Knight",
+      "rarity": "Common",
+      "card_type": "Creature",
+      "prices_usd": 0.04,
+      "prices_eur": 0.03
+    },
+    {
+      "name": "Rishadan Port",
+      "rarity": null,
+      "card_type": "Land",
+      "prices_usd": 16.65,
+      "prices_eur": 22.67
+    },
+    {
+      "name": "Rofellos, Llanowar Emissary",
+      "rarity": null,
+      "card_type": "Legendary Creature",
+      "prices_usd": 14.68,
+      "prices_eur": 14.68
+    },
+    {
+      "name": "Roil Eruption",
+      "rarity": "Common",
+      "card_type": "Sorcery",
+      "prices_usd": 0.03,
+      "prices_eur": 0.12
+    },
+    {
+      "name": "Roiling Vortex",
+      "rarity": "Rare",
+      "card_type": "Enchantment",
+      "prices_usd": 0.51,
+      "prices_eur": 0.25
+    },
+    {
+      "name": "Ruin Crab",
+      "rarity": "Uncommon",
+      "card_type": "Creature",
+      "prices_usd": 0.84,
+      "prices_eur": 0.52
+    },
+    {
+      "name": "Samurai of the Pale Curtain",
+      "rarity": null,
+      "card_type": "Creature",
+      "prices_usd": 3.3,
+      "prices_eur": 0.75
+    },
+    {
+      "name": "Sanctifier en-Vec",
+      "rarity": null,
+      "card_type": "Creature",
+      "prices_usd": 1.34,
+      "prices_eur": 1.6
+    },
+    {
+      "name": "Sanctum of All",
+      "rarity": "Rare",
+      "card_type": "Legendary Enchantment",
+      "prices_usd": 3.15,
+      "prices_eur": 1.2
+    },
+    {
+      "name": "Sanctum of Calm Waters",
+      "rarity": "Uncommon",
+      "card_type": "Legendary Enchantment",
+      "prices_usd": 0.49,
+      "prices_eur": 0.21
+    },
+    {
+      "name": "Sanctum of Fruitful Harvest",
+      "rarity": "Uncommon",
+      "card_type": "Legendary Enchantment",
+      "prices_usd": 0.51,
+      "prices_eur": 0.13
+    },
+    {
+      "name": "Sanctum of Shattered Heights",
+      "rarity": "Uncommon",
+      "card_type": "Legendary Enchantment",
+      "prices_usd": 0.47,
+      "prices_eur": 0.18
+    },
+    {
+      "name": "Sanctum of Stone Fangs",
+      "rarity": "Uncommon",
+      "card_type": "Legendary Enchantment",
+      "prices_usd": 3.23,
+      "prices_eur": 0.47
+    },
+    {
+      "name": "Sanctum Weaver",
+      "rarity": "Rare",
+      "card_type": "Enchantment Creature",
+      "prices_usd": 2.14,
+      "prices_eur": 1.68
+    },
+    {
+      "name": "Satyr Enchanter",
+      "rarity": "Uncommon",
+      "card_type": "Creature",
+      "prices_usd": 0.92,
+      "prices_eur": 0.53
+    },
+    {
+      "name": "Saw It Coming",
+      "rarity": "Uncommon",
+      "card_type": "Instant",
+      "prices_usd": 0.63,
+      "prices_eur": 0.32
+    },
+    {
+      "name": "Scavenging Ooze",
+      "rarity": "Rare",
+      "card_type": "Creature",
+      "prices_usd": 0.57,
+      "prices_eur": 1.05
+    },
+    {
+      "name": "Scorching Dragonfire",
+      "rarity": "Common",
+      "card_type": "Instant",
+      "prices_usd": 0.03,
+      "prices_eur": 0.05
+    },
+    {
+      "name": "Scrabbling Claws",
+      "rarity": "Uncommon",
+      "card_type": "Artifact",
+      "prices_usd": 0.07,
+      "prices_eur": 0.1
+    },
+    {
+      "name": "Scrapheap Scrounger",
+      "rarity": "Rare",
+      "card_type": "Artifact Creature",
+      "prices_usd": 0.12,
+      "prices_eur": 0.12
+    },
+    {
+      "name": "Sea Gate Restoration",
+      "rarity": "Mythic",
+      "card_type": "Sorcery",
+      "prices_usd": 16.04,
+      "prices_eur": 11.22
+    },
+    {
+      "name": "Seachrome Coast",
+      "rarity": null,
+      "card_type": "Land",
+      "prices_usd": 12.14,
+      "prices_eur": 8.91
+    },
+    {
+      "name": "Seal of Primordium",
+      "rarity": null,
+      "card_type": "Enchantment",
+      "prices_usd": 0.2,
+      "prices_eur": 0.07
+    },
+    {
+      "name": "Seal of Removal",
+      "rarity": null,
+      "card_type": "Enchantment",
+      "prices_usd": 0.04,
+      "prices_eur": 0.2
+    },
+    {
+      "name": "Searing Blaze",
+      "rarity": null,
+      "card_type": "Instant",
+      "prices_usd": 1.69,
+      "prices_eur": 1.45
+    },
+    {
+      "name": "Searing Blood",
+      "rarity": null,
+      "card_type": "Instant",
+      "prices_usd": 0.26,
+      "prices_eur": 0.25
+    },
+    {
+      "name": "Seize the Spoils",
+      "rarity": "Common",
+      "card_type": "Sorcery",
+      "prices_usd": 0.25,
+      "prices_eur": 0.09
+    },
+    {
+      "name": "Self-Inflicted Wound",
+      "rarity": null,
+      "card_type": "Sorcery",
+      "prices_usd": 0.12,
+      "prices_eur": 0.56
+    },
+    {
+      "name": "Selfless Savior",
+      "rarity": "Uncommon",
+      "card_type": "Creature",
+      "prices_usd": 0.23,
+      "prices_eur": 0.22
+    },
+    {
+      "name": "Selfless Spirit",
+      "rarity": null,
+      "card_type": "Creature",
+      "prices_usd": 9.35,
+      "prices_eur": 6.99
+    },
+    {
+      "name": "Sensei's Divining Top",
+      "rarity": null,
+      "card_type": "Artifact",
+      "prices_usd": 62.71,
+      "prices_eur": 31.75
+    },
+    {
+      "name": "Serum Powder",
+      "rarity": null,
+      "card_type": "Artifact",
+      "prices_usd": 0.72,
+      "prices_eur": 0.5
+    },
+    {
+      "name": "Serum Visions",
+      "rarity": null,
+      "card_type": "Sorcery",
+      "prices_usd": 0.7,
+      "prices_eur": 0.78
+    },
+    {
+      "name": "Setessan Champion",
+      "rarity": "Rare",
+      "card_type": "Creature",
+      "prices_usd": 3.01,
+      "prices_eur": 1.48
+    },
+    {
+      "name": "Setessan Petitioner",
+      "rarity": "Uncommon",
+      "card_type": "Creature",
+      "prices_usd": 0.02,
+      "prices_eur": 0.02
+    },
+    {
+      "name": "Seven Dwarves",
+      "rarity": "Common",
+      "card_type": "Creature",
+      "prices_usd": 0.45,
+      "prices_eur": 0.07
+    },
+    {
+      "name": "Sevinne's Reclamation",
+      "rarity": null,
+      "card_type": "Sorcery",
+      "prices_usd": 7.7,
+      "prices_eur": 7.06
+    },
+    {
+      "name": "Shadowspear",
+      "rarity": "Rare",
+      "card_type": "Legendary Artifact",
+      "prices_usd": 20.21,
+      "prices_eur": 15.91
+    },
+    {
+      "name": "Shambling Shell",
+      "rarity": null,
+      "card_type": "Creature",
+      "prices_usd": 0.17,
+      "prices_eur": 0.12
+    },
+    {
+      "name": "Shelldock Isle",
+      "rarity": null,
+      "card_type": "Land",
+      "prices_usd": 8.23,
+      "prices_eur": 2.39
+    },
+    {
+      "name": "Shineshadow Snarl",
+      "rarity": "Rare",
+      "card_type": "Land",
+      "prices_usd": 1.8,
+      "prices_eur": 1.31
+    },
+    {
+      "name": "Shipwreck Marsh",
+      "rarity": "Rare",
+      "card_type": "Land",
+      "prices_usd": 8.21,
+      "prices_eur": 6.14
+    },
+    {
+      "name": "Shock",
+      "rarity": "Common",
+      "card_type": "Instant",
+      "prices_usd": 0.03,
+      "prices_eur": 0.02
+    },
+    {
+      "name": "Show and Tell",
+      "rarity": null,
+      "card_type": "Sorcery",
+      "prices_usd": 15.56,
+      "prices_eur": 14.0
+    },
+    {
+      "name": "Sickening Shoal",
+      "rarity": null,
+      "card_type": "Instant",
+      "prices_usd": 2.16,
+      "prices_eur": 0.39
+    },
+    {
+      "name": "Silundi Vision",
+      "rarity": "Uncommon",
+      "card_type": "Instant",
+      "prices_usd": 0.44,
+      "prices_eur": 0.18
+    },
+    {
+      "name": "Silverquill Command",
+      "rarity": "Rare",
+      "card_type": "Sorcery",
+      "prices_usd": 0.15,
+      "prices_eur": 0.23
+    },
+    {
+      "name": "Simian Spirit Guide",
+      "rarity": null,
+      "card_type": "Creature",
+      "prices_usd": 0.35,
+      "prices_eur": 0.09
+    },
+    {
+      "name": "Siphon Insight",
+      "rarity": "Rare",
+      "card_type": "Instant",
+      "prices_usd": 0.5,
+      "prices_eur": 0.53
+    },
+    {
+      "name": "Skewer the Critics",
+      "rarity": "Common",
+      "card_type": "Sorcery",
+      "prices_usd": 0.48,
+      "prices_eur": 0.21
+    },
+    {
+      "name": "Skirk Prospector",
+      "rarity": "Common",
+      "card_type": "Creature",
+      "prices_usd": 0.21,
+      "prices_eur": 0.2
+    },
+    {
+      "name": "Skyclave Apparition",
+      "rarity": "Rare",
+      "card_type": "Creature",
+      "prices_usd": 5.09,
+      "prices_eur": 6.85
+    },
+    {
+      "name": "Skyclave Cleric",
+      "rarity": "Uncommon",
+      "card_type": "Creature",
+      "prices_usd": 0.09,
+      "prices_eur": 0.04
+    },
+    {
+      "name": "Skyclave Shade",
+      "rarity": "Rare",
+      "card_type": "Creature",
+      "prices_usd": 0.17,
+      "prices_eur": 0.49
+    },
+    {
+      "name": "Slaughter Pact",
+      "rarity": null,
+      "card_type": "Instant",
+      "prices_usd": 1.38,
+      "prices_eur": 0.83
+    },
+    {
+      "name": "Sleight of Hand",
+      "rarity": null,
+      "card_type": "Sorcery",
+      "prices_usd": 0.77,
+      "prices_eur": 0.65
+    },
+    {
+      "name": "Smash to Smithereens",
+      "rarity": null,
+      "card_type": "Instant",
+      "prices_usd": 0.25,
+      "prices_eur": 0.76
+    },
+    {
+      "name": "Snapcaster Mage",
+      "rarity": null,
+      "card_type": "Creature",
+      "prices_usd": 41.42,
+      "prices_eur": 39.99
+    },
+    {
+      "name": "Sneak Attack",
+      "rarity": null,
+      "card_type": "Enchantment",
+      "prices_usd": 15.39,
+      "prices_eur": 12.18
+    },
+    {
+      "name": "Snow-Covered Island",
+      "rarity": "Common",
+      "card_type": "Basic Snow Land",
+      "prices_usd": 1.77,
+      "prices_eur": 0.53
+    },
+    {
+      "name": "Snow-Covered Mountain",
+      "rarity": "Common",
+      "card_type": "Basic Snow Land",
+      "prices_usd": 0.56,
+      "prices_eur": 0.56
+    },
+    {
+      "name": "Snow-Covered Plains",
+      "rarity": "Common",
+      "card_type": "Basic Snow Land",
+      "prices_usd": 0.28,
+      "prices_eur": 0.42
+    },
+    {
+      "name": "Snow-Covered Swamp",
+      "rarity": "Common",
+      "card_type": "Basic Snow Land",
+      "prices_usd": 0.96,
+      "prices_eur": 0.47
+    },
+    {
+      "name": "Snowfield Sinkhole",
+      "rarity": "Common",
+      "card_type": "Snow Land",
+      "prices_usd": 0.33,
+      "prices_eur": 0.19
+    },
+    {
+      "name": "Soaring Thought-Thief",
+      "rarity": "Uncommon",
+      "card_type": "Creature",
+      "prices_usd": 0.1,
+      "prices_eur": 0.08
+    },
+    {
+      "name": "Sol Ring",
+      "rarity": null,
+      "card_type": "Artifact",
+      "prices_usd": 1.34,
+      "prices_eur": 0.87
+    },
+    {
+      "name": "Solitude",
+      "rarity": null,
+      "card_type": "Creature",
+      "prices_usd": 41.31,
+      "prices_eur": 52.14
+    },
+    {
+      "name": "Sorcerous Spyglass",
+      "rarity": "Rare",
+      "card_type": "Artifact",
+      "prices_usd": 0.18,
+      "prices_eur": 0.2
+    },
+    {
+      "name": "Soul Sear",
+      "rarity": "Uncommon",
+      "card_type": "Instant",
+      "prices_usd": 0.06,
+      "prices_eur": 0.02
+    },
+    {
+      "name": "Soul Shatter",
+      "rarity": "Rare",
+      "card_type": "Instant",
+      "prices_usd": 1.18,
+      "prices_eur": 0.66
+    },
+    {
+      "name": "Soul-Guide Lantern",
+      "rarity": "Uncommon",
+      "card_type": "Artifact",
+      "prices_usd": 2.23,
+      "prices_eur": 2.15
+    },
+    {
+      "name": "Soul-Scar Mage",
+      "rarity": "Rare",
+      "card_type": "Creature",
+      "prices_usd": 1.14,
+      "prices_eur": 2.0
+    },
+    {
+      "name": "Spark Double",
+      "rarity": "Rare",
+      "card_type": "Creature",
+      "prices_usd": 8.14,
+      "prices_eur": 4.23
+    },
+    {
+      "name": "Spawn of Mayhem",
+      "rarity": "Mythic",
+      "card_type": "Creature",
+      "prices_usd": 1.28,
+      "prices_eur": 1.98
+    },
+    {
+      "name": "Spell Pierce",
+      "rarity": "Common",
+      "card_type": "Instant",
+      "prices_usd": 0.15,
+      "prices_eur": 0.12
+    },
+    {
+      "name": "Sphere of Resistance",
+      "rarity": null,
+      "card_type": "Artifact",
+      "prices_usd": 11.07,
+      "prices_eur": 11.07
+    },
+    {
+      "name": "Sphinx of Foresight",
+      "rarity": "Rare",
+      "card_type": "Creature",
+      "prices_usd": 0.36,
+      "prices_eur": 0.18
+    },
+    {
+      "name": "Spikefield Hazard",
+      "rarity": "Uncommon",
+      "card_type": "Instant",
+      "prices_usd": 0.23,
+      "prices_eur": 0.15
+    },
+    {
+      "name": "Spoils of the Vault",
+      "rarity": null,
+      "card_type": "Instant",
+      "prices_usd": 0.4,
+      "prices_eur": 0.7
+    },
+    {
+      "name": "Static Discharge",
+      "rarity": "Uncommon",
+      "card_type": "Sorcery",
+      "prices_usd": 0,
+      "prices_eur": 0
+    },
+    {
+      "name": "Stinkweed Imp",
+      "rarity": null,
+      "card_type": "Creature",
+      "prices_usd": 1.06,
+      "prices_eur": 1.44
+    },
+    {
+      "name": "Stonecoil Serpent",
+      "rarity": "Rare",
+      "card_type": "Artifact Creature",
+      "prices_usd": 1.02,
+      "prices_eur": 1.48
+    },
+    {
+      "name": "Strip Mine",
+      "rarity": null,
+      "card_type": "Land",
+      "prices_usd": 6.35,
+      "prices_eur": 6.35
+    },
+    {
+      "name": "Stubborn Denial",
+      "rarity": null,
+      "card_type": "Instant",
+      "prices_usd": 1.14,
+      "prices_eur": 0.54
+    },
+    {
+      "name": "Sublime Epiphany",
+      "rarity": "Rare",
+      "card_type": "Instant",
+      "prices_usd": 4.48,
+      "prices_eur": 2.03
+    },
+    {
+      "name": "Sudden Edict",
+      "rarity": "Uncommon",
+      "card_type": "Instant",
+      "prices_usd": 0.11,
+      "prices_eur": 0.46
+    },
+    {
+      "name": "Sungold Sentinel",
+      "rarity": "Rare",
+      "card_type": "Creature",
+      "prices_usd": 0.25,
+      "prices_eur": 0.79
+    },
+    {
+      "name": "Surgical Extraction",
+      "rarity": null,
+      "card_type": "Instant",
+      "prices_usd": 17.82,
+      "prices_eur": 15.3
+    },
+    {
+      "name": "Swamp",
+      "rarity": "Basic Land",
+      "card_type": "Basic Land",
+      "prices_usd": 0.36,
+      "prices_eur": 0.07
+    },
+    {
+      "name": "Sword of Body and Mind",
+      "rarity": "Mythic",
+      "card_type": "Artifact",
+      "prices_usd": 14.71,
+      "prices_eur": 6.5
+    },
+    {
+      "name": "Swords to Plowshares",
+      "rarity": "Rare",
+      "card_type": "Instant",
+      "prices_usd": 1.24,
+      "prices_eur": 1.48
+    },
+    {
+      "name": "Sythis, Harvest's Hand",
+      "rarity": "Rare",
+      "card_type": "Legendary Enchantment Creature",
+      "prices_usd": 1.72,
+      "prices_eur": 1.1
+    },
+    {
+      "name": "Tainted Adversary",
+      "rarity": "Mythic",
+      "card_type": "Creature",
+      "prices_usd": 3.42,
+      "prices_eur": 6.8
+    },
+    {
+      "name": "Tale's End",
+      "rarity": "Rare",
+      "card_type": "Instant",
+      "prices_usd": 1.47,
+      "prices_eur": 1.62
+    },
+    {
+      "name": "Tangle Wire",
+      "rarity": null,
+      "card_type": "Artifact",
+      "prices_usd": 16.1,
+      "prices_eur": 13.72
+    },
+    {
+      "name": "Tarnished Citadel",
+      "rarity": null,
+      "card_type": "Land",
+      "prices_usd": 24.8,
+      "prices_eur": 15.22
+    },
+    {
+      "name": "Tasha's Hideous Laughter",
+      "rarity": "Rare",
+      "card_type": "Sorcery",
+      "prices_usd": 4.49,
+      "prices_eur": 5.06
+    },
+    {
+      "name": "Teferi's Tutelage",
+      "rarity": "Uncommon",
+      "card_type": "Enchantment",
+      "prices_usd": 0.39,
+      "prices_eur": 0.29
+    },
+    {
+      "name": "Tendo Ice Bridge",
+      "rarity": null,
+      "card_type": "Land",
+      "prices_usd": 4.06,
+      "prices_eur": 1.33
+    },
+    {
+      "name": "Tergrid, God of Fright",
+      "rarity": "Rare",
+      "card_type": "Legendary Creature",
+      "prices_usd": 3.45,
+      "prices_eur": 2.99
+    },
+    {
+      "name": "Terror of the Peaks",
+      "rarity": "Mythic",
+      "card_type": "Creature",
+      "prices_usd": 19.45,
+      "prices_eur": 17.38
+    },
+    {
+      "name": "Thalia's Lieutenant",
+      "rarity": "Rare",
+      "card_type": "Creature",
+      "prices_usd": 2.33,
+      "prices_eur": 1.0
+    },
+    {
+      "name": "Thalia, Guardian of Thraben",
+      "rarity": "Rare",
+      "card_type": "Legendary Creature",
+      "prices_usd": 1.91,
+      "prices_eur": 2.72
+    },
+    {
+      "name": "Thalia, Heretic Cathar",
+      "rarity": null,
+      "card_type": "Legendary Creature",
+      "prices_usd": 5.0,
+      "prices_eur": 3.0
+    },
+    {
+      "name": "Thassa's Oracle",
+      "rarity": "Rare",
+      "card_type": "Creature",
+      "prices_usd": 8.94,
+      "prices_eur": 5.96
+    },
+    {
+      "name": "Thassa, God of the Sea",
+      "rarity": null,
+      "card_type": "Legendary Enchantment Creature",
+      "prices_usd": 11.76,
+      "prices_eur": 10.13
+    },
+    {
+      "name": "The Flame of Keld",
+      "rarity": "Uncommon",
+      "card_type": "Enchantment",
+      "prices_usd": 0.12,
+      "prices_eur": 0.05
+    },
+    {
+      "name": "The Locust God",
+      "rarity": "Mythic",
+      "card_type": "Legendary Creature",
+      "prices_usd": 3.2,
+      "prices_eur": 2.12
+    },
+    {
+      "name": "The Meathook Massacre",
+      "rarity": "Mythic",
+      "card_type": "Legendary Enchantment",
+      "prices_usd": 40.29,
+      "prices_eur": 35.63
+    },
+    {
+      "name": "The Scarab God",
+      "rarity": "Mythic",
+      "card_type": "Legendary Creature",
+      "prices_usd": 38.18,
+      "prices_eur": 29.5
+    },
+    {
+      "name": "The World Tree",
+      "rarity": "Rare",
+      "card_type": "Land",
+      "prices_usd": 3.9,
+      "prices_eur": 2.88
+    },
+    {
+      "name": "Thermo-Alchemist",
+      "rarity": "Uncommon",
+      "card_type": "Creature",
+      "prices_usd": 0.09,
+      "prices_eur": 0.07
+    },
+    {
+      "name": "Thespian's Stage",
+      "rarity": null,
+      "card_type": "Land",
+      "prices_usd": 0.87,
+      "prices_eur": 1.21
+    },
+    {
+      "name": "Thorn of Amethyst",
+      "rarity": null,
+      "card_type": "Artifact",
+      "prices_usd": 26.15,
+      "prices_eur": 10.85
+    },
+    {
+      "name": "Thought Collapse",
+      "rarity": "Common",
+      "card_type": "Instant",
+      "prices_usd": 0.24,
+      "prices_eur": 0.15
+    },
+    {
+      "name": "Thought Scour",
+      "rarity": null,
+      "card_type": "Instant",
+      "prices_usd": 0.65,
+      "prices_eur": 0.49
+    },
+    {
+      "name": "Thoughtseize",
+      "rarity": "Rare",
+      "card_type": "Sorcery",
+      "prices_usd": 13.28,
+      "prices_eur": 14.25
+    },
+    {
+      "name": "Thran Temporal Gateway",
+      "rarity": "Rare",
+      "card_type": "Legendary Artifact",
+      "prices_usd": 0.7,
+      "prices_eur": 0.29
+    },
+    {
+      "name": "Thundering Rebuke",
+      "rarity": "Uncommon",
+      "card_type": "Sorcery",
+      "prices_usd": 0.09,
+      "prices_eur": 0.05
+    },
+    {
+      "name": "Time Walk",
+      "rarity": null,
+      "card_type": "Sorcery",
+      "prices_usd": 1480.89,
+      "prices_eur": 1480.89
+    },
+    {
+      "name": "Time Warp",
+      "rarity": "Mythic",
+      "card_type": "Sorcery",
+      "prices_usd": 8.83,
+      "prices_eur": 8.83
+    },
+    {
+      "name": "Tinker",
+      "rarity": null,
+      "card_type": "Sorcery",
+      "prices_usd": 2.42,
+      "prices_eur": 1.5
+    },
+    {
+      "name": "Tithe Taker",
+      "rarity": "Rare",
+      "card_type": "Creature",
+      "prices_usd": 0.75,
+      "prices_eur": 0.47
+    },
+    {
+      "name": "Tolarian Academy",
+      "rarity": null,
+      "card_type": "Legendary Land",
+      "prices_usd": 41.58,
+      "prices_eur": 41.58
+    },
+    {
+      "name": "Torbran, Thane of Red Fell",
+      "rarity": "Rare",
+      "card_type": "Legendary Creature",
+      "prices_usd": 0.9,
+      "prices_eur": 0.51
+    },
+    {
+      "name": "Toxic Deluge",
+      "rarity": null,
+      "card_type": "Sorcery",
+      "prices_usd": 18.53,
+      "prices_eur": 10.57
+    },
+    {
+      "name": "Treasure Map",
+      "rarity": "Rare",
+      "card_type": "Artifact",
+      "prices_usd": 5.66,
+      "prices_eur": 3.34
+    },
+    {
+      "name": "Trinisphere",
+      "rarity": null,
+      "card_type": "Artifact",
+      "prices_usd": 16.67,
+      "prices_eur": 9.05
+    },
+    {
+      "name": "Triplicate Titan",
+      "rarity": null,
+      "card_type": "Artifact Creature",
+      "prices_usd": 0.58,
+      "prices_eur": 0.99
+    },
+    {
+      "name": "Tropical Island",
+      "rarity": null,
+      "card_type": "Land",
+      "prices_usd": 215.19,
+      "prices_eur": 215.19
+    },
+    {
+      "name": "Tundra",
+      "rarity": null,
+      "card_type": "Land",
+      "prices_usd": 0.25,
+      "prices_eur": 0.25
+    },
+    {
+      "name": "Tundra Fumarole",
+      "rarity": "Rare",
+      "card_type": "Snow Sorcery",
+      "prices_usd": 0.11,
+      "prices_eur": 0.1
+    },
+    {
+      "name": "Ulamog, the Infinite Gyre",
+      "rarity": null,
+      "card_type": "Legendary Creature",
+      "prices_usd": 64.67,
+      "prices_eur": 47.69
+    },
+    {
+      "name": "Unburial Rites",
+      "rarity": "Uncommon",
+      "card_type": "Sorcery",
+      "prices_usd": 0.15,
+      "prices_eur": 0.49
+    },
+    {
+      "name": "Underground Sea",
+      "rarity": null,
+      "card_type": "Land",
+      "prices_usd": 280.0,
+      "prices_eur": 280.0
+    },
+    {
+      "name": "Undiscovered Paradise",
+      "rarity": null,
+      "card_type": "Land",
+      "prices_usd": 24.93,
+      "prices_eur": 20.49
+    },
+    {
+      "name": "Urborg, Tomb of Yawgmoth",
+      "rarity": null,
+      "card_type": "Legendary Land",
+      "prices_usd": 31.32,
+      "prices_eur": 17.98
+    },
+    {
+      "name": "Urza's Ruinous Blast",
+      "rarity": "Rare",
+      "card_type": "Legendary Sorcery",
+      "prices_usd": 1.38,
+      "prices_eur": 0.37
+    },
+    {
+      "name": "Urza's Saga",
+      "rarity": null,
+      "card_type": "Enchantment Land",
+      "prices_usd": 39.18,
+      "prices_eur": 39.3
+    },
+    {
+      "name": "Vampire Hexmage",
+      "rarity": null,
+      "card_type": "Creature",
+      "prices_usd": 0.28,
+      "prices_eur": 0.19
+    },
+    {
+      "name": "Vanishing Verse",
+      "rarity": "Rare",
+      "card_type": "Instant",
+      "prices_usd": 1.92,
+      "prices_eur": 2.52
+    },
+    {
+      "name": "Vault Robber",
+      "rarity": "Common",
+      "card_type": "Creature",
+      "prices_usd": 0.01,
+      "prices_eur": 0.1
+    },
+    {
+      "name": "Veil of Summer",
+      "rarity": "Uncommon",
+      "card_type": "Instant",
+      "prices_usd": 7.87,
+      "prices_eur": 7.26
+    },
+    {
+      "name": "Visions of Beyond",
+      "rarity": null,
+      "card_type": "Instant",
+      "prices_usd": 8.22,
+      "prices_eur": 7.95
+    },
+    {
+      "name": "Volcanic Geyser",
+      "rarity": "Uncommon",
+      "card_type": "Instant",
+      "prices_usd": 0.02,
+      "prices_eur": 0.11
+    },
+    {
+      "name": "Volcanic Island",
+      "rarity": null,
+      "card_type": "Land",
+      "prices_usd": 267.7,
+      "prices_eur": 267.7
+    },
+    {
+      "name": "Walking Ballista",
+      "rarity": null,
+      "card_type": "Artifact Creature",
+      "prices_usd": 15.49,
+      "prices_eur": 16.5
+    },
+    {
+      "name": "Wall of Lost Thoughts",
+      "rarity": "Uncommon",
+      "card_type": "Creature",
+      "prices_usd": 0.31,
+      "prices_eur": 0.24
+    },
+    {
+      "name": "Wasteland",
+      "rarity": null,
+      "card_type": "Land",
+      "prices_usd": 24.07,
+      "prices_eur": 24.83
+    },
+    {
+      "name": "Winota, Joiner of Forces",
+      "rarity": "Mythic",
+      "card_type": "Legendary Creature",
+      "prices_usd": 5.18,
+      "prices_eur": 5.11
+    },
+    {
+      "name": "Wizard's Lightning",
+      "rarity": "Uncommon",
+      "card_type": "Instant",
+      "prices_usd": 0.18,
+      "prices_eur": 0.17
+    },
+    {
+      "name": "Woodfall Primus",
+      "rarity": null,
+      "card_type": "Creature",
+      "prices_usd": 2.78,
+      "prices_eur": 2.25
+    },
+    {
+      "name": "Worldspine Wurm",
+      "rarity": null,
+      "card_type": "Creature",
+      "prices_usd": 7.95,
+      "prices_eur": 6.35
+    },
+    {
+      "name": "Wrath of God",
+      "rarity": "Rare",
+      "card_type": "Sorcery",
+      "prices_usd": 5.0,
+      "prices_eur": 3.22
+    },
+    {
+      "name": "Wurmcoil Engine",
+      "rarity": null,
+      "card_type": "Artifact Creature",
+      "prices_usd": 22.72,
+      "prices_eur": 17.33
+    },
+    {
+      "name": "Zareth San, the Trickster",
+      "rarity": "Rare",
+      "card_type": "Legendary Creature",
+      "prices_usd": 0.15,
+      "prices_eur": 0.15
+    },
+    {
+      "name": "Zurgo Bellstriker",
+      "rarity": null,
+      "card_type": "Legendary Creature",
+      "prices_usd": 0.43,
+      "prices_eur": 0.65
+    }
+  ]
+}
