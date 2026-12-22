@@ -1,0 +1,51 @@
+{
+  "name": "Fixture Cube",
+  "slug": "fixture-cube",
+  "owner": "fixture",
+  "visibility": "public",
+  "description": "Clean-room fixture cube built from the committed P01 card snapshot.",
+  "tags": ["fixture", "clean-room"],
+  "cards": [
+    {
+      "name": "Abrupt Decay",
+      "board": "mainboard",
+      "category": "Removal/Instants",
+      "tags": ["removal", "instant"],
+      "notes": "Fixture row",
+      "status": "Owned",
+      "finish": "Non-foil",
+      "order": 0
+    },
+    {
+      "name": "Mesa Enchantress",
+      "board": "mainboard",
+      "category": "Creatures/Green",
+      "tags": ["creature", "enchantment"],
+      "notes": "",
+      "status": "Owned",
+      "finish": "Non-foil",
+      "order": 1
+    },
+    {
+      "name": "Swarmyard",
+      "board": "mainboard",
+      "category": "Lands",
+      "tags": ["land"],
+      "notes": "",
+      "status": "Owned",
+      "finish": "Non-foil",
+      "order": 2
+    },
+    {
+      "name": "Tyranid",
+      "board": "maybeboard",
+      "category": "Tokens",
+      "tags": ["token"],
+      "notes": "Real token record from the committed card snapshot",
+      "status": "Owned",
+      "finish": "Non-foil",
+      "token": true,
+      "order": 0
+    }
+  ]
+}
