@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P13 Best-MTG-Deck local port</title>
+<style>
+:root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+body { max-width: 1040px; margin: 0 auto; padding: 1rem; line-height: 1.4; }
+section { border: 1px solid #8884; border-radius: 8px; padding: 1rem; margin: 1rem 0; }
+label { display: block; margin-top: .5rem; font-weight: 600; }
+textarea, input, select { width: 100%; box-sizing: border-box; font: inherit; padding: .4rem; margin-top: .2rem; }
+textarea { min-height: 8rem; }
+button { font: inherit; padding: .5rem .9rem; margin-top: .6rem; cursor: pointer; }
+table { border-collapse: collapse; width: 100%; margin-top: .7rem; }
+th, td { border: 1px solid #8886; padding: .35rem .5rem; text-align: left; }
+pre { white-space: pre-wrap; background: #8881; padding: .7rem; border-radius: 6px; overflow-wrap: anywhere; }
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: .6rem; }
+.small { font-size: .9em; opacity: .8; }
+</style>
+</head>
+<body>
+<header>
+<h1>P13 Best-MTG-Deck local port</h1>
+<p class="small">Collection-to-cost-to-complete for 13 format tiers, deck parser/formatter, USD/EUR prices, MTGA export. Fixtures only (Best-MTG-Deck Apache-2.0 clean-room behavior port); no scraping. <a href="/api/formats">API</a> · <a href="/sign">classic collection form</a> · <a href="/value">collection value</a> · <a href="/decklist_formatter">decklist formatter</a> · <a href="/healthz">/healthz</a></p>
+</header>
+
+<section>
+<h2>Collection → cost to complete</h2>
+<form id="collectionForm">
+<label for="collectionText">Collection / deck list (one card per line: <code>4 Lightning Bolt</code>, <code>1x Island</code>, <code>4 Name (MTGA) 123</code>)</label>
+<textarea id="collectionText">4 Lightning Bolt
+4 Mountain
+2 Island</textarea>
+<div class="row">
+<div><label for="formatSelect">Format tier</label>
+<select id="formatSelect"><option value="">All format tiers</option></select></div>
+<div><label for="currencySelect">Currency</label>
+<select id="currencySelect"><option value="eur">EUR (€)</option><option value="usd">USD ($)</option></select></div>
+<div><label for="sortSelect">Rank by</label>
+<select id="sortSelect"><option value="cheapest">Cheapest to complete</option><option value="value">Value owned %</option><option value="name">Deck name</option></select></div>
+</div>
+<button type="submit">Compare decks</button>
+</form>
+<div id="completeOut" aria-live="polite"></div>
+</section>
+
+<section>
+<h2>Deck parser / formatter</h2>
+<form id="formatterForm">
+<label for="deckText">Deck list</label>
+<textarea id="deckText">4 Lightning Bolt
+4 Mountain
+2 Island
+Sideboard
+1 Smash to Smithereens</textarea>
+<div class="row">
+<div><label for="deckName">Deck name</label><input id="deckName" value="Local Test Deck"></div>
+<div><label for="playerName">Player</label><input id="playerName" value="Local Player"></div>
+<div><label for="eventName">Event</label><input id="eventName" value="Local Event"></div>
+<div><label for="playerRole">Role</label><select id="playerRole"><option value="">-</option><option value="Winner">Winner</option><option value="Finalist">Finalist</option><option value="Top 8">Top 8</option></select></div>
+<div><label for="noteRedazione">Note</label><input id="noteRedazione" value=""></div>
+</div>
+<button type="submit">Format deck</button>
+</form>
+<div id="formatterOut" aria-live="polite"></div>
+</section>
+
+<section>
+<h2>Collection value</h2>
+<form id="valueForm">
+<label for="valueText">Collection (no automatic basic lands)</label>
+<textarea id="valueText">4 Lightning Bolt
+1 Unknown Card</textarea>
+<button type="submit">Value collection</button>
+</form>
+<div id="valueOut" aria-live="polite"></div>
+</section>
+
+<section>
+<h2>Saved collections &amp; provenance</h2>
+<form id="saveForm">
+<label for="saveName">Save current collection as</label><input id="saveName" value="My collection">
+<button type="submit">Save collection</button>
+</form>
+<button id="provenanceBtn" type="button">Show provenance</button>
+<pre id="savedOut" aria-live="polite"></pre>
+</section>
+
+<script>
+const $ = id => document.getElementById(id);
+const show = (el, value) => { el.textContent = typeof value === 'string' ? value : JSON.stringify(value, null, 2); };
+const post = async (url, body) => {
+  const r = await fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+  return await r.json();
+};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+async function loadFormats() {
+  const r = await fetch('/api/formats');
+  const data = await r.json();
+  const sel = $('formatSelect');
+  for (const f of data.formats) {
+    const o = document.createElement('option');
+    o.value = f.name; o.textContent = f.name + ' (' + f.deck_count + (f.arena ? ', Arena' : '') + ')';
+    sel.appendChild(o);
+  }
+}
+loadFormats().catch(e => show($('completeOut'), String(e)));
+
+$('collectionForm').onsubmit = async e => {
+  e.preventDefault();
+  const out = $('completeOut');
+  const body = {text: $('collectionText').value, currency: $('currencySelect').value, sort: $('sortSelect').value};
+  const fmt = $('formatSelect').value;
+  try {
+    if (fmt) {
+      const r = await post('/api/collection/complete', {...body, format: fmt});
+      renderComplete([r]);
+    } else {
+      const r = await post('/api/collection/complete', body);
+      renderComplete(r.formats || []);
+    }
+  } catch (err) { show(out, String(err)); }
+};
+
+function renderComplete(formats) {
+  const out = $('completeOut');
+  if (!formats.length) { show(out, 'No format rows'); return; }
+  let html = '';
+  for (const f of formats) {
+    html += '<h3>' + esc(f.format) + (f.arena ? ' (Arena wildcards)' : '') + '</h3>';
+    html += '<table><thead><tr><th>#</th><th>Deck</th><th>Value owned %</th><th>Total price</th><th>Cost to complete</th><th>Cards needed</th><th>Total cards</th><th>Wildcards needed</th></tr></thead><tbody>';
+    for (const d of f.decks) {
+      html += '<tr><td>' + d.rank + '</td><td><a href="/calc/' + encodeURIComponent(d.format) + '/' + encodeURIComponent(d.name) + '/' + encodeURIComponent(f.currency === 'usd' ? '$' : '€') + '">' + esc(d.name) + '</a></td><td>' + d.value + '%</td><td>' + d.tot_price + '</td><td>' + d.your_price + '</td><td>' + d.cards_needed + '</td><td>' + d.cards_total + '</td><td>' + (d.wc ? Object.entries(d.wc).map(([k,v]) => esc(k) + ':' + v).join(', ') : '-') + '</td></tr>';
+    }
+    html += '</tbody></table>';
+  }
+  out.innerHTML = html;
+}
+
+$('formatterForm').onsubmit = async e => {
+  e.preventDefault();
+  const out = $('formatterOut');
+  try {
+    const r = await post('/api/deck/format', {
+      text: $('deckText').value,
+      deck_name: $('deckName').value,
+      player_name: $('playerName').value,
+      event_name: $('eventName').value,
+      role: $('playerRole').value,
+      note: $('noteRedazione').value
+    });
+    out.innerHTML = '<h3>BBCode</h3><pre>' + esc(r.bbcode) + '</pre><h3>HTML preview</h3>' + r.html + '<h3>Mistakes (' + (r.mistakes ? r.mistakes.length : 0) + ')</h3><pre>' + esc(JSON.stringify(r.mistakes || [], null, 2)) + '</pre>';
+  } catch (err) { show(out, String(err)); }
+};
+
+$('valueForm').onsubmit = async e => {
+  e.preventDefault();
+  const out = $('valueOut');
+  try {
+    const r = await post('/api/collection/value', {text: $('valueText').value, currency: $('currencySelect').value, add_basics: false});
+    show(out, r);
+  } catch (err) { show(out, String(err)); }
+};
+
+$('saveForm').onsubmit = async e => {
+  e.preventDefault();
+  try {
+    const r = await post('/api/collections', {name: $('saveName').value, text: $('collectionText').value});
+    show($('savedOut'), r);
+  } catch (err) { show($('savedOut'), String(err)); }
+};
+
+$('provenanceBtn').onclick = async () => {
+  try {
+    const r = await fetch('/api/provenance');
+    show($('savedOut'), await r.json());
+  } catch (err) { show($('savedOut'), String(err)); }
+};
+</script>
+</body>
+</html>
