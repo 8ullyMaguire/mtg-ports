@@ -1,0 +1,5 @@
+name,CMC,Type,Color,Set,Collector Number,Rarity,Color Category,status,Finish,board,maybeboard,image URL,image Back URL,tags,Notes,MTGO ID,Custom,Voucher,Artist,Voucher Cards
+"Abrupt Decay","2","Instant","BG","gk1","57","rare","Multicolored","Owned","Non-foil","mainboard","false","","","instant;removal","Fixture row","","false","false","Svetlin Velinov",""
+"Mesa Enchantress","3","Creature - Human Druid","W","c15","75","rare","White","Owned","Non-foil","mainboard","false","","","creature;enchantment","","","false","false","Randy Gallegos",""
+"Swarmyard","0","Land","","sld","2588","rare","Lands","Owned","Non-foil","mainboard","false","","","land","","","false","false","Veronica Fish",""
+"Tyranid","0","Token Creature - Tyranid","G","t40k","18","common","Green","Owned","Non-foil","maybeboard","true","","","token","Real token record from the committed card snapshot","","false","false","Antonio José Manzanedo",""

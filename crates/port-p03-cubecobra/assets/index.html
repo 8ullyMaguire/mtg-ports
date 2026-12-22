@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CubeCobra local port (P03)</title>
+<style>
+  :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+  body { margin: 0; background: #10151c; color: #e8eef5; }
+  header { padding: 1rem 1.5rem; background: #1b2634; border-bottom: 1px solid #2f3e52; }
+  header h1 { margin: 0 0 .25rem; font-size: 1.25rem; }
+  nav a { color: #8fc7ff; margin-right: 1rem; }
+  main { padding: 1rem 1.5rem; display: grid; gap: 1rem; max-width: 1180px; }
+  section { background: #17212c; border: 1px solid #2b3a4c; border-radius: 8px; padding: 1rem; }
+  section h2 { margin: 0 0 .6rem; font-size: 1.05rem; color: #b9dcff; }
+  form { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; margin: .4rem 0; }
+  label { display: flex; flex-direction: column; font-size: .78rem; color: #a9b8c8; gap: .15rem; }
+  input, select, textarea, button { font: inherit; padding: .35rem .5rem; border-radius: 5px; border: 1px solid #3a4c62; background: #0f1720; color: #e8eef5; }
+  button { background: #2b6cb0; border-color: #3b82f6; cursor: pointer; }
+  button:hover, button:focus-visible { background: #3b82f6; outline: 2px solid #93c5fd; }
+  pre { background: #0b1118; padding: .75rem; border-radius: 6px; overflow: auto; max-height: 22rem; font-size: .78rem; }
+  .row { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .pill { display: inline-block; padding: .1rem .5rem; border-radius: 999px; background: #243447; margin: .1rem; font-size: .78rem; }
+  .muted { color: #8fa2b5; font-size: .82rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>CubeCobra local port — P03</h1>
+  <div class="muted">Single-binary clean-room cube manager, analytics, history, playtest, draft and community port. No network scraping; data from embedded fixtures or your imports.</div>
+  <nav aria-label="Primary navigation">
+    <a href="#browse">Browse</a><a href="#cube">Cube</a><a href="#cards">Cards</a><a href="#analytics">Analytics</a>
+    <a href="#compare">Compare</a><a href="#history">History</a><a href="#playtest">Playtest</a>
+    <a href="#draft">Draft</a><a href="#records">Pick records</a><a href="#community">Community</a><a href="#tags">Tags</a>
+  </nav>
+</header>
+<main>
+  <section id="browse" aria-labelledby="browse-h">
+    <h2 id="browse-h">Browse and search cubes</h2>
+    <form id="browse-form" aria-label="Browse cube search">
+      <label>Query <input name="q" placeholder="tag:fixture or owner:fixture or visibility:public" aria-label="Cube search query"></label>
+      <label>Owner <input name="owner" placeholder="owner"></label>
+      <button type="submit">Search cubes</button>
+    </form>
+    <div id="cube-list" class="row"></div>
+  </section>
+
+  <section id="cube" aria-labelledby="cube-h">
+    <h2 id="cube-h">Cube records, visibility, slug, likes and follows</h2>
+    <form id="create-cube" aria-label="Create cube">
+      <label>Name <input name="name" required value="My Cube"></label>
+      <label>Owner <input name="owner" required value="local"></label>
+      <label>Visibility
+        <select name="visibility" aria-label="Cube visibility">
+          <option value="private">private</option><option value="unlisted">unlisted</option><option value="public" selected>public</option>
+        </select>
+      </label>
+      <label>Slug <input name="slug" placeholder="my-cube"></label>
+      <label>Description <input name="description" placeholder="Cube description"></label>
+      <button type="submit">Create cube</button>
+    </form>
+    <form id="cube-action" aria-label="Cube actions">
+      <label>Cube id or slug <input name="cube" required placeholder="cube-1"></label>
+      <label>Visibility <select name="visibility"><option>private</option><option>unlisted</option><option>public</option></select></label>
+      <label>Slug <input name="slug" placeholder="published-slug"></label>
+      <label>User <input name="user" placeholder="actor (owner)"></label>
+      <button type="submit" name="action" value="publish">Publish / set slug</button>
+      <button type="submit" name="action" value="like">Like</button>
+      <button type="submit" name="action" value="follow">Follow</button>
+      <button type="submit" name="action" value="show">Show cube</button>
+    </form>
+  </section>
+
+  <section id="cards" aria-labelledby="cards-h">
+    <h2 id="cards-h">Boards, tags, categories, notes, custom cards and tokens, import/export</h2>
+    <form id="add-card" aria-label="Add catalogue card">
+      <label>Cube <input name="cube" required placeholder="cube-1"></label>
+      <label>Card name <input name="name" required placeholder="Abrupt Decay"></label>
+      <label>Board <select name="board"><option>mainboard</option><option>maybeboard</option><option>considering</option></select></label>
+      <label>Category <input name="category" placeholder="Removal/Instants"></label>
+      <label>Tags <input name="tags" placeholder="removal;instant"></label>
+      <label>Notes <input name="notes"></label>
+      <label>Status <input name="status" value="Owned"></label>
+      <label>Finish <input name="finish" value="Non-foil"></label>
+      <button type="submit">Add card</button>
+    </form>
+    <form id="add-custom" aria-label="Add custom card or token">
+      <label>Cube <input name="cube" required placeholder="cube-1"></label>
+      <label>Custom name <input name="name" required placeholder="Fixture Custom"></label>
+      <label>Type line <input name="type_line" placeholder="Creature — Test"></label>
+      <label>CMC <input name="cmc" type="number" step="any" value="2"></label>
+      <label>Colors <input name="colors" placeholder="BG"></label>
+      <label>Rarity <input name="rarity" value="rare"></label>
+      <label>Board <select name="board"><option>mainboard</option><option>maybeboard</option><option>considering</option></select></label>
+      <label>Category <input name="category" placeholder="Custom"></label>
+      <label>Tags <input name="tags" placeholder="custom"></label>
+      <label><input type="checkbox" name="token" value="true"> Token</label>
+      <button type="submit">Add custom card / token</button>
+    </form>
+    <form id="edit-card" aria-label="Edit cube card">
+      <label>Cube <input name="cube" required placeholder="cube-1"></label>
+      <label>Row id <input name="row_id" type="number" required placeholder="1"></label>
+      <label>Board <select name="board"><option value="">unchanged</option><option>mainboard</option><option>maybeboard</option><option>considering</option></select></label>
+      <label>Category <input name="category"></label>
+      <label>Tags <input name="tags" placeholder="removal;instant"></label>
+      <label>Notes <input name="notes"></label>
+      <label>Status <input name="status"></label>
+      <label>Finish <input name="finish"></label>
+      <button type="submit">Edit card</button>
+      <button type="submit" name="remove" value="true">Remove card</button>
+    </form>
+    <form id="import-form" aria-label="Import cube or pick records">
+      <label>Cube <input name="cube" required placeholder="cube-1"></label>
+      <label>Kind
+        <select name="kind"><option value="csv">csv (21-column)</option><option value="plaintext">plaintext</option><option value="adapter">adapter JSON</option><option value="pick-json">pick records JSON</option><option value="pick-csv">pick records CSV</option></select>
+      </label>
+      <label>File <input name="file" type="file" required aria-label="Import file"></label>
+      <button type="submit">Import file</button>
+    </form>
+    <form id="filter-form" aria-label="Filter cards and exports">
+      <label>Cube <input name="cube" required placeholder="cube-1"></label>
+      <label>Filter <input name="filter" placeholder="board:mainboard tag:removal -cmc>3"></label>
+      <button type="submit" name="action" value="filter">Filter cards</button>
+      <button type="submit" name="action" value="export">Export CSV</button>
+      <button type="submit" name="action" value="text-export">Export text formats</button>
+      <button type="submit" name="action" value="category-tree">Category tree</button>
+    </form>
+    <div id="cards-out"></div>
+  </section>
+
+  <section id="analytics" aria-labelledby="analytics-h">
+    <h2 id="analytics-h">Analytics and legality view</h2>
+    <form id="analytics-form" aria-label="Analytics and legality">
+      <label>Cube <input name="cube" required placeholder="cube-1"></label>
+      <label>Board <select name="board"><option>mainboard</option><option>maybeboard</option><option>considering</option></select></label>
+      <button type="submit" name="action" value="analytics">Analytics</button>
+      <button type="submit" name="action" value="legality">Legality</button>
+      <button type="submit" name="action" value="pick-stats">Pick stats</button>
+    </form>
+  </section>
+
+  <section id="compare" aria-labelledby="compare-h">
+    <h2 id="compare-h">Compare cubes and diff versions</h2>
+    <form id="compare-form" aria-label="Compare cubes">
+      <label>Cube A <input name="cube_a" required placeholder="cube-1"></label>
+      <label>Cube B <input name="cube_b" required placeholder="cube-2"></label>
+      <button type="submit">Compare cubes</button>
+    </form>
+    <form id="diff-form" aria-label="Diff cube versions">
+      <label>Cube <input name="cube" required placeholder="cube-1"></label>
+      <label>From version <input name="from" type="number" value="1"></label>
+      <label>To version <input name="to" type="number" value="2"></label>
+      <button type="submit">Diff versions</button>
+    </form>
+  </section>
+
+  <section id="history" aria-labelledby="history-h">
+    <h2 id="history-h">Changelog, versions and snapshots</h2>
+    <form id="changelog-form" aria-label="Changelog and snapshots">
+      <label>Cube <input name="cube" required placeholder="cube-1"></label>
+      <label>Version <input name="version" type="number" value="1"></label>
+      <label>Changelog id <input name="changelog_id" placeholder="cube-1-v2"></label>
+      <button type="submit" name="action" value="list">List changelog</button>
+      <button type="submit" name="action" value="snapshot">Snapshot at version</button>
+      <button type="submit" name="action" value="restore">Restore version</button>
+      <button type="submit" name="action" value="text">Changelog text</button>
+    </form>
+  </section>
+
+  <section id="playtest" aria-labelledby="playtest-h">
+    <h2 id="playtest-h">Playtest: sample packs and daily P1P1</h2>
+    <form id="sample-form" aria-label="Sample pack and daily P1P1">
+      <label>Cube <input name="cube" required placeholder="cube-1"></label>
+      <label>Seed <input name="seed" placeholder="2026-01-01"></label>
+      <label>Date <input name="date" type="date" value="2026-01-01"></label>
+      <label><input type="checkbox" name="balanced" value="true"> Balanced</label>
+      <button type="submit" name="action" value="sample">Sample pack</button>
+      <button type="submit" name="action" value="daily">Daily P1P1</button>
+      <label>Voter <input name="user" placeholder="local"></label>
+      <label>Vote card <input name="card" placeholder="Abrupt Decay"></label>
+      <button type="submit" name="action" value="vote">Vote P1P1</button>
+    </form>
+  </section>
+
+  <section id="draft" aria-labelledby="draft-h">
+    <h2 id="draft-h">Bot draft and multiplayer draft rooms</h2>
+    <form id="bot-form" aria-label="Bot draft">
+      <label>Cube <input name="cube" required placeholder="cube-1"></label>
+      <label>Bots <input name="bots" type="number" value="4" min="2" max="8"></label>
+      <label>Rounds <input name="rounds" type="number" value="3" min="1" max="3"></label>
+      <label>Seed <input name="seed" placeholder="seed-1"></label>
+      <button type="submit">Run bot draft</button>
+    </form>
+    <form id="room-form" aria-label="Draft room">
+      <label>Cube <input name="cube" required placeholder="cube-1"></label>
+      <label>Room name <input name="name" value="Friday draft"></label>
+      <label>Owner <input name="owner" value="local"></label>
+      <label>Seats <input name="seats" type="number" value="2" min="2" max="8"></label>
+      <button type="submit" name="action" value="create">Create room</button>
+      <label>Room id <input name="room" placeholder="room-1"></label>
+      <label>Player <input name="player" placeholder="alice"></label>
+      <button type="submit" name="action" value="join">Join room</button>
+      <button type="submit" name="action" value="start">Start draft</button>
+      <button type="submit" name="action" value="state">Room state</button>
+      <label>Pick card <input name="card" placeholder="Abrupt Decay"></label>
+      <button type="submit" name="action" value="pick">Make pick</button>
+    </form>
+  </section>
+
+  <section id="records" aria-labelledby="records-h">
+    <h2 id="records-h">Pick-record import and pick stats</h2>
+    <p class="muted">Use the Import file form above with pick records JSON or CSV; pick stats render under Analytics.</p>
+  </section>
+
+  <section id="tags" aria-labelledby="tags-h">
+    <h2 id="tags-h">Tags directory and tag pages</h2>
+    <form id="tags-form" aria-label="Tags directory">
+      <label>Tag <input name="tag" placeholder="removal"></label>
+      <button type="submit">Show tags / tag page</button>
+    </form>
+  </section>
+
+  <section id="community" aria-labelledby="community-h">
+    <h2 id="community-h">Profiles, blog and forum</h2>
+    <form id="profile-form" aria-label="Profile">
+      <label>User <input name="name" required placeholder="local"></label>
+      <label>Display name <input name="display_name"></label>
+      <label>Bio <input name="bio"></label>
+      <button type="submit">Save / show profile</button>
+    </form>
+    <form id="blog-form" aria-label="Blog post">
+      <label>User <input name="user" required placeholder="local"></label>
+      <label>Title <input name="title" required></label>
+      <label>Body <input name="body" required></label>
+      <button type="submit" name="action" value="create">Create blog post</button>
+      <button type="submit" name="action" value="list">List blog</button>
+      <label>Post id <input name="post_id" type="number"></label>
+      <label>Comment <input name="comment"></label>
+      <button type="submit" name="action" value="comment">Add comment</button>
+    </form>
+    <form id="forum-form" aria-label="Forum thread">
+      <label>User <input name="user" required placeholder="local"></label>
+      <label>Title <input name="title" required></label>
+      <label>Body <input name="body" required></label>
+      <button type="submit" name="action" value="create">Create thread</button>
+      <button type="submit" name="action" value="list">List forum</button>
+      <label>Thread id <input name="thread_id" type="number"></label>
+      <label>Reply <input name="comment"></label>
+      <button type="submit" name="action" value="reply">Reply</button>
+    </form>
+  </section>
+
+  <section aria-labelledby="out-h">
+    <h2 id="out-h">Result</h2>
+    <pre id="out" aria-live="polite">Ready.</pre>
+  </section>
+</main>
+<script>
+const out = (v) => { document.getElementById('out').textContent = typeof v === 'string' ? v : JSON.stringify(v, null, 2); };
+async function api(method, path, body) {
+  const opts = { method, headers: {} };
+  if (body !== undefined) { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
+  const r = await fetch(path, opts);
+  const text = await r.text();
+  let data; try { data = JSON.parse(text); } catch { data = text; }
+  if (!r.ok) throw new Error((data && data.details) || ('HTTP ' + r.status));
+  return data;
+}
+const val = (form, name) => { const el = form.elements[name]; return el ? el.value : ''; };
+const checked = (form, name) => { const el = form.elements[name]; return el ? !!el.checked : false; };
+const qs = (o) => new URLSearchParams(Object.entries(o).filter(([,v]) => v !== '' && v !== undefined)).toString();
+function guard(fn) { return async (e) => { e.preventDefault(); try { out(await fn(e.target, e.submitter)); } catch (err) { out('Error: ' + err.message); } }; }
+
+document.getElementById('browse-form').onsubmit = guard(async (f) => {
+  const data = await api('GET', '/api/cubes?' + qs({ q: val(f,'q'), owner: val(f,'owner') }));
+  const list = document.getElementById('cube-list'); list.innerHTML = '';
+  for (const c of data.data) {
+    const a = document.createElement('a'); a.className = 'pill'; a.href = '#cube';
+    a.textContent = c.name + ' (' + c.id + ', ' + c.visibility + ')';
+    a.onclick = () => { document.querySelector('#cube-action [name=cube]').value = c.id; };
+    list.appendChild(a);
+  }
+  return data;
+});
+document.getElementById('create-cube').onsubmit = guard((f) => api('POST', '/api/cubes', {
+  name: val(f,'name'), owner: val(f,'owner'), visibility: val(f,'visibility'), slug: val(f,'slug') || undefined, description: val(f,'description')
+}));
+document.getElementById('cube-action').onsubmit = guard((f, b) => {
+  const cube = val(f,'cube'), user = val(f,'user') || undefined;
+  if (b.value === 'show') return api('GET', '/api/cubes/' + encodeURIComponent(cube));
+  if (b.value === 'publish') return api('POST', '/api/cubes/' + encodeURIComponent(cube) + '/publish', { visibility: val(f,'visibility'), slug: val(f,'slug') || undefined, user });
+  if (b.value === 'like') return api('POST', '/api/cubes/' + encodeURIComponent(cube) + '/like', { user: user || 'local' });
+  if (b.value === 'follow') return api('POST', '/api/cubes/' + encodeURIComponent(cube) + '/follow', { user: user || 'local' });
+});
+document.getElementById('add-card').onsubmit = guard((f) => api('POST', '/api/cubes/' + encodeURIComponent(val(f,'cube')) + '/cards', {
+  name: val(f,'name'), board: val(f,'board'), category: val(f,'category'), tags: val(f,'tags').split(/[;,]/).map(s=>s.trim()).filter(Boolean), notes: val(f,'notes'), status: val(f,'status'), finish: val(f,'finish')
+}));
+document.getElementById('add-custom').onsubmit = guard((f) => api('POST', '/api/cubes/' + encodeURIComponent(val(f,'cube')) + '/cards/custom', {
+  name: val(f,'name'), type_line: val(f,'type_line'), cmc: Number(val(f,'cmc')||0), colors: val(f,'colors').split('').filter(c=>'WUBRG'.includes(c)), rarity: val(f,'rarity'),
+  board: val(f,'board'), category: val(f,'category'), tags: val(f,'tags').split(/[;,]/).map(s=>s.trim()).filter(Boolean), token: checked(f,'token')
+}));
+document.getElementById('edit-card').onsubmit = guard((f, b) => {
+  const base = '/api/cubes/' + encodeURIComponent(val(f,'cube')) + '/cards/' + val(f,'row_id');
+  if (b.value === 'true') return api('DELETE', base);
+  const body = {}; for (const k of ['board','category','tags','notes','status','finish']) {
+    const v = val(f,k); if (v !== '') body[k] = k === 'tags' ? v.split(/[;,]/).map(s=>s.trim()).filter(Boolean) : v;
+  }
+  return api('PATCH', base, body);
+});
+document.getElementById('import-form').onsubmit = guard(async (f) => {
+  const file = f.elements.file.files[0]; if (!file) throw new Error('choose a file');
+  const raw = await file.text();
+  const cube = encodeURIComponent(val(f,'cube')), kind = val(f,'kind');
+  if (kind.startsWith('pick-')) return api('POST', '/api/cubes/' + cube + '/pick-records?format=' + (kind === 'pick-json' ? 'json' : 'csv'), { raw });
+  const path = kind === 'csv' ? '/import/csv' : kind === 'plaintext' ? '/import/plaintext' : '/import/adapter';
+  return api('POST', '/api/cubes/' + cube + path, { raw });
+});
+document.getElementById('filter-form').onsubmit = guard((f, b) => {
+  const cube = encodeURIComponent(val(f,'cube'));
+  if (b.value === 'filter') return api('GET', '/api/cubes/' + cube + '/cards?' + qs({ filter: val(f,'filter') }));
+  if (b.value === 'export') { location.href = '/api/cubes/' + cube + '/export.csv'; return 'Export started.'; }
+  if (b.value === 'text-export') return api('GET', '/api/cubes/' + cube + '/export?format=txt');
+  return api('GET', '/api/cubes/' + cube + '/categories');
+});
+document.getElementById('analytics-form').onsubmit = guard((f, b) => {
+  const cube = encodeURIComponent(val(f,'cube'));
+  if (b.value === 'analytics') return api('GET', '/api/cubes/' + cube + '/analytics?' + qs({ board: val(f,'board') }));
+  if (b.value === 'legality') return api('GET', '/api/cubes/' + cube + '/legality?' + qs({ board: val(f,'board') }));
+  return api('GET', '/api/cubes/' + cube + '/pick-stats');
+});
+document.getElementById('compare-form').onsubmit = guard((f) => api('GET', '/api/compare?' + qs({ cube_a: val(f,'cube_a'), cube_b: val(f,'cube_b') })));
+document.getElementById('diff-form').onsubmit = guard((f) => api('GET', '/api/cubes/' + encodeURIComponent(val(f,'cube')) + '/diff?' + qs({ from: val(f,'from'), to: val(f,'to') })));
+document.getElementById('changelog-form').onsubmit = guard((f, b) => {
+  const cube = encodeURIComponent(val(f,'cube'));
+  if (b.value === 'list') return api('GET', '/api/cubes/' + cube + '/changelog');
+  if (b.value === 'snapshot') return api('GET', '/api/cubes/' + cube + '/snapshot/' + val(f,'version'));
+  if (b.value === 'restore') return api('POST', '/api/cubes/' + cube + '/restore', { version: Number(val(f,'version')) });
+  if (b.value === 'text') return api('GET', '/api/cubes/' + cube + '/changelog/' + encodeURIComponent(val(f,'changelog_id')) + '/text');
+});
+document.getElementById('sample-form').onsubmit = guard((f, b) => {
+  const cube = encodeURIComponent(val(f,'cube'));
+  if (b.value === 'sample') return api('GET', '/api/cubes/' + cube + '/sample-pack?' + qs({ seed: val(f,'seed'), balanced: checked(f,'balanced') ? 'true' : '' }));
+  if (b.value === 'daily') return api('GET', '/api/cubes/' + cube + '/p1p1?' + qs({ date: val(f,'date') }));
+  return api('POST', '/api/cubes/' + cube + '/p1p1/' + encodeURIComponent(val(f,'date')) + '/vote', { user: val(f,'user'), card: val(f,'card') });
+});
+document.getElementById('bot-form').onsubmit = guard((f) => api('POST', '/api/cubes/' + encodeURIComponent(val(f,'cube')) + '/bot-draft', {
+  bots: Number(val(f,'bots')||4), rounds: Number(val(f,'rounds')||3), seed: val(f,'seed') || undefined
+}));
+document.getElementById('room-form').onsubmit = guard((f, b) => {
+  if (b.value === 'create') return api('POST', '/api/draft-rooms', { cube_id: val(f,'cube'), name: val(f,'name'), owner: val(f,'owner'), seats: Number(val(f,'seats')||2) });
+  const room = encodeURIComponent(val(f,'room'));
+  if (b.value === 'join') return api('POST', '/api/draft-rooms/' + room + '/join', { name: val(f,'player') });
+  if (b.value === 'start') return api('POST', '/api/draft-rooms/' + room + '/start', { user: val(f,'owner') || undefined });
+  if (b.value === 'state') return api('GET', '/api/draft-rooms/' + room);
+  return api('POST', '/api/draft-rooms/' + room + '/pick', { name: val(f,'player'), card: val(f,'card') });
+});
+document.getElementById('tags-form').onsubmit = guard((f) => val(f,'tag') ? api('GET', '/api/tags/' + encodeURIComponent(val(f,'tag'))) : api('GET', '/api/tags'));
+document.getElementById('profile-form').onsubmit = guard(async (f) => {
+  await api('POST', '/api/users', { name: val(f,'name'), display_name: val(f,'display_name'), bio: val(f,'bio') });
+  return api('GET', '/api/users/' + encodeURIComponent(val(f,'name')));
+});
+document.getElementById('blog-form').onsubmit = guard((f, b) => {
+  if (b.value === 'list') return api('GET', '/api/blog');
+  if (b.value === 'create') return api('POST', '/api/blog', { user: val(f,'user'), title: val(f,'title'), body: val(f,'body') });
+  return api('POST', '/api/blog/' + val(f,'post_id') + '/comments', { user: val(f,'user'), body: val(f,'comment') });
+});
+document.getElementById('forum-form').onsubmit = guard((f, b) => {
+  if (b.value === 'list') return api('GET', '/api/forum');
+  if (b.value === 'create') return api('POST', '/api/forum', { user: val(f,'user'), title: val(f,'title'), body: val(f,'body') });
+  return api('POST', '/api/forum/' + val(f,'thread_id') + '/posts', { user: val(f,'user'), body: val(f,'comment') });
+});
+api('GET', '/api/cubes').then(d => { out(d); }).catch(() => {});
+</script>
+</body>
+</html>
