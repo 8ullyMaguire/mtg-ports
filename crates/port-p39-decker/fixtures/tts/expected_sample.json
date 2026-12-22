@@ -1,0 +1,754 @@
+{
+  "Date": "",
+  "GameMode": "",
+  "Note": "",
+  "ObjectStates": [
+    {
+      "ColorDiffuse": {
+        "b": 1.0,
+        "g": 1.0,
+        "r": 1.0
+      },
+      "ContainedObjects": [
+        {
+          "CardID": 101,
+          "CustomDeck": {
+            "1": {
+              "BackIsHidden": true,
+              "BackURL": "http://localhost:20002/Goblin%20Guide.jpg",
+              "FaceURL": "http://localhost:20002/Goblin%20Guide.jpg",
+              "NumHeight": 1,
+              "NumWidth": 1,
+              "Type": 0,
+              "UniqueBack": false
+            }
+          },
+          "Description": "",
+          "Name": "Card",
+          "Nickname": "Goblin Guide",
+          "Transform": {
+            "posX": 0,
+            "posY": 0,
+            "posZ": 0,
+            "rotX": 0,
+            "rotY": 0,
+            "rotZ": 0,
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "scaleZ": 1.0
+          }
+        },
+        {
+          "CardID": 101,
+          "CustomDeck": {
+            "1": {
+              "BackIsHidden": true,
+              "BackURL": "http://localhost:20002/Goblin%20Guide.jpg",
+              "FaceURL": "http://localhost:20002/Goblin%20Guide.jpg",
+              "NumHeight": 1,
+              "NumWidth": 1,
+              "Type": 0,
+              "UniqueBack": false
+            }
+          },
+          "Description": "",
+          "Name": "Card",
+          "Nickname": "Goblin Guide",
+          "Transform": {
+            "posX": 0,
+            "posY": 0,
+            "posZ": 0,
+            "rotX": 0,
+            "rotY": 0,
+            "rotZ": 0,
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "scaleZ": 1.0
+          }
+        },
+        {
+          "CardID": 101,
+          "CustomDeck": {
+            "1": {
+              "BackIsHidden": true,
+              "BackURL": "http://localhost:20002/Goblin%20Guide.jpg",
+              "FaceURL": "http://localhost:20002/Goblin%20Guide.jpg",
+              "NumHeight": 1,
+              "NumWidth": 1,
+              "Type": 0,
+              "UniqueBack": false
+            }
+          },
+          "Description": "",
+          "Name": "Card",
+          "Nickname": "Goblin Guide",
+          "Transform": {
+            "posX": 0,
+            "posY": 0,
+            "posZ": 0,
+            "rotX": 0,
+            "rotY": 0,
+            "rotZ": 0,
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "scaleZ": 1.0
+          }
+        },
+        {
+          "CardID": 201,
+          "CustomDeck": {
+            "2": {
+              "BackIsHidden": true,
+              "BackURL": "http://localhost:20002/Lightning%20Bolt.jpg",
+              "FaceURL": "http://localhost:20002/Lightning%20Bolt.jpg",
+              "NumHeight": 1,
+              "NumWidth": 1,
+              "Type": 0,
+              "UniqueBack": false
+            }
+          },
+          "Description": "",
+          "Name": "Card",
+          "Nickname": "Lightning Bolt",
+          "Transform": {
+            "posX": 0,
+            "posY": 0,
+            "posZ": 0,
+            "rotX": 0,
+            "rotY": 0,
+            "rotZ": 0,
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "scaleZ": 1.0
+          }
+        },
+        {
+          "CardID": 201,
+          "CustomDeck": {
+            "2": {
+              "BackIsHidden": true,
+              "BackURL": "http://localhost:20002/Lightning%20Bolt.jpg",
+              "FaceURL": "http://localhost:20002/Lightning%20Bolt.jpg",
+              "NumHeight": 1,
+              "NumWidth": 1,
+              "Type": 0,
+              "UniqueBack": false
+            }
+          },
+          "Description": "",
+          "Name": "Card",
+          "Nickname": "Lightning Bolt",
+          "Transform": {
+            "posX": 0,
+            "posY": 0,
+            "posZ": 0,
+            "rotX": 0,
+            "rotY": 0,
+            "rotZ": 0,
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "scaleZ": 1.0
+          }
+        },
+        {
+          "CardID": 201,
+          "CustomDeck": {
+            "2": {
+              "BackIsHidden": true,
+              "BackURL": "http://localhost:20002/Lightning%20Bolt.jpg",
+              "FaceURL": "http://localhost:20002/Lightning%20Bolt.jpg",
+              "NumHeight": 1,
+              "NumWidth": 1,
+              "Type": 0,
+              "UniqueBack": false
+            }
+          },
+          "Description": "",
+          "Name": "Card",
+          "Nickname": "Lightning Bolt",
+          "Transform": {
+            "posX": 0,
+            "posY": 0,
+            "posZ": 0,
+            "rotX": 0,
+            "rotY": 0,
+            "rotZ": 0,
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "scaleZ": 1.0
+          }
+        },
+        {
+          "CardID": 201,
+          "CustomDeck": {
+            "2": {
+              "BackIsHidden": true,
+              "BackURL": "http://localhost:20002/Lightning%20Bolt.jpg",
+              "FaceURL": "http://localhost:20002/Lightning%20Bolt.jpg",
+              "NumHeight": 1,
+              "NumWidth": 1,
+              "Type": 0,
+              "UniqueBack": false
+            }
+          },
+          "Description": "",
+          "Name": "Card",
+          "Nickname": "Lightning Bolt",
+          "Transform": {
+            "posX": 0,
+            "posY": 0,
+            "posZ": 0,
+            "rotX": 0,
+            "rotY": 0,
+            "rotZ": 0,
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "scaleZ": 1.0
+          }
+        },
+        {
+          "CardID": 301,
+          "CustomDeck": {
+            "3": {
+              "BackIsHidden": true,
+              "BackURL": "http://localhost:20002/Lightning%20Strike.jpg",
+              "FaceURL": "http://localhost:20002/Lightning%20Strike.jpg",
+              "NumHeight": 1,
+              "NumWidth": 1,
+              "Type": 0,
+              "UniqueBack": false
+            }
+          },
+          "Description": "",
+          "Name": "Card",
+          "Nickname": "Lightning Strike",
+          "Transform": {
+            "posX": 0,
+            "posY": 0,
+            "posZ": 0,
+            "rotX": 0,
+            "rotY": 0,
+            "rotZ": 0,
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "scaleZ": 1.0
+          }
+        },
+        {
+          "CardID": 301,
+          "CustomDeck": {
+            "3": {
+              "BackIsHidden": true,
+              "BackURL": "http://localhost:20002/Lightning%20Strike.jpg",
+              "FaceURL": "http://localhost:20002/Lightning%20Strike.jpg",
+              "NumHeight": 1,
+              "NumWidth": 1,
+              "Type": 0,
+              "UniqueBack": false
+            }
+          },
+          "Description": "",
+          "Name": "Card",
+          "Nickname": "Lightning Strike",
+          "Transform": {
+            "posX": 0,
+            "posY": 0,
+            "posZ": 0,
+            "rotX": 0,
+            "rotY": 0,
+            "rotZ": 0,
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "scaleZ": 1.0
+          }
+        },
+        {
+          "CardID": 401,
+          "CustomDeck": {
+            "4": {
+              "BackIsHidden": true,
+              "BackURL": "http://localhost:20002/Mountain.jpg",
+              "FaceURL": "http://localhost:20002/Mountain.jpg",
+              "NumHeight": 1,
+              "NumWidth": 1,
+              "Type": 0,
+              "UniqueBack": false
+            }
+          },
+          "Description": "",
+          "Name": "Card",
+          "Nickname": "Mountain",
+          "Transform": {
+            "posX": 0,
+            "posY": 0,
+            "posZ": 0,
+            "rotX": 0,
+            "rotY": 0,
+            "rotZ": 0,
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "scaleZ": 1.0
+          }
+        },
+        {
+          "CardID": 401,
+          "CustomDeck": {
+            "4": {
+              "BackIsHidden": true,
+              "BackURL": "http://localhost:20002/Mountain.jpg",
+              "FaceURL": "http://localhost:20002/Mountain.jpg",
+              "NumHeight": 1,
+              "NumWidth": 1,
+              "Type": 0,
+              "UniqueBack": false
+            }
+          },
+          "Description": "",
+          "Name": "Card",
+          "Nickname": "Mountain",
+          "Transform": {
+            "posX": 0,
+            "posY": 0,
+            "posZ": 0,
+            "rotX": 0,
+            "rotY": 0,
+            "rotZ": 0,
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "scaleZ": 1.0
+          }
+        },
+        {
+          "CardID": 401,
+          "CustomDeck": {
+            "4": {
+              "BackIsHidden": true,
+              "BackURL": "http://localhost:20002/Mountain.jpg",
+              "FaceURL": "http://localhost:20002/Mountain.jpg",
+              "NumHeight": 1,
+              "NumWidth": 1,
+              "Type": 0,
+              "UniqueBack": false
+            }
+          },
+          "Description": "",
+          "Name": "Card",
+          "Nickname": "Mountain",
+          "Transform": {
+            "posX": 0,
+            "posY": 0,
+            "posZ": 0,
+            "rotX": 0,
+            "rotY": 0,
+            "rotZ": 0,
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "scaleZ": 1.0
+          }
+        },
+        {
+          "CardID": 401,
+          "CustomDeck": {
+            "4": {
+              "BackIsHidden": true,
+              "BackURL": "http://localhost:20002/Mountain.jpg",
+              "FaceURL": "http://localhost:20002/Mountain.jpg",
+              "NumHeight": 1,
+              "NumWidth": 1,
+              "Type": 0,
+              "UniqueBack": false
+            }
+          },
+          "Description": "",
+          "Name": "Card",
+          "Nickname": "Mountain",
+          "Transform": {
+            "posX": 0,
+            "posY": 0,
+            "posZ": 0,
+            "rotX": 0,
+            "rotY": 0,
+            "rotZ": 0,
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "scaleZ": 1.0
+          }
+        },
+        {
+          "CardID": 401,
+          "CustomDeck": {
+            "4": {
+              "BackIsHidden": true,
+              "BackURL": "http://localhost:20002/Mountain.jpg",
+              "FaceURL": "http://localhost:20002/Mountain.jpg",
+              "NumHeight": 1,
+              "NumWidth": 1,
+              "Type": 0,
+              "UniqueBack": false
+            }
+          },
+          "Description": "",
+          "Name": "Card",
+          "Nickname": "Mountain",
+          "Transform": {
+            "posX": 0,
+            "posY": 0,
+            "posZ": 0,
+            "rotX": 0,
+            "rotY": 0,
+            "rotZ": 0,
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "scaleZ": 1.0
+          }
+        },
+        {
+          "CardID": 401,
+          "CustomDeck": {
+            "4": {
+              "BackIsHidden": true,
+              "BackURL": "http://localhost:20002/Mountain.jpg",
+              "FaceURL": "http://localhost:20002/Mountain.jpg",
+              "NumHeight": 1,
+              "NumWidth": 1,
+              "Type": 0,
+              "UniqueBack": false
+            }
+          },
+          "Description": "",
+          "Name": "Card",
+          "Nickname": "Mountain",
+          "Transform": {
+            "posX": 0,
+            "posY": 0,
+            "posZ": 0,
+            "rotX": 0,
+            "rotY": 0,
+            "rotZ": 0,
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "scaleZ": 1.0
+          }
+        },
+        {
+          "CardID": 401,
+          "CustomDeck": {
+            "4": {
+              "BackIsHidden": true,
+              "BackURL": "http://localhost:20002/Mountain.jpg",
+              "FaceURL": "http://localhost:20002/Mountain.jpg",
+              "NumHeight": 1,
+              "NumWidth": 1,
+              "Type": 0,
+              "UniqueBack": false
+            }
+          },
+          "Description": "",
+          "Name": "Card",
+          "Nickname": "Mountain",
+          "Transform": {
+            "posX": 0,
+            "posY": 0,
+            "posZ": 0,
+            "rotX": 0,
+            "rotY": 0,
+            "rotZ": 0,
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "scaleZ": 1.0
+          }
+        },
+        {
+          "CardID": 401,
+          "CustomDeck": {
+            "4": {
+              "BackIsHidden": true,
+              "BackURL": "http://localhost:20002/Mountain.jpg",
+              "FaceURL": "http://localhost:20002/Mountain.jpg",
+              "NumHeight": 1,
+              "NumWidth": 1,
+              "Type": 0,
+              "UniqueBack": false
+            }
+          },
+          "Description": "",
+          "Name": "Card",
+          "Nickname": "Mountain",
+          "Transform": {
+            "posX": 0,
+            "posY": 0,
+            "posZ": 0,
+            "rotX": 0,
+            "rotY": 0,
+            "rotZ": 0,
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "scaleZ": 1.0
+          }
+        },
+        {
+          "CardID": 401,
+          "CustomDeck": {
+            "4": {
+              "BackIsHidden": true,
+              "BackURL": "http://localhost:20002/Mountain.jpg",
+              "FaceURL": "http://localhost:20002/Mountain.jpg",
+              "NumHeight": 1,
+              "NumWidth": 1,
+              "Type": 0,
+              "UniqueBack": false
+            }
+          },
+          "Description": "",
+          "Name": "Card",
+          "Nickname": "Mountain",
+          "Transform": {
+            "posX": 0,
+            "posY": 0,
+            "posZ": 0,
+            "rotX": 0,
+            "rotY": 0,
+            "rotZ": 0,
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "scaleZ": 1.0
+          }
+        },
+        {
+          "CardID": 401,
+          "CustomDeck": {
+            "4": {
+              "BackIsHidden": true,
+              "BackURL": "http://localhost:20002/Mountain.jpg",
+              "FaceURL": "http://localhost:20002/Mountain.jpg",
+              "NumHeight": 1,
+              "NumWidth": 1,
+              "Type": 0,
+              "UniqueBack": false
+            }
+          },
+          "Description": "",
+          "Name": "Card",
+          "Nickname": "Mountain",
+          "Transform": {
+            "posX": 0,
+            "posY": 0,
+            "posZ": 0,
+            "rotX": 0,
+            "rotY": 0,
+            "rotZ": 0,
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "scaleZ": 1.0
+          }
+        },
+        {
+          "CardID": 401,
+          "CustomDeck": {
+            "4": {
+              "BackIsHidden": true,
+              "BackURL": "http://localhost:20002/Mountain.jpg",
+              "FaceURL": "http://localhost:20002/Mountain.jpg",
+              "NumHeight": 1,
+              "NumWidth": 1,
+              "Type": 0,
+              "UniqueBack": false
+            }
+          },
+          "Description": "",
+          "Name": "Card",
+          "Nickname": "Mountain",
+          "Transform": {
+            "posX": 0,
+            "posY": 0,
+            "posZ": 0,
+            "rotX": 0,
+            "rotY": 0,
+            "rotZ": 0,
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "scaleZ": 1.0
+          }
+        },
+        {
+          "CardID": 401,
+          "CustomDeck": {
+            "4": {
+              "BackIsHidden": true,
+              "BackURL": "http://localhost:20002/Mountain.jpg",
+              "FaceURL": "http://localhost:20002/Mountain.jpg",
+              "NumHeight": 1,
+              "NumWidth": 1,
+              "Type": 0,
+              "UniqueBack": false
+            }
+          },
+          "Description": "",
+          "Name": "Card",
+          "Nickname": "Mountain",
+          "Transform": {
+            "posX": 0,
+            "posY": 0,
+            "posZ": 0,
+            "rotX": 0,
+            "rotY": 0,
+            "rotZ": 0,
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "scaleZ": 1.0
+          }
+        },
+        {
+          "CardID": 401,
+          "CustomDeck": {
+            "4": {
+              "BackIsHidden": true,
+              "BackURL": "http://localhost:20002/Mountain.jpg",
+              "FaceURL": "http://localhost:20002/Mountain.jpg",
+              "NumHeight": 1,
+              "NumWidth": 1,
+              "Type": 0,
+              "UniqueBack": false
+            }
+          },
+          "Description": "",
+          "Name": "Card",
+          "Nickname": "Mountain",
+          "Transform": {
+            "posX": 0,
+            "posY": 0,
+            "posZ": 0,
+            "rotX": 0,
+            "rotY": 0,
+            "rotZ": 0,
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "scaleZ": 1.0
+          }
+        },
+        {
+          "CardID": 501,
+          "CustomDeck": {
+            "5": {
+              "BackIsHidden": true,
+              "BackURL": "http://localhost:20002/Shivan%20Dragon.jpg",
+              "FaceURL": "http://localhost:20002/Shivan%20Dragon.jpg",
+              "NumHeight": 1,
+              "NumWidth": 1,
+              "Type": 0,
+              "UniqueBack": false
+            }
+          },
+          "Description": "",
+          "Name": "Card",
+          "Nickname": "Shivan Dragon",
+          "Transform": {
+            "posX": 0,
+            "posY": 0,
+            "posZ": 0,
+            "rotX": 0,
+            "rotY": 0,
+            "rotZ": 0,
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "scaleZ": 1.0
+          }
+        }
+      ],
+      "CustomDeck": {
+        "1": {
+          "BackIsHidden": true,
+          "BackURL": "http://localhost:20002/Goblin%20Guide.jpg",
+          "FaceURL": "http://localhost:20002/Goblin%20Guide.jpg",
+          "NumHeight": 1,
+          "NumWidth": 1,
+          "Type": 0,
+          "UniqueBack": false
+        },
+        "2": {
+          "BackIsHidden": true,
+          "BackURL": "http://localhost:20002/Lightning%20Bolt.jpg",
+          "FaceURL": "http://localhost:20002/Lightning%20Bolt.jpg",
+          "NumHeight": 1,
+          "NumWidth": 1,
+          "Type": 0,
+          "UniqueBack": false
+        },
+        "3": {
+          "BackIsHidden": true,
+          "BackURL": "http://localhost:20002/Lightning%20Strike.jpg",
+          "FaceURL": "http://localhost:20002/Lightning%20Strike.jpg",
+          "NumHeight": 1,
+          "NumWidth": 1,
+          "Type": 0,
+          "UniqueBack": false
+        },
+        "4": {
+          "BackIsHidden": true,
+          "BackURL": "http://localhost:20002/Mountain.jpg",
+          "FaceURL": "http://localhost:20002/Mountain.jpg",
+          "NumHeight": 1,
+          "NumWidth": 1,
+          "Type": 0,
+          "UniqueBack": false
+        },
+        "5": {
+          "BackIsHidden": true,
+          "BackURL": "http://localhost:20002/Shivan%20Dragon.jpg",
+          "FaceURL": "http://localhost:20002/Shivan%20Dragon.jpg",
+          "NumHeight": 1,
+          "NumWidth": 1,
+          "Type": 0,
+          "UniqueBack": false
+        }
+      },
+      "DeckIDs": [
+        101,
+        101,
+        101,
+        201,
+        201,
+        201,
+        201,
+        301,
+        301,
+        401,
+        401,
+        401,
+        401,
+        401,
+        401,
+        401,
+        401,
+        401,
+        401,
+        401,
+        401,
+        401,
+        501
+      ],
+      "Description": "",
+      "Grid": true,
+      "Locked": false,
+      "Name": "DeckCustom",
+      "Nickname": "Sample Magic",
+      "SidewaysCard": false,
+      "Transform": {
+        "posX": 0,
+        "posY": 0,
+        "posZ": 0,
+        "rotX": 0,
+        "rotY": 0,
+        "rotZ": 0,
+        "scaleX": 1.0,
+        "scaleY": 1.0,
+        "scaleZ": 1.0
+      }
+    }
+  ],
+  "PlayerTurn": "",
+  "Rules": "",
+  "SaveName": "",
+  "Sky": "",
+  "Table": ""
+}
