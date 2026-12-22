@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>P46 MTG-To-XMage — offline deck converter port</title>
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+  <header>
+    <h1>MTG-To-XMage P46</h1>
+    <p class="sub">Offline clean-room single-binary deck fetcher/converter: local fixtures or user-supplied public-deck payloads to XMage <code>.dck</code> files.</p>
+    <p id="healthStatus" role="status" aria-live="polite">Checking health…</p>
+  </header>
+
+  <main>
+    <section aria-labelledby="fetch-heading">
+      <h2 id="fetch-heading">Fetch decks for a username</h2>
+      <form id="fetchForm">
+        <div class="grid">
+          <label for="source">Source
+            <select id="source" name="source">
+              <option value="moxfield">Moxfield</option>
+              <option value="mtggoldfish">MTGGoldfish</option>
+              <option value="archidekt">Archidekt</option>
+              <option value="tappedout">TappedOut</option>
+            </select>
+          </label>
+          <label for="username">Username
+            <input id="username" name="username" type="text" value="fixture_mage" required>
+          </label>
+        </div>
+        <div class="actions">
+          <button id="fetchButton" type="submit">Fetch and convert</button>
+          <button id="refreshButton" type="button">Refresh decks</button>
+        </div>
+      </form>
+      <pre id="fetchResult" aria-live="polite">No fetch yet.</pre>
+    </section>
+
+    <section aria-labelledby="import-heading">
+      <h2 id="import-heading">Import a user-supplied deck payload</h2>
+      <p>Permission-mode import only: paste a public-deck JSON/HTML payload you saved yourself. No network scraping happens in this binary.</p>
+      <form id="importForm">
+        <div class="grid">
+          <label for="importSource">Source
+            <select id="importSource" name="importSource">
+              <option value="moxfield">Moxfield</option>
+              <option value="mtggoldfish">MTGGoldfish</option>
+              <option value="archidekt">Archidekt</option>
+              <option value="tappedout">TappedOut</option>
+            </select>
+          </label>
+          <label for="importUser">Username
+            <input id="importUser" name="importUser" type="text" value="fixture_mage">
+          </label>
+          <label for="importDeckId">Deck id
+            <input id="importDeckId" name="importDeckId" type="text" value="manual-1">
+          </label>
+        </div>
+        <label for="importPayload">Payload
+          <textarea id="importPayload" name="importPayload" rows="6" placeholder='{"publicId": "…", "name": "…", "format": "modern", "mainboard": {…}}'></textarea>
+        </label>
+        <div class="actions">
+          <button id="importButton" type="submit">Import payload</button>
+        </div>
+      </form>
+      <pre id="importResult" aria-live="polite">No import yet.</pre>
+    </section>
+
+    <section aria-labelledby="decks-heading">
+      <h2 id="decks-heading">Converted decks</h2>
+      <table id="decksTable">
+        <thead>
+          <tr><th>ID</th><th>Source</th><th>User</th><th>Deck</th><th>Format</th><th>Cards</th><th>Problematic</th><th>Origin</th></tr>
+        </thead>
+        <tbody id="decksBody"></tbody>
+      </table>
+    </section>
+
+    <section aria-labelledby="config-heading">
+      <h2 id="config-heading">Saved config (upstream config.json keys)</h2>
+      <pre id="configInfo">Loading config…</pre>
+      <form id="configForm">
+        <div class="grid">
+          <label for="configKey">Key
+            <select id="configKey" name="configKey">
+              <option value="folder">folder</option>
+              <option value="moxfield">moxfield</option>
+              <option value="mtggoldfish">mtggoldfish</option>
+              <option value="archidekt">archidekt</option>
+              <option value="tappedout">tappedout</option>
+            </select>
+          </label>
+          <label for="configValue">Value
+            <input id="configValue" name="configValue" type="text" placeholder="username or output path">
+          </label>
+        </div>
+        <div class="actions">
+          <button id="configButton" type="submit">Save config</button>
+        </div>
+      </form>
+    </section>
+
+    <section aria-labelledby="prov-heading">
+      <h2 id="prov-heading">Provenance</h2>
+      <pre id="provenance">Loading provenance…</pre>
+    </section>
+  </main>
+  <script src="/assets/app.js"></script>
+</body>
+</html>

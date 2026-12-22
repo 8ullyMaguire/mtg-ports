@@ -24,7 +24,7 @@ P27 Manabase, P28 MTG Recommender, P29 magic-search-engine, P30 MTG Hunter,
 P31 MagicTCGPriceAPI, P32 mtg-mazz3rr, P33 whatsinstandard, P34 magic-preconstructed-decks,
 P35 printable labels, P36 CardConjurer, P37 mana/mtg-font/react-mana suite,
 P38 WordPress MTG tooltips, P39 Decker, P40 MTG card detector, P41 card reader
-CLI+web, P42 MTG card analyzer.
+CLI+web, P42 MTG card analyzer, P46 MTG-To-XMage.
 Each has `crates/port-pXX-*`, `parity/PXX-*.csv`, `scripts/gate-port-pXX-*.sh`,
 `scripts/mutate-pXX-*.sh`, and a crate-local `NOTICE.md`. Every checkpoint was
 independently gated in its worktree before merge; `scripts/gate-ports-workspace.sh`
@@ -87,3 +87,27 @@ card fixture `crates/port-p06-cockatrice/fixtures/cards.jsonl` is copied from th
 fixture derived from `mtg-platform/data/m35_bulk_fixture.jsonl`, recorded in
 `<data-dir>/provenance.jsonl`; additional cards come only from user-supplied JSONL imports. No
 network scraping or invented rows. See `NOTICE`.
+
+## P46 — MTG-To-XMage port
+
+Binary: `port-p46-mtg-to-xmage` — legacy-compatible CLI (`-moxfield/-mtggoldfish/-archidekt/
+-tappedout user`, `-o path`, `-v/-vv`, `help-legacy`), a modern subcommand CLI (`fetch`, `run`,
+`import-deck`, `decks`, `config`, `sources`, `install-wrappers`, `provenance`, `export|import`),
+HTTP `serve` (18 routes) and an embedded offline UI. SQLite (WAL, embedded migration) under
+`--data-dir`; `<data-dir>/config.json` mirrors the upstream `folder` + per-source username keys.
+
+```sh
+cargo run -p port-p46-mtg-to-xmage -- --data-dir /tmp/p46 fetch moxfield fixture_mage --json
+cargo run -p port-p46-mtg-to-xmage -- --data-dir /tmp/p46 -moxfield fixture_mage -o /tmp/p46/decks -v
+cargo run -p port-p46-mtg-to-xmage -- --data-dir /tmp/p46 config set folder /tmp/p46/decks
+cargo run -p port-p46-mtg-to-xmage -- --data-dir /tmp/p46 import-deck moxfield alice deck1 --file deck.json
+cargo run -p port-p46-mtg-to-xmage -- --data-dir /tmp/p46 serve --addr 127.0.0.1:18146
+curl http://127.0.0.1:18146/healthz
+```
+
+Decks come only from the embedded authored fixtures (`fixture_mage`) or user-supplied payloads —
+there is no HTTP client and no scraping. `.dck` files are written as `QTY [SET:NR] Name` with
+per-source subfolders and `<format>/` subdirs; commander decks write commanders as `SB:` lines.
+Gate: `bash scripts/gate-port-p46-mtg-to-xmage.sh` (22-row parity: pass=22; 14 unit tests;
+no-network dependency check; release build; CLI + legacy flags + HTTP + UI smoke walk; 8-kill
+mutation battery). See `crates/port-p46-mtg-to-xmage/NOTICE.md`.

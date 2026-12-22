@@ -1,0 +1,47 @@
+{
+  "id": 101,
+  "name": "Archidekt Control",
+  "deckFormat": 3,
+  "cards": [
+    {
+      "quantity": 1,
+      "categories": ["Commander"],
+      "card": {
+        "oracleCard": {"name": "Atraxa, Praetors' Voice"},
+        "edition": {"editioncode": "c16"}
+      }
+    },
+    {
+      "quantity": 1,
+      "categories": ["Companion"],
+      "card": {
+        "oracleCard": {"name": "Jegantha, the Wellspring"},
+        "edition": {"editioncode": "iko"}
+      }
+    },
+    {
+      "quantity": 4,
+      "categories": ["Mainboard"],
+      "card": {
+        "oracleCard": {"name": "Counterspell"},
+        "edition": {"editioncode": "mh2"}
+      }
+    },
+    {
+      "quantity": 4,
+      "categories": ["Ramp"],
+      "card": {
+        "oracleCard": {"name": "Sol Ring"},
+        "edition": {"editioncode": "c21"}
+      }
+    },
+    {
+      "quantity": 1,
+      "categories": ["Sideboard"],
+      "card": {
+        "oracleCard": {"name": "Negate"},
+        "edition": {"editioncode": "m20"}
+      }
+    }
+  ]
+}
