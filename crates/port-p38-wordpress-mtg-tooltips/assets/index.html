@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>P38 wordpress_mtg_tooltips local port</title>
+  <link rel="stylesheet" href="/assets/app.css">
+  <link rel="stylesheet" href="/assets/wp_deckbox_mtg.css">
+</head>
+<body>
+  <header>
+    <h1>P38 wordpress_mtg_tooltips local port</h1>
+    <nav>
+      <a href="/">Playground</a>
+      <a href="/cards">Cards</a>
+      <a href="/docs">Shortcode reference</a>
+      <a href="/settings">Settings</a>
+      <a href="/api/status">Status API</a>
+    </nav>
+  </header>
+  <main>
+    <h2>Shortcode playground</h2>
+    <form id="renderForm" method="get" action="/">
+      <label for="shortcodeInput">Post content with shortcodes</label>
+      <textarea id="shortcodeInput" rows="8" placeholder="Check out [card]Lightning Bolt[/card]"></textarea>
+      <button type="submit" id="renderBtn">Render shortcodes</button>
+    </form>
+    <div id="renderResult" class="preview" aria-live="polite"></div>
+    <pre id="renderSource" aria-live="polite"></pre>
+  </main>
+  <script src="/assets/tooltip.js"></script>
+  <script src="/assets/app.js"></script>
+</body>
+</html>
