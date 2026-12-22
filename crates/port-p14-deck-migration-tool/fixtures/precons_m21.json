@@ -1,0 +1,809 @@
+{
+ "source": "https://github.com/taw/magic-preconstructed-decks-data",
+ "dataset": "magic-preconstructed-decks-data",
+ "dataset_file": "decks.json",
+ "fetched": "2026-12-17",
+ "note": "Real preconstructed decks copied verbatim from the dataset (main + sideboard entries). Selected: every Standard-format Starter Kit from 2024-08 onward plus the Lorwyn Eclipsed Pirates theme deck, all Standard-legal and present in the catalogue.",
+ "decks": [
+  {
+   "name": "Hare Raising",
+   "type": "Starter Kit",
+   "category": "deck",
+   "format": "standard",
+   "set_code": "blb",
+   "set_name": "Bloomburrow",
+   "release_date": "2024-08-02",
+   "cards": [
+    {
+     "name": "Byrke, Long Ear of the Law",
+     "set_code": "blb",
+     "number": "380",
+     "foil": true,
+     "count": 1,
+     "mtgjson_uuid": "06b266a0-7c12-5c37-b027-c16aa3b225fd"
+    },
+    {
+     "name": "Serra Redeemer",
+     "set_code": "blb",
+     "number": "387",
+     "foil": false,
+     "count": 1,
+     "mtgjson_uuid": "34144cef-a2e3-5e5e-8614-eacf17bfe99a"
+    },
+    {
+     "name": "Colossification",
+     "set_code": "blb",
+     "number": "392",
+     "foil": false,
+     "count": 1,
+     "mtgjson_uuid": "ccd8353f-04d2-5135-b03b-8fde30911b4a"
+    },
+    {
+     "name": "Fecund Greenshell",
+     "set_code": "blb",
+     "number": "171",
+     "foil": false,
+     "count": 1,
+     "mtgjson_uuid": "81d46f95-4241-503b-83d1-86d08d381e2b"
+    },
+    {
+     "name": "Finneas, Ace Archer",
+     "set_code": "blb",
+     "number": "212",
+     "foil": false,
+     "count": 1,
+     "mtgjson_uuid": "63ceb0db-c869-59a2-a991-55ef153ae668"
+    },
+    {
+     "name": "Pileated Provisioner",
+     "set_code": "blb",
+     "number": "25",
+     "foil": false,
+     "count": 3,
+     "mtgjson_uuid": "3d62cdb2-06cf-5a56-9037-7b823d5e8545"
+    },
+    {
+     "name": "Warren Elder",
+     "set_code": "blb",
+     "number": "37",
+     "foil": false,
+     "count": 3,
+     "mtgjson_uuid": "53e060fd-774c-56a7-a9ef-572a12321c6e"
+    },
+    {
+     "name": "Rabbit Response",
+     "set_code": "blb",
+     "number": "26",
+     "foil": false,
+     "count": 2,
+     "mtgjson_uuid": "56fb4235-0a6a-5752-b6b1-2cc2a49d1e1e"
+    },
+    {
+     "name": "Carrot Cake",
+     "set_code": "blb",
+     "number": "7",
+     "foil": false,
+     "count": 2,
+     "mtgjson_uuid": "06ee1d2b-9cb8-5aa6-93b5-fdf8c2c90ca8"
+    },
+    {
+     "name": "Repel Calamity",
+     "set_code": "blb",
+     "number": "27",
+     "foil": false,
+     "count": 2,
+     "mtgjson_uuid": "21513c17-e7d0-5aea-8f6a-cf641af659a3"
+    },
+    {
+     "name": "Hop to It",
+     "set_code": "blb",
+     "number": "16",
+     "foil": false,
+     "count": 2,
+     "mtgjson_uuid": "5f1915e5-2cbd-5178-be2b-b244d4e88be3"
+    },
+    {
+     "name": "Druid of the Spade",
+     "set_code": "blb",
+     "number": "170",
+     "foil": false,
+     "count": 3,
+     "mtgjson_uuid": "b6e12e36-0aa1-5979-9b28-0a213ad9a1df"
+    },
+    {
+     "name": "Treeguard Duo",
+     "set_code": "blb",
+     "number": "200",
+     "foil": false,
+     "count": 3,
+     "mtgjson_uuid": "908a367b-0dfa-5874-8af2-18bdb3f1f2f8"
+    },
+    {
+     "name": "Rabid Bite",
+     "set_code": "blb",
+     "number": "394",
+     "foil": false,
+     "count": 2,
+     "mtgjson_uuid": "d0765684-8596-56a2-92a4-effcf953c613"
+    },
+    {
+     "name": "Giant Growth",
+     "set_code": "blb",
+     "number": "393",
+     "foil": false,
+     "count": 2,
+     "mtgjson_uuid": "5c279393-7e27-59cf-b752-159df8ca0b0a"
+    },
+    {
+     "name": "Clifftop Lookout",
+     "set_code": "blb",
+     "number": "168",
+     "foil": false,
+     "count": 2,
+     "mtgjson_uuid": "8472521e-ffc7-5f36-bf79-53917c714f7a"
+    },
+    {
+     "name": "Burrowguard Mentor",
+     "set_code": "blb",
+     "number": "206",
+     "foil": false,
+     "count": 2,
+     "mtgjson_uuid": "97c389c1-ab1b-5965-b49b-1a62a538e76b"
+    },
+    {
+     "name": "Blossoming Sands",
+     "set_code": "blb",
+     "number": "396",
+     "foil": false,
+     "count": 4,
+     "mtgjson_uuid": "61eae6a4-5cb6-5233-9601-e8357b6a7acf"
+    },
+    {
+     "name": "Plains",
+     "set_code": "blb",
+     "number": "369",
+     "foil": false,
+     "count": 6,
+     "mtgjson_uuid": "06649302-997a-58e6-8d80-21ced2f30252"
+    },
+    {
+     "name": "Plains",
+     "set_code": "blb",
+     "number": "370",
+     "foil": false,
+     "count": 6,
+     "mtgjson_uuid": "7897f1f5-3d18-57a0-9710-838d4e7d886e"
+    },
+    {
+     "name": "Forest",
+     "set_code": "blb",
+     "number": "377",
+     "foil": false,
+     "count": 6,
+     "mtgjson_uuid": "7edb292e-d32c-5cf8-ae5b-fac3aef0d394"
+    },
+    {
+     "name": "Forest",
+     "set_code": "blb",
+     "number": "378",
+     "foil": false,
+     "count": 5,
+     "mtgjson_uuid": "23a4a236-daa6-57c8-bdc3-3a9d7b4db18d"
+    }
+   ],
+   "sideboard": []
+  },
+  {
+   "name": "Blue-Black",
+   "type": "Starter Kit",
+   "category": "deck",
+   "format": "standard",
+   "set_code": "fin",
+   "set_name": "Final Fantasy",
+   "release_date": "2025-06-13",
+   "cards": [
+    {
+     "name": "Sephiroth, Planet's Heir",
+     "set_code": "fin",
+     "number": "553",
+     "foil": true,
+     "count": 1,
+     "mtgjson_uuid": "9a73c092-9f52-503b-96e4-bb247ffaf8fe"
+    },
+    {
+     "name": "Sahagin",
+     "set_code": "fin",
+     "number": "71",
+     "foil": false,
+     "count": 1,
+     "mtgjson_uuid": "f3684cc6-62ee-5a36-9528-62cf370e346e"
+    },
+    {
+     "name": "Il Mheg Pixie",
+     "set_code": "fin",
+     "number": "57",
+     "foil": false,
+     "count": 3,
+     "mtgjson_uuid": "a69e143d-6bf9-5d2f-a0b3-b58457a7a340"
+    },
+    {
+     "name": "Retrieve the Esper",
+     "set_code": "fin",
+     "number": "68",
+     "foil": false,
+     "count": 2,
+     "mtgjson_uuid": "fa1590d4-bc6b-528d-9498-5d225ae447eb"
+    },
+    {
+     "name": "Dreams of Laguna",
+     "set_code": "fin",
+     "number": "50",
+     "foil": false,
+     "count": 2,
+     "mtgjson_uuid": "254c6da9-b86f-5aef-91ae-01832c776697"
+    },
+    {
+     "name": "Relm's Sketching",
+     "set_code": "fin",
+     "number": "67",
+     "foil": false,
+     "count": 1,
+     "mtgjson_uuid": "d09dab8d-c45f-51d9-89b4-016275d12a9c"
+    },
+    {
+     "name": "Ultimecia, Temporal Threat",
+     "set_code": "fin",
+     "number": "556",
+     "foil": false,
+     "count": 1,
+     "mtgjson_uuid": "1cbb6881-e7f5-5421-b9d6-3d700c094675"
+    },
+    {
+     "name": "Undercity Dire Rat",
+     "set_code": "fin",
+     "number": "123",
+     "foil": false,
+     "count": 4,
+     "mtgjson_uuid": "b6c7d457-2108-570a-a9a9-7a96e2a0f582"
+    },
+    {
+     "name": "Shinra Reinforcements",
+     "set_code": "fin",
+     "number": "118",
+     "foil": false,
+     "count": 3,
+     "mtgjson_uuid": "11133344-8491-546e-9c3e-c502e3a8462a"
+    },
+    {
+     "name": "Sephiroth's Intervention",
+     "set_code": "fin",
+     "number": "116",
+     "foil": false,
+     "count": 3,
+     "mtgjson_uuid": "7a88c641-779e-56a3-bb91-bfca8f899e9d"
+    },
+    {
+     "name": "Shambling Cie'th",
+     "set_code": "fin",
+     "number": "117",
+     "foil": false,
+     "count": 3,
+     "mtgjson_uuid": "6df410a6-9799-5a1a-950c-111e49a8dee7"
+    },
+    {
+     "name": "Al Bhed Salvagers",
+     "set_code": "fin",
+     "number": "88",
+     "foil": false,
+     "count": 3,
+     "mtgjson_uuid": "fa88fdc4-abd2-5f68-aa10-192aa2f446d4"
+    },
+    {
+     "name": "Overkill",
+     "set_code": "fin",
+     "number": "109",
+     "foil": false,
+     "count": 2,
+     "mtgjson_uuid": "3d0c20cf-c2e8-546a-a025-6111a0ea5d0e"
+    },
+    {
+     "name": "Evil Reawakened",
+     "set_code": "fin",
+     "number": "98",
+     "foil": false,
+     "count": 2,
+     "mtgjson_uuid": "a238563f-6d51-5543-ad83-7a5f6cd0f645"
+    },
+    {
+     "name": "Seymour Flux",
+     "set_code": "fin",
+     "number": "558",
+     "foil": false,
+     "count": 1,
+     "mtgjson_uuid": "8cc34364-c0e5-55be-a6f4-99824c677ca8"
+    },
+    {
+     "name": "Deadly Embrace",
+     "set_code": "fin",
+     "number": "557",
+     "foil": false,
+     "count": 1,
+     "mtgjson_uuid": "c28c7b87-713d-5e0c-bbb4-00a5d40b161a"
+    },
+    {
+     "name": "Xande, Dark Mage",
+     "set_code": "fin",
+     "number": "561",
+     "foil": false,
+     "count": 1,
+     "mtgjson_uuid": "8ccd0c10-4885-58e3-8d5b-74ae62f71d70"
+    },
+    {
+     "name": "Magitek Scythe",
+     "set_code": "fin",
+     "number": "562",
+     "foil": false,
+     "count": 1,
+     "mtgjson_uuid": "5aa2ae68-55de-5359-b357-45451e70e5df"
+    },
+    {
+     "name": "Treno, Dark City",
+     "set_code": "fin",
+     "number": "290",
+     "foil": false,
+     "count": 4,
+     "mtgjson_uuid": "b5556361-abd9-5885-85d8-db8f69848bd3"
+    },
+    {
+     "name": "Island",
+     "set_code": "fin",
+     "number": "297",
+     "foil": false,
+     "count": 3,
+     "mtgjson_uuid": "e35d0a99-72d7-55e2-9f93-fb4ee8c27c2e"
+    },
+    {
+     "name": "Island",
+     "set_code": "fin",
+     "number": "298",
+     "foil": false,
+     "count": 3,
+     "mtgjson_uuid": "6fe4c114-886e-5c57-88d4-663731941dcd"
+    },
+    {
+     "name": "Island",
+     "set_code": "fin",
+     "number": "299",
+     "foil": false,
+     "count": 3,
+     "mtgjson_uuid": "a9ab6e3a-c705-5311-b00f-4379d6b30d33"
+    },
+    {
+     "name": "Swamp",
+     "set_code": "fin",
+     "number": "300",
+     "foil": false,
+     "count": 4,
+     "mtgjson_uuid": "92ce255e-768f-545f-a108-16d9c1d9085e"
+    },
+    {
+     "name": "Swamp",
+     "set_code": "fin",
+     "number": "301",
+     "foil": false,
+     "count": 4,
+     "mtgjson_uuid": "b9fedbaa-d2ce-55ff-b1cf-58105e5cba08"
+    },
+    {
+     "name": "Swamp",
+     "set_code": "fin",
+     "number": "302",
+     "foil": false,
+     "count": 4,
+     "mtgjson_uuid": "a8eced7d-46ba-5312-b5ef-c016b9f85484"
+    }
+   ],
+   "sideboard": []
+  },
+  {
+   "name": "Red-White",
+   "type": "Starter Kit",
+   "category": "deck",
+   "format": "standard",
+   "set_code": "fin",
+   "set_name": "Final Fantasy",
+   "release_date": "2025-06-13",
+   "cards": [
+    {
+     "name": "Cloud, Planet's Champion",
+     "set_code": "fin",
+     "number": "552",
+     "foil": true,
+     "count": 1,
+     "mtgjson_uuid": "fceb6fc4-5dd6-5228-aa58-0726fffa461a"
+    },
+    {
+     "name": "Cloudbound Moogle",
+     "set_code": "fin",
+     "number": "11",
+     "foil": false,
+     "count": 2,
+     "mtgjson_uuid": "abfbf3fb-2496-58ec-a272-fada2180d8e3"
+    },
+    {
+     "name": "Coeurl",
+     "set_code": "fin",
+     "number": "12",
+     "foil": false,
+     "count": 2,
+     "mtgjson_uuid": "e3cd871e-f82a-5797-b512-5acd3695ed64"
+    },
+    {
+     "name": "Dwarven Castle Guard",
+     "set_code": "fin",
+     "number": "18",
+     "foil": false,
+     "count": 4,
+     "mtgjson_uuid": "635dcc41-7fa1-5a53-b048-c6b4b24980d0"
+    },
+    {
+     "name": "Fate of the Sun-Cryst",
+     "set_code": "fin",
+     "number": "19",
+     "foil": false,
+     "count": 2,
+     "mtgjson_uuid": "d3f36250-1335-51b0-8030-34757bea76a8"
+    },
+    {
+     "name": "Slash of Light",
+     "set_code": "fin",
+     "number": "32",
+     "foil": false,
+     "count": 2,
+     "mtgjson_uuid": "8f320631-9d6f-5cc7-9d34-f39e7160c06e"
+    },
+    {
+     "name": "White Auracite",
+     "set_code": "fin",
+     "number": "41",
+     "foil": false,
+     "count": 2,
+     "mtgjson_uuid": "2b71653a-860b-55c1-b96d-e64c8cddd68b"
+    },
+    {
+     "name": "White Mage's Staff",
+     "set_code": "fin",
+     "number": "42",
+     "foil": false,
+     "count": 1,
+     "mtgjson_uuid": "706c9748-36d6-572e-bc90-f70da9e93dab"
+    },
+    {
+     "name": "Adelbert Steiner",
+     "set_code": "fin",
+     "number": "3",
+     "foil": false,
+     "count": 1,
+     "mtgjson_uuid": "31434b11-4622-5778-9aa1-88ba62124d9b"
+    },
+    {
+     "name": "The Crystal's Chosen",
+     "set_code": "fin",
+     "number": "14",
+     "foil": false,
+     "count": 1,
+     "mtgjson_uuid": "b8306c3a-fb2d-5cb4-b6d2-8e7775cd6fb7"
+    },
+    {
+     "name": "Dragoon's Lance",
+     "set_code": "fin",
+     "number": "17",
+     "foil": false,
+     "count": 1,
+     "mtgjson_uuid": "86c4f507-baf5-594a-bf1c-f5edb45540f7"
+    },
+    {
+     "name": "G'raha Tia",
+     "set_code": "fin",
+     "number": "21",
+     "foil": false,
+     "count": 1,
+     "mtgjson_uuid": "2c74623e-c14a-59cc-bfab-0a7a9bd5f829"
+    },
+    {
+     "name": "Rosa, Resolute White Mage",
+     "set_code": "fin",
+     "number": "555",
+     "foil": false,
+     "count": 1,
+     "mtgjson_uuid": "410fd2dd-cc69-5eb1-998b-29dc8ea27d43"
+    },
+    {
+     "name": "Beatrix, Loyal General",
+     "set_code": "fin",
+     "number": "554",
+     "foil": false,
+     "count": 1,
+     "mtgjson_uuid": "55fb1ecd-ce52-55d6-94fc-68ae9c55bdce"
+    },
+    {
+     "name": "Item Shopkeep",
+     "set_code": "fin",
+     "number": "142",
+     "foil": false,
+     "count": 3,
+     "mtgjson_uuid": "b99642a9-5779-504c-9ff5-879da1fa3bb6"
+    },
+    {
+     "name": "Warrior's Sword",
+     "set_code": "fin",
+     "number": "169",
+     "foil": false,
+     "count": 2,
+     "mtgjson_uuid": "36233d7b-1231-561d-9b16-0d2692e9e617"
+    },
+    {
+     "name": "Suplex",
+     "set_code": "fin",
+     "number": "164",
+     "foil": false,
+     "count": 1,
+     "mtgjson_uuid": "6b1730c6-32ef-5ad0-b9ac-2dd9e196be25"
+    },
+    {
+     "name": "Freya Crescent",
+     "set_code": "fin",
+     "number": "138",
+     "foil": false,
+     "count": 1,
+     "mtgjson_uuid": "c6c69e66-254f-58d6-93fc-52eeb564ac3e"
+    },
+    {
+     "name": "Samurai's Katana",
+     "set_code": "fin",
+     "number": "154",
+     "foil": false,
+     "count": 2,
+     "mtgjson_uuid": "da6c6f7d-f2ae-5278-bc10-cfd37a42943d"
+    },
+    {
+     "name": "Barret Wallace",
+     "set_code": "fin",
+     "number": "129",
+     "foil": false,
+     "count": 1,
+     "mtgjson_uuid": "abb26854-ae71-530b-9836-80a05c396fa9"
+    },
+    {
+     "name": "Lightning, Security Sergeant",
+     "set_code": "fin",
+     "number": "560",
+     "foil": false,
+     "count": 1,
+     "mtgjson_uuid": "46f57045-bfaf-50b7-a537-229400c3c0be"
+    },
+    {
+     "name": "Judgment Bolt",
+     "set_code": "fin",
+     "number": "559",
+     "foil": false,
+     "count": 1,
+     "mtgjson_uuid": "166971f6-ff6e-5045-aefe-c9d9bea8fa10"
+    },
+    {
+     "name": "Ultima Weapon",
+     "set_code": "fin",
+     "number": "563",
+     "foil": false,
+     "count": 1,
+     "mtgjson_uuid": "e0f7f883-14eb-522f-afa9-9265787d2f13"
+    },
+    {
+     "name": "Rabanastre, Royal City",
+     "set_code": "fin",
+     "number": "287",
+     "foil": false,
+     "count": 4,
+     "mtgjson_uuid": "cccd46d4-1ac4-5107-80c3-9aa290fe6778"
+    },
+    {
+     "name": "Plains",
+     "set_code": "fin",
+     "number": "294",
+     "foil": false,
+     "count": 5,
+     "mtgjson_uuid": "138a5910-7867-57c9-8e50-d1a7f85757bb"
+    },
+    {
+     "name": "Plains",
+     "set_code": "fin",
+     "number": "295",
+     "foil": false,
+     "count": 4,
+     "mtgjson_uuid": "920b17b6-beb9-510d-982a-01941cd2420d"
+    },
+    {
+     "name": "Plains",
+     "set_code": "fin",
+     "number": "296",
+     "foil": false,
+     "count": 4,
+     "mtgjson_uuid": "fbf83e18-771c-5d2e-85fb-1c13b320ec05"
+    },
+    {
+     "name": "Mountain",
+     "set_code": "fin",
+     "number": "303",
+     "foil": false,
+     "count": 3,
+     "mtgjson_uuid": "f92fcb2e-8b7c-5786-9091-ebea6f019aba"
+    },
+    {
+     "name": "Mountain",
+     "set_code": "fin",
+     "number": "304",
+     "foil": false,
+     "count": 3,
+     "mtgjson_uuid": "07f3f86a-076e-51ed-9bb8-c15e8d6af817"
+    },
+    {
+     "name": "Mountain",
+     "set_code": "fin",
+     "number": "305",
+     "foil": false,
+     "count": 2,
+     "mtgjson_uuid": "77efe8dd-3bce-54a2-b41e-6a185211b403"
+    }
+   ],
+   "sideboard": []
+  },
+  {
+   "name": "Pirates",
+   "type": "Theme Deck",
+   "category": "deck",
+   "format": "standard",
+   "set_code": "ecl",
+   "set_name": "Lorwyn Eclipsed",
+   "release_date": "2026-01-23",
+   "cards": [
+    {
+     "name": "Subterranean Schooner",
+     "set_code": "lci",
+     "number": "80",
+     "foil": false,
+     "count": 3,
+     "mtgjson_uuid": "1dc0553b-6e6f-5982-a43d-697a18aae0fe"
+    },
+    {
+     "name": "Inti, Seneschal of the Sun",
+     "set_code": "lci",
+     "number": "156",
+     "foil": false,
+     "count": 3,
+     "mtgjson_uuid": "2bdacef4-4c48-53b9-8644-1d890fb4a2bc"
+    },
+    {
+     "name": "Gastal Thrillroller",
+     "set_code": "dft",
+     "number": "129",
+     "foil": false,
+     "count": 1,
+     "mtgjson_uuid": "c4e88a27-1752-599c-9ca5-cda0770869c5"
+    },
+    {
+     "name": "Fearless Swashbuckler",
+     "set_code": "dft",
+     "number": "204",
+     "foil": false,
+     "count": 3,
+     "mtgjson_uuid": "a1fcb189-3b9a-5c4a-970d-c4f41982d562"
+    },
+    {
+     "name": "Captain Howler, Sea Scourge",
+     "set_code": "dft",
+     "number": "194",
+     "foil": false,
+     "count": 2,
+     "mtgjson_uuid": "4c5afef1-764b-5ded-8b40-5e68a588a890"
+    },
+    {
+     "name": "Magmatic Galleon",
+     "set_code": "lci",
+     "number": "157",
+     "foil": false,
+     "count": 2,
+     "mtgjson_uuid": "ed27cd7c-8283-565d-af99-6eab078080e5"
+    },
+    {
+     "name": "Spell Snare",
+     "set_code": "ecl",
+     "number": "71",
+     "foil": false,
+     "count": 2,
+     "mtgjson_uuid": "ff692cae-cdb7-5da0-a378-a62c5b211be6"
+    },
+    {
+     "name": "Spyglass Siren",
+     "set_code": "lci",
+     "number": "78",
+     "foil": false,
+     "count": 4,
+     "mtgjson_uuid": "9560dd53-5303-54e2-b5fc-bfae92db36a8"
+    },
+    {
+     "name": "Marauding Mako",
+     "set_code": "dft",
+     "number": "138",
+     "foil": false,
+     "count": 4,
+     "mtgjson_uuid": "3e8b2550-5520-5f87-a362-5ae234090def"
+    },
+    {
+     "name": "Burst Lightning",
+     "set_code": "fdn",
+     "number": "192",
+     "foil": false,
+     "count": 4,
+     "mtgjson_uuid": "5714ba1e-1b5a-5d7e-9fb5-58150425ea44"
+    },
+    {
+     "name": "Scrounging Skyray",
+     "set_code": "dft",
+     "number": "60",
+     "foil": false,
+     "count": 4,
+     "mtgjson_uuid": "f4ff3b77-9882-5792-9c3e-4c15a83bcf25"
+    },
+    {
+     "name": "Staunch Crewmate",
+     "set_code": "lci",
+     "number": "79",
+     "foil": false,
+     "count": 2,
+     "mtgjson_uuid": "d84e0e4c-0ed2-5aed-bb30-1f73c5a1b88b"
+    },
+    {
+     "name": "Broadside Barrage",
+     "set_code": "dft",
+     "number": "192",
+     "foil": false,
+     "count": 2,
+     "mtgjson_uuid": "f20ebf95-0356-508b-b731-57950cb1239d"
+    },
+    {
+     "name": "Secluded Courtyard",
+     "set_code": "fdn",
+     "number": "267",
+     "foil": false,
+     "count": 4,
+     "mtgjson_uuid": "66c5e01e-8337-5558-b7c1-aeb9c96e49ec"
+    },
+    {
+     "name": "Swiftwater Cliffs",
+     "set_code": "tdm",
+     "number": "268",
+     "foil": false,
+     "count": 4,
+     "mtgjson_uuid": "a27b82b2-7fe2-5ead-b6c2-d58cc96a865b"
+    },
+    {
+     "name": "Island",
+     "set_code": "ecl",
+     "number": "270",
+     "foil": false,
+     "count": 8,
+     "mtgjson_uuid": "05fe5d90-daa7-580d-82ad-2a83c67c8206"
+    },
+    {
+     "name": "Mountain",
+     "set_code": "ecl",
+     "number": "272",
+     "foil": false,
+     "count": 8,
+     "mtgjson_uuid": "f3cea808-c2bc-5f3d-bd46-4e57bd7e976f"
+    }
+   ],
+   "sideboard": []
+  }
+ ]
+}
