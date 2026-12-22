@@ -1,0 +1,20 @@
+[
+  {
+    "id": "port-sans",
+    "name": "Port Sans (8x12)",
+    "family": "monospace",
+    "advance": 8,
+    "line_height": 12,
+    "license": "DejaVu Sans Mono derived (Bitstream Vera derivative, free to embed)",
+    "description": "Default embedded monospace bitmap glyph asset used for PNG rendering and SVG text."
+  },
+  {
+    "id": "port-serif",
+    "name": "Port Serif (8x12 wide)",
+    "family": "serif",
+    "advance": 9,
+    "line_height": 13,
+    "license": "DejaVu Sans Mono derived (Bitstream Vera derivative, free to embed)",
+    "description": "Wider serif-styled lettering asset with 9 px advance and 13 px line height."
+  }
+]
