@@ -87,3 +87,44 @@ card fixture `crates/port-p06-cockatrice/fixtures/cards.jsonl` is copied from th
 fixture derived from `mtg-platform/data/m35_bulk_fixture.jsonl`, recorded in
 `<data-dir>/provenance.jsonl`; additional cards come only from user-supplied JSONL imports. No
 network scraping or invented rows. See `NOTICE`.
+
+## P45 — ironsmith port
+
+Binary: `port-p45-ironsmith` — a clean-room deterministic rules engine with an
+Oracle-text compiler (36 authored cards, set `P45`), a 12-phase stack/priority/
+combat/trigger/replacement/CR 613 layer engine, deck parser/catalogue/legality
+over the authored offline snapshot, puzzles with `ironsmith://puzzle/…` share
+links, local lobbies (up to 4 seats, ready/start/rematch/chat), a local
+long-poll relay with hide-IP payloads, disconnect grace/forfeit/reconnect,
+chess + tournament clocks with SHA-256 timeout certificates, replay-based
+resync, custom cards/boards, keyboard shortcuts, persisted settings, and a
+RustEmbed UI. The library also builds for `wasm32-unknown-unknown` and exports
+`p45_alloc`/`p45_free`/`p45_call`/`p45_last_len` (pure Rust, no Node runtime).
+
+```sh
+cargo run -p port-p45-ironsmith -- --data-dir /tmp/p45 cards --query ember
+cargo run -p port-p45-ironsmith -- --data-dir /tmp/p45 compile --oracle "Flying, Trample"
+cargo run -p port-p45-ironsmith -- --data-dir /tmp/p45 new-game --seed 45 --players Alice,Bob
+cargo run -p port-p45-ironsmith -- --data-dir /tmp/p45 puzzles
+cargo run -p port-p45-ironsmith -- --data-dir /tmp/p45 wasm version
+cargo run -p port-p45-ironsmith -- --data-dir /tmp/p45 serve --addr 127.0.0.1:18145
+curl http://127.0.0.1:18145/healthz
+cargo build -p port-p45-ironsmith --lib --target wasm32-unknown-unknown --release
+```
+
+HTTP: 44 routes (`/healthz`, `/api/cards`, `/api/compile`, `/api/cards/custom`,
+`/api/decks/{catalogue,parse,legality}`, `/api/puzzles…`, `/api/games…`
+including `legal`, `action`, `layers/{perm}`, `resync`, `clock`, `mana-plan`,
+`mana-undo`, `/api/wasm`, `/api/wasm/call`, `/api/help`, `/api/settings`,
+`/api/lobbies…` including `relay`, `/api/export`, `/api/import`) plus `/`,
+`/app.js`, `/style.css`, `/assets/*`.
+
+Parity: `parity/P45-ironsmith.csv` — 33 rows, pass=26, blocked=7 (no todo; each
+blocked row names its measured reason: no goldfish/Playing-as selector, no
+auto-pass/hold priority, no drag/alternative costs, no targeting overlay, no
+Objects panel, no WebRTC/LAN transport, no ZKP/mental-poker Verified mode).
+Gate: `bash scripts/gate-port-p45-ironsmith.sh` (parity validation, blocked-row
+absence greps, fixture hashes, 24 unit tests, release build, wasm32 build with
+export inspection, CLI + HTTP + UI + wasm + lobby smoke walk, and
+`scripts/mutate-p45-ironsmith.sh` mutation battery). See
+`crates/port-p45-ironsmith/NOTICE.md`.

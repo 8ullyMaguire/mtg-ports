@@ -1,0 +1,33 @@
+[package]
+name = "port-p45-ironsmith"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "port_p45_ironsmith"
+path = "src/lib.rs"
+crate-type = ["rlib", "cdylib"]
+
+[[bin]]
+name = "port-p45-ironsmith"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+hex.workspace = true
+serde.workspace = true
+serde_json = { workspace = true, features = ["preserve_order"] }
+sha2.workspace = true
+
+# The rules engine + compiler + wasm ABI are pure Rust and build for
+# wasm32-unknown-unknown; the HTTP/CLI surface and SQLite stay native only.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+axum.workspace = true
+clap.workspace = true
+port-core = { path = "../port-core" }
+port-ui = { path = "../port-ui" }
+rusqlite.workspace = true
+rust-embed.workspace = true
+tokio.workspace = true

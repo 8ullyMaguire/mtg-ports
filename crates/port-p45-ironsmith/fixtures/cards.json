@@ -1,0 +1,952 @@
+[
+  {
+    "name": "Forge Plains",
+    "set": "P45",
+    "collector": "001",
+    "mana_cost": "",
+    "colors": [],
+    "types": [
+      "Land"
+    ],
+    "subtypes": [
+      "Plains"
+    ],
+    "power": null,
+    "toughness": null,
+    "oracle_text": "T: Add {W}.",
+    "rarity": "common",
+    "legal_formats": [
+      "standard",
+      "pioneer",
+      "modern",
+      "legacy",
+      "vintage",
+      "pauper",
+      "commander"
+    ]
+  },
+  {
+    "name": "Forge Island",
+    "set": "P45",
+    "collector": "002",
+    "mana_cost": "",
+    "colors": [],
+    "types": [
+      "Land"
+    ],
+    "subtypes": [
+      "Island"
+    ],
+    "power": null,
+    "toughness": null,
+    "oracle_text": "T: Add {U}.",
+    "rarity": "common",
+    "legal_formats": [
+      "standard",
+      "pioneer",
+      "modern",
+      "legacy",
+      "vintage",
+      "pauper",
+      "commander"
+    ]
+  },
+  {
+    "name": "Forge Swamp",
+    "set": "P45",
+    "collector": "003",
+    "mana_cost": "",
+    "colors": [],
+    "types": [
+      "Land"
+    ],
+    "subtypes": [
+      "Swamp"
+    ],
+    "power": null,
+    "toughness": null,
+    "oracle_text": "T: Add {B}.",
+    "rarity": "common",
+    "legal_formats": [
+      "standard",
+      "pioneer",
+      "modern",
+      "legacy",
+      "vintage",
+      "pauper",
+      "commander"
+    ]
+  },
+  {
+    "name": "Forge Mountain",
+    "set": "P45",
+    "collector": "004",
+    "mana_cost": "",
+    "colors": [],
+    "types": [
+      "Land"
+    ],
+    "subtypes": [
+      "Mountain"
+    ],
+    "power": null,
+    "toughness": null,
+    "oracle_text": "T: Add {R}.",
+    "rarity": "common",
+    "legal_formats": [
+      "standard",
+      "pioneer",
+      "modern",
+      "legacy",
+      "vintage",
+      "pauper",
+      "commander"
+    ]
+  },
+  {
+    "name": "Forge Forest",
+    "set": "P45",
+    "collector": "005",
+    "mana_cost": "",
+    "colors": [],
+    "types": [
+      "Land"
+    ],
+    "subtypes": [
+      "Forest"
+    ],
+    "power": null,
+    "toughness": null,
+    "oracle_text": "T: Add {G}.",
+    "rarity": "common",
+    "legal_formats": [
+      "standard",
+      "pioneer",
+      "modern",
+      "legacy",
+      "vintage",
+      "pauper",
+      "commander"
+    ]
+  },
+  {
+    "name": "Bear Cub",
+    "set": "P45",
+    "collector": "006",
+    "mana_cost": "{1}{G}",
+    "colors": [
+      "G"
+    ],
+    "types": [
+      "Creature"
+    ],
+    "subtypes": [
+      "Bear"
+    ],
+    "power": 2,
+    "toughness": 2,
+    "oracle_text": "",
+    "rarity": "common",
+    "legal_formats": [
+      "standard",
+      "pioneer",
+      "modern",
+      "legacy",
+      "vintage",
+      "pauper",
+      "commander"
+    ]
+  },
+  {
+    "name": "Mana Elf",
+    "set": "P45",
+    "collector": "007",
+    "mana_cost": "{G}",
+    "colors": [
+      "G"
+    ],
+    "types": [
+      "Creature"
+    ],
+    "subtypes": [
+      "Elf",
+      "Druid"
+    ],
+    "power": 1,
+    "toughness": 1,
+    "oracle_text": "T: Add {G}.",
+    "rarity": "common",
+    "legal_formats": [
+      "standard",
+      "pioneer",
+      "modern",
+      "legacy",
+      "vintage",
+      "pauper",
+      "commander"
+    ]
+  },
+  {
+    "name": "Watchful Owl",
+    "set": "P45",
+    "collector": "008",
+    "mana_cost": "{1}{U}",
+    "colors": [
+      "U"
+    ],
+    "types": [
+      "Creature"
+    ],
+    "subtypes": [
+      "Bird"
+    ],
+    "power": 1,
+    "toughness": 2,
+    "oracle_text": "Flying",
+    "rarity": "common",
+    "legal_formats": [
+      "standard",
+      "pioneer",
+      "modern",
+      "legacy",
+      "vintage",
+      "pauper",
+      "commander"
+    ]
+  },
+  {
+    "name": "Silver Knight",
+    "set": "P45",
+    "collector": "009",
+    "mana_cost": "{W}{W}",
+    "colors": [
+      "W"
+    ],
+    "types": [
+      "Creature"
+    ],
+    "subtypes": [
+      "Knight"
+    ],
+    "power": 2,
+    "toughness": 2,
+    "oracle_text": "First strike",
+    "rarity": "uncommon",
+    "legal_formats": [
+      "standard",
+      "pioneer",
+      "modern",
+      "legacy",
+      "vintage",
+      "commander"
+    ]
+  },
+  {
+    "name": "Goblin Raider",
+    "set": "P45",
+    "collector": "010",
+    "mana_cost": "{1}{R}",
+    "colors": [
+      "R"
+    ],
+    "types": [
+      "Creature"
+    ],
+    "subtypes": [
+      "Goblin",
+      "Warrior"
+    ],
+    "power": 2,
+    "toughness": 2,
+    "oracle_text": "Whenever ~ attacks, ~ gets +1/+1 until end of turn.",
+    "rarity": "common",
+    "legal_formats": [
+      "standard",
+      "pioneer",
+      "modern",
+      "legacy",
+      "vintage",
+      "pauper",
+      "commander"
+    ]
+  },
+  {
+    "name": "Vampire Stalker",
+    "set": "P45",
+    "collector": "011",
+    "mana_cost": "{1}{B}{B}",
+    "colors": [
+      "B"
+    ],
+    "types": [
+      "Creature"
+    ],
+    "subtypes": [
+      "Vampire"
+    ],
+    "power": 2,
+    "toughness": 3,
+    "oracle_text": "Flying, Deathtouch, Lifelink",
+    "rarity": "uncommon",
+    "legal_formats": [
+      "pioneer",
+      "modern",
+      "legacy",
+      "vintage",
+      "commander"
+    ]
+  },
+  {
+    "name": "Rootbound Giant",
+    "set": "P45",
+    "collector": "012",
+    "mana_cost": "{3}{G}",
+    "colors": [
+      "G"
+    ],
+    "types": [
+      "Creature"
+    ],
+    "subtypes": [
+      "Giant"
+    ],
+    "power": 5,
+    "toughness": 5,
+    "oracle_text": "Trample, Reach",
+    "rarity": "uncommon",
+    "legal_formats": [
+      "standard",
+      "pioneer",
+      "modern",
+      "legacy",
+      "vintage",
+      "commander"
+    ]
+  },
+  {
+    "name": "Wall of Stone",
+    "set": "P45",
+    "collector": "013",
+    "mana_cost": "{1}{W}",
+    "colors": [
+      "W"
+    ],
+    "types": [
+      "Creature"
+    ],
+    "subtypes": [
+      "Wall"
+    ],
+    "power": 0,
+    "toughness": 4,
+    "oracle_text": "Defender",
+    "rarity": "common",
+    "legal_formats": [
+      "standard",
+      "pioneer",
+      "modern",
+      "legacy",
+      "vintage",
+      "pauper",
+      "commander"
+    ]
+  },
+  {
+    "name": "Sentinel of Growth",
+    "set": "P45",
+    "collector": "014",
+    "mana_cost": "{2}{W}",
+    "colors": [
+      "W"
+    ],
+    "types": [
+      "Creature"
+    ],
+    "subtypes": [
+      "Human",
+      "Cleric"
+    ],
+    "power": 2,
+    "toughness": 2,
+    "oracle_text": "When ~ enters the battlefield, gain 3 life.",
+    "rarity": "common",
+    "legal_formats": [
+      "standard",
+      "pioneer",
+      "modern",
+      "legacy",
+      "vintage",
+      "pauper",
+      "commander"
+    ]
+  },
+  {
+    "name": "Hasty Ogre",
+    "set": "P45",
+    "collector": "015",
+    "mana_cost": "{2}{R}",
+    "colors": [
+      "R"
+    ],
+    "types": [
+      "Creature"
+    ],
+    "subtypes": [
+      "Ogre"
+    ],
+    "power": 3,
+    "toughness": 3,
+    "oracle_text": "Haste",
+    "rarity": "common",
+    "legal_formats": [
+      "standard",
+      "pioneer",
+      "modern",
+      "legacy",
+      "vintage",
+      "pauper",
+      "commander"
+    ]
+  },
+  {
+    "name": "Thought Seer",
+    "set": "P45",
+    "collector": "016",
+    "mana_cost": "{2}{U}",
+    "colors": [
+      "U"
+    ],
+    "types": [
+      "Creature"
+    ],
+    "subtypes": [
+      "Wizard"
+    ],
+    "power": 2,
+    "toughness": 2,
+    "oracle_text": "When ~ enters the battlefield, draw a card.",
+    "rarity": "common",
+    "legal_formats": [
+      "standard",
+      "pioneer",
+      "modern",
+      "legacy",
+      "vintage",
+      "pauper",
+      "commander"
+    ]
+  },
+  {
+    "name": "Grave Harvester",
+    "set": "P45",
+    "collector": "017",
+    "mana_cost": "{2}{B}",
+    "colors": [
+      "B"
+    ],
+    "types": [
+      "Creature"
+    ],
+    "subtypes": [
+      "Zombie"
+    ],
+    "power": 2,
+    "toughness": 2,
+    "oracle_text": "Whenever ~ dies, draw a card.",
+    "rarity": "common",
+    "legal_formats": [
+      "standard",
+      "pioneer",
+      "modern",
+      "legacy",
+      "vintage",
+      "pauper",
+      "commander"
+    ]
+  },
+  {
+    "name": "Bolt of Lightning",
+    "set": "P45",
+    "collector": "018",
+    "mana_cost": "{R}",
+    "colors": [
+      "R"
+    ],
+    "types": [
+      "Instant"
+    ],
+    "subtypes": [],
+    "power": null,
+    "toughness": null,
+    "oracle_text": "Deal 3 damage to any target.",
+    "rarity": "common",
+    "legal_formats": [
+      "modern",
+      "legacy",
+      "vintage",
+      "pauper",
+      "commander"
+    ]
+  },
+  {
+    "name": "Spark",
+    "set": "P45",
+    "collector": "019",
+    "mana_cost": "{R}",
+    "colors": [
+      "R"
+    ],
+    "types": [
+      "Instant"
+    ],
+    "subtypes": [],
+    "power": null,
+    "toughness": null,
+    "oracle_text": "Deal 2 damage to any target.",
+    "rarity": "common",
+    "legal_formats": [
+      "standard",
+      "pioneer",
+      "modern",
+      "legacy",
+      "vintage",
+      "pauper",
+      "commander"
+    ]
+  },
+  {
+    "name": "Cancel Spell",
+    "set": "P45",
+    "collector": "020",
+    "mana_cost": "{1}{U}{U}",
+    "colors": [
+      "U"
+    ],
+    "types": [
+      "Instant"
+    ],
+    "subtypes": [],
+    "power": null,
+    "toughness": null,
+    "oracle_text": "Counter target spell.",
+    "rarity": "common",
+    "legal_formats": [
+      "standard",
+      "pioneer",
+      "modern",
+      "legacy",
+      "vintage",
+      "pauper",
+      "commander"
+    ]
+  },
+  {
+    "name": "Growth",
+    "set": "P45",
+    "collector": "021",
+    "mana_cost": "{G}",
+    "colors": [
+      "G"
+    ],
+    "types": [
+      "Instant"
+    ],
+    "subtypes": [],
+    "power": null,
+    "toughness": null,
+    "oracle_text": "Target creature gets +3/+3 until end of turn.",
+    "rarity": "common",
+    "legal_formats": [
+      "standard",
+      "pioneer",
+      "modern",
+      "legacy",
+      "vintage",
+      "pauper",
+      "commander"
+    ]
+  },
+  {
+    "name": "Fatal Strike",
+    "set": "P45",
+    "collector": "022",
+    "mana_cost": "{1}{B}",
+    "colors": [
+      "B"
+    ],
+    "types": [
+      "Instant"
+    ],
+    "subtypes": [],
+    "power": null,
+    "toughness": null,
+    "oracle_text": "Destroy target creature.",
+    "rarity": "common",
+    "legal_formats": [
+      "standard",
+      "pioneer",
+      "modern",
+      "legacy",
+      "vintage",
+      "pauper",
+      "commander"
+    ]
+  },
+  {
+    "name": "Wrath of Ash",
+    "set": "P45",
+    "collector": "023",
+    "mana_cost": "{2}{W}{W}",
+    "colors": [
+      "W"
+    ],
+    "types": [
+      "Sorcery"
+    ],
+    "subtypes": [],
+    "power": null,
+    "toughness": null,
+    "oracle_text": "Destroy all creatures.",
+    "rarity": "rare",
+    "legal_formats": [
+      "pioneer",
+      "modern",
+      "legacy",
+      "vintage",
+      "commander"
+    ]
+  },
+  {
+    "name": "Healing Touch",
+    "set": "P45",
+    "collector": "024",
+    "mana_cost": "{W}",
+    "colors": [
+      "W"
+    ],
+    "types": [
+      "Instant"
+    ],
+    "subtypes": [],
+    "power": null,
+    "toughness": null,
+    "oracle_text": "Gain 3 life.",
+    "rarity": "common",
+    "legal_formats": [
+      "standard",
+      "pioneer",
+      "modern",
+      "legacy",
+      "vintage",
+      "pauper",
+      "commander"
+    ]
+  },
+  {
+    "name": "Raise Banner",
+    "set": "P45",
+    "collector": "025",
+    "mana_cost": "{1}{W}",
+    "colors": [
+      "W"
+    ],
+    "types": [
+      "Sorcery"
+    ],
+    "subtypes": [],
+    "power": null,
+    "toughness": null,
+    "oracle_text": "Create a 1/1 white Soldier creature token.",
+    "rarity": "common",
+    "legal_formats": [
+      "standard",
+      "pioneer",
+      "modern",
+      "legacy",
+      "vintage",
+      "pauper",
+      "commander"
+    ]
+  },
+  {
+    "name": "Blood Toll",
+    "set": "P45",
+    "collector": "026",
+    "mana_cost": "{2}{B/P}",
+    "colors": [
+      "B"
+    ],
+    "types": [
+      "Instant"
+    ],
+    "subtypes": [],
+    "power": null,
+    "toughness": null,
+    "oracle_text": "Deal 2 damage to any target.",
+    "rarity": "uncommon",
+    "legal_formats": [
+      "modern",
+      "legacy",
+      "vintage",
+      "commander"
+    ]
+  },
+  {
+    "name": "Ember Altar",
+    "set": "P45",
+    "collector": "027",
+    "mana_cost": "{2}{R}",
+    "colors": [
+      "R"
+    ],
+    "types": [
+      "Enchantment"
+    ],
+    "subtypes": [],
+    "power": null,
+    "toughness": null,
+    "oracle_text": "If a source you control would deal damage, it deals double that damage instead.",
+    "rarity": "rare",
+    "legal_formats": [
+      "modern",
+      "legacy",
+      "vintage",
+      "commander"
+    ]
+  },
+  {
+    "name": "Banner of Valor",
+    "set": "P45",
+    "collector": "028",
+    "mana_cost": "{2}{W}",
+    "colors": [
+      "W"
+    ],
+    "types": [
+      "Enchantment"
+    ],
+    "subtypes": [],
+    "power": null,
+    "toughness": null,
+    "oracle_text": "Other creatures you control get +1/+1.",
+    "rarity": "rare",
+    "legal_formats": [
+      "standard",
+      "pioneer",
+      "modern",
+      "legacy",
+      "vintage",
+      "commander"
+    ]
+  },
+  {
+    "name": "Shrink",
+    "set": "P45",
+    "collector": "029",
+    "mana_cost": "{U}",
+    "colors": [
+      "U"
+    ],
+    "types": [
+      "Instant"
+    ],
+    "subtypes": [],
+    "power": null,
+    "toughness": null,
+    "oracle_text": "Target creature has base power and toughness 1/1 until end of turn.",
+    "rarity": "common",
+    "legal_formats": [
+      "standard",
+      "pioneer",
+      "modern",
+      "legacy",
+      "vintage",
+      "pauper",
+      "commander"
+    ]
+  },
+  {
+    "name": "Flame Burst",
+    "set": "P45",
+    "collector": "030",
+    "mana_cost": "{X}{R}",
+    "colors": [
+      "R"
+    ],
+    "types": [
+      "Sorcery"
+    ],
+    "subtypes": [],
+    "power": null,
+    "toughness": null,
+    "oracle_text": "Deal X damage to any target.",
+    "rarity": "uncommon",
+    "legal_formats": [
+      "pioneer",
+      "modern",
+      "legacy",
+      "vintage",
+      "commander"
+    ]
+  },
+  {
+    "name": "Ember Charm",
+    "set": "P45",
+    "collector": "031",
+    "mana_cost": "{1}{R}",
+    "colors": [
+      "R"
+    ],
+    "types": [
+      "Instant"
+    ],
+    "subtypes": [],
+    "power": null,
+    "toughness": null,
+    "oracle_text": "Choose one \u2014 Deal 3 damage to any target; or gain 3 life; or create a 1/1 white Soldier creature token.",
+    "rarity": "uncommon",
+    "legal_formats": [
+      "standard",
+      "pioneer",
+      "modern",
+      "legacy",
+      "vintage",
+      "commander"
+    ]
+  },
+  {
+    "name": "Name Caller",
+    "set": "P45",
+    "collector": "032",
+    "mana_cost": "{2}{U}",
+    "colors": [
+      "U"
+    ],
+    "types": [
+      "Creature"
+    ],
+    "subtypes": [
+      "Wizard"
+    ],
+    "power": 2,
+    "toughness": 2,
+    "oracle_text": "When ~ enters the battlefield, choose a card name.",
+    "rarity": "uncommon",
+    "legal_formats": [
+      "standard",
+      "pioneer",
+      "modern",
+      "legacy",
+      "vintage",
+      "commander"
+    ]
+  },
+  {
+    "name": "Tireless Growth",
+    "set": "P45",
+    "collector": "033",
+    "mana_cost": "{1}{G}",
+    "colors": [
+      "G"
+    ],
+    "types": [
+      "Instant"
+    ],
+    "subtypes": [],
+    "power": null,
+    "toughness": null,
+    "oracle_text": "Put a +1/+1 counter on target creature.",
+    "rarity": "common",
+    "legal_formats": [
+      "standard",
+      "pioneer",
+      "modern",
+      "legacy",
+      "vintage",
+      "pauper",
+      "commander"
+    ]
+  },
+  {
+    "name": "Ash Barrier",
+    "set": "P45",
+    "collector": "034",
+    "mana_cost": "{1}{R}",
+    "colors": [
+      "R"
+    ],
+    "types": [
+      "Enchantment"
+    ],
+    "subtypes": [],
+    "power": null,
+    "toughness": null,
+    "oracle_text": "If a creature you control would be dealt damage, prevent 1 of that damage.",
+    "rarity": "uncommon",
+    "legal_formats": [
+      "standard",
+      "pioneer",
+      "modern",
+      "legacy",
+      "vintage",
+      "pauper",
+      "commander"
+    ]
+  },
+  {
+    "name": "Dawn Scribe",
+    "set": "P45",
+    "collector": "035",
+    "mana_cost": "{1}{W}",
+    "colors": [
+      "W"
+    ],
+    "types": [
+      "Creature"
+    ],
+    "subtypes": [
+      "Human"
+    ],
+    "power": 1,
+    "toughness": 2,
+    "oracle_text": "At the beginning of your upkeep, draw a card.",
+    "rarity": "uncommon",
+    "legal_formats": [
+      "standard",
+      "pioneer",
+      "modern",
+      "legacy",
+      "vintage",
+      "pauper",
+      "commander"
+    ]
+  },
+  {
+    "name": "Kindly Hermit",
+    "set": "P45",
+    "collector": "036",
+    "mana_cost": "{1}{W}",
+    "colors": [
+      "W"
+    ],
+    "types": [
+      "Creature"
+    ],
+    "subtypes": [
+      "Human"
+    ],
+    "power": 1,
+    "toughness": 1,
+    "oracle_text": "At the beginning of your upkeep, gain 2 life.",
+    "rarity": "common",
+    "legal_formats": [
+      "standard",
+      "pioneer",
+      "modern",
+      "legacy",
+      "vintage",
+      "pauper",
+      "commander"
+    ]
+  }
+]

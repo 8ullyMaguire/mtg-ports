@@ -1,0 +1,373 @@
+[
+  {
+    "id": "forge-red",
+    "name": "Forge Red",
+    "colors": [
+      "R"
+    ],
+    "format": "modern",
+    "featured": true,
+    "description": "Mono-red burn with a double-damage altar.",
+    "cards": [
+      {
+        "qty": 4,
+        "name": "Spark"
+      },
+      {
+        "qty": 4,
+        "name": "Bolt of Lightning"
+      },
+      {
+        "qty": 4,
+        "name": "Goblin Raider"
+      },
+      {
+        "qty": 4,
+        "name": "Hasty Ogre"
+      },
+      {
+        "qty": 4,
+        "name": "Flame Burst"
+      },
+      {
+        "qty": 4,
+        "name": "Ember Charm"
+      },
+      {
+        "qty": 2,
+        "name": "Ember Altar"
+      },
+      {
+        "qty": 34,
+        "name": "Forge Mountain"
+      }
+    ]
+  },
+  {
+    "id": "azorius-skies",
+    "name": "Azorius Skies",
+    "colors": [
+      "W",
+      "U"
+    ],
+    "format": "standard",
+    "featured": true,
+    "description": "Small fliers and counterspells.",
+    "cards": [
+      {
+        "qty": 4,
+        "name": "Watchful Owl"
+      },
+      {
+        "qty": 4,
+        "name": "Thought Seer"
+      },
+      {
+        "qty": 4,
+        "name": "Cancel Spell"
+      },
+      {
+        "qty": 4,
+        "name": "Healing Touch"
+      },
+      {
+        "qty": 4,
+        "name": "Raise Banner"
+      },
+      {
+        "qty": 4,
+        "name": "Sentinel of Growth"
+      },
+      {
+        "qty": 2,
+        "name": "Banner of Valor"
+      },
+      {
+        "qty": 16,
+        "name": "Forge Plains"
+      },
+      {
+        "qty": 18,
+        "name": "Forge Island"
+      }
+    ]
+  },
+  {
+    "id": "silver-knights",
+    "name": "Silver Knights",
+    "colors": [
+      "W"
+    ],
+    "format": "pioneer",
+    "featured": false,
+    "description": "First-strike knights with an anthem.",
+    "cards": [
+      {
+        "qty": 4,
+        "name": "Silver Knight"
+      },
+      {
+        "qty": 4,
+        "name": "Wall of Stone"
+      },
+      {
+        "qty": 4,
+        "name": "Sentinel of Growth"
+      },
+      {
+        "qty": 4,
+        "name": "Healing Touch"
+      },
+      {
+        "qty": 4,
+        "name": "Raise Banner"
+      },
+      {
+        "qty": 4,
+        "name": "Banner of Valor"
+      },
+      {
+        "qty": 2,
+        "name": "Wrath of Ash"
+      },
+      {
+        "qty": 34,
+        "name": "Forge Plains"
+      }
+    ]
+  },
+  {
+    "id": "golgari-midrange",
+    "name": "Golgari Midrange",
+    "colors": [
+      "B",
+      "G"
+    ],
+    "format": "modern",
+    "featured": false,
+    "description": "Ramp, removal and a 2/3 flying deathtouch lifelinker.",
+    "cards": [
+      {
+        "qty": 4,
+        "name": "Bear Cub"
+      },
+      {
+        "qty": 4,
+        "name": "Mana Elf"
+      },
+      {
+        "qty": 4,
+        "name": "Grave Harvester"
+      },
+      {
+        "qty": 4,
+        "name": "Vampire Stalker"
+      },
+      {
+        "qty": 4,
+        "name": "Fatal Strike"
+      },
+      {
+        "qty": 4,
+        "name": "Growth"
+      },
+      {
+        "qty": 4,
+        "name": "Tireless Growth"
+      },
+      {
+        "qty": 2,
+        "name": "Wrath of Ash"
+      },
+      {
+        "qty": 14,
+        "name": "Forge Swamp"
+      },
+      {
+        "qty": 16,
+        "name": "Forge Forest"
+      }
+    ]
+  },
+  {
+    "id": "mono-blue-control",
+    "name": "Mono Blue Control",
+    "colors": [
+      "U"
+    ],
+    "format": "standard",
+    "featured": false,
+    "description": "Counterspells and card draw on a budget.",
+    "cards": [
+      {
+        "qty": 4,
+        "name": "Watchful Owl"
+      },
+      {
+        "qty": 4,
+        "name": "Thought Seer"
+      },
+      {
+        "qty": 4,
+        "name": "Cancel Spell"
+      },
+      {
+        "qty": 4,
+        "name": "Shrink"
+      },
+      {
+        "qty": 4,
+        "name": "Name Caller"
+      },
+      {
+        "qty": 40,
+        "name": "Forge Island"
+      }
+    ]
+  },
+  {
+    "id": "commander-ash",
+    "name": "Commander Ash",
+    "colors": [
+      "W",
+      "U",
+      "B",
+      "R",
+      "G"
+    ],
+    "format": "commander",
+    "featured": true,
+    "description": "Singleton 100-card Commander deck.",
+    "cards": [
+      {
+        "qty": 1,
+        "name": "Bear Cub"
+      },
+      {
+        "qty": 1,
+        "name": "Mana Elf"
+      },
+      {
+        "qty": 1,
+        "name": "Watchful Owl"
+      },
+      {
+        "qty": 1,
+        "name": "Silver Knight"
+      },
+      {
+        "qty": 1,
+        "name": "Goblin Raider"
+      },
+      {
+        "qty": 1,
+        "name": "Rootbound Giant"
+      },
+      {
+        "qty": 1,
+        "name": "Wall of Stone"
+      },
+      {
+        "qty": 1,
+        "name": "Sentinel of Growth"
+      },
+      {
+        "qty": 1,
+        "name": "Hasty Ogre"
+      },
+      {
+        "qty": 1,
+        "name": "Thought Seer"
+      },
+      {
+        "qty": 1,
+        "name": "Grave Harvester"
+      },
+      {
+        "qty": 1,
+        "name": "Bolt of Lightning"
+      },
+      {
+        "qty": 1,
+        "name": "Spark"
+      },
+      {
+        "qty": 1,
+        "name": "Cancel Spell"
+      },
+      {
+        "qty": 1,
+        "name": "Growth"
+      },
+      {
+        "qty": 1,
+        "name": "Fatal Strike"
+      },
+      {
+        "qty": 1,
+        "name": "Wrath of Ash"
+      },
+      {
+        "qty": 1,
+        "name": "Healing Touch"
+      },
+      {
+        "qty": 1,
+        "name": "Raise Banner"
+      },
+      {
+        "qty": 1,
+        "name": "Blood Toll"
+      },
+      {
+        "qty": 1,
+        "name": "Ember Altar"
+      },
+      {
+        "qty": 1,
+        "name": "Banner of Valor"
+      },
+      {
+        "qty": 1,
+        "name": "Shrink"
+      },
+      {
+        "qty": 1,
+        "name": "Flame Burst"
+      },
+      {
+        "qty": 1,
+        "name": "Ember Charm"
+      },
+      {
+        "qty": 1,
+        "name": "Name Caller"
+      },
+      {
+        "qty": 1,
+        "name": "Tireless Growth"
+      },
+      {
+        "qty": 15,
+        "name": "Forge Plains"
+      },
+      {
+        "qty": 15,
+        "name": "Forge Island"
+      },
+      {
+        "qty": 15,
+        "name": "Forge Swamp"
+      },
+      {
+        "qty": 15,
+        "name": "Forge Mountain"
+      },
+      {
+        "qty": 12,
+        "name": "Forge Forest"
+      }
+    ],
+    "commander": "Vampire Stalker"
+  }
+]

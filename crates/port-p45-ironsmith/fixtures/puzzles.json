@@ -1,0 +1,119 @@
+[
+  {
+    "id": "puzzle-lethal",
+    "name": "Lethal with burn",
+    "description": "Player 0 has two Mountains and a Forest, a Bolt of Lightning and a Spark in hand. Player 1 is at 5 life with a 2/2 Bear Cub. Find the exact lethal line.",
+    "active": 0,
+    "turn": 5,
+    "phase": "precombat_main",
+    "objective": "Deal 5 damage to player 1 this turn.",
+    "players": [
+      {
+        "name": "Attacker",
+        "life": 20,
+        "hand": [
+          "Bolt of Lightning",
+          "Spark"
+        ],
+        "battlefield": [
+          {
+            "name": "Forge Mountain",
+            "tapped": false
+          },
+          {
+            "name": "Forge Mountain",
+            "tapped": false
+          },
+          {
+            "name": "Forge Forest",
+            "tapped": false
+          }
+        ],
+        "library": [
+          "Forge Mountain",
+          "Forge Mountain",
+          "Forge Mountain",
+          "Forge Mountain",
+          "Forge Mountain"
+        ],
+        "graveyard": []
+      },
+      {
+        "name": "Defender",
+        "life": 5,
+        "hand": [],
+        "battlefield": [
+          {
+            "name": "Bear Cub",
+            "tapped": false
+          }
+        ],
+        "library": [
+          "Forge Forest",
+          "Forge Forest",
+          "Forge Forest",
+          "Forge Forest",
+          "Forge Forest"
+        ],
+        "graveyard": []
+      }
+    ]
+  },
+  {
+    "id": "puzzle-block",
+    "name": "Block the trampler",
+    "description": "Player 0 attacks with a 5/5 trampler and a 2/2. Player 1 has two 0/4 walls untapped and is at 10 life. Choose the blocks.",
+    "active": 0,
+    "turn": 6,
+    "phase": "declare_blockers",
+    "objective": "Survive the attack with the best block.",
+    "players": [
+      {
+        "name": "Attacker",
+        "life": 20,
+        "hand": [],
+        "battlefield": [
+          {
+            "name": "Rootbound Giant",
+            "tapped": true
+          },
+          {
+            "name": "Goblin Raider",
+            "tapped": true
+          }
+        ],
+        "library": [
+          "Forge Forest",
+          "Forge Forest",
+          "Forge Forest",
+          "Forge Forest",
+          "Forge Forest"
+        ],
+        "graveyard": []
+      },
+      {
+        "name": "Defender",
+        "life": 10,
+        "hand": [],
+        "battlefield": [
+          {
+            "name": "Wall of Stone",
+            "tapped": false
+          },
+          {
+            "name": "Wall of Stone",
+            "tapped": false
+          }
+        ],
+        "library": [
+          "Forge Plains",
+          "Forge Plains",
+          "Forge Plains",
+          "Forge Plains",
+          "Forge Plains"
+        ],
+        "graveyard": []
+      }
+    ]
+  }
+]
