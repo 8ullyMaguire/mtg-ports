@@ -1,0 +1,566 @@
+{
+  "schema": "port-p19-mtgdesktopcompanion.cards.v1",
+  "attribution": "Synthetic clean-room fixture catalogue authored for the P19 port tests. Card names are real Magic card identifiers; set/collector/price metadata is synthetic sample data, not a Scryfall snapshot.",
+  "cards": [
+    {
+      "name": "Sol Ring",
+      "set_code": "C21",
+      "collector_number": "263",
+      "rarity": "uncommon",
+      "mana_cost": "{1}",
+      "cmc": 1.0,
+      "colors": [],
+      "color_identity": [],
+      "type_line": "Artifact",
+      "oracle_text": "{T}: Add {C}{C}.",
+      "power": null,
+      "toughness": null
+    },
+    {
+      "name": "Swords to Plowshares",
+      "set_code": "C21",
+      "collector_number": "105",
+      "rarity": "uncommon",
+      "mana_cost": "{W}",
+      "cmc": 1.0,
+      "colors": [
+        "W"
+      ],
+      "color_identity": [
+        "W"
+      ],
+      "type_line": "Instant",
+      "oracle_text": "Exile target creature. Its controller gains life equal to its power.",
+      "power": null,
+      "toughness": null
+    },
+    {
+      "name": "Command Tower",
+      "set_code": "C21",
+      "collector_number": "293",
+      "rarity": "common",
+      "mana_cost": "",
+      "cmc": 0.0,
+      "colors": [],
+      "color_identity": [],
+      "type_line": "Land",
+      "oracle_text": "Add one mana of any color in your commander's color identity.",
+      "power": null,
+      "toughness": null
+    },
+    {
+      "name": "Harmonize",
+      "set_code": "C21",
+      "collector_number": "186",
+      "rarity": "uncommon",
+      "mana_cost": "{2}{G}{G}",
+      "cmc": 4.0,
+      "colors": [
+        "G"
+      ],
+      "color_identity": [
+        "G"
+      ],
+      "type_line": "Sorcery",
+      "oracle_text": "Draw three cards.",
+      "power": null,
+      "toughness": null
+    },
+    {
+      "name": "Return to Dust",
+      "set_code": "C21",
+      "collector_number": "203",
+      "rarity": "uncommon",
+      "mana_cost": "{2}{W}{W}",
+      "cmc": 4.0,
+      "colors": [
+        "W"
+      ],
+      "color_identity": [
+        "W"
+      ],
+      "type_line": "Instant",
+      "oracle_text": "Exile target artifact or enchantment.",
+      "power": null,
+      "toughness": null
+    },
+    {
+      "name": "Deep Analysis",
+      "set_code": "C21",
+      "collector_number": "109",
+      "rarity": "common",
+      "mana_cost": "{3}{U}",
+      "cmc": 4.0,
+      "colors": [
+        "U"
+      ],
+      "color_identity": [
+        "U"
+      ],
+      "type_line": "Sorcery",
+      "oracle_text": "Target player draws two cards.",
+      "power": null,
+      "toughness": null
+    },
+    {
+      "name": "Burnished Hart",
+      "set_code": "C21",
+      "collector_number": "234",
+      "rarity": "uncommon",
+      "mana_cost": "{3}",
+      "cmc": 3.0,
+      "colors": [],
+      "color_identity": [],
+      "type_line": "Artifact Creature \u2014 Elk",
+      "oracle_text": "Sacrifice this creature: Search your library for two basic land cards.",
+      "power": "2",
+      "toughness": "2"
+    },
+    {
+      "name": "Sun Titan",
+      "set_code": "C21",
+      "collector_number": "72",
+      "rarity": "rare",
+      "mana_cost": "{4}{W}{W}",
+      "cmc": 6.0,
+      "colors": [
+        "W"
+      ],
+      "color_identity": [
+        "W"
+      ],
+      "type_line": "Creature \u2014 Giant",
+      "oracle_text": "Vigilance. Whenever this enters, return target permanent card with mana value 3 or less from your graveyard to the battlefield.",
+      "power": "6",
+      "toughness": "6"
+    },
+    {
+      "name": "Arcane Signet",
+      "set_code": "ELD",
+      "collector_number": "331",
+      "rarity": "common",
+      "mana_cost": "{2}",
+      "cmc": 2.0,
+      "colors": [],
+      "color_identity": [],
+      "type_line": "Artifact",
+      "oracle_text": "Add one mana of any color in your commander's color identity.",
+      "power": null,
+      "toughness": null
+    },
+    {
+      "name": "Opt",
+      "set_code": "ELD",
+      "collector_number": "59",
+      "rarity": "common",
+      "mana_cost": "{U}",
+      "cmc": 1.0,
+      "colors": [
+        "U"
+      ],
+      "color_identity": [
+        "U"
+      ],
+      "type_line": "Instant",
+      "oracle_text": "Scry 1. Draw a card.",
+      "power": null,
+      "toughness": null
+    },
+    {
+      "name": "Fabled Passage",
+      "set_code": "ELD",
+      "collector_number": "244",
+      "rarity": "rare",
+      "mana_cost": "",
+      "cmc": 0.0,
+      "colors": [],
+      "color_identity": [],
+      "type_line": "Land",
+      "oracle_text": "Search your library for a basic land card.",
+      "power": null,
+      "toughness": null
+    },
+    {
+      "name": "Bonecrusher Giant",
+      "set_code": "ELD",
+      "collector_number": "115",
+      "rarity": "rare",
+      "mana_cost": "{2}{R}",
+      "cmc": 3.0,
+      "colors": [
+        "R"
+      ],
+      "color_identity": [
+        "R"
+      ],
+      "type_line": "Creature \u2014 Giant",
+      "oracle_text": "Whenever this becomes blocked, it deals 2 damage to that creature's controller.",
+      "power": "4",
+      "toughness": "3"
+    },
+    {
+      "name": "Brazen Borrower",
+      "set_code": "ELD",
+      "collector_number": "39",
+      "rarity": "mythic",
+      "mana_cost": "{1}{U}{U}",
+      "cmc": 3.0,
+      "colors": [
+        "U"
+      ],
+      "color_identity": [
+        "U"
+      ],
+      "type_line": "Creature \u2014 Faerie Rogue",
+      "oracle_text": "Flash. Flying.",
+      "power": "3",
+      "toughness": "1"
+    },
+    {
+      "name": "Wishclaw Talisman",
+      "set_code": "ELD",
+      "collector_number": "110",
+      "rarity": "uncommon",
+      "mana_cost": "{1}{B}",
+      "cmc": 2.0,
+      "colors": [
+        "B"
+      ],
+      "color_identity": [
+        "B"
+      ],
+      "type_line": "Artifact",
+      "oracle_text": "Search your library for a card.",
+      "power": null,
+      "toughness": null
+    },
+    {
+      "name": "Shock",
+      "set_code": "M21",
+      "collector_number": "168",
+      "rarity": "common",
+      "mana_cost": "{R}",
+      "cmc": 1.0,
+      "colors": [
+        "R"
+      ],
+      "color_identity": [
+        "R"
+      ],
+      "type_line": "Instant",
+      "oracle_text": "Shock deals 2 damage to any target.",
+      "power": null,
+      "toughness": null
+    },
+    {
+      "name": "Cultivate",
+      "set_code": "M21",
+      "collector_number": "177",
+      "rarity": "common",
+      "mana_cost": "{2}{G}",
+      "cmc": 3.0,
+      "colors": [
+        "G"
+      ],
+      "color_identity": [
+        "G"
+      ],
+      "type_line": "Sorcery",
+      "oracle_text": "Search your library for up to two basic land cards.",
+      "power": null,
+      "toughness": null
+    },
+    {
+      "name": "Divination",
+      "set_code": "M21",
+      "collector_number": "53",
+      "rarity": "common",
+      "mana_cost": "{2}{U}",
+      "cmc": 3.0,
+      "colors": [
+        "U"
+      ],
+      "color_identity": [
+        "U"
+      ],
+      "type_line": "Sorcery",
+      "oracle_text": "Draw two cards.",
+      "power": null,
+      "toughness": null
+    },
+    {
+      "name": "Grizzly Bears",
+      "set_code": "M21",
+      "collector_number": "181",
+      "rarity": "common",
+      "mana_cost": "{1}{G}",
+      "cmc": 2.0,
+      "colors": [
+        "G"
+      ],
+      "color_identity": [
+        "G"
+      ],
+      "type_line": "Creature \u2014 Bear",
+      "oracle_text": "",
+      "power": "2",
+      "toughness": "2"
+    },
+    {
+      "name": "Hill Giant",
+      "set_code": "M21",
+      "collector_number": "145",
+      "rarity": "common",
+      "mana_cost": "{3}{R}",
+      "cmc": 4.0,
+      "colors": [
+        "R"
+      ],
+      "color_identity": [
+        "R"
+      ],
+      "type_line": "Creature \u2014 Giant",
+      "oracle_text": "",
+      "power": "3",
+      "toughness": "3"
+    },
+    {
+      "name": "Merfolk Looter",
+      "set_code": "M21",
+      "collector_number": "63",
+      "rarity": "uncommon",
+      "mana_cost": "{1}{U}",
+      "cmc": 2.0,
+      "colors": [
+        "U"
+      ],
+      "color_identity": [
+        "U"
+      ],
+      "type_line": "Creature \u2014 Merfolk Rogue",
+      "oracle_text": "{T}: Draw a card, then discard a card.",
+      "power": "1",
+      "toughness": "1"
+    },
+    {
+      "name": "Plains",
+      "set_code": "M21",
+      "collector_number": "271",
+      "rarity": "common",
+      "mana_cost": "",
+      "cmc": 0.0,
+      "colors": [],
+      "color_identity": [
+        "W"
+      ],
+      "type_line": "Basic Land \u2014 Plains",
+      "oracle_text": "Add {W}.",
+      "power": null,
+      "toughness": null
+    },
+    {
+      "name": "Island",
+      "set_code": "M21",
+      "collector_number": "273",
+      "rarity": "common",
+      "mana_cost": "",
+      "cmc": 0.0,
+      "colors": [],
+      "color_identity": [
+        "U"
+      ],
+      "type_line": "Basic Land \u2014 Island",
+      "oracle_text": "Add {U}.",
+      "power": null,
+      "toughness": null
+    },
+    {
+      "name": "Swamp",
+      "set_code": "M21",
+      "collector_number": "274",
+      "rarity": "common",
+      "mana_cost": "",
+      "cmc": 0.0,
+      "colors": [],
+      "color_identity": [
+        "B"
+      ],
+      "type_line": "Basic Land \u2014 Swamp",
+      "oracle_text": "Add {B}.",
+      "power": null,
+      "toughness": null
+    },
+    {
+      "name": "Mountain",
+      "set_code": "M21",
+      "collector_number": "275",
+      "rarity": "common",
+      "mana_cost": "",
+      "cmc": 0.0,
+      "colors": [],
+      "color_identity": [
+        "R"
+      ],
+      "type_line": "Basic Land \u2014 Mountain",
+      "oracle_text": "Add {R}.",
+      "power": null,
+      "toughness": null
+    },
+    {
+      "name": "Forest",
+      "set_code": "M21",
+      "collector_number": "277",
+      "rarity": "common",
+      "mana_cost": "",
+      "cmc": 0.0,
+      "colors": [],
+      "color_identity": [
+        "G"
+      ],
+      "type_line": "Basic Land \u2014 Forest",
+      "oracle_text": "Add {G}.",
+      "power": null,
+      "toughness": null
+    },
+    {
+      "name": "Solemn Simulacrum",
+      "set_code": "M21",
+      "collector_number": "239",
+      "rarity": "rare",
+      "mana_cost": "{4}",
+      "cmc": 4.0,
+      "colors": [],
+      "color_identity": [],
+      "type_line": "Artifact Creature \u2014 Golem",
+      "oracle_text": "When this enters, search your library for a basic land card.",
+      "power": "2",
+      "toughness": "2"
+    },
+    {
+      "name": "Teferi, Master of Time",
+      "set_code": "M21",
+      "collector_number": "75",
+      "rarity": "mythic",
+      "mana_cost": "{2}{U}{U}",
+      "cmc": 4.0,
+      "colors": [
+        "U"
+      ],
+      "color_identity": [
+        "U"
+      ],
+      "type_line": "Legendary Planeswalker \u2014 Teferi",
+      "oracle_text": "+1: Draw a card, then discard a card.",
+      "power": null,
+      "toughness": null
+    },
+    {
+      "name": "Lightning Bolt",
+      "set_code": "M10",
+      "collector_number": "146",
+      "rarity": "common",
+      "mana_cost": "{R}",
+      "cmc": 1.0,
+      "colors": [
+        "R"
+      ],
+      "color_identity": [
+        "R"
+      ],
+      "type_line": "Instant",
+      "oracle_text": "Lightning Bolt deals 3 damage to any target.",
+      "power": null,
+      "toughness": null
+    },
+    {
+      "name": "Llanowar Elves",
+      "set_code": "M10",
+      "collector_number": "186",
+      "rarity": "common",
+      "mana_cost": "{G}",
+      "cmc": 1.0,
+      "colors": [
+        "G"
+      ],
+      "color_identity": [
+        "G"
+      ],
+      "type_line": "Creature \u2014 Elf Druid",
+      "oracle_text": "{T}: Add {G}.",
+      "power": "1",
+      "toughness": "1"
+    },
+    {
+      "name": "Birds of Paradise",
+      "set_code": "M10",
+      "collector_number": "166",
+      "rarity": "rare",
+      "mana_cost": "{G}",
+      "cmc": 1.0,
+      "colors": [
+        "G"
+      ],
+      "color_identity": [
+        "G"
+      ],
+      "type_line": "Creature \u2014 Bird",
+      "oracle_text": "Flying. {T}: Add one mana of any color.",
+      "power": "0",
+      "toughness": "1"
+    },
+    {
+      "name": "Counterspell",
+      "set_code": "MH2",
+      "collector_number": "267",
+      "rarity": "uncommon",
+      "mana_cost": "{U}{U}",
+      "cmc": 2.0,
+      "colors": [
+        "U"
+      ],
+      "color_identity": [
+        "U"
+      ],
+      "type_line": "Instant",
+      "oracle_text": "Counter target spell.",
+      "power": null,
+      "toughness": null
+    },
+    {
+      "name": "Path to Exile",
+      "set_code": "MH2",
+      "collector_number": "27",
+      "rarity": "uncommon",
+      "mana_cost": "{W}",
+      "cmc": 1.0,
+      "colors": [
+        "W"
+      ],
+      "color_identity": [
+        "W"
+      ],
+      "type_line": "Instant",
+      "oracle_text": "Exile target creature.",
+      "power": null,
+      "toughness": null
+    },
+    {
+      "name": "Ragavan, Nimble Pilferer",
+      "set_code": "MH2",
+      "collector_number": "138",
+      "rarity": "mythic",
+      "mana_cost": "{R}",
+      "cmc": 1.0,
+      "colors": [
+        "R"
+      ],
+      "color_identity": [
+        "R"
+      ],
+      "type_line": "Legendary Creature \u2014 Monkey Pirate",
+      "oracle_text": "Whenever this deals combat damage to a player, create a Treasure token.",
+      "power": "2",
+      "toughness": "1"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+Deck
+4 Lightning Bolt (M10) 146
+4 Shock (M21) 168
+2 Sol Ring (C21) 263
+2 Arcane Signet (ELD) 331
+4 Cultivate (M21) 177
+4 Grizzly Bears (M21) 181
+2 Hill Giant (M21) 145
+2 Merfolk Looter (M21) 63
+4 Divination (M21) 53
+10 Island (M21) 273
+8 Mountain (M21) 275
+
+Sideboard
+2 Return to Dust (C21) 203
+2 Path to Exile (MH2) 27

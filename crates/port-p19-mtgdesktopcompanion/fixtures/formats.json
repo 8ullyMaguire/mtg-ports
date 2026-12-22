@@ -1,0 +1,57 @@
+{
+  "schema": "port-p19-mtgdesktopcompanion.formats.v1",
+  "attribution": "Synthetic sample format definitions for the P19 clean-room fixture; not a real-world legality or event snapshot.",
+  "formats": [
+    {
+      "name": "standard",
+      "label": "Sample Standard",
+      "allowed_sets": [
+        "M21",
+        "ELD",
+        "C21"
+      ],
+      "banned": [],
+      "min_deck_size": 60,
+      "max_copies": 4,
+      "max_sideboard": 15,
+      "singleton": false,
+      "require_commander": false
+    },
+    {
+      "name": "modern",
+      "label": "Sample Modern",
+      "allowed_sets": [
+        "M10",
+        "M21",
+        "ELD",
+        "C21",
+        "MH2"
+      ],
+      "banned": [
+        "Lightning Bolt"
+      ],
+      "min_deck_size": 60,
+      "max_copies": 4,
+      "max_sideboard": 15,
+      "singleton": false,
+      "require_commander": false
+    },
+    {
+      "name": "commander",
+      "label": "Sample Commander",
+      "allowed_sets": [
+        "M10",
+        "M21",
+        "ELD",
+        "C21",
+        "MH2"
+      ],
+      "banned": [],
+      "min_deck_size": 100,
+      "max_copies": 1,
+      "max_sideboard": 0,
+      "singleton": true,
+      "require_commander": true
+    }
+  ]
+}
