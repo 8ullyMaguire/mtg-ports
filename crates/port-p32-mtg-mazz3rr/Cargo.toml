@@ -1,0 +1,29 @@
+[package]
+name = "port-p32-mtg-mazz3rr"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "port_p32_mtg_mazz3rr"
+path = "src/lib.rs"
+
+[[bin]]
+name = "port-p32-mtg-mazz3rr"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+axum.workspace = true
+clap.workspace = true
+port-core = { path = "../port-core" }
+port-ui = { path = "../port-ui" }
+rusqlite.workspace = true
+rust-embed.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+tempfile = "3"

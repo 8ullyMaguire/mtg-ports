@@ -1,0 +1,19 @@
+About
+Name P32 Cleanroom Atraxa
+
+Commander
+1 Atraxa, Praetors' Voice (C16) 28
+
+Deck
+1 Sol Ring (C21) 263
+1 Arcane Signet (ELD) 331
+1 Counterspell (MH2) 267
+1 Opt (ELD) 59
+1 Consider (MID) 44
+1 Fatal Push (AER) 57
+1 Thoughtseize (THS) 107
+1 Command Tower (C21) 300
+13 Island (M10) 234
+13 Swamp (M10) 240
+13 Forest (M10) 246
+13 Plains (M10) 232

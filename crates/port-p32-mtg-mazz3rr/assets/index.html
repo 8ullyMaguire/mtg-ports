@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>P32 mtg-mazz3rr — local deck importer and normaliser</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>P32 mtg-mazz3rr local port</h1>
+    <p class="note">Local-first deck data importer/normaliser for explicit user-supplied files. No scraping, no YouTube fetch, no default network calls.</p>
+    <nav aria-label="Primary">
+      <a href="/">Import</a>
+      <a href="/cards">Cards</a>
+      <a href="/decks">Decks</a>
+      <a href="/sources">Sources</a>
+      <a href="/provenance">Provenance</a>
+    </nav>
+  </header>
+  <main>
+    <section aria-labelledby="deck-heading">
+      <h2 id="deck-heading">Parse or import an Arena/MTGO decklist</h2>
+      <form id="deck-form" aria-label="Decklist parser form">
+        <label for="decklist">Decklist text (Arena or MTGO format)</label>
+        <textarea id="decklist" name="decklist" rows="10" placeholder="About&#10;Name Mono-Red&#10;Deck&#10;4 Lightning Bolt (M10) 146&#10;20 Mountain (M10) 243"></textarea>
+        <div class="grid">
+          <div>
+            <label for="source">Explicit source mode</label>
+            <select id="source" name="source">
+              <option value="user-supplied">user-supplied</option>
+              <option value="permitted-fixture">permitted-fixture</option>
+              <option value="permitted-snapshot">permitted-snapshot</option>
+            </select>
+          </div>
+          <div>
+            <label for="deck-name">Deck name override</label>
+            <input id="deck-name" name="name" type="text" placeholder="optional">
+          </div>
+          <div>
+            <label for="deck-format">Format</label>
+            <input id="deck-format" name="format" type="text" placeholder="optional">
+          </div>
+        </div>
+        <div class="row">
+          <button type="submit" data-action="normalize">Normalise (preview)</button>
+          <button type="button" id="import-deck">Import deck</button>
+          <button type="button" id="load-sample">Load fixture deck</button>
+        </div>
+      </form>
+      <pre id="output" aria-live="polite"></pre>
+    </section>
+    <section aria-labelledby="cards-heading">
+      <h2 id="cards-heading">Scryfall-shaped bulk data</h2>
+      <form id="card-form" aria-label="Card import form">
+        <label for="cards-json">Card bulk JSON (array, data[], or cards[])</label>
+        <textarea id="cards-json" name="cards-json" rows="5" placeholder='[{"name":"Lightning Bolt","set":"M10","collector_number":"146"}]'></textarea>
+        <div class="row">
+          <button type="submit">Import card snapshot</button>
+        </div>
+      </form>
+      <pre id="card-output" aria-live="polite"></pre>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
