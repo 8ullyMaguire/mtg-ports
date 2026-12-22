@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>phase port (P08)</title>
+<style>
+  :root { color-scheme: dark; }
+  body { font-family: system-ui, sans-serif; margin: 1.5rem auto; max-width: 1100px; padding: 0 1rem; background: #12141a; color: #e8e8ee; }
+  h1 { font-size: 1.35rem; }
+  h2 { font-size: 1rem; margin-top: 0; }
+  section { border: 1px solid #33384a; border-radius: 8px; padding: 1rem; margin: 1rem 0; background: #1a1d25; }
+  label { display: inline-flex; flex-direction: column; gap: .2rem; font-size: .8rem; color: #aeb6c8; margin: .25rem; }
+  input, button, select, textarea { font: inherit; padding: .35rem .5rem; border-radius: 4px; border: 1px solid #3b4255; background: #0f1117; color: #e8e8ee; }
+  button { background: #3157a6; cursor: pointer; }
+  button:focus, input:focus, select:focus, textarea:focus { outline: 2px solid #8ab4ff; outline-offset: 1px; }
+  pre { white-space: pre-wrap; background: #0b0d12; padding: .65rem; border-radius: 6px; min-height: 2rem; overflow-x: auto; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .35rem; }
+</style>
+</head>
+<body>
+<h1>P08 phase local port</h1>
+<p>Single-binary engine/server/client parity surface around the pinned phase.rs fixtures: lobby, table state/actions, parser probes, state codec, replay share and compatibility fixtures.</p>
+
+<section aria-labelledby="lobbyTitle">
+  <h2 id="lobbyTitle">Lobby</h2>
+  <form id="gameForm" class="row">
+    <label>Seed <input id="gameSeed" type="number" value="42" aria-label="game seed"></label>
+    <label>Name <input id="gameName" value="alice" aria-label="host name"></label>
+    <button type="submit">Create game</button>
+  </form>
+  <form id="joinForm" class="row">
+    <label>Game code <input id="joinCode" placeholder="ABC123" aria-label="game code"></label>
+    <label>Name <input id="joinName" value="bob" aria-label="join name"></label>
+    <button type="submit">Join game</button>
+  </form>
+  <form id="lobbyForm" class="row">
+    <button type="submit">List lobby</button>
+  </form>
+  <pre id="lobbyOut" aria-live="polite"></pre>
+</section>
+
+<section aria-labelledby="tableTitle">
+  <h2 id="tableTitle">Game table</h2>
+  <form id="stateForm" class="row">
+    <label>Game code <input id="stateCode" aria-label="state game code"></label>
+    <label>Viewer <select id="stateViewer" aria-label="viewer seat"><option value="0">seat 0</option><option value="1">seat 1</option></select></label>
+    <label>Token (optional) <input id="stateToken" aria-label="viewer token"></label>
+    <button type="submit">Show state</button>
+    <button type="button" id="resyncButton">Resync</button>
+  </form>
+  <form id="actionForm" class="row">
+    <label>Game code <input id="actionCode" aria-label="action game code"></label>
+    <label>Seat <select id="actionSeat" aria-label="acting seat"><option value="0">seat 0</option><option value="1">seat 1</option></select></label>
+    <label>Token <input id="actionToken" aria-label="player token"></label>
+    <label>Action JSON <textarea id="actionJson" rows="1" aria-label="action JSON">{"type":"PassPriority"}</textarea></label>
+    <button type="submit">Submit action</button>
+  </form>
+  <pre id="tableOut" aria-live="polite"></pre>
+</section>
+
+<section aria-labelledby="probeTitle">
+  <h2 id="probeTitle">Cards and parser probes</h2>
+  <form id="cardSearchForm" class="row">
+    <label>Card search <input id="cardQuery" placeholder="lightning" aria-label="card search query"></label>
+    <button type="submit">Search cards</button>
+  </form>
+  <form id="probeForm" class="row">
+    <label>Probe card <input id="probeName" value="Ajani Goldmane" aria-label="probe card name"></label>
+    <button type="submit">Show probe</button>
+    <button type="button" id="probeAllButton">Run 24-card matrix</button>
+  </form>
+  <pre id="probeOut" aria-live="polite"></pre>
+</section>
+
+<section aria-labelledby="codecTitle">
+  <h2 id="codecTitle">State codec</h2>
+  <form id="codecForm" class="row">
+    <label>Base JSON <textarea id="codecBase" rows="3" aria-label="codec base state">{"turn_number":1,"players":[{"life":20},{"life":20}]}</textarea></label>
+    <label>Next JSON <textarea id="codecNext" rows="3" aria-label="codec next state">{"turn_number":1,"players":[{"life":20},{"life":17}]}</textarea></label>
+    <button type="submit">Make delta frame</button>
+  </form>
+  <pre id="codecOut" aria-live="polite"></pre>
+</section>
+
+<section aria-labelledby="replayTitle">
+  <h2 id="replayTitle">Replay and fixtures</h2>
+  <form id="replayForm" class="row">
+    <label>Game code <input id="replayCode" aria-label="replay game code"></label>
+    <button type="submit">Share replay</button>
+    <button type="button" id="replayListButton">List replays</button>
+  </form>
+  <form id="replayViewForm" class="row">
+    <label>Replay token <input id="replayToken" aria-label="replay token"></label>
+    <button type="submit">Open replay</button>
+  </form>
+  <form id="fixtureForm" class="row">
+    <label>Fixture path <input id="fixturePath" value="adapter-contract/game_started.json" aria-label="fixture path"></label>
+    <button type="submit">Fetch fixture</button>
+    <button type="button" id="draftFixtureButton">Draft contract fixture</button>
+  </form>
+  <pre id="replayOut" aria-live="polite"></pre>
+</section>
+
+<script>
+const el = id => document.getElementById(id);
+async function getJson(path) { const r = await fetch(path); return await r.json(); }
+async function postJson(path, body) { const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); return await r.json(); }
+function show(id, value) { el(id).textContent = JSON.stringify(value, null, 2); }
+
+el('gameForm').onsubmit = async e => {
+  e.preventDefault();
+  const created = await postJson('/api/games', { seed: Number(el('gameSeed').value), name: el('gameName').value });
+  show('lobbyOut', created);
+  if (created.game_code) {
+    el('joinCode').value = created.game_code;
+    el('stateCode').value = created.game_code;
+    el('actionCode').value = created.game_code;
+    el('replayCode').value = created.game_code;
+  }
+};
+el('joinForm').onsubmit = async e => {
+  e.preventDefault();
+  const joined = await postJson('/api/games/' + encodeURIComponent(el('joinCode').value) + '/join', { name: el('joinName').value });
+  show('lobbyOut', joined);
+  if (joined.player_token) {
+    el('actionSeat').value = String(joined.seat);
+    el('actionToken').value = joined.player_token;
+  }
+};
+el('lobbyForm').onsubmit = async e => { e.preventDefault(); show('lobbyOut', await getJson('/api/lobby')); };
+async function showState() {
+  const code = el('stateCode').value || el('actionCode').value;
+  const viewer = el('stateViewer').value;
+  const token = el('stateToken').value ? '&token=' + encodeURIComponent(el('stateToken').value) : '';
+  show('tableOut', await getJson('/api/games/' + encodeURIComponent(code) + '?viewer=' + viewer + token));
+}
+el('stateForm').onsubmit = async e => { e.preventDefault(); await showState(); };
+el('resyncButton').onclick = async () => { await showState(); };
+el('actionForm').onsubmit = async e => {
+  e.preventDefault();
+  let action;
+  try { action = JSON.parse(el('actionJson').value); } catch (err) { show('tableOut', { error: String(err) }); return; }
+  const result = await postJson('/api/games/' + encodeURIComponent(el('actionCode').value) + '/action', {
+    seat: Number(el('actionSeat').value), token: el('actionToken').value, action
+  });
+  show('tableOut', result);
+};
+el('cardSearchForm').onsubmit = async e => { e.preventDefault(); show('probeOut', await getJson('/api/cards?q=' + encodeURIComponent(el('cardQuery').value))); };
+el('probeForm').onsubmit = async e => { e.preventDefault(); show('probeOut', await getJson('/api/probe/cards/' + encodeURIComponent(el('probeName').value))); };
+el('probeAllButton').onclick = async () => { show('probeOut', await postJson('/api/probe/run', {})); };
+el('codecForm').onsubmit = async e => {
+  e.preventDefault();
+  let base, next;
+  try { base = JSON.parse(el('codecBase').value); next = JSON.parse(el('codecNext').value); } catch (err) { show('codecOut', { error: String(err) }); return; }
+  show('codecOut', await postJson('/api/codec/delta', { base, next, base_revision: 1, revision: 2 }));
+};
+el('replayForm').onsubmit = async e => { e.preventDefault(); const r = await postJson('/api/games/' + encodeURIComponent(el('replayCode').value) + '/replay', {}); show('replayOut', r); if (r.token) el('replayToken').value = r.token; };
+el('replayListButton').onclick = async () => { show('replayOut', await getJson('/api/replays')); };
+el('replayViewForm').onsubmit = async e => { e.preventDefault(); show('replayOut', await getJson('/api/replays/' + encodeURIComponent(el('replayToken').value))); };
+el('fixtureForm').onsubmit = async e => { e.preventDefault(); show('replayOut', await getJson('/api/fixtures/' + el('fixturePath').value)); };
+el('draftFixtureButton').onclick = async () => {
+  el('fixturePath').value = 'draft-contract/fifo_legacy_admission.json';
+  show('replayOut', await getJson('/api/fixtures/draft-contract/fifo_legacy_admission.json'));
+};
+</script>
+</body>
+</html>

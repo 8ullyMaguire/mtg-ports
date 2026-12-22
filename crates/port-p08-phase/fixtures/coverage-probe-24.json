@@ -1,0 +1,1902 @@
+{
+  "metadata": {
+    "source": "phase-rs/phase coverage-data.json at source pin 7b2e7baa436d05a26ec6136357613f8d4aea9784",
+    "source_path": "/home/alvaro/.local/share/phase-rs/7b2e7baa/coverage-data.json",
+    "source_sha256": "0ab9fef835231dfdc6d5a9a7363ada9680698f824ec6b2b95049639839739135",
+    "source_corpus_hash": "9394a80a2e54380e7f188862498e94c0df5105e4446b814899a9a1be50435691",
+    "card_data_hash": "12cfd6b9ff07182c",
+    "probe_cards_list": "mtg-platform docs/phase-probe-cards.txt (M40 Stage 3 representative probe cards)",
+    "total_cards": 36409,
+    "supported_cards": 30201,
+    "coverage_pct": 82.9492707846961,
+    "keyword_count": 193,
+    "note": "Compact extraction of the 24 documented probe cards from the pinned coverage-data corpus; not a full-corpus fixture."
+  },
+  "cards": [
+    {
+      "card_name": "Grizzly Bears",
+      "set_code": "",
+      "supported": true,
+      "gap_count": 0,
+      "printings": [
+        "10E",
+        "2ED",
+        "30A",
+        "3ED",
+        "4BB",
+        "4ED",
+        "5ED",
+        "6ED",
+        "7ED",
+        "8ED",
+        "9ED",
+        "CED",
+        "CEI",
+        "FBB",
+        "ITP",
+        "J21",
+        "LEA",
+        "LEB",
+        "POR",
+        "RQS",
+        "S99",
+        "SLZ",
+        "SUM"
+      ]
+    },
+    {
+      "card_name": "Llanowar Elves",
+      "set_code": "",
+      "supported": true,
+      "gap_count": 0,
+      "oracle_text": "{T}: Add {G}.",
+      "parse_details": [
+        {
+          "category": "ability",
+          "label": "Mana",
+          "source_text": "{T}: Add {G}.",
+          "supported": true,
+          "details": [
+            [
+              "mana",
+              "{G}"
+            ],
+            [
+              "kind",
+              "activated"
+            ]
+          ]
+        }
+      ],
+      "printings": [
+        "10E",
+        "2ED",
+        "30A",
+        "3ED",
+        "4BB",
+        "4ED",
+        "5ED",
+        "6ED",
+        "7ED",
+        "9ED",
+        "ATH",
+        "BRB",
+        "BTD",
+        "C14",
+        "CED",
+        "CEI",
+        "CMA",
+        "DCI",
+        "DD1",
+        "DOM",
+        "EMA",
+        "EVG",
+        "FBB",
+        "FDC",
+        "FDN",
+        "FNM",
+        "GN3",
+        "GNT",
+        "J25",
+        "LEA",
+        "LEB",
+        "M10",
+        "M11",
+        "M12",
+        "M19",
+        "P30H",
+        "PANA",
+        "PDMU",
+        "PDOM",
+        "PF26",
+        "PLST",
+        "PRM",
+        "PTC",
+        "SLC",
+        "SLD",
+        "SLZ",
+        "SUM",
+        "WC00",
+        "WC01",
+        "WC02",
+        "WC99"
+      ]
+    },
+    {
+      "card_name": "Lightning Bolt",
+      "set_code": "",
+      "supported": true,
+      "gap_count": 0,
+      "oracle_text": "Lightning Bolt deals 3 damage to any target.",
+      "parse_details": [
+        {
+          "category": "ability",
+          "label": "DealDamage",
+          "source_text": "~ deals 3 damage to any target.",
+          "supported": true,
+          "details": [
+            [
+              "amount",
+              "3"
+            ],
+            [
+              "target",
+              "any target"
+            ]
+          ]
+        }
+      ],
+      "printings": [
+        "2ED",
+        "2X2",
+        "30A",
+        "3ED",
+        "4BB",
+        "4ED",
+        "A25",
+        "ATH",
+        "BTD",
+        "CED",
+        "CEI",
+        "CLB",
+        "CLU",
+        "E01",
+        "FBB",
+        "FCA",
+        "FDC",
+        "GN3",
+        "HBG",
+        "J21",
+        "JGP",
+        "JMP",
+        "LEA",
+        "LEB",
+        "M10",
+        "M11",
+        "ME1",
+        "MM2",
+        "MSC",
+        "OLGC",
+        "P09",
+        "P10",
+        "PD2",
+        "PF19",
+        "PF25",
+        "PLST",
+        "PRM",
+        "PTC",
+        "PW26",
+        "SLC",
+        "SLD",
+        "SLP",
+        "SLZ",
+        "STA",
+        "SUM",
+        "TD0",
+        "TLE"
+      ]
+    },
+    {
+      "card_name": "Giant Growth",
+      "set_code": "",
+      "supported": true,
+      "gap_count": 0,
+      "oracle_text": "Target creature gets +3/+3 until end of turn.",
+      "parse_details": [
+        {
+          "category": "ability",
+          "label": "Pump",
+          "source_text": "Target creature gets +3/+3 until end of turn.",
+          "supported": true,
+          "details": [
+            [
+              "p/t",
+              "+3/+3"
+            ],
+            [
+              "target",
+              "creature"
+            ],
+            [
+              "duration",
+              "until end of turn"
+            ]
+          ]
+        }
+      ],
+      "printings": [
+        "10E",
+        "2ED",
+        "30A",
+        "3ED",
+        "4BB",
+        "4ED",
+        "5ED",
+        "6ED",
+        "7ED",
+        "8ED",
+        "9ED",
+        "A25",
+        "ATH",
+        "BBD",
+        "BLB",
+        "BRB",
+        "BRO",
+        "BTD",
+        "CED",
+        "CEI",
+        "DD1",
+        "DDD",
+        "DKM",
+        "DPA",
+        "E02",
+        "EVG",
+        "FBB",
+        "FDN",
+        "FNM",
+        "GVL",
+        "ICE",
+        "J21",
+        "J25",
+        "LEA",
+        "LEB",
+        "M10",
+        "M11",
+        "M14",
+        "ME2",
+        "ME3",
+        "ME4",
+        "MSH",
+        "P06",
+        "PJJT",
+        "PLST",
+        "PRM",
+        "PS11",
+        "PSUS",
+        "RTR",
+        "SLD",
+        "SOA",
+        "SUM",
+        "WAR",
+        "WC97",
+        "WC99"
+      ]
+    },
+    {
+      "card_name": "Serra Angel",
+      "set_code": "",
+      "supported": true,
+      "gap_count": 0,
+      "oracle_text": "Flying\nVigilance (Attacking doesn't cause this creature to tap.)",
+      "parse_details": [
+        {
+          "category": "keyword",
+          "label": "Flying",
+          "supported": true
+        },
+        {
+          "category": "keyword",
+          "label": "Vigilance",
+          "supported": true
+        }
+      ],
+      "printings": [
+        "10E",
+        "2ED",
+        "30A",
+        "3ED",
+        "4BB",
+        "4ED",
+        "7ED",
+        "8ED",
+        "9ED",
+        "ANB",
+        "ATH",
+        "CED",
+        "CEI",
+        "CMA",
+        "CMD",
+        "DDC",
+        "DMR",
+        "DOM",
+        "DVD",
+        "EMA",
+        "FBB",
+        "FDN",
+        "GN3",
+        "GNT",
+        "IMA",
+        "J25",
+        "JMP",
+        "LEA",
+        "LEB",
+        "M10",
+        "M11",
+        "M12",
+        "M13",
+        "M14",
+        "M15",
+        "ME4",
+        "O90P",
+        "OANA",
+        "ORI",
+        "P30A",
+        "P30H",
+        "PDOM",
+        "PLST",
+        "PMDA",
+        "PRM",
+        "PS11",
+        "PTC",
+        "PW24",
+        "PWOS",
+        "SLD",
+        "SLZ",
+        "SUM",
+        "V15",
+        "W16",
+        "W17"
+      ]
+    },
+    {
+      "card_name": "Blood Artist",
+      "set_code": "",
+      "supported": true,
+      "gap_count": 0,
+      "oracle_text": "Whenever this creature or another creature dies, target player loses 1 life and you gain 1 life.",
+      "parse_details": [
+        {
+          "category": "trigger",
+          "label": "ChangesZone",
+          "source_text": "Whenever ~ or another creature dies, target player loses 1 life and you gain 1 life.",
+          "supported": true,
+          "details": [
+            [
+              "watches",
+              "self or another creature"
+            ],
+            [
+              "from",
+              "battlefield"
+            ],
+            [
+              "to",
+              "graveyard"
+            ],
+            [
+              "active in",
+              "battlefield"
+            ],
+            [
+              "valid target",
+              "player"
+            ]
+          ],
+          "children": [
+            {
+              "category": "ability",
+              "label": "LoseLife",
+              "supported": true,
+              "details": [
+                [
+                  "amount",
+                  "1"
+                ]
+              ],
+              "children": [
+                {
+                  "category": "ability",
+                  "label": "GainLife",
+                  "supported": true,
+                  "details": [
+                    [
+                      "amount",
+                      "1"
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "printings": [
+        "2X2",
+        "AVR",
+        "C17",
+        "DSC",
+        "EMA",
+        "INR",
+        "J22",
+        "JMP",
+        "LCC",
+        "PLST",
+        "PRM",
+        "SLD",
+        "SOC",
+        "VOC"
+      ]
+    },
+    {
+      "card_name": "Zulaport Cutthroat",
+      "set_code": "",
+      "supported": true,
+      "gap_count": 0,
+      "oracle_text": "Whenever this creature or another creature you control dies, each opponent loses 1 life and you gain 1 life.",
+      "parse_details": [
+        {
+          "category": "trigger",
+          "label": "ChangesZone",
+          "source_text": "Whenever ~ or another creature you control dies, each opponent loses 1 life and you gain 1 life.",
+          "supported": true,
+          "details": [
+            [
+              "watches",
+              "self or another you control creature"
+            ],
+            [
+              "from",
+              "battlefield"
+            ],
+            [
+              "to",
+              "graveyard"
+            ],
+            [
+              "active in",
+              "battlefield"
+            ]
+          ],
+          "children": [
+            {
+              "category": "ability",
+              "label": "LoseLife",
+              "supported": true,
+              "details": [
+                [
+                  "amount",
+                  "1"
+                ]
+              ],
+              "children": [
+                {
+                  "category": "ability",
+                  "label": "GainLife",
+                  "supported": true,
+                  "details": [
+                    [
+                      "amount",
+                      "1"
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "printings": [
+        "A25",
+        "BFZ",
+        "BLC",
+        "C20",
+        "CLB",
+        "EA2",
+        "GNT",
+        "PIO",
+        "PLST",
+        "SLD",
+        "SOC",
+        "TSR",
+        "ZNC"
+      ]
+    },
+    {
+      "card_name": "Wrath of God",
+      "set_code": "",
+      "supported": true,
+      "gap_count": 0,
+      "oracle_text": "Destroy all creatures. They can't be regenerated.",
+      "parse_details": [
+        {
+          "category": "ability",
+          "label": "DestroyAll",
+          "source_text": "Destroy all creatures. They can't be regenerated.",
+          "supported": true,
+          "details": [
+            [
+              "filter",
+              "creature"
+            ]
+          ]
+        }
+      ],
+      "printings": [
+        "10E",
+        "2ED",
+        "2XM",
+        "30A",
+        "3ED",
+        "4BB",
+        "4ED",
+        "5ED",
+        "6ED",
+        "7ED",
+        "8ED",
+        "9ED",
+        "AKR",
+        "BRB",
+        "C13",
+        "CED",
+        "CEI",
+        "CMM",
+        "DMR",
+        "EMA",
+        "FBB",
+        "LEA",
+        "LEB",
+        "MP2",
+        "P07",
+        "PLST",
+        "PMEI",
+        "POR",
+        "PRM",
+        "PTC",
+        "PZ1",
+        "SLD",
+        "SUM",
+        "TRC",
+        "V14",
+        "WC00",
+        "WC03",
+        "WC04"
+      ]
+    },
+    {
+      "card_name": "Rancor",
+      "set_code": "",
+      "supported": true,
+      "gap_count": 0,
+      "oracle_text": "Enchant creature\nEnchanted creature gets +2/+0 and has trample.\nWhen this Aura is put into a graveyard from the battlefield, return it to its owner's hand.",
+      "parse_details": [
+        {
+          "category": "keyword",
+          "label": "Enchant",
+          "supported": true
+        },
+        {
+          "category": "trigger",
+          "label": "ChangesZone",
+          "source_text": "When ~ is put into a graveyard from the battlefield, return it to its owner's hand.",
+          "supported": true,
+          "details": [
+            [
+              "watches",
+              "self"
+            ],
+            [
+              "from",
+              "battlefield"
+            ],
+            [
+              "to",
+              "graveyard"
+            ],
+            [
+              "active in",
+              "graveyard"
+            ]
+          ],
+          "children": [
+            {
+              "category": "ability",
+              "label": "Bounce",
+              "supported": true,
+              "details": [
+                [
+                  "target",
+                  "parent target"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "category": "static",
+          "label": "Continuous",
+          "source_text": "Enchanted creature gets +2/+0 and has trample.",
+          "supported": true,
+          "details": [
+            [
+              "affects",
+              "enchanted by self creature"
+            ],
+            [
+              "mods",
+              "power +2, toughness +0, grant Trample"
+            ]
+          ]
+        }
+      ],
+      "printings": [
+        "2X2",
+        "A25",
+        "AFC",
+        "ARC",
+        "DDD",
+        "E02",
+        "EMA",
+        "F05",
+        "GVL",
+        "M13",
+        "MAR",
+        "PC2",
+        "PCA",
+        "PIP",
+        "PLST",
+        "PRM",
+        "PZ1",
+        "ULG",
+        "WC99"
+      ]
+    },
+    {
+      "card_name": "Loxodon Warhammer",
+      "set_code": "",
+      "supported": true,
+      "gap_count": 0,
+      "oracle_text": "Equipped creature gets +3/+0 and has trample and lifelink.\nEquip {3}",
+      "parse_details": [
+        {
+          "category": "ability",
+          "label": "Attach",
+          "source_text": "Equip {3}",
+          "supported": true,
+          "details": [
+            [
+              "target",
+              "you control creature"
+            ],
+            [
+              "kind",
+              "activated"
+            ],
+            [
+              "timing",
+              "sorcery speed"
+            ]
+          ]
+        },
+        {
+          "category": "static",
+          "label": "Continuous",
+          "source_text": "Equipped creature gets +3/+0 and has trample and lifelink.",
+          "supported": true,
+          "details": [
+            [
+              "affects",
+              "equipped by self creature"
+            ],
+            [
+              "mods",
+              "power +3, toughness +0, grant Trample, grant Lifelink"
+            ]
+          ]
+        }
+      ],
+      "printings": [
+        "10E",
+        "9ED",
+        "C14",
+        "C15",
+        "C16",
+        "C17",
+        "C21",
+        "CM2",
+        "CMR",
+        "DDG",
+        "DPA",
+        "HOP",
+        "J22",
+        "MRD",
+        "ONC",
+        "PLST",
+        "PS11",
+        "SLD"
+      ]
+    },
+    {
+      "card_name": "Jace, the Mind Sculptor",
+      "set_code": "",
+      "supported": true,
+      "gap_count": 0,
+      "oracle_text": "[+2]: Look at the top card of target player's library. You may put that card on the bottom of that player's library.\n[0]: Draw three cards, then put two cards from your hand on top of your library in any order.\n[\u22121]: Return target creature to its owner's hand.\n[\u221212]: Exile all cards from target player's library, then that player shuffles their hand into their library.",
+      "parse_details": [
+        {
+          "category": "ability",
+          "label": "Dig",
+          "source_text": "[+2]: Look at the top card of target player's library. You may put that card on the bottom of that player's library.",
+          "supported": true,
+          "details": [
+            [
+              "count",
+              "1"
+            ],
+            [
+              "keep_count",
+              "0"
+            ],
+            [
+              "kind",
+              "activated"
+            ],
+            [
+              "timing",
+              "sorcery speed"
+            ]
+          ],
+          "children": [
+            {
+              "category": "ability",
+              "label": "PutAtLibraryPosition",
+              "supported": true,
+              "details": [
+                [
+                  "target",
+                  "parent target"
+                ],
+                [
+                  "count",
+                  "Fixed { value: 1 }"
+                ],
+                [
+                  "position",
+                  "Bottom"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "category": "ability",
+          "label": "Draw",
+          "source_text": "[0]: Draw three cards, then put two cards from your hand on top of your library in any order.",
+          "supported": true,
+          "details": [
+            [
+              "count",
+              "3"
+            ],
+            [
+              "kind",
+              "activated"
+            ],
+            [
+              "timing",
+              "sorcery speed"
+            ]
+          ],
+          "children": [
+            {
+              "category": "ability",
+              "label": "PutAtLibraryPosition",
+              "supported": true,
+              "details": [
+                [
+                  "target",
+                  "in hand you control card"
+                ],
+                [
+                  "count",
+                  "Fixed { value: 2 }"
+                ],
+                [
+                  "position",
+                  "Top"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "category": "ability",
+          "label": "Bounce",
+          "source_text": "[\u22121]: Return target creature to its owner's hand.",
+          "supported": true,
+          "details": [
+            [
+              "target",
+              "creature"
+            ],
+            [
+              "kind",
+              "activated"
+            ],
+            [
+              "timing",
+              "sorcery speed"
+            ]
+          ]
+        },
+        {
+          "category": "ability",
+          "label": "ChangeZoneAll",
+          "source_text": "[\u221212]: Exile all cards from target player's library, then that player shuffles their hand into their library.",
+          "supported": true,
+          "details": [
+            [
+              "from",
+              "library"
+            ],
+            [
+              "to",
+              "exile"
+            ],
+            [
+              "target",
+              "target player controls in library card"
+            ],
+            [
+              "kind",
+              "activated"
+            ],
+            [
+              "timing",
+              "sorcery speed"
+            ]
+          ],
+          "children": [
+            {
+              "category": "ability",
+              "label": "ChangeZoneAll",
+              "supported": true,
+              "details": [
+                [
+                  "actor",
+                  "Player { player: DeclaredPlayer { group: ChosenGroupId(2147483649) } }"
+                ],
+                [
+                  "from",
+                  "hand"
+                ],
+                [
+                  "to",
+                  "library"
+                ],
+                [
+                  "target",
+                  "declared player"
+                ],
+                [
+                  "library_shuffle",
+                  "TerminalShuffle"
+                ]
+              ],
+              "children": [
+                {
+                  "category": "ability",
+                  "label": "Shuffle",
+                  "supported": true,
+                  "details": [
+                    [
+                      "target",
+                      "parent target's controller"
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "printings": [
+        "2XM",
+        "A25",
+        "BLC",
+        "EMA",
+        "MED",
+        "PRM",
+        "SLD",
+        "V13",
+        "VMA",
+        "WWK"
+      ]
+    },
+    {
+      "card_name": "Ajani Goldmane",
+      "set_code": "",
+      "supported": false,
+      "gap_details": [
+        {
+          "handler": "Effect:unparsed_verb_arguments",
+          "source_text": "[\u22126]: Create a white Avatar creature token. It has \"~'s power and toughness are each equal to your life total.\"",
+          "diagnoses": [
+            {
+              "layer": "parser",
+              "kind": "unparsed_verb_arguments",
+              "verb": "create",
+              "arguments": "a white avatar creature token"
+            }
+          ]
+        }
+      ],
+      "gap_count": 1,
+      "oracle_text": "[+1]: You gain 2 life.\n[\u22121]: Put a +1/+1 counter on each creature you control. Those creatures gain vigilance until end of turn.\n[\u22126]: Create a white Avatar creature token. It has \"This token's power and toughness are each equal to your life total.\"",
+      "parse_details": [
+        {
+          "category": "ability",
+          "label": "GainLife",
+          "source_text": "[+1]: You gain 2 life.",
+          "supported": true,
+          "details": [
+            [
+              "amount",
+              "2"
+            ],
+            [
+              "kind",
+              "activated"
+            ],
+            [
+              "timing",
+              "sorcery speed"
+            ]
+          ]
+        },
+        {
+          "category": "ability",
+          "label": "PutCounterAll",
+          "source_text": "[\u22121]: Put a +1/+1 counter on each creature you control. Those creatures gain vigilance until end of turn.",
+          "supported": true,
+          "details": [
+            [
+              "counter",
+              "1 P1P1"
+            ],
+            [
+              "target",
+              "you control creature"
+            ],
+            [
+              "kind",
+              "activated"
+            ],
+            [
+              "timing",
+              "sorcery speed"
+            ]
+          ],
+          "children": [
+            {
+              "category": "ability",
+              "label": "grant Vigilance",
+              "supported": true,
+              "details": [
+                [
+                  "duration",
+                  "until end of turn"
+                ],
+                [
+                  "grants",
+                  "grant Vigilance"
+                ],
+                [
+                  "affects",
+                  "tracked set #0"
+                ]
+              ],
+              "children": [
+                {
+                  "category": "static",
+                  "label": "Continuous",
+                  "source_text": "gain vigilance",
+                  "supported": true,
+                  "details": [
+                    [
+                      "affects",
+                      "tracked set #0"
+                    ],
+                    [
+                      "mods",
+                      "grant Vigilance"
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "category": "ability",
+          "label": "unparsed_verb_arguments",
+          "source_text": "[\u22126]: Create a white Avatar creature token. It has \"~'s power and toughness are each equal to your life total.\"",
+          "supported": false,
+          "details": [
+            [
+              "kind",
+              "activated"
+            ],
+            [
+              "timing",
+              "sorcery speed"
+            ]
+          ],
+          "children": [
+            {
+              "category": "ability",
+              "label": "grant static ability",
+              "supported": true,
+              "details": [
+                [
+                  "grants",
+                  "grant static ability"
+                ],
+                [
+                  "affects",
+                  "self"
+                ],
+                [
+                  "entry onset",
+                  "with entry"
+                ]
+              ],
+              "children": [
+                {
+                  "category": "static",
+                  "label": "Continuous",
+                  "source_text": "have \"~'s power and toughness are each equal to your life total.\"",
+                  "supported": true,
+                  "details": [
+                    [
+                      "affects",
+                      "self"
+                    ],
+                    [
+                      "mods",
+                      "grant static ability"
+                    ]
+                  ],
+                  "children": [
+                    {
+                      "category": "static",
+                      "label": "Continuous",
+                      "source_text": "~'s power and toughness are each equal to your life total",
+                      "supported": true,
+                      "details": [
+                        [
+                          "affects",
+                          "self"
+                        ],
+                        [
+                          "mods",
+                          "dynamic power, dynamic toughness"
+                        ],
+                        [
+                          "CDA",
+                          "yes"
+                        ]
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "diagnoses": [
+            {
+              "layer": "parser",
+              "kind": "unparsed_verb_arguments",
+              "verb": "create",
+              "arguments": "a white avatar creature token"
+            }
+          ]
+        }
+      ],
+      "printings": [
+        "LRW",
+        "M10",
+        "M11",
+        "PPRO",
+        "PRM",
+        "SLD"
+      ]
+    },
+    {
+      "card_name": "Delver of Secrets",
+      "set_code": "",
+      "supported": true,
+      "gap_count": 0,
+      "oracle_text": "At the beginning of your upkeep, look at the top card of your library. You may reveal that card. If an instant or sorcery card is revealed this way, transform this creature.",
+      "parse_details": [
+        {
+          "category": "trigger",
+          "label": "Phase",
+          "source_text": "At the beginning of your upkeep, look at the top card of your library. You may reveal that card. If an instant or sorcery card is revealed this way, transform ~.",
+          "supported": true,
+          "details": [
+            [
+              "active in",
+              "battlefield"
+            ],
+            [
+              "phase",
+              "upkeep"
+            ],
+            [
+              "constraint",
+              "only during your turn"
+            ]
+          ],
+          "children": [
+            {
+              "category": "ability",
+              "label": "Dig",
+              "supported": true,
+              "details": [
+                [
+                  "count",
+                  "1"
+                ],
+                [
+                  "keep_count",
+                  "0"
+                ]
+              ],
+              "children": [
+                {
+                  "category": "ability",
+                  "label": "Reveal",
+                  "supported": true,
+                  "details": [
+                    [
+                      "target",
+                      "parent target"
+                    ]
+                  ],
+                  "children": [
+                    {
+                      "category": "ability",
+                      "label": "Transform",
+                      "supported": true,
+                      "details": [
+                        [
+                          "target",
+                          "self"
+                        ],
+                        [
+                          "conditional",
+                          "revealed is instant or sorcery"
+                        ]
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "printings": [
+        "DBL",
+        "INR",
+        "ISD",
+        "MID",
+        "SLD",
+        "V17"
+      ]
+    },
+    {
+      "card_name": "Insectile Aberration",
+      "set_code": "",
+      "supported": true,
+      "gap_count": 0,
+      "oracle_text": "Flying",
+      "parse_details": [
+        {
+          "category": "keyword",
+          "label": "Flying",
+          "supported": true
+        }
+      ],
+      "printings": [
+        "DBL",
+        "INR",
+        "ISD",
+        "MID",
+        "SLD",
+        "V17"
+      ]
+    },
+    {
+      "card_name": "Fable of the Mirror-Breaker",
+      "set_code": "",
+      "supported": true,
+      "gap_count": 0,
+      "oracle_text": "(As this Saga enters and after your draw step, add a lore counter.)\nI \u2014 Create a 2/2 red Goblin Shaman creature token with \"Whenever this token attacks, create a Treasure token.\"\nII \u2014 You may discard up to two cards. If you do, draw that many cards.\nIII \u2014 Exile this Saga, then return it to the battlefield transformed under your control.",
+      "parse_details": [
+        {
+          "category": "trigger",
+          "label": "CounterAdded",
+          "source_text": "Chapter 1",
+          "supported": true,
+          "details": [
+            [
+              "watches",
+              "self"
+            ],
+            [
+              "active in",
+              "battlefield"
+            ]
+          ],
+          "children": [
+            {
+              "category": "ability",
+              "label": "Token",
+              "supported": true,
+              "details": [
+                [
+                  "token",
+                  "+2/+2 Red Goblin Shaman (Creature Goblin Shaman)"
+                ]
+              ],
+              "children": [
+                {
+                  "category": "static",
+                  "label": "Continuous",
+                  "supported": true,
+                  "details": [
+                    [
+                      "affects",
+                      "self"
+                    ]
+                  ],
+                  "children": [
+                    {
+                      "category": "trigger",
+                      "label": "Attacks",
+                      "source_text": "Whenever ~ attacks, create a Treasure token.",
+                      "supported": true,
+                      "details": [
+                        [
+                          "watches",
+                          "self"
+                        ],
+                        [
+                          "active in",
+                          "battlefield"
+                        ]
+                      ],
+                      "children": [
+                        {
+                          "category": "ability",
+                          "label": "Token",
+                          "supported": true,
+                          "details": [
+                            [
+                              "token",
+                              "Treasure (Artifact Treasure)"
+                            ]
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "category": "trigger",
+          "label": "CounterAdded",
+          "source_text": "Chapter 2",
+          "supported": true,
+          "details": [
+            [
+              "watches",
+              "self"
+            ],
+            [
+              "active in",
+              "battlefield"
+            ]
+          ],
+          "children": [
+            {
+              "category": "ability",
+              "label": "Discard",
+              "supported": true,
+              "details": [
+                [
+                  "count",
+                  "up to 2"
+                ],
+                [
+                  "target",
+                  "controller"
+                ]
+              ],
+              "children": [
+                {
+                  "category": "ability",
+                  "label": "Draw",
+                  "supported": true,
+                  "details": [
+                    [
+                      "count",
+                      "event amount"
+                    ],
+                    [
+                      "conditional",
+                      "previous effect outcome"
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "category": "trigger",
+          "label": "CounterAdded",
+          "source_text": "Chapter 3",
+          "supported": true,
+          "details": [
+            [
+              "watches",
+              "self"
+            ],
+            [
+              "active in",
+              "battlefield"
+            ]
+          ],
+          "children": [
+            {
+              "category": "ability",
+              "label": "ChangeZone",
+              "supported": true,
+              "details": [
+                [
+                  "to",
+                  "exile"
+                ],
+                [
+                  "target",
+                  "self"
+                ]
+              ],
+              "children": [
+                {
+                  "category": "ability",
+                  "label": "ChangeZone",
+                  "supported": true,
+                  "details": [
+                    [
+                      "to",
+                      "battlefield"
+                    ],
+                    [
+                      "target",
+                      "self"
+                    ],
+                    [
+                      "enter_transformed",
+                      "true"
+                    ],
+                    [
+                      "enters_under",
+                      "You"
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "category": "replacement",
+          "label": "Moved",
+          "source_text": "Saga ETB lore counter",
+          "supported": true,
+          "details": [
+            [
+              "scope",
+              "self"
+            ],
+            [
+              "to zone",
+              "battlefield"
+            ]
+          ],
+          "children": [
+            {
+              "category": "ability",
+              "label": "PutCounter",
+              "supported": true,
+              "details": [
+                [
+                  "counter",
+                  "1 lore"
+                ],
+                [
+                  "target",
+                  "self"
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "printings": [
+        "NEO",
+        "PNEO",
+        "PRM",
+        "SCH"
+      ]
+    },
+    {
+      "card_name": "Reflection of Kiki-Jiki",
+      "set_code": "",
+      "supported": true,
+      "gap_count": 0,
+      "oracle_text": "{1}, {T}: Create a token that's a copy of another target nonlegendary creature you control, except it has haste. Sacrifice it at the beginning of the next end step.",
+      "parse_details": [
+        {
+          "category": "ability",
+          "label": "CopyTokenOf",
+          "source_text": "{1}, {T}: Create a token that's a copy of another target nonlegendary creature you control, except it has haste. Sacrifice it at the beginning of the next end step.",
+          "supported": true,
+          "details": [
+            [
+              "copies",
+              "non-legendary another you control creature"
+            ],
+            [
+              "kind",
+              "activated"
+            ]
+          ],
+          "children": [
+            {
+              "category": "ability",
+              "label": "CreateDelayedTrigger",
+              "supported": true,
+              "details": [
+                [
+                  "when",
+                  "at next end step"
+                ]
+              ],
+              "children": [
+                {
+                  "category": "ability",
+                  "label": "Sacrifice",
+                  "supported": true,
+                  "details": [
+                    [
+                      "target",
+                      "last created"
+                    ],
+                    [
+                      "kind",
+                      "activated"
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "printings": [
+        "NEO",
+        "PNEO",
+        "PRM",
+        "SCH"
+      ]
+    },
+    {
+      "card_name": "Krenko, Mob Boss",
+      "set_code": "",
+      "supported": true,
+      "gap_count": 0,
+      "oracle_text": "{T}: Create X 1/1 red Goblin creature tokens, where X is the number of Goblins you control.",
+      "parse_details": [
+        {
+          "category": "ability",
+          "label": "Token",
+          "source_text": "{T}: Create X 1/1 red Goblin creature tokens, where X is the number of Goblins you control.",
+          "supported": true,
+          "details": [
+            [
+              "token",
+              "# of you control Goblin\u00d7 +1/+1 Red Goblin (Creature Goblin)"
+            ],
+            [
+              "kind",
+              "activated"
+            ]
+          ]
+        }
+      ],
+      "printings": [
+        "CMM",
+        "DDN",
+        "DDT",
+        "FDN",
+        "J22",
+        "JMP",
+        "M13",
+        "PFDN",
+        "PLST",
+        "RVR",
+        "SLD"
+      ]
+    },
+    {
+      "card_name": "The First Sliver",
+      "set_code": "",
+      "supported": true,
+      "gap_count": 0,
+      "oracle_text": "Cascade (When you cast this spell, exile cards from the top of your library until you exile a nonland card that costs less. You may cast it without paying its mana cost. Put the exiled cards on the bottom in a random order.)\nSliver spells you cast have cascade.",
+      "parse_details": [
+        {
+          "category": "keyword",
+          "label": "Cascade",
+          "supported": true
+        },
+        {
+          "category": "static",
+          "label": "CastWithKeyword(Cascade)",
+          "source_text": "Sliver spells you cast have cascade.",
+          "supported": true,
+          "details": [
+            [
+              "affects",
+              "you control Sliver"
+            ]
+          ]
+        }
+      ],
+      "printings": [
+        "H1R",
+        "J21",
+        "MH1",
+        "PF25",
+        "PRM",
+        "SLD"
+      ]
+    },
+    {
+      "card_name": "Coastal Piracy",
+      "set_code": "",
+      "supported": true,
+      "gap_count": 0,
+      "oracle_text": "Whenever a creature you control deals combat damage to an opponent, you may draw a card.",
+      "parse_details": [
+        {
+          "category": "trigger",
+          "label": "DamageDone",
+          "source_text": "Whenever a creature you control deals combat damage to an opponent, you may draw a card.",
+          "supported": true,
+          "details": [
+            [
+              "active in",
+              "battlefield"
+            ],
+            [
+              "optional",
+              "yes"
+            ],
+            [
+              "damage kind",
+              "combat only"
+            ],
+            [
+              "valid target",
+              "opponent"
+            ],
+            [
+              "valid source",
+              "you control creature"
+            ]
+          ],
+          "children": [
+            {
+              "category": "ability",
+              "label": "Draw",
+              "supported": true
+            }
+          ]
+        }
+      ],
+      "printings": [
+        "8ED",
+        "ACR",
+        "JMP",
+        "MMQ",
+        "PLST",
+        "PSAL",
+        "TLE"
+      ]
+    },
+    {
+      "card_name": "Slimefoot, the Stowaway",
+      "set_code": "",
+      "supported": true,
+      "gap_count": 0,
+      "oracle_text": "Whenever a Saproling you control dies, Slimefoot deals 1 damage to each opponent and you gain 1 life.\n{4}: Create a 1/1 green Saproling creature token.",
+      "parse_details": [
+        {
+          "category": "ability",
+          "label": "Token",
+          "source_text": "{4}: Create a 1/1 green Saproling creature token.",
+          "supported": true,
+          "details": [
+            [
+              "token",
+              "+1/+1 Green Saproling (Creature Saproling)"
+            ],
+            [
+              "kind",
+              "activated"
+            ]
+          ]
+        },
+        {
+          "category": "trigger",
+          "label": "ChangesZone",
+          "source_text": "Whenever a Saproling you control dies, ~ deals 1 damage to each opponent and you gain 1 life.",
+          "supported": true,
+          "details": [
+            [
+              "watches",
+              "you control Saproling"
+            ],
+            [
+              "from",
+              "battlefield"
+            ],
+            [
+              "to",
+              "graveyard"
+            ],
+            [
+              "active in",
+              "battlefield"
+            ]
+          ],
+          "children": [
+            {
+              "category": "ability",
+              "label": "DamageEachPlayer",
+              "supported": true,
+              "details": [
+                [
+                  "amount",
+                  "1"
+                ],
+                [
+                  "players",
+                  "each opponent"
+                ]
+              ],
+              "children": [
+                {
+                  "category": "ability",
+                  "label": "GainLife",
+                  "supported": true,
+                  "details": [
+                    [
+                      "amount",
+                      "1"
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "printings": [
+        "CMM",
+        "DOM",
+        "PDOM",
+        "PLST",
+        "SLD",
+        "TSR"
+      ]
+    },
+    {
+      "card_name": "Elvish Champion",
+      "set_code": "",
+      "supported": true,
+      "gap_count": 0,
+      "oracle_text": "Other Elf creatures get +1/+1 and have forestwalk. (They can't be blocked as long as defending player controls a Forest.)",
+      "parse_details": [
+        {
+          "category": "static",
+          "label": "Continuous",
+          "source_text": "Other Elf creatures get +1/+1 and have forestwalk.",
+          "supported": true,
+          "details": [
+            [
+              "affects",
+              "another creature Elf"
+            ],
+            [
+              "mods",
+              "power +1, toughness +1, grant Landwalk"
+            ]
+          ]
+        }
+      ],
+      "printings": [
+        "10E",
+        "7ED",
+        "8ED",
+        "9ED",
+        "DPA",
+        "INV",
+        "PJAS",
+        "PJJT",
+        "PJSE",
+        "PLST",
+        "PRM",
+        "PS11",
+        "PSAL",
+        "PSUS",
+        "SLD"
+      ]
+    },
+    {
+      "card_name": "Helm of Awakening",
+      "set_code": "",
+      "supported": true,
+      "gap_count": 0,
+      "oracle_text": "Spells cost {1} less to cast.",
+      "parse_details": [
+        {
+          "category": "static",
+          "label": "ReduceCost",
+          "source_text": "Spells cost {1} less to cast.",
+          "supported": true,
+          "details": [
+            [
+              "affects",
+              "card"
+            ]
+          ]
+        }
+      ],
+      "printings": [
+        "DMR",
+        "PLST",
+        "VIS"
+      ]
+    },
+    {
+      "card_name": "Test of Endurance",
+      "set_code": "",
+      "supported": true,
+      "gap_count": 0,
+      "oracle_text": "At the beginning of your upkeep, if you have 50 or more life, you win the game.",
+      "parse_details": [
+        {
+          "category": "trigger",
+          "label": "Phase",
+          "source_text": "At the beginning of your upkeep, if you have 50 or more life, you win the game.",
+          "supported": true,
+          "details": [
+            [
+              "active in",
+              "battlefield"
+            ],
+            [
+              "phase",
+              "upkeep"
+            ],
+            [
+              "constraint",
+              "only during your turn"
+            ],
+            [
+              "condition",
+              "life total (you) \u2265 50"
+            ]
+          ],
+          "children": [
+            {
+              "category": "ability",
+              "label": "WinTheGame",
+              "supported": true
+            }
+          ]
+        }
+      ],
+      "printings": [
+        "DMR",
+        "JUD",
+        "SLD"
+      ]
+    },
+    {
+      "card_name": "Curiosity",
+      "set_code": "",
+      "supported": true,
+      "gap_count": 0,
+      "oracle_text": "Enchant creature\nWhenever enchanted creature deals damage to an opponent, you may draw a card.",
+      "parse_details": [
+        {
+          "category": "keyword",
+          "label": "Enchant",
+          "supported": true
+        },
+        {
+          "category": "trigger",
+          "label": "DamageDone",
+          "source_text": "Whenever enchanted creature deals damage to an opponent, you may draw a card.",
+          "supported": true,
+          "details": [
+            [
+              "active in",
+              "battlefield"
+            ],
+            [
+              "optional",
+              "yes"
+            ],
+            [
+              "valid target",
+              "opponent"
+            ],
+            [
+              "valid source",
+              "attached permanent"
+            ]
+          ],
+          "children": [
+            {
+              "category": "ability",
+              "label": "Draw",
+              "supported": true
+            }
+          ]
+        }
+      ],
+      "printings": [
+        "8ED",
+        "A25",
+        "EXO",
+        "ISD",
+        "JMP",
+        "PLST",
+        "SLD",
+        "TPR",
+        "WOT"
+      ]
+    }
+  ]
+}

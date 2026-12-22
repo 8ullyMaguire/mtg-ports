@@ -1,0 +1,86 @@
+{
+  "phase_source_pin": "7b2e7baa436d05a26ec6136357613f8d4aea9784",
+  "phase_version": "0.148.0",
+  "fixtures": [
+    {
+      "path": "adapter-contract/combat_damage_submissions.json",
+      "bytes": 5925,
+      "sha256": "8088edcd40c94edf0df49482c86d4226f82ae3d3733a10806c74522a9919f060"
+    },
+    {
+      "path": "adapter-contract/game_action.json",
+      "bytes": 60,
+      "sha256": "fe8a265deb1832b656563a1b290e2d65a6ed7f4870bf0ae05e74166d1fcb48bd"
+    },
+    {
+      "path": "adapter-contract/game_object.json",
+      "bytes": 1292,
+      "sha256": "27e45d6ce91d586a6202165ec55768d629bee1395f65de9908a052b660064baf"
+    },
+    {
+      "path": "adapter-contract/game_started.json",
+      "bytes": 5143,
+      "sha256": "ef5f8fc877d07de190ded92bfa08b1b6f0fade570709d4fc8a2b1f4be4c93d0f"
+    },
+    {
+      "path": "adapter-contract/life_projection.json",
+      "bytes": 12032,
+      "sha256": "cb14340e1e74f9b752630e52e7cababa506c10de4110561ee689e0fe47a30669"
+    },
+    {
+      "path": "adapter-contract/shortcut_allocation_submission.json",
+      "bytes": 499,
+      "sha256": "96dbb21f736b51890ae32c47eec6ec8196be2e54fca6862dc77d6dc6b022aafa"
+    },
+    {
+      "path": "adapter-contract/state_update.json",
+      "bytes": 5207,
+      "sha256": "48a4bd186e65ac5e1686ccf043d453a2082f95f84bc25107cd315054f971c9d5"
+    },
+    {
+      "path": "adapter-contract/waiting_for.json",
+      "bytes": 381,
+      "sha256": "911c0c0438872cb863f7d72da748df8b8a00f88553b62f16369e01606e8c9f61"
+    },
+    {
+      "path": "adapter-contract/waiting_for_category_choice.json",
+      "bytes": 672,
+      "sha256": "cab4d1abba8ce59f6c7d4405c6c94b600b375b21181c1f25e02a0f83639128bd"
+    },
+    {
+      "path": "adapter-contract/waiting_for_choose_dungeon.json",
+      "bytes": 8126,
+      "sha256": "9e2f28bd9d19ce33970650bbd36c01a72a3069e42f43bbd058f0403778de635e"
+    },
+    {
+      "path": "adapter-contract/waiting_for_dig_choice.json",
+      "bytes": 463,
+      "sha256": "cb5103320e4d7b6e23c67efe580b1ac304efc7030e49226f66ecc7af734ff3b3"
+    },
+    {
+      "path": "adapter-contract/waiting_for_priority.json",
+      "bytes": 48,
+      "sha256": "6797ac115bb942d7c72e93553ef0d2177dc17a7b0db877da29c5845946b79461"
+    },
+    {
+      "path": "card-export-fixture.json",
+      "bytes": 3649,
+      "sha256": "ee062b8ad351e067723b79fc8462aaea19202ef9756d35b2101334eb3e350107"
+    },
+    {
+      "path": "coverage-probe-24.json",
+      "bytes": 46140,
+      "sha256": "8e6b448bad45e8821f1cbc790c699e678f6412f27e4506f55595764636ce381a"
+    },
+    {
+      "path": "draft-contract/fifo_legacy_admission.json",
+      "bytes": 92883,
+      "sha256": "6dc960dab631881e1ca424a9b0be21d24cbc17fec58287902acb3be5208ce6e4"
+    },
+    {
+      "path": "protocol-baseline.json",
+      "bytes": 102,
+      "sha256": "3f5bebbd068843933cce39bd0a56ee9b73fb1a712e3cfc54fcb1131e8139a040"
+    }
+  ]
+}
