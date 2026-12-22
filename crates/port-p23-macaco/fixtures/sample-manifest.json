@@ -1,0 +1,56 @@
+{
+  "object": "sample_collection",
+  "folder": "fixtures/sample-collection",
+  "files": [
+    {
+      "path": ".hidden/Card [c21.263.en].jpg",
+      "size": 687,
+      "sha256": "ad3e3103aa7e7cf64532c65dd05e24a92c2e905523725ba7fa719f32512f7ce4"
+    },
+    {
+      "path": "Binder/Foil/[eld.60.en.f].jpg",
+      "size": 688,
+      "sha256": "decf8d04cc02c043cfb09612ffd66b72f058c0fcf59bdab3e7bb67ad7b1caf7e"
+    },
+    {
+      "path": "Binder/Trade/[eld.331.en].jpg",
+      "size": 688,
+      "sha256": "0a4bdbb152755ca6cfa3c8e1c9e7309da03ab6dde6d339fec4bfd5409331a751"
+    },
+    {
+      "path": "Binder/[m21.176.de].jpg",
+      "size": 689,
+      "sha256": "f1d3ce5c0f5f00086123d60d2cf7191143c7cfe8888347fd5e56a4b122a7f588"
+    },
+    {
+      "path": "Binder/[m21.176.en].jpg",
+      "size": 689,
+      "sha256": "a5a47b5c56723f2d0655d775b7685998cf9bd8c34a24d0238495a8cb0541830d"
+    },
+    {
+      "path": "Broken [C21].jpg",
+      "size": 10,
+      "sha256": "1ceb671b8bceaaa5f0dbe0531d45cd9a72c2dc0f545df17fff884c350802836d"
+    },
+    {
+      "path": "Sideboard/[mid.19.en].jpg",
+      "size": 688,
+      "sha256": "f0edf434135bb1a7e9f90a3c8c90f4ba7181d38a5a933aa7be506e0adb64c01c"
+    },
+    {
+      "path": "Sol Ring [c21.263.en](2).jpg",
+      "size": 689,
+      "sha256": "3686f0e7a26803fa6c52a0e9d2764a1e39eb96b0b63c3762cfaf254bf127c1d2"
+    },
+    {
+      "path": "[c21.263.en].jpg",
+      "size": 689,
+      "sha256": "7172674a7175d68bf7a071489c55b8fa912b58a35fafb3cb115333b52cd98a09"
+    },
+    {
+      "path": "notes.txt",
+      "size": 16,
+      "sha256": "6c5c0b09beee2739970d9d50f9e0b83417b100d981466bfb7f6c8fa3f572e2c3"
+    }
+  ]
+}

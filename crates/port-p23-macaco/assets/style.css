@@ -1,0 +1,50 @@
+/* P23 macaco local port: dense desktop-like palette driven by theme CSS variables. */
+:root, :root[data-theme="rounded"][data-mode="light"] {
+  --surface-page: #f5f5f5; --surface-header: #d7d7d7; --surface-sidebar: #f5f5f5;
+  --surface-content: #ffffff; --surface-panel: #f5f5f5;
+  --font-dark: #787878; --font-normal: #141414; --font-light: #000000;
+  --border-normal: #c3c3c3; --widget-normal: #ffffff; --widget-light: #f5f5f5;
+  --color-hover: #e6e6e6; --color-select: #d7d7d7; --color-accent: #c3d9f7;
+  --color-notify: #3584e4; --radius: 8px; --radius-sm: 4px; --shadow: 0 6px 18px rgba(0,0,0,0.18);
+}
+:root[data-theme="rounded"][data-mode="dark"], :root[data-theme="oled"] {
+  --surface-page: #373737; --surface-header: #2d2d2d; --surface-sidebar: #373737;
+  --surface-content: #232323; --surface-panel: #373737;
+  --font-dark: #828282; --font-normal: #e6e6e6; --font-light: #ffffff;
+  --border-normal: #1e1e1e; --widget-normal: #323232; --widget-light: #3c3c3c;
+  --color-hover: #2d2d2d; --color-select: #1e1e1e; --color-accent: #2c3b50;
+  --color-notify: #15539e;
+}
+:root[data-theme="oled"] { --surface-page: #000000; --surface-header: #000000; --surface-content: #000000; --surface-panel: #050505; --radius: 3px; }
+:root[data-theme="glass"] { --surface-page: #eef5ff; --surface-content: rgba(255,255,255,0.85); --surface-panel: rgba(238,245,255,0.75); --radius: 12px; }
+:root[data-theme="legacy"] { --radius: 0px; --radius-sm: 0px; --shadow: none; }
+:root[data-theme="cupertino"] { --radius: 10px; --radius-sm: 6px; }
+
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--surface-page); color: var(--font-normal); font-size: 14px;
+}
+.topbar { background: var(--surface-header); padding: 12px 18px; border-bottom: 1px solid var(--border-normal); }
+.topbar h1 { margin: 0 0 4px; font-size: 18px; }
+.tagline { margin: 0; color: var(--font-dark); }
+main { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 12px; padding: 12px; }
+section { background: var(--surface-content); border: 1px solid var(--border-normal); border-radius: var(--radius); padding: 12px; box-shadow: var(--shadow); }
+section h2 { margin: 0 0 8px; font-size: 15px; }
+form { display: grid; gap: 6px; margin-bottom: 10px; }
+label { font-weight: 600; font-size: 12px; color: var(--font-dark); }
+input, select, textarea, button { font: inherit; padding: 6px 8px; border-radius: var(--radius-sm); border: 1px solid var(--border-normal); background: var(--widget-normal); color: var(--font-normal); }
+button { cursor: pointer; background: var(--widget-light); }
+button:hover { background: var(--color-hover); }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, .dropzone:focus-visible {
+  outline: 2px solid var(--color-notify); outline-offset: 2px;
+}
+.check { display: flex; align-items: center; gap: 6px; }
+.row { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.card-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
+.card-list li { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 4px 6px; background: var(--widget-light); border-radius: var(--radius-sm); }
+.card-list li span { color: var(--font-dark); font-size: 12px; }
+.dropzone { border: 2px dashed var(--border-normal); border-radius: var(--radius-sm); padding: 12px; display: grid; gap: 6px; margin: 8px 0; }
+.dropzone.dragging { background: var(--color-accent); }
+pre { max-height: 220px; overflow: auto; background: var(--widget-light); padding: 8px; border-radius: var(--radius-sm); font-size: 12px; }
+footer { padding: 8px 18px; color: var(--font-dark); font-size: 12px; }
