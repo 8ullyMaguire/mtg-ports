@@ -1,0 +1,103 @@
+{
+  "name": "P04 Clean-room Custom Cube",
+  "cubeCobraID": null,
+  "sheets": {
+    "common": {
+      "collation": "random",
+      "cards": {
+        "m21-01": 4,
+        "m21-02": 4,
+        "dom-01": 4,
+        "dom-02": 4,
+        "m21-05": 2,
+        "m21-06": 2,
+        "Custom_0": 1
+      }
+    },
+    "uncommon": {
+      "collation": "random",
+      "cards": {
+        "m21-09": 2,
+        "m21-10": 2,
+        "dom-09": 2,
+        "dom-11": 2
+      }
+    },
+    "rare": {
+      "collation": "random",
+      "cards": {
+        "m21-13": 1,
+        "dom-13": 1,
+        "dom-15": 1
+      }
+    }
+  },
+  "layouts": {
+    "default": {
+      "weight": 1,
+      "slots": [
+        {
+          "name": "common",
+          "count": 3,
+          "foil": false,
+          "sheets": [
+            {
+              "name": "common",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "name": "uncommon",
+          "count": 1,
+          "foil": false,
+          "sheets": [
+            {
+              "name": "uncommon",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "name": "rare",
+          "count": 1,
+          "foil": false,
+          "sheets": [
+            {
+              "name": "rare",
+              "weight": 1
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "customCards": {
+    "Custom_0": {
+      "id": "Custom_0",
+      "oracle_id": "Custom_0",
+      "name": "Fixture Relic",
+      "mana_cost": "{1}",
+      "cmc": 1,
+      "colors": [],
+      "set": "custom",
+      "collector_number": "C1",
+      "rarity": "common",
+      "type": "Artifact",
+      "subtypes": [],
+      "power": null,
+      "toughness": null,
+      "oracle_text": "Clean-room fixture card used to verify custom card handling.",
+      "rating": 2.0,
+      "is_custom": true,
+      "layout": "normal",
+      "printed_names": {},
+      "mtgo_id": null,
+      "arena_id": null
+    }
+  },
+  "settings": {
+    "refillWhenEmpty": false,
+    "boostersPerPlayer": 3
+  }
+}

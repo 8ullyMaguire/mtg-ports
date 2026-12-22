@@ -1,0 +1,132 @@
+{
+  "version": "2.1",
+  "type": "Draft",
+  "sessionID": "fixture-session",
+  "time": 1766400000000,
+  "lastUpdated": 1766400060000,
+  "users": {
+    "fixture-alice": {
+      "userID": "fixture-alice",
+      "userName": "Alice",
+      "isBot": false,
+      "picks": [
+        {
+          "packNum": 0,
+          "pickNum": 1,
+          "pick": [
+            0
+          ],
+          "burn": [],
+          "booster": [
+            "m21-01",
+            "m21-04"
+          ]
+        }
+      ],
+      "cards": [
+        "m21-01"
+      ],
+      "decklist": {
+        "main": [
+          "m21-01"
+        ],
+        "side": [],
+        "lands": {
+          "W": 1,
+          "U": 0,
+          "B": 0,
+          "R": 0,
+          "G": 0
+        }
+      }
+    },
+    "fixture-bob": {
+      "userID": "fixture-bob",
+      "userName": "Bob",
+      "isBot": true,
+      "picks": [
+        {
+          "packNum": 0,
+          "pickNum": 1,
+          "pick": [
+            1
+          ],
+          "burn": [],
+          "booster": [
+            "m21-01",
+            "m21-04"
+          ]
+        }
+      ],
+      "cards": [
+        "m21-04"
+      ]
+    }
+  },
+  "setRestriction": [
+    "m21"
+  ],
+  "useCustomBoosters": false,
+  "customBoosters": [],
+  "boosters": [
+    [
+      "m21-01",
+      "m21-04"
+    ]
+  ],
+  "carddata": {
+    "m21-01": {
+      "id": "m21-01",
+      "oracle_id": "m21-01",
+      "name": "Alpine Watchdog",
+      "set": "m21",
+      "collector_number": "1",
+      "rarity": "common",
+      "mana_cost": "{1}{W}",
+      "cmc": 2,
+      "colors": [
+        "W"
+      ],
+      "type": "Creature",
+      "subtypes": [
+        "Dog"
+      ],
+      "power": "2",
+      "toughness": "1",
+      "oracle_text": "Vigilance (Attacking doesn't cause this creature to tap.)",
+      "rating": 2.6,
+      "mtgo_id": 100001,
+      "arena_id": 200001,
+      "is_custom": false,
+      "layout": "normal",
+      "printed_names": {}
+    },
+    "m21-04": {
+      "id": "m21-04",
+      "oracle_id": "m21-04",
+      "name": "Opt",
+      "set": "m21",
+      "collector_number": "4",
+      "rarity": "common",
+      "mana_cost": "{U}",
+      "cmc": 1,
+      "colors": [
+        "U"
+      ],
+      "type": "Instant",
+      "subtypes": [],
+      "power": null,
+      "toughness": null,
+      "oracle_text": "Scry 1. Draw a card.",
+      "rating": 2.5,
+      "mtgo_id": 100004,
+      "arena_id": 200004,
+      "is_custom": false,
+      "layout": "normal",
+      "printed_names": {}
+    }
+  },
+  "personalLogs": true,
+  "delayed": false,
+  "teamDraft": false
+}

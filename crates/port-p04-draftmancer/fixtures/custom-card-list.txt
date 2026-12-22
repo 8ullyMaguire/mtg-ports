@@ -1,0 +1,5 @@
+# P04 clean-room custom list fixture
+4 Alpine Watchdog (m21) 1
+2 Opt (m21) 4
+1 Shock (m21) 6
+1 Duress (m21) 5
