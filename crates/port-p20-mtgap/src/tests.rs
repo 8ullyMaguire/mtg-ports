@@ -827,16 +827,43 @@ fn p20_cli_flags_payload_shapes_and_embedded_assets() {
     assert!(html.contains("/style.css"));
     assert!(!html.contains("http://") && !html.contains("https://"));
     assert!(html.contains("aria-label"));
+    // Shell parity with the observed original: tabbed nav views, settings panels,
+    // live status regions and deckbuild plan container.
+    assert!(html.contains("Welcome back, Planeswalker"));
+    assert!(html.contains("data-view=\"home\""));
+    assert!(html.contains("data-view=\"decks\""));
+    assert!(html.contains("data-view=\"history\""));
+    assert!(html.contains("data-view=\"collection\""));
+    assert!(html.contains("data-view=\"settings\""));
+    assert!(html.contains(">MY DECKS<"));
+    assert!(html.contains(">HISTORY<"));
+    assert!(html.contains(">COLLECTION<"));
+    assert!(html.contains("data-settings-panel=\"logs\""));
+    assert!(html.contains("id=\"history-stats\""));
+    assert!(html.contains("id=\"deckbuild-view\""));
+    assert!(html.contains("id=\"toast\""));
+    assert!(html.contains("aria-live=\"polite\""));
 
     let js = String::from_utf8(CrateAssets::get("app.js").unwrap().data.to_vec()).unwrap();
     assert!(js.contains("/api/import-log"));
     assert!(js.contains("/api/cards"));
     assert!(js.contains("/api/deckbuild"));
     assert!(js.contains("/api/decks"));
+    assert!(js.contains("/api/collection"));
+    assert!(js.contains("/api/matches"));
+    assert!(js.contains("function renderDeckbuild"));
+    assert!(js.contains("function switchView"));
+    assert!(js.contains("function showToast"));
     assert!(!js.contains("http://") && !js.contains("https://"));
 
     let css = String::from_utf8(CrateAssets::get("style.css").unwrap().data.to_vec()).unwrap();
     assert!(css.contains("focus-visible"));
+    // Observed dark-theme palette tokens and responsive overflow guards.
+    assert!(css.contains("--panel: #202021"));
+    assert!(css.contains("--accent: #aabedf"));
+    assert!(css.contains("--heading: #b7c89e"));
+    assert!(css.contains("overflow-x: auto"));
+    assert!(css.contains("@media (max-width: 760px)"));
     assert!(!css.contains("http://") && !css.contains("https://"));
     assert!(port_ui::asset_count() > 0);
 }

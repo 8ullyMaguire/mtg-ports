@@ -1,0 +1,41 @@
+[
+ {
+  "name": "port-p20-mtgap",
+  "port": 18200,
+  "desktop": {
+   "title": "P20 mtgap — local MTG Arena log tracker",
+   "sw": 1280,
+   "cw": 1280,
+   "bg": "rgb(15, 15, 17)",
+   "color": "rgb(204, 204, 204)",
+   "font": "Lato, \"Segoe UI\", system-ui, -apple-system, \"Helvetica Neue\", Arial, sans-serif",
+   "sheets": 1,
+   "styles": 0,
+   "links": 1,
+   "vp": "width=device-width, initial-scale=1",
+   "h1": "Welcome back, Planeswalker",
+   "text": "Skip to main content\nP20 mtgap local port\nHOME\nMY DECKS\nHISTORY\nCOLLECTION\nLOCAL\nWelcome back, Planeswalker\n\nLocal clean",
+   "bad": [],
+   "inputs": 24,
+   "tables": 4
+  },
+  "mobile": {
+   "title": "P20 mtgap — local MTG Arena log tracker",
+   "sw": 390,
+   "cw": 390,
+   "bg": "rgb(15, 15, 17)",
+   "color": "rgb(204, 204, 204)",
+   "font": "Lato, \"Segoe UI\", system-ui, -apple-system, \"Helvetica Neue\", Arial, sans-serif",
+   "sheets": 1,
+   "styles": 0,
+   "links": 1,
+   "vp": "width=device-width, initial-scale=1",
+   "h1": "Welcome back, Planeswalker",
+   "text": "Skip to main content\nHOME\nMY DECKS\nHISTORY\nCOLLECTION\nLOCAL\nWelcome back, Planeswalker\n\nLocal clean-room MTG Arena Playe",
+   "bad": [],
+   "inputs": 24,
+   "tables": 4
+  },
+  "ok": true
+ }
+]
