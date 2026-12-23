@@ -14,8 +14,8 @@ with p.open(newline='') as fh:
     if reader.fieldnames != required:
         sys.exit(f'bad columns: {reader.fieldnames}')
     rows = list(reader)
-if len(rows) != 19:
-    sys.exit(f'expected 19 parity rows, got {len(rows)}')
+if len(rows) != 20:
+    sys.exit(f'expected 20 parity rows, got {len(rows)}')
 allowed = {'pass','blocked','out-of-scope'}
 for r in rows:
     for k in required:
@@ -341,7 +341,24 @@ css = request("/static/app.css").decode()
 assert "color-scheme" in css and "@media" in css and "--accent" in css and "--bg" in css and "overflow-wrap" in css
 assert ".banner" in css and ".sidebar" in css and ".hero" in css and "grid-template-columns" in css
 assert 'class="banner"' in home and 'class="sidebar"' in home and 'class="hero"' in home and 'aria-label="Primary"' in home
-assert 'class="banner-search"' in home and 'placeholder="Search cards, decks, people"' in home
+assert 'class="banner-search"' in home and 'placeholder="Search"' in home
+# Penny Dreadful Magic shell parity (clean-room): intro card, icon rail, theme/nav controls, home sections and footer.
+assert 'class="intro-card"' in home and 'onclick="dismissIntro(event)"' in home
+assert 'id="theme-toggle"' in home and 'aria-label="Dark mode"' in home
+assert 'id="nav-toggle"' in home and 'aria-controls="primary-sidebar"' in home
+assert 'class="site-footer"' in home and 'class="utility-bar"' in home
+assert 'src="/static/app.js"' in home
+for marker in ["Recent Top League Decks", "Latest Tournament Top 8", "Latest Decks", "Top Cards",
+               "League &amp; Tournaments", "Recent Activity", "Community Stats", "Season 44", "Mono Black Control"]:
+    assert marker in home, f"home missing {marker}"
+for href in ["/seasons", "/decks", "/archetypes", "/people", "/matchups", "/rotation", "/formats",
+             "/logs", "/search", "/bot", "/achievements", "/admin", "/submit", "/leaderboard", "/trophies", "/league"]:
+    assert f'href="{href}"' in home, f"home nav/footer missing {href}"
+app_js = request("/static/app.js").decode()
+assert "pd-theme" in app_js and "pd-intro-dismissed" in app_js and "dismissIntro" in app_js and "aria-expanded" in app_js
+meta_page = request("/metagame").decode()
+assert 'class="archetype-grid"' in meta_page and 'class="archetype-card"' in meta_page and 'class="mana-bar"' in meta_page
+assert '[data-theme="dark"]' in css and ".intro-card" in css and ".archetype-card" in css and ".site-footer" in css
 assert "rust-embed" in request("/assets/README.txt").decode()
 print("HTTP smoke: health/seasons/legal/rotation/leagues/leaderboard/metagame/matchups/people/person/achievements/decks/vote/comments/admin/logs/bot/search/formats/import-export/UI/assets/404 PASS")
 PY

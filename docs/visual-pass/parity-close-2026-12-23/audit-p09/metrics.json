@@ -1,0 +1,41 @@
+[
+ {
+  "name": "port-p09-penny-dreadful",
+  "port": 60053,
+  "desktop": {
+   "title": "Penny Dreadful Magic — Penny Dreadful Tools port",
+   "sw": 1280,
+   "cw": 1280,
+   "bg": "rgb(244, 241, 234)",
+   "color": "rgb(74, 46, 46)",
+   "font": "system-ui, -apple-system, \"Segoe UI\", sans-serif",
+   "sheets": 1,
+   "styles": 0,
+   "links": 1,
+   "vp": "width=device-width, initial-scale=1",
+   "h1": "Penny Dreadful Magic",
+   "text": "HOME\nMETAGAME\nLEAGUE\nCOMPETITIONS\nRESOURCES\nABOUT\nDARK MODE\nLOCAL SNAPSHOT · CLEAN-ROOM PORT\nPENNY DREADFUL\nPENNY DREADF",
+   "bad": [],
+   "inputs": 6,
+   "tables": 6
+  },
+  "mobile": {
+   "title": "Penny Dreadful Magic — Penny Dreadful Tools port",
+   "sw": 390,
+   "cw": 390,
+   "bg": "rgb(244, 241, 234)",
+   "color": "rgb(74, 46, 46)",
+   "font": "system-ui, -apple-system, \"Segoe UI\", sans-serif",
+   "sheets": 1,
+   "styles": 0,
+   "links": 1,
+   "vp": "width=device-width, initial-scale=1",
+   "h1": "Penny Dreadful Magic",
+   "text": "✕\nHOME\nMETAGAME\nMeta\nDecks\nArchetypes\nPeople\nMatchups\nPast Seasons\nRotation\nLEAGUE\nLeague Info\nSubmit Deck\nLeaderboard\nT",
+   "bad": [],
+   "inputs": 6,
+   "tables": 6
+  },
+  "ok": true
+ }
+]
