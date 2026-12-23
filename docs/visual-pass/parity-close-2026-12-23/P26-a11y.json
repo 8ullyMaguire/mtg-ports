@@ -1,0 +1,70 @@
+[
+ {
+  "name": "p26-landlord",
+  "port": 42751,
+  "issues": [],
+  "counts": {
+   "headings": 3,
+   "focusables": 24
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "MTG On Curve",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Calculator",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "About",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Status JSON",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Health",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Copy link",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "rgba(10, 10, 10, 0.05) 0px 1px 2px 0px"
+   },
+   {
+    "tag": "textarea",
+    "name": "deck-code",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "rgba(10, 10, 10, 0.1) 0px 1px 2px 0px inset"
+   },
+   {
+    "tag": "select",
+    "name": "Never Mulligan\nMulligan down to 6 cards\n",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "rgba(10, 10, 10, 0.1) 0px 1px 2px 0px inset"
+   }
+  ],
+  "ok": true
+ }
+]
