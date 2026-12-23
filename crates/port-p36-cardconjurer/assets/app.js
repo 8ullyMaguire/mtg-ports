@@ -91,17 +91,25 @@
   }
 
   function updateRenderLinks(cardId) {
-    if (!cardId) return;
     ["svg", "png", "pdf"].forEach(function (fmt) {
       var el = byId(fmt + "Link");
-      if (el) el.href = "/api/cards/" + cardId + "/render?format=" + fmt;
+      if (!el) return;
+      if (!cardId) {
+        el.hidden = true;
+        el.removeAttribute("href");
+        return;
+      }
+      el.hidden = false;
+      el.href = "/api/cards/" + cardId + "/render?format=" + fmt;
     });
+    var del = byId("deleteBtn");
+    if (del) del.disabled = !cardId;
   }
 
   var previewTimer = 0;
   var lastPreviewUrl = "";
 
-  async function renderPreview() {
+  async function renderPreview(quiet) {
     var spec = collectCardSpec();
     if (!spec.name || !spec.type_line) {
       setText("saveResult", "Name and type line are required before preview.");
@@ -130,7 +138,8 @@
       }
       if (lastPreviewUrl) URL.revokeObjectURL(lastPreviewUrl);
       lastPreviewUrl = url;
-      setText("saveResult", "preview rendered (" + blob.size + " bytes)");
+      setText("previewStatus", "Preview updated (" + blob.size + " bytes).");
+      if (!quiet) setText("saveResult", "");
     } catch (err) {
       setText("saveResult", "render error: " + err);
     }
@@ -167,7 +176,7 @@
       form.dataset.cardSlug = card.slug || "";
       updateRenderLinks(card.id);
       setText("saveResult", "saved card #" + card.id + " slug=" + card.slug + "\n" + JSON.stringify(card.render || {}, null, 2));
-      await renderPreview();
+      await renderPreview(true);
     } catch (err) {
       setText("saveResult", "save error: " + err);
     }
