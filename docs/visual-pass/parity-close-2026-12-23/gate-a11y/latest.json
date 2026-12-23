@@ -1,0 +1,70 @@
+[
+ {
+  "name": "port-p06-cockatrice",
+  "port": 18106,
+  "issues": [],
+  "counts": {
+   "headings": 5,
+   "focusables": 202
+  },
+  "focus": [
+   {
+    "tag": "summary",
+    "name": "Cockatrice",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "summary",
+    "name": "Card Database",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "summary",
+    "name": "Tabs",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "summary",
+    "name": "Help",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Home",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Open settings",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Connect to Server",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "rgb(11, 50, 25) 0px 2px 0px 0px, rgba(0, 0, 0, 0.35) 0px 4px 12px 0px"
+   },
+   {
+    "tag": "button",
+    "name": "Create or Join a Room",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "rgb(11, 50, 25) 0px 2px 0px 0px, rgba(0, 0, 0, 0.35) 0px 4px 12px 0px"
+   }
+  ],
+  "ok": true
+ }
+]

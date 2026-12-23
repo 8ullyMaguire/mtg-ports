@@ -1,0 +1,41 @@
+[
+ {
+  "name": "port-p06-cockatrice",
+  "port": 18106,
+  "desktop": {
+   "title": "Cockatrice port (P06)",
+   "sw": 1280,
+   "cw": 1280,
+   "bg": "rgb(20, 22, 27)",
+   "color": "rgb(238, 241, 246)",
+   "font": "system-ui, -apple-system, \"Segoe UI\", Roboto, Ubuntu, sans-serif",
+   "sheets": 1,
+   "styles": 1,
+   "links": 0,
+   "vp": "width=device-width, initial-scale=1",
+   "h1": "Cockatrice port",
+   "text": "Cockatrice\nCard Database\nTabs\nHelp\nHome\nRooms\nTable\nSideboard\nGame Replays\nAdmin\nDisconnected\n⚙\n♞\nCockatrice port\n\nP06 c",
+   "bad": [],
+   "inputs": 202,
+   "tables": 7
+  },
+  "mobile": {
+   "title": "Cockatrice port (P06)",
+   "sw": 390,
+   "cw": 390,
+   "bg": "rgb(20, 22, 27)",
+   "color": "rgb(238, 241, 246)",
+   "font": "system-ui, -apple-system, \"Segoe UI\", Roboto, Ubuntu, sans-serif",
+   "sheets": 1,
+   "styles": 1,
+   "links": 0,
+   "vp": "width=device-width, initial-scale=1",
+   "h1": "Cockatrice port",
+   "text": "Cockatrice\nCard Database\nTabs\nHelp\nHome\nRooms\nTable\nSideboard\nGame Replays\nAdmin\nDisconnected\n⚙\n♞\nCockatrice port\n\nP06 c",
+   "bad": [],
+   "inputs": 202,
+   "tables": 7
+  },
+  "ok": true
+ }
+]

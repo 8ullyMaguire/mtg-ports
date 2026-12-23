@@ -26,6 +26,7 @@ use tokio::sync::broadcast;
 const PORT_ID: &str = "p06-cockatrice";
 const MIGRATION: (&str, &str) = ("0001_init", include_str!("../migrations/0001_init.sql"));
 const FIXTURE_CARDS: &str = include_str!("../fixtures/cards.jsonl");
+const UI_HTML: &str = include_str!("../assets/index.html");
 const SEAT_COLORS: [&str; 8] = [
     "#c0392b", "#2980b9", "#27ae60", "#8e44ad", "#d35400", "#16a085", "#7f8c8d", "#b7950b",
 ];
@@ -3529,51 +3530,10 @@ fn ui_response(path: &str) -> Response {
         return response;
     }
     if normalized.is_empty() || normalized == "index.html" {
-        let html = r#"<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cockatrice port (P06)</title>
-<style>body{font-family:system-ui,sans-serif;margin:1.5rem;background:#14151a;color:#e8e8ee}h1{font-size:1.3rem}
-section{border:1px solid #33384a;border-radius:8px;padding:1rem;margin:1rem 0;background:#1b1d25}
-input,button,textarea{font:inherit;margin:.2rem;padding:.35rem;border-radius:4px;border:1px solid #3b4255;background:#101218;color:#e8e8ee}
-button{background:#3157a6;cursor:pointer}pre{white-space:pre-wrap;background:#0c0d12;padding:.6rem;border-radius:6px;min-height:2rem}@media (max-width:720px){body{margin:.75rem}section{padding:.75rem}pre{overflow-x:auto}input,select,textarea,button{max-width:100%;box-sizing:border-box}}</style></head>
-<body><main><h1>P06 Cockatrice local port</h1>
-<p>Rooms, table seats/life/counters, permanents/tokens, dice/coin, sideboard, chat, buddies, admin and replay share.</p>
-<section><h2>Rooms</h2>
-<form id="roomForm"><input id="roomName" placeholder="room name" required aria-label="Room name"><input id="roomOwner" value="alice" placeholder="owner" aria-label="Room owner">
-<select id="roomVisibility" aria-label="Room visibility"><option value="public">public</option><option value="private">private</option></select>
-<input id="roomPassword" placeholder="password (private)" aria-label="Room password"><button>Create room</button></form>
-<form id="roomListForm"><input id="roomActor" value="alice" placeholder="actor" aria-label="Room actor"><button>List rooms</button></form>
-<pre id="roomsOut"></pre></section>
-<section><h2>Table and chat</h2>
-<form id="chatForm"><input id="chatRoom" value="room-1" placeholder="room id" aria-label="Room id"><input id="chatUser" value="alice" placeholder="user" aria-label="Chat user">
-<input id="chatMessage" placeholder="message" required aria-label="Chat message"><button>Send chat</button></form>
-<form id="diceForm"><input id="diceRoom" value="room-1" placeholder="room id" aria-label="Room id"><input id="diceUser" value="alice" placeholder="user" aria-label="Dice user">
-<input id="diceSides" value="6" type="number" aria-label="Dice sides"><button>Roll dice</button></form>
-<form id="joinForm"><input id="joinRoom" value="room-1" placeholder="room id" aria-label="Room id"><input id="joinUser" value="bob" placeholder="user" aria-label="Join user">
-<select id="joinRole" aria-label="Join role"><option value="player">player</option><option value="spectator">spectator</option></select><button>Join room</button></form>
-<pre id="tableOut"></pre></section>
-<section><h2>History, log and replay</h2>
-<form id="historyForm"><input id="historyRoom" value="room-1" placeholder="room id" aria-label="Room id"><input id="historyUser" value="alice" placeholder="viewer" aria-label="Viewer"><button>Chat history</button></form>
-<form id="replayForm"><input id="replayRoom" value="room-1" placeholder="room id" aria-label="Room id"><button>Share replay</button></form>
-<form id="replayViewForm"><input id="replayToken" placeholder="replay token" aria-label="Replay token"><button>Open replay</button></form>
-<pre id="historyOut"></pre></section>
-</main>
-<script>
-const out=id=>document.getElementById(id);
-async function post(path,body){const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});return await r.json();}
-async function get(path){const r=await fetch(path);return await r.json();}
-document.getElementById('roomForm').onsubmit=async e=>{e.preventDefault();const body={name:out('roomName').value,owner:out('roomOwner').value,visibility:out('roomVisibility').value,password:out('roomPassword').value||null};out('roomsOut').textContent=JSON.stringify(await post('/api/rooms',body),null,2);};
-document.getElementById('roomListForm').onsubmit=async e=>{e.preventDefault();out('roomsOut').textContent=JSON.stringify(await get('/api/rooms?actor='+encodeURIComponent(out('roomActor').value)),null,2);};
-document.getElementById('chatForm').onsubmit=async e=>{e.preventDefault();out('tableOut').textContent=JSON.stringify(await post('/api/rooms/'+out('chatRoom').value+'/chat',{user:out('chatUser').value,message:out('chatMessage').value}),null,2);};
-document.getElementById('diceForm').onsubmit=async e=>{e.preventDefault();out('tableOut').textContent=JSON.stringify(await post('/api/rooms/'+out('diceRoom').value+'/dice',{user:out('diceUser').value,sides:Number(out('diceSides').value)}),null,2);};
-document.getElementById('joinForm').onsubmit=async e=>{e.preventDefault();out('tableOut').textContent=JSON.stringify(await post('/api/rooms/'+out('joinRoom').value+'/join',{user:out('joinUser').value,role:out('joinRole').value}),null,2);};
-document.getElementById('historyForm').onsubmit=async e=>{e.preventDefault();out('historyOut').textContent=JSON.stringify(await get('/api/rooms/'+out('historyRoom').value+'/chat?user='+encodeURIComponent(out('historyUser').value)),null,2);};
-document.getElementById('replayForm').onsubmit=async e=>{e.preventDefault();out('historyOut').textContent=JSON.stringify(await post('/api/rooms/'+out('replayRoom').value+'/replay',{}),null,2);};
-document.getElementById('replayViewForm').onsubmit=async e=>{e.preventDefault();out('historyOut').textContent=JSON.stringify(await get('/api/replays/'+encodeURIComponent(out('replayToken').value)),null,2);};
-</script></body></html>"#;
         return (
             StatusCode::OK,
             [(header::CONTENT_TYPE, "text/html; charset=utf-8")],
-            html,
+            UI_HTML,
         )
             .into_response();
     }
@@ -4035,5 +3995,42 @@ mod tests {
         let audit = audit_list(&conn, "root").unwrap();
         assert!(audit["entries"].as_array().unwrap().iter().any(|e| e["action"] == "game_start"));
         assert!(ban_list(&conn, "root").unwrap()["bans"].as_array().unwrap().iter().any(|b| b["expired"] == true));
+    }
+
+    #[test]
+    fn p06_embedded_ui_shell_contract() {
+        for needle in [
+            "Cockatrice port",
+            "role=\"tablist\"",
+            "aria-label=\"Workspace tabs\"",
+            "id=\"tab-home\"",
+            "id=\"tab-lobby\"",
+            "id=\"tab-table\"",
+            "id=\"tab-sideboard\"",
+            "id=\"tab-replays\"",
+            "id=\"tab-admin\"",
+            "id=\"panel-admin\"",
+            "id=\"connectModal\"",
+            "id=\"settingsModal\"",
+            "id=\"aboutModal\"",
+            "id=\"roomForm\"",
+            "id=\"joinForm\"",
+            "id=\"replayForm\"",
+            "id=\"replayViewForm\"",
+            "id=\"sideboardForm\"",
+            "id=\"seatLifeForm\"",
+            "id=\"permCreateForm\"",
+            "id=\"logDownload\"",
+            "name=\"viewport\"",
+            "@media",
+            "max-width:720px",
+        ] {
+            assert!(UI_HTML.contains(needle), "embedded UI missing {needle}");
+        }
+        assert!(UI_HTML.contains("<form"), "embedded UI has no forms");
+        assert!(UI_HTML.contains("http://127.0.0.1"), "UI missing local server address placeholder");
+        assert!(!UI_HTML.contains("cards.scryfall.io"), "UI must not reference remote card art");
+        assert!(!UI_HTML.contains("https://"), "UI must not load remote assets");
+        assert!(UI_HTML.len() > 20_000, "UI asset unexpectedly small: {}", UI_HTML.len());
     }
 }
