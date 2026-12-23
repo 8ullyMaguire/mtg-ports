@@ -1,0 +1,138 @@
+{
+  "agent": "agent-30",
+  "port": "P23",
+  "crate": "port-p23-macaco",
+  "branch": "parity/p23-macaco",
+  "commit": "edcb07b20ba15c4d862576fb01e5d0dc3c169516",
+  "original_method/url": "Black-box only; no upstream source inspected. shagu/macaco has no live web app (static GitHub Pages docs only). Original observed as packaged release Macaco v1.0.7 Linux AppImage downloaded from https://github.com/shagu/macaco/releases/download/v1.0.7/macaco-1.0.7-linux.AppImage (sha256 1fd39fbc354f4ecfd9b840a81a8f21dbe6f770493d9bf827cf73fcb2eb85bd30, 124017798 bytes), extracted with --appimage-extract, and run headlessly under `Xvfb :91 -screen 0 1280x900x24` with `env -u DBUS_SESSION_BUS_ADDRESS -u WAYLAND_DISPLAY DISPLAY=:91 HOME=<p23-orig>/run/home GTK_USE_PORTAL=0 ./squashfs-root/AppRun --no-sandbox --disable-gpu --remote-debugging-port=9333`. Its GTK folder chooser was driven with xdotool to open `/tmp/p23coll` (a copy of the local 7-card/5-folder sample fixture minus .hidden); its shadow-DOM web components were read and driven over Chrome DevTools Protocol with playwright-core (connectOverCDP http://127.0.0.1:9333). Observed: empty state ('Magic Card Collection', open-folder instruction, Add Card sidebar), loaded collection shell, selected-card detail sidebar, Filter/Sort/Group popover, Statistics popover, main menu popover, and dark default theme. Original sources/assets were never read, grepped, cat or copied. Local port driven with browser_exec headless Chromium session swarm-p23 at 1280x900 and 390x844 (X11 computer_use unavailable).",
+  "original_url": "https://github.com/shagu/macaco (docs: https://shagu.github.io/macaco/)",
+  "build": "CARGO_TARGET_DIR=$PWD/target cargo build --release -p port-p23-macaco -> Finished `release` profile [optimized] (4 pre-existing warnings); final gate: cargo test -p port-p23-macaco --quiet -> 25 passed; 0 failed; 0 ignored",
+  "launch": "./target/release/port-p23-macaco --headless --data-dir <scratch>/p23-work/data2 fixture <scratch>/p23-work/coll2; ./target/release/port-p23-macaco --data-dir <scratch>/p23-work/data2 serve --addr 127.0.0.1:36923; GET /healthz -> {\"cache_entries\":0,\"collection_folder\":\".../p23-work/coll2\",\"imports\":2,\"metadata_cards\":7,\"metadata_fixture_sha256\":\"7b7f5ff2214d0a707528bbee754ff25da901620aeb124f5479ae1e1b4ed8283e\",\"network\":\"disabled\",\"port\":\"p23-macaco\",\"routes\":34,\"runtime\":\"rust-single-binary\",\"sets\":5,\"status\":\"ok\",\"ui_assets\":4,\"version\":\"0.1.0\"}. Original launch command and Xvfb/CDP setup described in original_method/url. All servers stopped after evidence capture.",
+  "surfaces_walked": [
+    "Original Macaco v1.0.7 AppImage (Xvfb + CDP): empty state, loaded 7-card/5-folder fixture collection at desktop viewport, narrow 390x844 emulation (fixed desktop layout clips; not a native mobile surface), selected-card detail, Filter/Sort/Group popover, Statistics popover, main-menu popover; dark default theme",
+    "Local / empty state at 1280x900 and 390x844: clean-room shell empty state, collection folder form, mobile reflow with scrollWidth 390 == clientWidth 390 (no horizontal overflow)",
+    "Local / loaded fixture (Collection 7 cards / 5 folders / 3.29€): folder sidebar counts (Collection 2, Binder 2, Binder/Foil 1, Binder/Trade 1, Sideboard 1), stacked Sol Ring tile (2x, 1.10€ badge), clean-room placeholder art, 1280x900 + 390x844, no horizontal overflow",
+    "Local selected card: Update Card form (Edition C21, Number 263, Language English, Folder Collection/folder select, Foil), Card Market 1.10 €, Card Kingdom 1.25 $, type/rules/flavor text box",
+    "Local filter/sort/group popover: manacost 0..9+, rarity, type chips, sort by/order, group by; live search; verified rarity=common -> 0 results with empty message, rarity=uncommon -> Sol Ring, mana W -> 0 results, Clear filters restores",
+    "Local statistics popover: Collection title, mana curve bars 1..8, Average Mana 1.0, Price Total 2.20 € / Average 1.10 €, Cards Total 2 / Artifact 2, Draw Seven dialog",
+    "Local main menu (Update Macaco Metadata, Import DelverLens Backup, Import Text File, Export Text File), settings dialog (language/currency/5 themes/dark mode/empty folders/cache upload/check), catalog dialog (/api/search + /api/sets + set cards), export preview dialog",
+    "Local functional walk on a disposable data3/coll3 copy: no-op Update Card kept filename; Update Card move Binder/Trade->Sideboard preserved image bytes sha256 0a4bdbb152755ca6cfa3c8e1c9e7309da03ab6dde6d339fec4bfd5409331a751; Add Card c21.263.en produced 3-copy Sol Ring stack; Create New Folder Agent30Test; catalog search Sol Ring; export Macaco preview; import text Cultivate [m21.176.en]; Draw Seven; Delete selected deleted 3 added files; all UI status messages confirmed",
+    "Local dark mode screenshot after saving darkMode=dark (theme rounded dark), then restored to light/auto; settings persisted",
+    "A11y audits: empty state (port 36924 fresh data) issues=0 and loaded state issues=0; visual audit PASS; gate CLI/HTTP smoke and restart persistence PASS"
+  ],
+  "gaps": [
+    {
+      "id": "P23-G1",
+      "severity": "P0",
+      "type": "visual/layout",
+      "evidence": "Original loaded UI (P23-before-orig-main-desktop.png) is a three-column desktop shell: 45px toolbar (open/reload, W/U/B/R/G/C/M mana colour filters, centered Search input, filter/statistics/menu buttons), left folder sidebar with counts, white card-grid centre, right Add Card/detail sidebar, and a one-line footer 'Collection with N cards in M folders worth X€.' Before local (P23-before-local-collection-desktop.png) was a stacked web page of six form panels under a 'P23 macaco local port' banner, with no shell, no folder sidebar, no card thumbnails and no footer totals.",
+      "files": ["crates/port-p23-macaco/assets/index.html", "crates/port-p23-macaco/assets/style.css", "crates/port-p23-macaco/assets/app.js"],
+      "fix": "Rebuilt the embedded UI clean-room as the observed desktop shell: toolbar with icon buttons and mana colour filter group, dark-badge stacked card tiles, folder sidebar with Create New Folder and counts, Add/Update Card detail panel, footer summary, dialogs/popovers, five theme token sets (rounded/legacy/glass/cupertino/oled) and dark mode. Kept gate/a11y contracts (#5a5a5a, @media, overflow-x:auto, focus-visible, local-only endpoints, no external URLs).",
+      "status": "fixed"
+    },
+    {
+      "id": "P23-G2",
+      "severity": "P1",
+      "type": "functional/visual",
+      "evidence": "Before local listed raw scanned files in text lists with Preview buttons only; no folder selection sidebar, no per-folder counts, no grouped duplicate stacks, no 2x count badge, no price badge, no Create New Folder control, no card selection. Original shows Sol Ring as one tile with 2x and 0.91€ badges, folder counts, and Create New Folder input.",
+      "files": ["crates/port-p23-macaco/assets/index.html", "crates/port-p23-macaco/assets/app.js", "crates/port-p23-macaco/assets/style.css"],
+      "fix": "Added folder sidebar buttons with counts derived from /api/collection, inline Create New Folder posting /api/folders, grid stacks grouped by full identifier (or same name when Group by Same Name), 2x count badge and price badge, selected blue border, Ctrl-click multi-select, Ctrl+A select all, Esc clear, Delete selected, drag tile onto folder row -> /api/cards/move, and empty/no-results states.",
+      "status": "fixed"
+    },
+    {
+      "id": "P23-G3",
+      "severity": "P1",
+      "type": "functional",
+      "evidence": "Original right sidebar shows a card preview, Add Card when idle, and selecting a card switches it to Update Card with Edition/Number/Language/Foil, Card Market/Card Kingdom prices and a card text box. Before local had a separate 'Add or update card' form far down the page with no selection linkage, no prices/rules, and /api/cards had no way to update an existing file (it only appended duplicates).",
+      "files": ["crates/port-p23-macaco/src/main.rs", "crates/port-p23-macaco/src/tests.rs", "crates/port-p23-macaco/assets/app.js"],
+      "fix": "Added update_card_file() and optional fsurl in POST /api/cards: no-op update keeps the filename, changed edition/number/language/foil/folder renames/moves and preserves image bytes, preserves parsed/localized name, and validates folder/fsurl errors. Added p23_update_card_renames_preserves_image_and_noop_is_stable. Built context sidebar Add/Update Card forms with folder select, market prices, card text, Delete Card and catalog picker. UI walk confirmed no-op stable and folder move preserving sha256 0a4bdbb1...; 25 unit tests pass.",
+      "status": "fixed"
+    },
+    {
+      "id": "P23-G4",
+      "severity": "P2",
+      "type": "functional/visual",
+      "evidence": "Original toolbar statistics button opens a compact popover titled Collection with mana bars 1..8, Average Mana, Price Total/Average, Cards Total/type rows and Draw Seven. Before local statistics was a raw JSON <pre> always visible; no Draw Seven and no per-folder stats.",
+      "files": ["crates/port-p23-macaco/assets/index.html", "crates/port-p23-macaco/assets/app.js", "crates/port-p23-macaco/assets/style.css"],
+      "fix": "Added statistics popover fetching /api/statistics?folder=<selected folder>, rendering mana bar chart, average mana, price total (price.sum)/average, card/type totals; stats-close; Draw Seven dialog drawing up to 7 random cards from the current view. Verified Collection stats show 2 cards, mana avg 1.0, price 2.20 €/1.10 €, Artifact 2.",
+      "status": "fixed"
+    },
+    {
+      "id": "P23-G5",
+      "severity": "P2",
+      "type": "functional/visual",
+      "evidence": "Original main menu offers Update Macaco Metadata, Import DelverLens Backup, Import Text File and Export Text File; filter/sort/group is a popover; theme settings exist in docs. Before local exposed import/export/cache/settings/sets as stacked sections, no main menu, no DelverLens/metadata dialogs, no export format picker/download and no theme dialog; folder selections were plain text.",
+      "files": ["crates/port-p23-macaco/assets/index.html", "crates/port-p23-macaco/assets/app.js", "crates/port-p23-macaco/assets/style.css"],
+      "fix": "Added filter/sort/group popover, statistics popover, main menu, settings dialog (themes/currency/dark mode/empty folders/cache upload+check), catalog dialog (search printings + sets), import-text dialog with drag/drop file input, DelverLens path dialog, metadata JSON import dialog, export format/preview/download dialog, open-collection dialog, open folder selects, and live search wiring through /api/collection?q=. Verified catalog search, export preview (Macaco .: 2x Sol Ring [c21.263.en]), import text, folder creation, draw seven and delete flows.",
+      "status": "fixed"
+    },
+    {
+      "id": "P23-G6",
+      "severity": "P2",
+      "type": "a11y/visual",
+      "evidence": "A11y audit of the first rebuilt page failed contrast on SPAN.art-symbol 'MaCaCo' ratio 1.02 < 4.5 because the no-selection preview placeholder lacked the dark placeholder background and the card img/placeholder z-order allowed placeholder to cover loaded images. Mobile needed verification at 390x844.",
+      "files": ["crates/port-p23-macaco/assets/style.css"],
+      "fix": "Gave .art-placeholder an explicit dark background/white text and rounded preview variant, placed loaded img above placeholder (z-index 1), kept focus-visible 2px outline, single h1, forms/labels, and responsive stacking with overflow-x auto for tables/pre. Re-ran a11y: loaded issues=0, empty issues=0; mobile scrollWidth 390 == clientWidth 390; visual audit PASS.",
+      "status": "fixed"
+    }
+  ],
+  "screenshots": {
+    "before": [
+      "docs/visual-pass/parity-close-2026-12-23/P23-before-local-main-empty-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P23-before-local-collection-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P23-before-local-collection-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P23-before-local-search-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P23-before-orig-empty-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P23-before-orig-main-1600.png",
+      "docs/visual-pass/parity-close-2026-12-23/P23-before-orig-main-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P23-before-orig-main-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P23-before-orig-card-selected-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P23-before-orig-filter-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P23-before-orig-statistics-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P23-before-orig-menu-desktop.png"
+    ],
+    "after": [
+      "docs/visual-pass/parity-close-2026-12-23/P23-after-local-main-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P23-after-local-main-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P23-after-local-main-empty-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P23-after-local-main-empty-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P23-after-local-card-selected-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P23-after-local-filter-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P23-after-local-statistics-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P23-after-local-menu-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P23-after-local-settings-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P23-after-local-catalog-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P23-after-local-export-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P23-after-local-main-dark-desktop.png"
+    ]
+  },
+  "scores": {
+    "visual": 0.88,
+    "functional": 0.88,
+    "a11y": 1.0,
+    "notes": "Visual: clean-room shell now matches the observed Macaco desktop layout (toolbar, folder sidebar, stacked grid with price/count badges, Add/Update detail sidebar, stats popover, footer totals), with 5 themes and dark mode; original card art placeholder and exact bundled metadata prices (0.91€ Sol Ring / 3.39€ footer vs local fixture 1.10€ / 3.29€) are not copied, and native Electron window chrome is replaced by the embedded browser UI, capping perfect parity. Functional: folder/stack/selection, Add/Update (fsurl rename/move with byte preservation + no-op stable), Create New Folder, drag-to-folder move, filter/sort/group/search, statistics + Draw Seven, catalog, import/export/delver/metadata/cache/settings all wired and walked; original metadata update/Scryfall download remains offline-blocked per P23-04. A11y: issues=0 on empty and loaded states (single h1, labeled controls, 2px focus-visible rings, WCAG AA contrast), no horizontal overflow at 390x844 (scrollWidth 390 == clientWidth 390) and 1280x900 (scrollWidth 1280 == clientWidth 1280)."
+  },
+  "parity_rows_added_or_changed": {
+    "added": [],
+    "changed": [
+      "P23-01 evidence: 25 unit tests (added update-card test), fixture/CLI/HTTP scan unchanged",
+      "P23-03 behavior/test/evidence: added optional fsurl update (rename/canonicalise + move folder, image bytes preserved, no-op stable) and p23_update_card_renames_preserves_image_and_noop_is_stable",
+      "P23-09 behavior/evidence: documented clean-room desktop shell parity (toolbar/sidebar/stacked grid/detail/statistics/footer, themes, keyboard selection), embedded shell assertions, paired screenshots and a11y pass"
+    ],
+    "counts": "P23 CSV remains 12 rows (pass=11, blocked=0, out-of-scope=1); check-parity: parity ok: 46 files, 834 rows, pass=696 blocked=2 out-of-scope=136"
+  },
+  "gates": {
+    "gate": "PASS: `bash scripts/gate-port-p23-macaco.sh` -> parity rows: 12; pass=11 blocked=0 out=1; fixture sha256 checks; cargo test 25 passed; 0 failed; release build Finished; CLI smoke PASS; HTTP smoke PASS; HTTP restart persistence PASS; mutation battery 5/5 killed; `P23 gate: PASS`.",
+    "mutation": "PASS 5/5 killed from scripts/mutate-p23-macaco.sh / gate: foil Card Kingdom price index wrong; non-foil parsed as foil; cmc upper bound made exclusive; duplicate filename allocation overwrites existing; USD price fallback inverted. Restored source sha256 13ad8e44b6c41fed34939ae7edc9a5861e39a127b56670f5dc87212d28b6b643; mutations still killed after UI/update changes (core.rs untouched).",
+    "a11y": "PASS: `SERVERS=<p23-work>/servers-p23.json OUT_DIR=<p23-work>/a11y-after node scripts/visual-audit/a11y.js` -> `PASS p23-macaco issues=0; AUDITED 1 passed=1 failed=0` (loaded). Empty-state run on fresh data port 36924 -> `PASS p23-macaco-empty issues=0; AUDITED 1 passed=1 failed=0`. First rebuilt run failed SPAN.art-symbol contrast ratio 1.02; fixed and re-ran PASS.",
+    "visual": "PASS: `SERVERS=<p23-work>/servers-p23.json OUT_DIR=<p23-work>/audit-after node scripts/visual-audit/audit.js` -> `PASS p23-macaco; AUDITED 1 passed=1 failed=0`. CDP metrics: desktop 1280x900 sw=1280 cw=1280 sh=900; loaded mobile 390x844 sw=390 cw=390 sh=1285; empty mobile sw=390 cw=390. Paired before/after PNGs reviewed with vision_analyze (light/dark, selected, filter, stats, menu, settings, catalog, export).",
+    "check_parity": "PASS: `bash scripts/check-parity.sh` -> `parity ok: 46 files, 834 rows, pass=696 blocked=2 out-of-scope=136`"
+  },
+  "blocked": [
+    "X11 desktop computer_use unavailable on this host (recorded tooling constraint): original Macaco v1.0.7 AppImage was run under Xvfb :91 and observed/driven black-box over CDP (playwright-core); local port was driven with headless Chromium browser_exec session swarm-p23 at 1280x900 and 390x844.",
+    "Original is an Electron desktop app with no live web app (GitHub Pages docs only). Its MTGJSON metadata overlay remained 'MTGJSON Database — Loading Metadata' and card art rendered as a flat placeholder in this offline environment; original showed Sol Ring 0.91€ and footer 3.39€ while local fixture metadata gives 1.10€ and 3.29€. No upstream metadata, card art, CSS or markup was read or copied; live Scryfall network download remains out-of-scope per P23-04.",
+    "Original at 390x844 is not a mobile surface: the fixed-width Electron page clips rather than reflows; local embedded browser UI intentionally stacks/responsive at <=860px with zero horizontal overflow (documented difference, not claimed as original parity).",
+    "Original's theme/settings screen was not reached in the observed workflows (themes are documented on shagu.github.io/macaco: Default/Legacy, Glass, Cupertino, OLED). Local settings dialog and five theme token sets remain clean-room implementations driven by the local /api/themes + /api/settings contract."
+  ],
+  "escalation": "None required. All claimed fixes are backed by paired before/after screenshots, live UI interaction (selection, filters, stats, Draw Seven, add/update/move/delete, folder creation, catalog, import/export, theme switch), gate PASS with 25 tests + 5/5 mutations + CLI/HTTP/restart smoke, a11y issues=0 on empty and loaded, visual audit PASS and check-parity PASS. No merge or push performed; commit is on parity/p23-macaco only."
+}

@@ -4,7 +4,7 @@ State list for the /goal swarm. Read this file first each turn. Reach rank is th
 
 Rules: 1 port per isolated git worktree; originals observed strictly as black boxes via rendered UI/user workflows (never inspect/copy upstream source); build, launch, drive both UIs via browser/CDP (desktop computer_use unavailable: X11 not reachable), paired screenshots, diff matrix, plan/fix, gate + mutation + a11y/visual, merge passing branches; record blocked with exact evidence.
 
-## Open (28/46 closed)
+## Open (32/46 closed)
 
 | Rank | Port | Crate | Worktree status | Gate | Matrix |
 |---:|---|---|---|---|---|
@@ -32,10 +32,10 @@ Rules: 1 port per isolated git worktree; originals observed strictly as black bo
 | 22 | P29 | `port-p29-magic-search-engine` | CLOSED (merge 9570515; gate PASS 15 tests, 6/6 mutations, a11y/visual PASS; +3 rows P29-15..17) | `scripts/gate-port-p29-magic-search-engine.sh` | parity/P29-*.csv |
 | 23 | P41 | `port-p41-mtg-card-reader` | CLOSED (merge 5ac4035; gate PASS 10 tests, 4/4 mutations, a11y/visual PASS) | `scripts/gate-port-p41-mtg-card-reader.sh` | parity/P41-*.csv |
 | 24 | P30 | `port-p30-mtg-hunter` | CLOSED (merge 6e353f0; gate PASS 11 tests, 11/11 mutations, a11y/visual PASS) | `scripts/gate-port-p30-mtg-hunter.sh` | parity/P30-*.csv |
-| 25 | P17 | `port-p17-mtg-mcp-server` | OPEN | `scripts/gate-port-p17-mtg-mcp-server.sh` | parity/P17-*.csv |
-| 26 | P22 | `port-p22-mtg-ssm` | OPEN | `scripts/gate-port-p22-mtg-ssm.sh` | parity/P22-*.csv |
-| 27 | P23 | `port-p23-macaco` | OPEN | `scripts/gate-port-p23-macaco.sh` | parity/P23-*.csv |
-| 28 | P27 | `port-p27-manabase` | OPEN | `scripts/gate-port-p27-manabase.sh` | parity/P27-*.csv |
+| 25 | P17 | `port-p17-mtg-mcp-server` | CLOSED (merge 876c36a; gate PASS 14 tests, 6/6 mutations, a11y/visual PASS) | `scripts/gate-port-p17-mtg-mcp-server.sh` | parity/P17-*.csv |
+| 26 | P22 | `port-p22-mtg-ssm` | CLOSED (merge f46cbf9; gate PASS 17 tests, 4/4 mutations, a11y/visual PASS; 12/12 pass) | `scripts/gate-port-p22-mtg-ssm.sh` | parity/P22-*.csv |
+| 27 | P23 | `port-p23-macaco` | CLOSED (merge 785470f; gate PASS 25 tests, 5/5 mutations, a11y/visual PASS) | `scripts/gate-port-p23-macaco.sh` | parity/P23-*.csv |
+| 28 | P27 | `port-p27-manabase` | CLOSED (merge e542a1c; gate PASS 9/9 mutations, a11y/visual PASS; +2 rows P27-15/16) | `scripts/gate-port-p27-manabase.sh` | parity/P27-*.csv |
 | 29 | P39 | `port-p39-decker` | OPEN | `scripts/gate-port-p39-decker.sh` | parity/P39-*.csv |
 | 30 | P24 | `port-p24-mtg-analysis-suite` | OPEN | `scripts/gate-port-p24-mtg-analysis-suite.sh` | parity/P24-*.csv |
 | 31 | P43 | `port-p43-mtg-scanner` | OPEN | `scripts/gate-port-p43-mtg-scanner.sh` | parity/P43-*.csv |
@@ -57,6 +57,10 @@ Rules: 1 port per isolated git worktree; originals observed strictly as black bo
 
 ## Done
 
+- P17 MTG MCP Server — closed 2026-12-23 (agent-28 27a7e51, merge 876c36a); live hosted MCP JSON-RPC + README black-box; resources/templates/schemas/annotations/envelopes, UI; reports/agent-28.*
+- P22 MTG SSM — closed 2026-12-23 (agent-29 0c401a2, merge f46cbf9); packaged mtg-ssm 2.8.2 CLI black-box; XLSX styling/formats, merge trace, UI; 12/12 pass; reports/agent-29.*
+- P23 Macaco — closed 2026-12-23 (agent-30 edcb07b, merge 785470f); Macaco 1.0.7 AppImage under Xvfb black-box; desktop shell, themes, filters/dialogs/update-card; reports/agent-30.*
+- P27 Manabase — closed 2026-12-23 (agent-31 1d7f911, merge e542a1c); benchmarks/compare/report tabs/UI; confidence markers replacing placeholders; +2 rows; reports/agent-31.*
 - P21 mtgtools — closed 2026-12-23 (agent-24 e881ac6, merge b9e812c); packaged library black-box; rebuilt UI wiring query/media/proxy/saved/import; P21-14 oracle rulings recorded blocked; reports/agent-24.*
 - P35 MTG Printable Labels — closed 2026-12-23 (agent-25 2aaa09d, merge fed86d4); rendered PDF/GitHub black-box; sheet layout 4x15, inks, sheet generate/download UI; reports/agent-25.*
 - P41 MTG Card Reader — closed 2026-12-23 (agent-26 141a1d6, merge 5ac4035); Wayback snapshot black-box (live dead); Skeleton UI, info dialog, notification banner, set selector, mobile fixes; reports/agent-26.*
@@ -88,10 +92,6 @@ Rules: 1 port per isolated git worktree; originals observed strictly as black bo
 
 ## In flight (isolated worktrees, background subagents; report in scratch parity-close-2026-12-23/reports/)
 
-- P17 MTG MCP Server — agent-28 (parity/p17-mtg-mcp-server; black-box API/CLI best effort)
-- P22 MTG SSM — agent-29 (parity/p22-mtg-ssm; black-box API/CLI best effort)
-- P23 Macaco — agent-30 (parity/p23-macaco; black-box API/CLI best effort)
-- P27 Manabase — agent-31 (parity/p27-manabase; black-box app/CLI best effort)
 - P39 Decker — agent-32 (parity/p39-decker; black-box CLI/Wayback best effort)
 - P24 MTG Analysis Suite — agent-33 (parity/p24-mtg-analysis-suite; black-box app/Wayback best effort)
 - P43 MTG Scanner — agent-34 (parity/p43-mtg-scanner; black-box app/Wayback best effort)
@@ -115,3 +115,5 @@ Rules: 1 port per isolated git worktree; originals observed strictly as black bo
 - Turn 7: wave 5 verified independently (P20/P25/P40/P31 gates rerun PASS) and merged: P20 cba554a, P25 c9886e7, P40 bb798b4, P31 f393c88; parity 834 rows, pass=696 blocked=2 out=136; reports agent-20..23 committed.
 
 - Turn 8: wave 6 verified independently (P21/P35/P41/P30 gates rerun PASS) and merged: P21 b9e812c, P35 fed86d4, P41 5ac4035, P30 6e353f0 (README conflict resolved combining P40 + P30); parity 836 rows, pass=697 blocked=3 out=136 (P21-14 newly blocked: upstream oracle rulings); reports agent-24..27 committed.
+
+- Turn 9: wave 7 verified independently (P17/P22/P23/P27 gates rerun PASS) and merged: P17 876c36a, P22 f46cbf9, P23 785470f, P27 e542a1c; parity 838 rows, pass=701 blocked=3 out=134; reports agent-28..31 committed.

@@ -1,0 +1,165 @@
+{
+  "agent": 31,
+  "port": "P27",
+  "crate": "port-p27-manabase",
+  "branch": "parity/p27-manabase",
+  "commit": "1d7f91163a209cbf7095298b479f47fceb01aedb",
+  "original_method": "Black-box observation only: GitHub repository page rendered in Chromium plus execution of the original Python CLI (`python3 manabase.py`, cloned --depth 1 into scratch) with piped stdin and observed stdout/prompts. No upstream source file was read, grepped, cat/diffed or copied. Original has no web UI; it is an interactive Python CLI. Desktop computer_use/X11 was unavailable, so all browser evidence used browser_exec headless Chromium session swarm-p27 at 1280x900 and 390x844 (session swarm-p27-orig for the GitHub page).",
+  "url": "https://github.com/Chris-Cunningham/Manabase",
+  "build_launch": {
+    "worktree": "/home/alvaro/code-local/rust/mtg-ports-parity-wt/p27-manabase",
+    "build": "CARGO_TARGET_DIR=$PWD/target cargo build --release -p port-p27-manabase",
+    "tests": "CARGO_TARGET_DIR=$PWD/target cargo test -p port-p27-manabase --quiet -> 21 passed; 0 failed",
+    "launch": "./target/release/port-p27-manabase --data-dir $SCRATCH/p27-work/data-after --headless serve --addr 127.0.0.1:$PORT",
+    "healthz": "status=ok, port=p27-manabase, runtime=rust-single-binary, routes=26, ui_assets=3, cards=29, simulations/decks populated during walk; server stopped after evidence capture",
+    "cli_smoke": "run/lines/report text|html|reddit|json, benchmarks text|json, compare reddit|json, parse/sources/cards/decks/simulations/status + error exit codes exercised via gate and manual runs"
+  },
+  "surfaces_walked": [
+    "Local UI home (desktop 1280x900, mobile 390x844): header/nav, decklist, controls, empty Results state, Benchmarks panel, Saved decks empty state, footer",
+    "Local UI parse/mana sources: parse sample deck, Mana sources panel with color tags and source table",
+    "Local UI run: Run simulation (sample 300 trials, fetch 250/200 trials), hand-size chips, cards by turn table, cumulative report panel",
+    "Local UI report tabs: Text, HTML table (sandboxed iframe), Reddit Markdown, JSON; Open JSON API link",
+    "Local UI Benchmarks: default 60/24 and custom 40/17, keep probability + on-time cast tables",
+    "Local UI history: Saved decks table, Recent simulations table, deck report load, multi-deck Compare selected decks + <2 selection error",
+    "Local UI line of play panel and error alert state for bad decklist (`bad_query: card not found: Not A Real Card`)",
+    "Local About view (desktop + mobile): workflow, assumptions/mulligan rule, reports & comparison, provenance, acknowledgments, nav aria-current=page",
+    "Original GitHub repository page (desktop + mobile) and original CLI menus 0/3/4, report 1a/1b/1d, compare mode 3, benchmarks"
+  ],
+  "gaps": [
+    {
+      "id": "P27-G1",
+      "severity": "P1",
+      "type": "functional/parity",
+      "evidence": "Before: local `report --format text` printed fabricated placeholders such as `Cast by 2: 96.4%+-???%`. Black-box upstream CLI output (menu 3, 1a) shows numeric `Cast by 2:  99.3%+-0.1%` only when data suffices and bare `99.9%` when it does not, with no placeholder; upstream 1b uses `&plusmn;` and 1d uses `±`.",
+      "files": ["crates/port-p27-manabase/src/lib.rs", "crates/port-p27-manabase/src/tests.rs", "scripts/gate-port-p27-manabase.sh"],
+      "fix": "Added report_ci() normal-approx half-width (requires casts>=5, failures>=5, draws>=30, err>=0.0005); text prints `+-x.x%` only when computable, otherwise omits it; HTML emits `&plusmn;` cells and Reddit emits `±`; HTML report carries lang/meta charset. Added unit test report_ci_markers_match_observed_upstream_formats and gate assertions that `???` never appears while ± appears in text/html/reddit.",
+      "status": "fixed"
+    },
+    {
+      "id": "P27-G2",
+      "severity": "P1",
+      "type": "functional/parity",
+      "evidence": "Before: `grep -ri compar crates/port-p27-manabase parity/P27-manabase.csv` had zero matches; local CLI had no compare command and UI no compare action. Upstream menu `3) Compare some decks that share spells, Reddit Markdown` outputs: `The following percentages are for casts **on curve**, i.e. cast the turn of their CMC.`, header `Spell | deckA | deckB`, shared non-land spells sorted by CMC/name, on-curve cells with ± half-width, blank cells when CMC > turns (observed e.g. `Treasure Cruise |  | `).",
+      "files": ["crates/port-p27-manabase/src/lib.rs", "crates/port-p27-manabase/src/main.rs", "crates/port-p27-manabase/assets/app.js", "crates/port-p27-manabase/assets/index.html", "crates/port-p27-manabase/src/tests.rs", "parity/P27-manabase.csv", "scripts/gate-port-p27-manabase.sh", "scripts/mutate-p27-manabase.sh"],
+      "fix": "Added clean-room compare_decks()/CompareOutput with shared-spell intersection, CMC then name sort, on-curve cell probabilities (turn == CMC), ± half-width, blank when out of range or absent; CLI `compare --names a,b --format reddit|json`; GET /api/compare?names=... (400 bad_query / 404 deck_not_found); UI Saved decks checkboxes + Compare selected decks output. Added unit test compare_shared_spells_on_curve_matches_observed_shape, parity row P27-15, gate CLI/HTTP assertions (sample vs fetch excludes Wingmate Roc/Mantis Rider), and mutation coverage.",
+      "status": "fixed"
+    },
+    {
+      "id": "P27-G3",
+      "severity": "P2",
+      "type": "functional/UX",
+      "evidence": "Before: benchmarks existed only via CLI/GET /api/benchmarks; the UI had no benchmarks view although upstream menu 4 exposes `See benchmarks for good manabases of various sizes.` Observed upstream 60/24 output matches port values (kept 84.4/11.7/3.6/0.3%; on the play CMC4 65.5%).",
+      "files": ["crates/port-p27-manabase/assets/index.html", "crates/port-p27-manabase/assets/style.css", "crates/port-p27-manabase/assets/app.js", "scripts/gate-port-p27-manabase.sh", "parity/P27-manabase.csv"],
+      "fix": "Added embedded Benchmarks panel (deck size/lands controls, Show benchmarks button, keep table and on-the-draw/on-the-play CMC table) calling GET /api/benchmarks; verified 60/24 and 40/17; added UI static gate checks and parity row P27-16.",
+      "status": "fixed"
+    },
+    {
+      "id": "P27-G4",
+      "severity": "P2",
+      "type": "functional/UX",
+      "evidence": "Before: only a footer link `Cumulative JSON: /api/report?name=...` exposed reports; no Text/HTML/Reddit/JSON switch, no saved-decks list or recent simulations in UI. Upstream results menu exposes 1a Text, 1b HTML, 1c HTML file, 1d Reddit Markdown, 2a-2d all decks and 3 compare.",
+      "files": ["crates/port-p27-manabase/assets/app.js", "crates/port-p27-manabase/assets/index.html", "crates/port-p27-manabase/assets/style.css"],
+      "fix": "Results now renders a Cumulative report panel with Text / HTML table (sandboxed srcdoc iframe) / Reddit Markdown / JSON tabs and Open JSON API link; added Saved decks & cumulative results panel listing decks (trials/turns/order/updated/report action) and recent simulations via /api/decks and /api/simulations, plus compare action. Verified report tabs render distinct outputs and no hydration/console errors (window error listeners empty).",
+      "status": "fixed"
+    },
+    {
+      "id": "P27-G5",
+      "severity": "P1",
+      "type": "visual/UX/a11y",
+      "evidence": "Before screenshots/DOM: Results panel rendered empty with no empty-state explanation; no visual emphasis on Run simulation; main nav exposed dev links (Simulator, About, Status JSON, Health) with no aria-current; `.muted` metadata low-contrast; ambiguous `Cast by T1–T5` headers; no active-nav affordance; mobile controls/nav lacked comfortable tap targets; About was ~7.5/10 plain. Before scripts/visual-audit a11y.js/audit.js already passed (PASS issues=0), so fixes target UX polish plus stronger semantics.",
+      "files": ["crates/port-p27-manabase/assets/index.html", "crates/port-p27-manabase/assets/style.css", "crates/port-p27-manabase/assets/app.js"],
+      "fix": "Clean-room redesign: warm cream/indigo editorial system, sticky-like topbar brand+tagline, primary nav Simulator/About with runtime aria-current=page, skip link, visible :focus-visible outlines, primary indigo Run simulation CTA, empty state explaining workflow, explicit hand-size chips, readable tables with scope=col headers/captions, colored mana-source tags, Report tabs and iframe preview, Benchmarks and history panels, About updated with workflow/reports/provenance; mobile stacked layout with 38px buttons/nav and 34px fieldset label targets, zero horizontal page overflow at 390x844. Post-run DOM checks: labelled controls true, heading order h1->h2->h3, overflow 0.",
+      "status": "fixed"
+    },
+    {
+      "id": "P27-G6",
+      "severity": "P3",
+      "type": "parity deviation/note",
+      "evidence": "Upstream 1b HTML is a pasteable fragment (`Processing results... <table>...<hr>` with unclosed td), while the port renders a standalone `<!doctype html><html lang=en>` document with closed cells so it can be shown in a browser/iframe. Table headers (Card, Turn1..N), align=center numeric cells, &plusmn; markers, <table> and <hr> match; byte-exact stdout/menu/RNG parity is explicitly out-of-scope in P27-14.",
+      "files": ["crates/port-p27-manabase/src/lib.rs", "parity/P27-manabase.csv"],
+      "fix": "Kept the standalone HTML wrapper (superset required by local report preview/API consumers), normalized CI entities/header attributes, and documented the deviation in P27-14 evidence; not claiming byte-identical HTML fragment output.",
+      "status": "accepted-deviation"
+    },
+    {
+      "id": "P27-G7",
+      "severity": "P3",
+      "type": "out-of-scope",
+      "evidence": "Upstream interactive terminal menus (0 slow motion, prompts `>>>`, Press [Enter]) and Python RNG stream cannot be reproduced byte-exactly without upstream code/Python runtime; observed upstream slow-mode prompt stopped before final trial output was captured.",
+      "files": ["parity/P27-manabase.csv"],
+      "fix": "Represented as local web workflow (lines of play panel, seeded runs, reports, benchmarks, comparison) with deterministic JSON; retained P27-14 out-of-scope row. No invented slow-mode output.",
+      "status": "out-of-scope"
+    }
+  ],
+  "screenshots": {
+    "dir": "docs/visual-pass/parity-close-2026-12-23/",
+    "scratch_copy": "/home/alvaro/.hermes/profiles/coding/cache/scratch/parity-close-2026-12-23/shots/",
+    "before": [
+      "P27-before-local-home-desktop.png", "P27-before-local-home-mobile.png",
+      "P27-before-local-results-desktop.png", "P27-before-local-results-mobile.png",
+      "P27-before-local-about-desktop.png", "P27-before-local-about-mobile.png",
+      "P27-before-local-lines-desktop.png", "P27-before-local-sources-desktop.png",
+      "P27-before-orig-repo-desktop.png", "P27-before-orig-repo-mobile.png"
+    ],
+    "after": [
+      "P27-after-local-home-desktop.png", "P27-after-local-home-mobile.png",
+      "P27-after-local-results-desktop.png", "P27-after-local-results-mobile.png",
+      "P27-after-local-about-desktop.png", "P27-after-local-about-mobile.png",
+      "P27-after-local-lines-desktop.png", "P27-after-local-sources-desktop.png",
+      "P27-after-local-benchmarks-desktop.png", "P27-after-local-history-compare-desktop.png",
+      "P27-after-local-report-html-desktop.png", "P27-after-local-report-reddit-desktop.png",
+      "P27-after-orig-repo-desktop.png", "P27-after-orig-repo-mobile.png"
+    ]
+  },
+  "scores": {
+    "visual": {"before": 6.5, "after": 9.0},
+    "functional": {"before": 7.5, "after": 9.0},
+    "a11y": {"before": 9.0, "after": 9.5},
+    "notes": "Visual score reflects observed before/after screenshots and vision review: before was clean but plain with empty Results and no CTA hierarchy; after has clear hierarchy, empty/loading/error states, CTA focus, benchmark/history/report surfaces. Remaining visual nits: mobile results/report tables scroll horizontally inside their wrappers (page overflow stays 0), report HTML iframe scrolls internally, and raw Reddit Markdown is shown in a monospace pre block (intended for copy/paste). Functional score reflects CLI parity for reports/benchmarks/compare plus embedded UI surfaces; upstream is a terminal CLI and exact interactive menu/stdout/RNG is P27-14 out-of-scope. A11y: a11y.js/audit.js PASS after (issues=0) plus targeted DOM checks on About and post-run states (heading order, labels, aria-current, 0 overflow, 38px/34px tap targets); a11y.js focus traversal covers `/`."
+  },
+  "parity_rows_added_or_changed": [
+    "P27-10 updated (behavior/test/evidence: ± CI markers and report tabs, no placeholder)",
+    "P27-11 updated (embedded saved decks/simulations UI evidence)",
+    "P27-14 evidence updated (black-box observed targets, HTML fragment deviation note)",
+    "P27-15 added pass (on-curve comparison of decks that share spells)",
+    "P27-16 added pass (benchmark table display)"
+  ],
+  "gates": {
+    "gate": {
+      "command": "bash scripts/gate-port-p27-manabase.sh",
+      "exit_code": 0,
+      "result": "P27 gate: PASS",
+      "details": "== release build == Finished release; CLI smoke PASS (parse, sources, benchmarks, run/lines/report, compare, aggregation/archive, snapshots, state import/export, provenance, exit codes); HTTP smoke PASS (health, UI/about/assets, cards, parse, sources, benchmarks, run/lines/report, compare, errors, import/export/state, 404); HTTP restart persistence PASS; mutation battery 9/9 killed",
+      "log": "/home/alvaro/.hermes/profiles/coding/cache/scratch/parity-close-2026-12-23/p27-work/gate-after.log"
+    },
+    "mutation": {
+      "command": "bash scripts/mutate-p27-manabase.sh",
+      "exit_code": 0,
+      "result": "mutation battery: 9/9 killed",
+      "details": "killed: white mana pip parsed as blue; mulligan 7-card land filter drops 6-land hands; checklands always enter tapped; Urborg stops granting black mana; fetch search ignores basic land subtypes; Chained to the Rocks ignores Mountain requirement; confidence markers suppressed in report renderers; comparison probability reads turn 1 instead of the spell CMC turn; comparison includes non-shared spells; restored source sha256 0c0d4784179d8f3e78db6f70dd8be96dd063482fa43b330858998668a8fb2a63",
+      "log": "/home/alvaro/.hermes/profiles/coding/cache/scratch/parity-close-2026-12-23/p27-work/mutation-after.log"
+    },
+    "a11y": {
+      "command": "NODE_PATH=$SCRATCH/node_modules_tmp/node_modules SERVERS=$SCRATCH/p27-work/servers-after.json OUT_DIR=$SCRATCH/p27-work/a11y-after node scripts/visual-audit/a11y.js",
+      "exit_code": 0,
+      "result": "PASS p27-manabase issues=0; AUDITED 1 passed=1 failed=0",
+      "log": "/home/alvaro/.hermes/profiles/coding/cache/scratch/parity-close-2026-12-23/p27-work/a11y-after.log"
+    },
+    "visual": {
+      "command": "NODE_PATH=$SCRATCH/node_modules_tmp/node_modules SERVERS=$SCRATCH/p27-work/servers-after.json OUT_DIR=$SCRATCH/p27-work/audit-after node scripts/visual-audit/audit.js",
+      "exit_code": 0,
+      "result": "PASS p27-manabase; AUDITED 1 passed=1 failed=0",
+      "targeted_checks": "About desktop/mobile headings H1->H2->H3, nav aria-current About, overflow 0; post-run home headings ordered, controls labelled, overflow 0, no page errors; mobile 390x844 scrollWidth==clientWidth (390), nav/buttons 38px high, fieldset labels 34px; report HTML iframe height 480px; compare error and bad decklist alerts observed.",
+      "log": "/home/alvaro/.hermes/profiles/coding/cache/scratch/parity-close-2026-12-23/p27-work/audit-after.log"
+    },
+    "check_parity": {
+      "command": "bash scripts/check-parity.sh",
+      "exit_code": 0,
+      "result": "parity ok: 46 files, 836 rows, pass=698 blocked=2 out-of-scope=136",
+      "details": "P27-manabase.csv now 16 rows: 15 pass, 1 out-of-scope (P27-14)."
+    }
+  },
+  "blocked": [],
+  "escalation": [
+    "None blocking. Note: original Python CLI exits rc=1 under Python 3.14 due to doctest/order float differences and EOFError on piped stdin; observations were still obtained from printed prompts/outputs. Upstream slow-mode final trial output was not captured and is out-of-scope (P27-14)."
+  ]
+}

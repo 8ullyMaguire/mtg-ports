@@ -1,0 +1,171 @@
+{
+  "agent": "agent-28",
+  "port": "P17",
+  "crate": "port-p17-mtg-mcp-server",
+  "branch": "parity/p17-mtg-mcp-server",
+  "commit": "27a7e516a23995c716fc796756ec9a09cf4a70c0",
+  "original_method": "Black-box live hosted FastMCP MCP endpoint over HTTPS JSON-RPC (streamable HTTP, SSE replies) plus public GitHub README rendered page; no upstream source inspected",
+  "original_url": "https://mtg-mcp-server.fastmcp.app/mcp (docs surface: https://github.com/j4th/mtg-mcp-server)",
+  "build_launch": {
+    "worktree": "/home/alvaro/code-local/rust/mtg-ports-parity-wt/p17-mtg-mcp-server",
+    "build": "CARGO_TARGET_DIR=$PWD/target cargo build --release -p port-p17-mtg-mcp-server",
+    "launch": "target/release/port-p17-mtg-mcp-server --headless --data-dir <scratch>/p17-local[-after] serve --addr 127.0.0.1:18217",
+    "health": "/healthz status ok, runtime rust-single-binary, network false, 69 tools/19 prompts/21 resources entries"
+  },
+  "surfaces_walked": [
+    "local UI / at 1280x900 and 390x844 (headings, labels, datalist, resource table, tool call via /mcp)",
+    "local /healthz /provenance /config /stats /api/tools /api/prompts /api/resources",
+    "local /mcp JSON-RPC initialize/tools/prompts/resources/read/errors + batch, stdio transport, CLI --headless",
+    "original POST /mcp initialize/tools/list/prompts/list/resources/list/resources/templates/list/resources/read/tools/call/error probes",
+    "original HTTP / /healthz /health /docs /redoc /openapi.json /mcp GET /.well-known/oauth-protected-resource",
+    "original public GitHub README docs page desktop+mobile"
+  ],
+  "gaps": [
+    {
+      "id": "P17-G1",
+      "severity": "P1",
+      "type": "functional",
+      "evidence": "Original resources/list = 2 static resources (mtg://rules/keywords, mtg://rules/sections); resources/templates/list = 19 provider-prefixed templates (mtg://scryfall/set/{code}, mtg://scryfall/card/{name}, mtg://scryfall/card/{name}/rulings, mtg://spellbook/combo/{combo_id}, mtg://draft/draft/{set_code}/ratings, mtg://edhrec/commander/{name}/staples, mtg://moxfield/moxfield/{deck_id}, mtg://bulk/format/{format}/legal-cards, mtg://bulk/format/{format}/banned, mtg://bulk/card/{name}/formats, mtg://bulk/card/{name}/similar, mtg://bulk/card-data/{name}, mtg://spicerack/tournament/{event_format}/recent, mtg://goldfish/metagame/{format}, mtg://rules/{number}, mtg://rules/glossary/{term}, mtg://theme/{theme}, mtg://tribe/{tribe}/staples, mtg://draft/{set_code}/signals), mimeType text/plain. Local previously exposed 21 old unprefixed templates as resources plus 21 templates with application/json.",
+      "files": [
+        "crates/port-p17-mtg-mcp-server/src/defs.rs",
+        "crates/port-p17-mtg-mcp-server/src/tools.rs",
+        "crates/port-p17-mtg-mcp-server/src/main.rs",
+        "scripts/gate-port-p17-mtg-mcp-server.sh",
+        "parity/P17-mtg-mcp-server.csv"
+      ],
+      "fix": "static_resources() + 19 canonical templates; resources_list 2, resource_templates_list 19, text/plain + _meta.fastmcp.tags; canonical read_resource with legacy alias normalization; tests/gate assert exact lists and read all 21 entries.",
+      "status": "fixed"
+    },
+    {
+      "id": "P17-G2",
+      "severity": "P1",
+      "type": "functional",
+      "evidence": "16 schema diffs: bulk_format_legality cards[] vs card_name; rules_lookup query/section vs number; missing color_identity/rarity/max_price/format/set_code/limit/num_days filters; extra response_format on 5 tools; missing defaults; enums on sorts upstream lacks.",
+      "files": [
+        "crates/port-p17-mtg-mcp-server/src/defs.rs",
+        "crates/port-p17-mtg-mcp-server/src/providers.rs",
+        "crates/port-p17-mtg-mcp-server/src/workflows.rs",
+        "crates/port-p17-mtg-mcp-server/src/main.rs"
+      ],
+      "fix": "schemas/defaults aligned; batch legality results[]; filters implemented; staples limit; rules_lookup query/section fallback; lenient sorts; new p17_input_schemas_and_annotations_match_observed_upstream test and gate checks.",
+      "status": "fixed"
+    },
+    {
+      "id": "P17-G3",
+      "severity": "P2",
+      "type": "functional",
+      "evidence": "Original annotations only readOnlyHint/idempotentHint/openWorldHint and _meta.fastmcp.tags; local added title/destructiveHint and lacked fastmcp tags.",
+      "files": [
+        "crates/port-p17-mtg-mcp-server/src/tools.rs",
+        "crates/port-p17-mtg-mcp-server/src/main.rs"
+      ],
+      "fix": "annotations match upstream keys; _meta.fastmcp.tags mirrors tags while retaining provider/tags.",
+      "status": "fixed"
+    },
+    {
+      "id": "P17-G4",
+      "severity": "P1",
+      "type": "functional/protocol",
+      "evidence": "Original initialize: experimental {}, tools/prompts/resources listChanged true, resources subscribe false. Unknown tool returns result isError true text \"Unknown tool: 'nope'\"; unknown method returns -32602 Invalid request parameters data \"\". Local returned listChanged false, -32602 error for unknown tool, -32601 for unknown method.",
+      "files": [
+        "crates/port-p17-mtg-mcp-server/src/main.rs",
+        "scripts/gate-port-p17-mtg-mcp-server.sh"
+      ],
+      "fix": "capabilities matched; unknown tool isError result; unknown method -32602 with data \"\" via rpc_error; unit and gate stdio/HTTP assertions updated.",
+      "status": "fixed"
+    },
+    {
+      "id": "P17-G5",
+      "severity": "P2",
+      "type": "visual/UX/a11y",
+      "evidence": "Local UI used strong pseudo-headings, single-line args input, no tool autocomplete/resource listing, no aria-live/focus-visible styling. Original has no HTML UI (GET / 404; /docs is hosting proxy).",
+      "files": [
+        "crates/port-p17-mtg-mcp-server/assets/index.html"
+      ],
+      "fix": "semantic sections/h2 aria-labelledby, role=status aria-live outputs, focus-visible, args textarea, 69-tool datalist from /api/tools, resource table (2 static + 19 templates) from /api/resources; verified 1280x900 and 390x844 zero overflow and UI tool call.",
+      "status": "fixed"
+    },
+    {
+      "id": "P17-G6",
+      "severity": "P3",
+      "type": "visual/content",
+      "evidence": "Upstream tool descriptions/outputSchema/prompt prose are verbose and FastMCP-style; local keeps clean-room concise descriptions and richer local structuredContent without outputSchema/_meta fastmcp.wrap_result.",
+      "files": [
+        "crates/port-p17-mtg-mcp-server/src/defs.rs",
+        "crates/port-p17-mtg-mcp-server/src/main.rs"
+      ],
+      "fix": "Not copied (clean-room constraint); names, prompt args/required and protocol envelopes aligned where observed. Documented residual.",
+      "status": "open-accepted-residual"
+    }
+  ],
+  "screenshots": {
+    "before": [
+      "docs/visual-pass/parity-close-2026-12-23/P17-before-local-ui-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P17-before-local-ui-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P17-before-orig-docs-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P17-before-orig-docs-mobile.png"
+    ],
+    "after": [
+      "docs/visual-pass/parity-close-2026-12-23/P17-after-local-ui-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P17-after-local-ui-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P17-after-local-ui-toolcall-desktop.png"
+    ],
+    "workspace_shots": [
+      "P17-after-local-ui-desktop.png",
+      "P17-after-local-ui-mobile.png",
+      "P17-after-local-ui-toolcall-desktop.png",
+      "P17-before-local-ui-desktop.png",
+      "P17-before-local-ui-mobile.png",
+      "P17-before-orig-docs-desktop.png",
+      "P17-before-orig-docs-mobile.png"
+    ]
+  },
+  "scores": {
+    "visual": "before 7/10; after 9/10 (original has no rendered app UI to compare pixel-for-pixel; public docs surface captured)",
+    "functional": "before 6/10; after 9/10 (69 tools/19 prompts/2 static resources/19 templates; schemas/filters/envelopes aligned; residual verbose descriptions/outputSchema differ)",
+    "a11y": "10/10 (a11y.js PASS issues=0 before and after; audit.js PASS)",
+    "notes": "Headless Chromium only (X11 computer_use unavailable); original unauthenticated API-only hosted endpoint; no upstream source read; local fixtures synthetic/clean-room."
+  },
+  "parity_rows_added_or_changed": {
+    "added": [],
+    "changed": [
+      "P17-01",
+      "P17-05",
+      "P17-08",
+      "P17-09",
+      "P17-18",
+      "P17-26"
+    ],
+    "statuses": "26 rows: pass=17 blocked=0 out-of-scope=9 (unchanged)"
+  },
+  "gates": {
+    "gate": {
+      "command": "CARGO_TARGET_DIR=$PWD/target bash scripts/gate-port-p17-mtg-mcp-server.sh",
+      "result": "PASS",
+      "output": "parity rows: 26; pass=17 blocked=0 out=9\ncards fixture sha256: 6dd378540dacb92f95b7bc1fac74589a2ac3c7a05f1a5d9df075a99ccd0c5fcf\nnotice sha256: 483a0c2e952b4d4d67113b5f4b59f623d55fd3310676fc25dc2801b619680769\n\nrunning 14 tests\n..............\ntest result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s\n\n   Compiling port-p17-mtg-mcp-server v0.1.0 (/home/alvaro/code-local/rust/mtg-ports-parity-wt/p17-mtg-mcp-server/crates/port-p17-mtg-mcp-server)\n    Finished `release` profile [optimized] target(s) in 7.49s\nCLI smoke: p17 release binary 21 headless commands + export + provenance PASS\n--import smoke: user-supplied permitted card lookup + provenance PASS\nstdio smoke: p17 release binary initialize/tools/prompts/resources/read/errors + disabled-provider flag PASS\nHTTP smoke: p17 release binary /healthz /provenance /config /stats /api/* /mcp JSON-RPC /errors UI PASS\nmutation killed: commander land count formula zeroed\nmutation killed: combo bracket escalation disabled\nmutation killed: combo card matching broken\nmutation killed: synergy per dollar multiply instead of divide\nmutation killed: deck copy limit disabled\nmutation killed: metagame tier threshold broken\nmutation kills: 6/6\nP17 gate: PASS"
+    },
+    "mutation": {
+      "command": "CARGO_TARGET_DIR=$PWD/target bash scripts/mutate-p17-mtg-mcp-server.sh",
+      "result": "6/6 killed",
+      "output": "mutation killed: commander land count formula zeroed\nmutation killed: combo bracket escalation disabled\nmutation killed: combo card matching broken\nmutation killed: synergy per dollar multiply instead of divide\nmutation killed: deck copy limit disabled\nmutation killed: metagame tier threshold broken\nmutation kills: 6/6"
+    },
+    "a11y": {
+      "command": "OUT_DIR=<scratch>/p17-a11y-{before,after} SERVERS=/tmp/p17-servers.json NODE_PATH=<scratch>/node_modules_tmp/node_modules node scripts/visual-audit/a11y.js",
+      "result": "PASS issues=0 before and after"
+    },
+    "visual": {
+      "command": "OUT_DIR=<scratch>/p17-audit-after SERVERS=/tmp/p17-servers.json NODE_PATH=<scratch>/node_modules_tmp/node_modules node scripts/visual-audit/audit.js",
+      "result": "PASS/AUDITED 1 passed=1 failed=0; browser DOM checks 1280x900 scrollW 1265/clientW 1265 overflow [], 390x844 scrollW 390/clientW 390 overflow [], 21 resource rows, 69 datalist options, labels tool/args, tool call succeeded"
+    },
+    "check_parity": {
+      "command": "bash scripts/check-parity.sh",
+      "result": "parity ok: 46 files, 834 rows, pass=696 blocked=2 out-of-scope=136"
+    }
+  },
+  "blocked": [
+    "Original rendered web UI unavailable: GET https://mtg-mcp-server.fastmcp.app/ = 404 Not Found; /healthz 404; /mcp GET 405; /docs and /redoc are hosting Horizon Gateway proxy docs, not the application. MCP endpoint and public GitHub README used as black-box evidence.",
+    "Desktop computer_use/X11 unavailable; all screenshots via browser_exec headless Chromium at 1280x900 and 390x844.",
+    "Full corpus / remote provider data parity remains out-of-scope per existing P17-11..17,23,24 rows (local fixtures synthetic/clean-room; no network calls in shipped port)."
+  ],
+  "escalation": "None required. Residual P17-G6 (verbose upstream descriptions/outputSchema/fastmcp wrap_result metadata) intentionally not copied; no merge/push performed."
+}

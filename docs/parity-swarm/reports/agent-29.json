@@ -1,0 +1,177 @@
+{
+ "agent": "agent-29",
+ "port": "P22",
+ "crate": "port-p22-mtg-ssm",
+ "branch": "parity/p22-mtg-ssm",
+ "commit": "0c401a2620062df94cbce3a346df8ce351f03431",
+ "original_method/url": "Strictly black-box, no upstream source/checkout inspected. Original is gwax/mtg_ssm (Magic: the Gathering Spreadsheet Manager), a Python CLI with NO web UI. Installed packaged PyPI release mtg-ssm==2.8.2 in isolated scratch venv p22-work/venv and drove only its public CLI (--help, --version, errors, stdout/stderr, generated CSV/XLSX artifacts). Live Scryfall failed as-is (400 generic_user_agent; bulk-data schema drift), so original was run against a local mock Scryfall endpoint (p22-work/mock/server2.py) via a request-rewriting/UA shim (p22-work/mock/patch_requests.py copied to sitecustomize.py) fed by authored fixtures; observation tooling only. Public rendered fallback for visual context: https://github.com/gwax/mtg_ssm (desktop 1280x900 and mobile 390x844). Desktop computer_use unavailable because X11 is not reachable; used headless Chromium browser_exec session swarm-p22/swarm-p22-final/swarm-p22-final2/swarm-p22-orig.",
+ "original_url": "https://github.com/gwax/mtg_ssm",
+ "build": "CARGO_TARGET_DIR=$PWD/target cargo build --release -p port-p22-mtg-ssm -> Finished release profile; cargo test -p port-p22-mtg-ssm --quiet -> 17 passed, 0 failed (run via gate as well)",
+ "launch": "./target/release/port-p22-mtg-ssm --data-dir <scratch>/p22-work/local-final2 --headless serve --addr 127.0.0.1:18022; /healthz 200; server stopped at end of task",
+ "surfaces_walked": [
+  "Local / desktop 1280x900 and mobile 390x844: header/nav, Catalog status (raw stored totals with filter note), Search cards form (Keyword or phrase, Set code+datalist, Set type, Layout, Collection filter), results table with empty state, Catalog sets disclosure, Collection workshop, Saved collections, Diff, Provenance, footer",
+  "Local Search: q=bolt -> 3 rows LEA/EMA/PLST with USD/Foil USD/Owned/Owned USD; q=shock with collection filter Binder A -> M21 Shock 159, owned 4, owned USD $2.30",
+  "Local Collections: saved Binder A (6 cards, 5 nonfoil, 1 foil, $2.70) and Trade box (3 cards, $11.00), value summary per-set breakdown and card-values disclosure, Inspect, Delete (UI button with confirm -> deleted Delete Me), export links CSV/terse/XLSX, merge 1 Shock into Binder A -> 7 cards $3.05",
+  "Local Diff: left/right CSVs -> 2 cards differ; Shock +7 nonfoil/-3 foil, Llanowar Elves -4/0, resolved names M21 159/M21 176 plus raw JSON disclosure",
+  "Local Provenance: 3 provenance records / 3 imports, SHA-256/bytes/created table, raw records disclosure",
+  "Local Catalog sets disclosure: 6 sets / 13 cards after default filters; 12 stored sets / 21 stored cards in raw status (labels disambiguate)",
+  "Original rendered GitHub README desktop/mobile (fallback only); original CLI create/update/merge/diff/help/aliases/errors/backups and generated CSV/XLSX observed strictly black-box"
+ ],
+ "gaps": [
+  {
+   "id": "P22-G1",
+   "severity": "P1",
+   "type": "visual/UX",
+   "status": "fixed",
+   "evidence": "Before local desktop/mobile screenshots and DOM: flat developer-styled page, duplicate 'Search cards' heading+field label, search form label/control misalignment, empty results table with no empty-state copy, no primary in-page nav (only JSON/Health links), raw status counts without scope explanation, no Catalog sets disclosure, low hierarchy and cramped controls; mobile 390 had same ungrouped form and no collection filter/sets catalog.",
+   "files": [
+    "crates/port-p22-mtg-ssm/assets/index.html",
+    "crates/port-p22-mtg-ssm/assets/app.css",
+    "crates/port-p22-mtg-ssm/assets/app.js"
+   ],
+   "fix": "Redesigned clean-room responsive UI with aligned content container, skip link, primary nav pills, stat tiles, explicit labels, numeric-aligned tables, empty/error/live-region states, mobile 44px controls, dark/light tokens and single h1/h2/h3 hierarchy. Renamed duplicate field to 'Keyword or phrase'; disambiguated raw stored status (12 sets/21 cards) from filtered catalog sets (6 sets/13 cards after default filters). Verified by final desktop/mobile screenshots and vision review; a11y/visual audits PASS."
+  },
+  {
+   "id": "P22-G2",
+   "severity": "P1",
+   "type": "functional/UI workflows",
+   "status": "fixed",
+   "evidence": "Before UI exposed only basic search and collection save/value controls (screenshot before-local-home-desktop/mobile; before JS queried /api/cards and had no collection filter, sets catalog, inspect/delete/merge controls, name-based value path or structured diff/provenance). Original is CLI-only; these are documented clean-room port surfaces in NOTICE/parity P22-10, so missing workflow affordances were local parity gaps.",
+   "files": [
+    "crates/port-p22-mtg-ssm/assets/app.js",
+    "crates/port-p22-mtg-ssm/assets/index.html",
+    "scripts/gate-port-p22-mtg-ssm.sh"
+   ],
+   "fix": "Added collection-filter search using /api/query, set-code datalist and dynamic set-type options from /api/sets, Catalog sets table, saved-collection Inspect/Delete/export links, merge-into-collection form, value summary that works for pasted CSV or saved name and renders totals/per-set/card-values tables, diff table with resolved card names and raw JSON disclosure, provenance digest table and raw records, validation/loading/busy/error states. Live browser drive confirmed save/search/filter/value/inspect/merge/diff/provenance/delete."
+  },
+  {
+   "id": "P22-G3",
+   "severity": "P2",
+   "type": "functional/CLI parity",
+   "status": "fixed",
+   "evidence": "Black-box original --help (49 lines) showed description 'Magic collection Spreadsheet Manager', upstream descriptions for --include-digital (e.g. Vintage Masters), --include-foreign-only (e.g. Renaissance), --separate-promos, --exclude-set-types/--exclude-card-layouts, dialect mapping help, create (c)/update (u)/merge (m)/diff (d) aliases, and no-action exit 2 with 'the following arguments are required: action'. Before local help was terse and no-action silently started a server.",
+   "files": [
+    "crates/port-p22-mtg-ssm/src/main.rs",
+    "scripts/gate-port-p22-mtg-ssm.sh"
+   ],
+   "fix": "Updated clap descriptions/visible aliases and dialect help; bare no-action now prints usage/error and exits 2; gate smoke pins help strings/flags/aliases, alias c byte-equality against expected_create.csv, no-action rc 2 and invalid subcommand/layout rc 2. Note: clap wording for bad subcommand is 'unrecognized subcommand' vs upstream 'invalid choice' (same rc 2/behavior); reported as minor wording difference."
+  },
+  {
+   "id": "P22-G4",
+   "severity": "P2",
+   "type": "functional/CLI stdout parity",
+   "status": "fixed",
+   "evidence": "Original mock-driven legacy merge output exactly: 'Searching => Set: m21; Name: Shock; Number: 159; MVID: 2001', 'Found ==> Set: m21; Name: Shock; Number: 159; MVIDs: [2001]', 'Searching => Set: ; Name: Lightning Bolt; Number: None; MVID: -1', 'Found ==> Set: ema; Name: Lightning Bolt; Number: 141; MVIDs: [5001]'. Local before omitted these trace lines.",
+   "files": [
+    "crates/port-p22-mtg-ssm/src/lib.rs",
+    "crates/port-p22-mtg-ssm/src/tests.rs",
+    "scripts/gate-port-p22-mtg-ssm.sh"
+   ],
+   "fix": "Added legacy_search_message/legacy_found_message and emitted them in coerce_row; unit test and gate smoke assert exact lines observed from original. Local merge output now matches the original trace verbatim."
+  },
+  {
+   "id": "P22-G5",
+   "severity": "P1",
+   "type": "functional/XLSX parity",
+   "status": "fixed",
+   "evidence": "Before P22-09 and P22-12 were blocked (no golden XLSX). During this pass packaged original mtg-ssm 2.8.2 ran black-box via mock and produced a workbook; openpyxl-loaded comparison showed exact observed structure: All Sets freeze C3, widths A..M 8,30,12h,22h,15h,7,6,7,8,6,7,5,10(style 1), C3 date 1993-08-05 yyyy-mm-dd; All Cards freeze A2, widths 28,48; M21 freeze E2, widths 5,9(style1),24,7,10h,20h,9h(style1),9h(style1),7,6,10. Local before had no styles.xml, columns, panes or date serials.",
+   "files": [
+    "crates/port-p22-mtg-ssm/src/xlsx.rs",
+    "crates/port-p22-mtg-ssm/src/lib.rs",
+    "crates/port-p22-mtg-ssm/src/tests.rs",
+    "scripts/gate-port-p22-mtg-ssm.sh",
+    "parity/P22-mtg-ssm.csv",
+    "crates/port-p22-mtg-ssm/NOTICE.md"
+   ],
+   "fix": "Added clean-room Column/Freeze/StyledNum support, authored minimal styles.xml (currency and yyyy-mm-dd formats), exact observed widths/hidden flags/column styles/frozen panes and Excel date serial conversion. Unit + gate smoke assert XML structures; openpyxl read of local workbook matches original in sheets, dimensions, freeze panes, widths/hidden/style indices, headers, date serial/format. Closed P22-09 and P22-12 to pass; styles.xml is authored clean-room not an openpyxl byte copy."
+  },
+  {
+   "id": "P22-G6",
+   "severity": "P2",
+   "type": "a11y/visual",
+   "status": "fixed",
+   "evidence": "After first redesign a11y.js reported FAIL: [label] <button> has no accessible name (disabled merge submit button had empty innerText in Chromium, rect still visible); mobile nav pills were 2.4rem (<44px) and placeholder opacity 0.85; vision flagged duplicate label, count ambiguity, open-ended numeric headers alignment.",
+   "files": [
+    "crates/port-p22-mtg-ssm/assets/index.html",
+    "crates/port-p22-mtg-ssm/assets/app.css",
+    "crates/port-p22-mtg-ssm/assets/app.js"
+   ],
+   "fix": "Added explicit aria-label to merge submit, raised mobile nav anchors to 2.75rem and inputs/buttons to 2.75rem, placeholder opacity 1, removed smooth scroll that jammed headless capture, added numeric th classes, clarity/pluralization polish. Final a11y.js: PASS port-p22-mtg-ssm issues=0 (9 headings, 29 focusables, solid 3px focus outlines); audit.js PASS desktop/mobile; sw==cw on 390 and 1265."
+  }
+ ],
+ "screenshots": {
+  "dir": "docs/visual-pass/parity-close-2026-12-23/ (worktree) and /home/alvaro/.hermes/profiles/coding/cache/scratch/parity-close-2026-12-23/shots/",
+  "before": [
+   "P22-before-local-home-desktop.png",
+   "P22-before-local-home-mobile.png",
+   "P22-before-orig-readme-desktop.png",
+   "P22-before-orig-readme-mobile.png"
+  ],
+  "after": [
+   "P22-after-local-home-desktop.png",
+   "P22-after-local-home-mobile.png",
+   "P22-after-local-search-desktop.png",
+   "P22-after-local-collections-desktop.png",
+   "P22-after-local-diff-desktop.png",
+   "P22-after-local-provenance-desktop.png",
+   "P22-after-orig-readme-desktop.png",
+   "P22-after-orig-readme-mobile.png"
+  ],
+  "notes": "Original has no UI; orig screenshots are the public rendered GitHub README fallback (not an original app screen). Local screenshots are final committed assets; after-local-home-mobile captured fresh-state with 0 collections and 0 horizontal overflow."
+ },
+ "scores": {
+  "visual": "8.5/10 (clear, consistent responsive redesign; vision review found no blocking defects; minor cosmetic suggestions only, e.g. delta zero styling)",
+  "functional": "9.5/10 (all CLI verbs/help/trace/XLSX/UI workflows driven; clap invalid-subcommand wording differs from upstream; style XML not byte-identical to openpyxl template)",
+  "a11y": "10/10 automated (a11y.js PASS issues=0; manual DOM labels/landmarks/focus/live regions and semantic tables present)",
+  "notes": "Original is CLI-only; visual comparison is against public README fallback, so scoring reflects local clean-room UI quality plus functional/artifact parity, not pixel matching to an original web UI."
+ },
+ "parity_rows_added_or_changed": {
+  "added": 0,
+  "changed": [
+   "P22-09 out-of-scope -> pass (structural formula/style/layout observed black-box, clean-room XML)",
+   "P22-12 out-of-scope -> pass (exact observed column widths/hidden flags/freeze/number formats/date serials)",
+   "P22-01 evidence updated with help/flags/aliases/no-action/trace gate pins",
+   "P22-02 evidence updated with styles/freeze/column gate pins",
+   "P22-10 evidence updated with redesigned UI workflows and a11y/visual verification"
+  ]
+ },
+ "gates": {
+  "gate": {
+   "command": "bash scripts/gate-port-p22-mtg-ssm.sh",
+   "exit_code": 0,
+   "summary": "parity rows: 12; pass=12 blocked=0 out-of-scope=0; fixture hashes verified: 10; unit tests 17 passed; release build ok; CLI help/flags/aliases/no-action errors ok; create CSV byte equality ok; legacy CSV merge + backup ok; update backup ok; diff CSV ok; xlsx create/merge/update/zip/values ok; value summary ok; query/show metadata ok; CLI error/usage codes ok; import-scryfall + state export/import ok; HTTP walk PASS; restart persistence PASS; saved collections CLI query + state import ok; mutations killed: 4; P22 gate: PASS",
+   "log": "shots/P22-gate.log"
+  },
+  "mutation": {
+   "command": "bash scripts/mutate-p22-mtg-ssm.sh (also invoked inside gate)",
+   "exit_code": 0,
+   "summary": "killed mutation: promo merge collector suffix; killed mutation: diff count subtraction; killed mutation: collection value cents; killed mutation: CSV set code uppercase; mutations killed: 4 (all restored files touched and verified)"
+  },
+  "a11y": {
+   "command": "NODE_PATH=$W/node_modules SERVERS=$W/servers-before.json OUT_DIR=$W/a11y-after node scripts/visual-audit/a11y.js",
+   "exit_code": 0,
+   "summary": "PASS port-p22-mtg-ssm issues=0; AUDITED 1 passed=1 failed=0; 9 headings, 29 focusables, solid 3px focus outlines",
+   "artifact": "shots/P22-a11y.json"
+  },
+  "visual": {
+   "command": "NODE_PATH=$W/node_modules SERVERS=$W/servers-before.json OUT_DIR=$W/audit-after node scripts/visual-audit/audit.js",
+   "exit_code": 0,
+   "summary": "PASS port-p22-mtg-ssm; AUDITED 1 passed=1 failed=0; desktop 1265px content width no overflow, mobile 390px no overflow",
+   "artifact": "shots/P22-audit/metrics.json + desktop/mobile captures"
+  },
+  "check_parity": {
+   "command": "bash scripts/check-parity.sh",
+   "exit_code": 0,
+   "summary": "parity ok: 46 files, 834 rows, pass=698 blocked=2 out-of-scope=134",
+   "log": "shots/P22-check-parity.log"
+  }
+ },
+ "blocked": {
+  "task_blocking": false,
+  "original_live_scryfall": "Original mtg-ssm 2.8.2 cannot run against live Scryfall as-is: HTTP 400 generic_user_agent (default UA) and bulk-data now exposes jsonl_download_uri/compressed_size rather than expected download_uri/content_type. Worked around strictly for observation with local mock endpoint server2.py + UA/URL shim; original CLI create/merge/diff and XLSX generation then succeeded (exit 0).",
+  "original_ui": "Original has no web/UI surface (CLI-only), so no original app screenshots exist; public rendered GitHub README used as documented visual fallback.",
+  "computer_use": "Desktop computer_use unavailable because X11 is not reachable; used browser_exec headless Chromium for local UI and public fallback.",
+  "remaining_gaps": "No blocking parity gaps remain. Minor non-blocking: clap bad-subcommand message wording; clean-room styles.xml is not an openpyxl byte copy (structural/formats match observed)."
+ },
+ "escalation": "None. Branch parity/p22-mtg-ssm committed at 0c401a2; not merged/pushed per brief; parent may review/merge. All local servers stopped."
+}
