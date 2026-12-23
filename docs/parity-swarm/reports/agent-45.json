@@ -1,0 +1,202 @@
+{
+  "agent": 45,
+  "port": "P14",
+  "crate": "port-p14-deck-migration-tool",
+  "branch": "parity/p14-deck-migration-tool",
+  "commit": "b94e9adb7933aabf120d0f260a4f448e1baa8e2b",
+  "status": "done",
+  "original_method": "Strict black-box observation of the packaged upstream Python CLI (8ullyMaguire/mtg deck_migration_tool/migrate_decks.py) executed from scratch cwds with clean-room synthetic decks_v2.json payloads built only from the port's committed fixtures; upstream source was never read/grepped/cat/diffed/copied. Upstream GitHub URLs returned HTTP 404 and no live deployment exists. The original is a CLI-only script with no rendered UI, so original before/after evidence is the generated .dck artifacts opened as rendered text via file:// plus observed CLI exit codes/files. Desktop computer_use unavailable because X11 is not reachable; headless Chromium via browser_exec session swarm-p14 at 1280x900 and 390x844.",
+  "url": "file:///home/alvaro/.hermes/profiles/coding/cache/scratch/parity-close-2026-12-23/p14-work/orig-run/Preconstructed Decks/ (original generated .dck artifacts); upstream https://github.com/8ullyMaguire/mtg HTTP 404, no live site",
+  "build": "CARGO_TARGET_DIR=$PWD/target cargo build --release -p port-p14-deck-migration-tool",
+  "launch": "./target/release/port-p14-deck-migration-tool --data-dir <scratch>/p14-work/local-after-final2/data --headless serve --addr 127.0.0.1:18917 (polled /healthz -> status ok, port p14-deck-migration-tool, decks 6, cards 195, runtime rust-single-binary); gate script separately builds and smoke-tests the release binary on free ports",
+  "surfaces_walked": [
+    "Original black-box CLI: --help failed FileNotFoundError decks_v2.json (script takes no args, reads cwd decks_v2.json); clean-room 6-deck fixture run RC=0 wrote 6 .dck files under Preconstructed Decks/<type>/<SET>/<formatted_name>.dck; 4-deck error payload run RC=0 wrote 2 .dck + error_decks.json with 2 full deck objects; 19-name format_deck_name probe matrix (only A_B differed: original ab vs local a_b); ~40 edge probes (missing/null sideboard, missing fields, count 0/negative/float/string, numeric number, object wrapper, malformed JSON, special chars, missing card fields)",
+    "Original artifacts rendered via file:// at desktop 1280x900 and mobile 390x844: hare_raising.dck and call_of_the_kor___advanced_deck.dck headers/Set/Release Date/card lines/SB trailer; original has no UI pages to screenshot",
+    "Local before: home, detail (/decks/1), commander (/decks/5), pool, filtered (/?type=Starter+Kit), 404 (/no-such-page) at desktop+mobile; UI import probe and migration preview interactions; a11y.js/audit.js before; DOM ids/thead/title checks",
+    "Local after: home, detail, commander, pool, filtered, pagination (/?limit=2), empty (/?q=zzz-no-match), pool paged (/pool?limit=5&offset=5), 404 at desktop+mobile; UI import of Hare Raising UI Probe (7 of 7 rows refreshed, body contains probe); migration preview JSON; resource statuses all 200; DOM metrics/overflow; vision review of home desktop/mobile, poolpage mobile, import result desktop, 404 desktop",
+    "Local API/CLI smoke via gate: status, list/search, show, dck, export, export-all, import, pool (+offset), migrate, migrate --no-import, parse-dck, provenance, HTTP routes/assets/errors, restart persistence",
+    "Parity CSV P14-01..P14-13 review and scripts/check-parity.sh"
+  ],
+  "gaps": [
+    {
+      "id": "P14-G1",
+      "severity": "P0",
+      "type": "functional/parity format_deck_name",
+      "evidence": "Black-box probe of original on clean-room fixture decks: name 'A_B' formatted to 'ab' while local before formatted to 'a_b' (original drops characters outside [a-z0-9 -] before mapping space/hyphen to underscore). Original 6-deck run produced 6/6 .dck files byte-identical to local export tree; 4-deck error payload produced semantically equal error_decks.json.",
+      "files": ["crates/port-p14-deck-migration-tool/src/lib.rs", "scripts/gate-port-p14-deck-migration-tool.sh", "scripts/mutate-p14-deck-migration-tool.sh"],
+      "fix": "Rewrote format_deck_name to lowercase, keep only ASCII [a-z0-9 -], map space/hyphen one-for-one to '_' (pre-existing underscores dropped); added unit tests for A_B, A--B, A  B, punctuation, unicode and original-observed names; added gate CLI+HTTP migration check for Hare_Raising -> hareraising.dck; added mutation 'format_deck_name retains pre-existing underscores'.",
+      "status": "closed"
+    },
+    {
+      "id": "P14-G2",
+      "severity": "P1",
+      "type": "functional/UI import refresh",
+      "evidence": "Served Rust UI lacked id=deckSummary and id=deckRows (assets/index.html had them), so app.js loadDecks() returned early and never refreshed. Before UI import of a probe deck: API total 7 but table body had no probe and no deckRows; before screenshot shows 6 rows. app.js row template also omitted the Category column present in the 8-column served table.",
+      "files": ["crates/port-p14-deck-migration-tool/src/main.rs", "crates/port-p14-deck-migration-tool/assets/app.js", "crates/port-p14-deck-migration-tool/assets/index.html"],
+      "fix": "Added id=deckSummary/id=deckRows to the served UI; synced app.js row template to 8 columns with data-label attributes and Category; added error/empty handling; synced static assets/index.html to 8 columns. After import: summary 'Showing 7 of 7 precon decks', 7 rows, body contains 'Hare Raising UI Probe', API total 7; screenshots P14-before/after-local-import-result-desktop.png.",
+      "status": "closed"
+    },
+    {
+      "id": "P14-G3",
+      "severity": "P1",
+      "type": "functional/UX pagination",
+      "evidence": "Before UI ignored limit/offset and rendered no pager; /pool default 200 showed 195 rows with no way to page, and home hardcoded limit 100 offset 0. API/CLI pool had no offset support.",
+      "files": ["crates/port-p14-deck-migration-tool/src/lib.rs", "crates/port-p14-deck-migration-tool/src/main.rs", "crates/port-p14-deck-migration-tool/assets/app.css", "scripts/gate-port-p14-deck-migration-tool.sh"],
+      "fix": "Added App::pool_page(..., offset) with validation and offset in JSON; kept App::pool wrapper; added CLI pool --offset and HTTP /api/pool?offset=; UI reads limit/offset and renders prev/next pager on / and /pool preserving filters. Verified /?limit=2 -> 'Entries 1–2 of 6 Next →', /pool?limit=5&offset=5 -> 'Entries 6–10 of 195 ← Previous Next →'; gate asserts API/CLI/UI pagination and invalid offset bad_query.",
+      "status": "closed"
+    },
+    {
+      "id": "P14-G4",
+      "severity": "P1",
+      "type": "visual/responsive mobile",
+      "evidence": "Before mobile 390x844 tables were horizontally clipped/scroll-only (vision review: home columns cut off; pool mobile showed only Deck/Board columns, card name offscreen). After stacked card rows with data-label labels show all fields; DOM scrollWidth == innerWidth 390 on home/filtered/pagination/empty/detail/commander/pool/poolpage/404; audit.js mobile bad=0.",
+      "files": ["crates/port-p14-deck-migration-tool/assets/app.css", "crates/port-p14-deck-migration-tool/src/main.rs", "crates/port-p14-deck-migration-tool/assets/app.js"],
+      "fix": "Added responsive table markup (class=responsive, data-label on every td, scope=col headers) and mobile CSS: full-width filter controls, stacked card rows with label/value pairs, hidden thead on mobile (initial visually-hidden thead caused audit.js clipped-TH failure; switched to display:none and audit passed), overflow-wrap, full-width buttons; verified with vision review and audit.js.",
+      "status": "closed"
+    },
+    {
+      "id": "P14-G5",
+      "severity": "P2",
+      "type": "visual/consistency 404",
+      "evidence": "Before /no-such-page returned bare unstyled HTML with no viewport meta, stylesheet, header/nav or main landmark (P14-before-local-missing-desktop/mobile.png). After uses shared page_shell with header/nav/main, stylesheet, viewport, styled 404 heading and Back to precon decks link; HTTP status remains 404 and gate asserts nav/main presence.",
+      "files": ["crates/port-p14-deck-migration-tool/src/main.rs", "scripts/gate-port-p14-deck-migration-tool.sh"],
+      "fix": "Replaced fallback HTML with page_shell('404 not found — P14 Deck Migration Tool local port', body) while keeping StatusCode::NOT_FOUND; screenshot P14-after-local-missing-desktop/mobile.png.",
+      "status": "closed"
+    },
+    {
+      "id": "P14-G6",
+      "severity": "P2",
+      "type": "UX/static consistency/favicon",
+      "evidence": "Before empty filtered result rendered an empty tbody with no message; static assets/index.html had 7 thead columns vs served 8 (missing Category); browser requested /favicon.ico -> 404. After empty state row 'No precon decks match the current filters.', static index synced to 8 columns, and data-URI icon link added; final resource check on / shows app.css 200, app.js 200, decks? 200 and no favicon request.",
+      "files": ["crates/port-p14-deck-migration-tool/src/main.rs", "crates/port-p14-deck-migration-tool/assets/index.html", "crates/port-p14-deck-migration-tool/assets/app.js", "scripts/gate-port-p14-deck-migration-tool.sh"],
+      "fix": "Added empty-state rows for decks and pool, synchronized static index thead/data-labels, added <link rel=icon href=data:,> to page_shell and index.html; gate asserts empty state and responsive markup.",
+      "status": "closed"
+    },
+    {
+      "id": "P14-G7",
+      "severity": "P2",
+      "type": "a11y/keyboard focus",
+      "evidence": "Before CSS had no explicit :focus-visible rule; computed focus outline on first link was 'none 3px'. After served app.css contains :focus-visible rule with 2px outline and offset; a11y.js PASS issues=0 and audit.js PASS on final binary.",
+      "files": ["crates/port-p14-deck-migration-tool/assets/app.css"],
+      "fix": "Added a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid #9fd3ff; outline-offset: 2px; }.",
+      "status": "closed"
+    },
+    {
+      "id": "P14-G8",
+      "severity": "P3",
+      "type": "parity CSV evidence",
+      "evidence": "P14-03/08/09/10/13 evidence did not record the black-box original run, underscore rule, pool offset, UI pagination/mobile/empty-state or original-vs-local error payload comparison.",
+      "files": ["parity/P14-deck-migration-tool.csv"],
+      "fix": "Updated P14-03, P14-08, P14-09, P14-10, P14-13 behavior/evidence; row count kept at 13 (gate enforces 13); scripts/check-parity.sh passes.",
+      "status": "closed"
+    },
+    {
+      "id": "P14-G9",
+      "severity": "P2",
+      "type": "observation limitation/original deviation",
+      "evidence": "Original is a CLI-only Python script with no rendered UI and its GitHub repo is 404/private; full 1,694-deck upstream decks_v2.json is unlicensed and absent. Black-box probes also showed original crashes on null sideboard/object wrapper/type null and accepts non-positive/float counts, while local validates and returns clean errors/error_decks.",
+      "files": ["crates/port-p14-deck-migration-tool/src/lib.rs", "crates/port-p14-deck-migration-tool/src/main.rs"],
+      "fix": "Did not fabricate original UI or copy upstream data; local UI is clean-room additional surface verified before/after, original .dck artifacts captured via file://, and local keeps validation hardening instead of reproducing Python tracebacks. Full upstream dataset byte comparison remains blocked.",
+      "status": "accepted-limitation"
+    }
+  ],
+  "screenshots": {
+    "before": [
+      "docs/visual-pass/parity-close-2026-12-23/P14-before-local-home-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P14-before-local-home-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P14-before-local-detail-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P14-before-local-detail-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P14-before-local-commander-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P14-before-local-commander-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P14-before-local-pool-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P14-before-local-pool-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P14-before-local-filtered-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P14-before-local-filtered-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P14-before-local-missing-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P14-before-local-missing-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P14-before-local-import-result-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P14-before-local-migrate-result-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P14-before-orig-dck-hare-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P14-before-orig-dck-hare-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P14-before-orig-dck-call-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P14-before-orig-dck-call-mobile.png"
+    ],
+    "after": [
+      "docs/visual-pass/parity-close-2026-12-23/P14-after-local-home-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P14-after-local-home-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P14-after-local-detail-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P14-after-local-detail-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P14-after-local-commander-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P14-after-local-commander-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P14-after-local-pool-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P14-after-local-pool-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P14-after-local-poolpage-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P14-after-local-poolpage-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P14-after-local-filtered-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P14-after-local-filtered-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P14-after-local-pagination-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P14-after-local-pagination-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P14-after-local-empty-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P14-after-local-empty-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P14-after-local-missing-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P14-after-local-missing-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P14-after-local-import-result-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P14-after-local-import-result-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P14-after-local-migrate-result-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P14-after-orig-dck-hare-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P14-after-orig-dck-hare-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P14-after-orig-dck-call-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P14-after-orig-dck-call-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/a11y-p14-after/latest.json",
+      "docs/visual-pass/parity-close-2026-12-23/audit-p14-after/metrics.json"
+    ]
+  },
+  "scores": {
+    "visual": 0.95,
+    "functional": 0.96,
+    "a11y": 1.0,
+    "notes": "Original has no UI; visual score reflects clean-room local UI improvements verified by before/after screenshots and vision review (stacked mobile cards, full-width controls, pager, empty state, styled 404) plus unchanged desktop layout. Functional 0.96: format_deck_name underscore parity fixed and pinned; original 6/6 .dck tree byte-identical on clean-room fixtures; UI import refresh and pool offset/pagination verified; full 1,694-deck dataset comparison remains blocked. A11y 1.0: a11y.js PASS issues=0 and audit.js PASS with 0 bad elements at desktop+mobile on final binary; all home resources 200."
+  },
+  "parity_rows_added_or_changed": {
+    "added": [],
+    "changed": ["P14-03", "P14-08", "P14-09", "P14-10", "P14-13"],
+    "notes": "Row count kept at 13 (gate enforces 13; pass=10 blocked=0 out=3). P14-03 records underscore-dropping rule and black-box original 6/6 byte-identical .dck run; P14-08 records pool offset/UI pagination; P14-09 records UI pager/empty-state/responsive rows; P14-10 records original error-payload tree/error_decks semantic equality; P14-13 records clean-room black-box comparison while full dataset remains blocked. scripts/check-parity.sh passes."
+  },
+  "gates": {
+    "gate": {
+      "command": "bash scripts/gate-port-p14-deck-migration-tool.sh",
+      "result": "PASS",
+      "output_tail": "parity rows: 13; pass=10 blocked=0 out=3\nfixture hashes:\n5eb638e7414de7b5e1b7117a554afa4770791a0d7eee501ffda3fca53905b588  crates/port-p14-deck-migration-tool/fixtures/golden_hare_raising.dck\n48f52c95c5e255d92b8faf8ec910dd1bdc1defbeb76a174139e1051db72760b3  crates/port-p14-deck-migration-tool/fixtures/precons_extra.json\nc63ac5f2bb64c26180840b1a0694a270722f9d3e959100019ae7252ced137544  crates/port-p14-deck-migration-tool/fixtures/precons_m21.json\n2385634bb0255b6ad7641204c1785a0c87928c23c43801b72ce76b09d462c45e  crates/port-p14-deck-migration-tool/assets/app.css\n93db12db02aa0b7906e76a908df68450274d27f1ff18be9155e8e7120783584f  crates/port-p14-deck-migration-tool/assets/app.js\na672b4aa93376d2ba00f212f18e98fe636bcd9fffb0c59a7c02ee6576b9563f4  crates/port-p14-deck-migration-tool/assets/index.html\nrunning 11 tests\ntest result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s\nCLI version ok: port-p14-deck-migration-tool 0.1.0\nCLI walk PASS (status, browse/search, show, dck, export, export-all, import, pool, migrate, no-import, parse-dck, provenance)\nHTTP walk PASS (API reads/writes/errors, dck headers, pool, export, migrate, parse-dck, UI pages, embedded assets)\nrestart persistence PASS\nsmoke walk: p14-deck-migration-tool CLI + HTTP + /healthz + UI + assets + restart restore PASS\nmutation killed: format_deck_name lowercase removed\nmutation killed: format_deck_name retains pre-existing underscores\nmutation killed: dck header set code not uppercased\nmutation killed: dck sideboard marker changed\nmutation killed: dck output path set code not uppercased\nmutation killed: precon pool board filter inverted\nmutation battery: 6/6 killed\nP14 gate: PASS"
+    },
+    "mutation": {
+      "command": "bash scripts/mutate-p14-deck-migration-tool.sh",
+      "result": "PASS 6/6 kills",
+      "output": "mutation killed: format_deck_name lowercase removed\nmutation killed: format_deck_name retains pre-existing underscores\nmutation killed: dck header set code not uppercased\nmutation killed: dck sideboard marker changed\nmutation killed: dck output path set code not uppercased\nmutation killed: precon pool board filter inverted\nmutation battery: 6/6 killed"
+    },
+    "a11y": {
+      "commands": [
+        "OUT_DIR=docs/visual-pass/parity-close-2026-12-23/a11y-p14-after SERVERS=<scratch>/p14-servers-after-final.json node scripts/visual-audit/a11y.js",
+        "browser_exec DOM checks: labels/ids/headings/focus-visible CSS/resource statuses at 1280x900 and 390x844"
+      ],
+      "result": "PASS p14-local-after issues=0 (AUDITED 1 passed=1 failed=0); final binary served app.css contains :focus-visible rule; home resources app.css 200, app.js 200, decks? 200; no favicon 404"
+    },
+    "visual": {
+      "commands": [
+        "OUT_DIR=docs/visual-pass/parity-close-2026-12-23/audit-p14-after SERVERS=<scratch>/p14-servers-after-final.json node scripts/visual-audit/audit.js",
+        "browser_exec metrics + vision_analyze review of after screenshots"
+      ],
+      "result": "PASS p14-local-after (AUDITED 1 passed=1 failed=0); desktop_bad=0 mobile_bad=0; mobile scrollWidth==innerWidth 390 on home/filtered/pagination/empty/detail/commander/pool/poolpage/404; vision confirmed stacked cards with all labels, full-width controls, refreshed 7-row import table, styled 404"
+    },
+    "check_parity": {
+      "command": "bash scripts/check-parity.sh",
+      "result": "PASS",
+      "output": "parity ok: 46 files, 845 rows, pass=707 blocked=5 out-of-scope=133"
+    }
+  },
+  "blocked": [
+    "Original live site unavailable: https://github.com/8ullyMaguire/mtg and related URLs returned HTTP 404; no live deployment. Original is a CLI-only Python script with no rendered UI, so original before/after screenshots are of generated .dck artifacts via file://; packaged CLI execution in scratch cwd was the black-box fallback.",
+    "Full upstream decks_v2.json (1,694 decks, unlicensed) is not redistributed; exact full-dataset byte comparison remains blocked. Clean-room fixture black-box run produced 6/6 byte-identical .dck files and semantically equal error_decks.json.",
+    "Desktop computer_use unavailable because X11 is not reachable; all browser observation via headless Chromium browser_exec session swarm-p14 at 1280x900 and 390x844."
+  ],
+  "escalation": "None. No merge or push performed; commit b94e9adb7933aabf120d0f260a4f448e1baa8e2b is on parity/p14-deck-migration-tool in the isolated worktree only. All local servers stopped (ports 18914-18917 free). Upstream checkout was never read or modified."
+}

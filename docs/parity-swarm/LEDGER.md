@@ -4,7 +4,7 @@ State list for the /goal swarm. Read this file first each turn. Reach rank is th
 
 Rules: 1 port per isolated git worktree; originals observed strictly as black boxes via rendered UI/user workflows (never inspect/copy upstream source); build, launch, drive both UIs via browser/CDP (desktop computer_use unavailable: X11 not reachable), paired screenshots, diff matrix, plan/fix, gate + mutation + a11y/visual, merge passing branches; record blocked with exact evidence.
 
-## Open (44/46 closed)
+## Open (46/46 closed)
 
 | Rank | Port | Crate | Worktree status | Gate | Matrix |
 |---:|---|---|---|---|---|
@@ -51,12 +51,14 @@ Rules: 1 port per isolated git worktree; originals observed strictly as black bo
 | 41 | P09 | `port-p09-penny-dreadful` | CLOSED (merge 8435bbc; gate PASS 16 tests, 6/6 mutations, a11y/visual PASS; +1 row P09-20) | `scripts/gate-port-p09-penny-dreadful-tools.sh` | parity/P09-*.csv |
 | 42 | P10 | `port-p10-gatherling` | CLOSED (merge e6b91b8; gate PASS 9 tests, 9/9 mutations, a11y/visual PASS; +7 rows P10-19..25) | `scripts/gate-port-p10-gatherling.sh` | parity/P10-*.csv |
 | 43 | P11 | `port-p11-legality-checker` | CLOSED (merge fb9aad9; gate PASS 18 tests, 6/6 mutations, a11y/visual PASS) | `scripts/gate-port-p11-legality-checker.sh` | parity/P11-*.csv |
-| 44 | P12 | `port-p12-heirloom` | OPEN | `scripts/gate-port-p12-heirloom.sh` | parity/P12-*.csv |
-| 45 | P14 | `port-p14-deck-migration-tool` | OPEN | `scripts/gate-port-p14-deck-migration-tool.sh` | parity/P14-*.csv |
+| 44 | P12 | `port-p12-heirloom` | CLOSED (merge 3820db9; gate PASS 13 tests, 7/7 mutations, adapted 14-route a11y/visual PASS, 73 screenshots) | `scripts/gate-port-p12-heirloom.sh` | parity/P12-*.csv |
+| 45 | P14 | `port-p14-deck-migration-tool` | CLOSED (merge 984b8f0; gate PASS 11 tests, 6/6 mutations, a11y/visual PASS, 43 screenshots) | `scripts/gate-port-p14-deck-migration-tool.sh` | parity/P14-*.csv |
 | 46 | P16 | `port-p16-validator-badaro` | CLOSED (merge 7fc681b; gate PASS 7 tests, 7/7 mutations, a11y/visual PASS; +1 row P16-10) | `scripts/gate-port-p16-validator-badaro.sh` | parity/P16-*.csv |
 
 ## Done
 
+- P12 Heirloom — closed 2026-12-23 (agent-44 21d4ab4, merge 3820db9); v2 Flask black-box via scratch venv; light v2 shell to 0px measured rects, search/filter/No Items/404, mobile hamburger nav, a11y; reports/agent-44.*
+- P14 Deck Migration Tool — closed 2026-12-23 (agent-45 b94e9ad, merge 984b8f0); packaged CLI black-box (6/6 byte-identical .dck); underscore name parity, UI refresh/pager/mobile/404, pool offset; reports/agent-45.*
 - P34 Magic Preconstructed Decks — closed 2026-12-23 (agent-40 054c48a, merge 99d09dc); mtg.wtf/deck + GitHub README black-box; set-grouped browse, deck detail, mobile stacking, sets annotations, a11y; reports/agent-40.*
 - P42 MTG Card Analyzer — closed 2026-12-23 (agent-41 1f7d6b8, merge 2918117); docs/CLI black-box; structured summaries, scan overrides, contrast/skip link/XSS fix, log ERROR column; reports/agent-41.*
 - P46 MTG to XMage — closed 2026-12-23 (agent-42 cecbe2f, merge 33b6553); GitHub README/help black-box; saved-config reuse, legacy help, deck detail/filter/history, warning surfacing; reports/agent-42.*
@@ -104,8 +106,6 @@ Rules: 1 port per isolated git worktree; originals observed strictly as black bo
 
 ## In flight (isolated worktrees, background subagents; report in scratch parity-close-2026-12-23/reports/)
 
-- P12 Heirloom — agent-44 (parity/p12-heirloom; black-box CLI/Wayback best effort)
-- P14 Deck Migration Tool — agent-45 (parity/p14-deck-migration-tool; black-box CLI/Wayback best effort)
 
 ## Turn log (append one line per turn with commit/gate; do not rewrite history)
 
@@ -133,3 +133,5 @@ Rules: 1 port per isolated git worktree; originals observed strictly as black bo
 - Turn 11: wave 9 verified independently (P45/P32/P18/P28 gates rerun PASS) and merged: P45 a6ca2e0, P32 5111396, P18 f7e9004, P28 b097360; parity 845 rows, pass=707 blocked=5 out=133; reports agent-36..39 committed.
 
 - Turn 12: wave 10 verified independently (P34/P42/P46/P11 gates rerun PASS) and merged: P34 99d09dc, P42 2918117, P46 33b6553, P11 fb9aad9; parity 845 rows, pass=707 blocked=5 out=133; reports agent-40..43 committed.
+
+- Turn 13: final wave verified independently (P12/P14 gates rerun PASS) and merged: P12 3820db9, P14 984b8f0; parity 845 rows, pass=707 blocked=5 out=133; ALL 46 ports closed; reports agent-44..45 committed; TESTING.md regenerated.

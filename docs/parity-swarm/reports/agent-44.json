@@ -1,0 +1,235 @@
+{
+  "agent": 44,
+  "port": "P12",
+  "crate": "port-p12-heirloom",
+  "branch": "parity/p12-heirloom",
+  "commit": "21d4ab4eba85e9cee4ebb63996098df6723e2686",
+  "status": "done",
+  "original_method": "Black-box observation only (no upstream source read, grepped, catted, diffed or copied; desktop computer_use/X11 unavailable). Public original was unreachable, so the upstream packaged Flask heirloom_v2 app was launched black-box from a scratch cwd with PYTHONDONTWRITEBYTECODE=1, an isolated Python 3.11.16 scratch venv (Flask 2.2.5/Werkzeug 2.2.3 and companion packages) and PYTHONPATH=/home/alvaro/code/upstream/mtg/mtg-8ullymaguire/heirloom_v2: venv311/bin/python -m flask --app website.main run --host 127.0.0.1 --port 18113. Its DB had no card table, so a minimal synthetic scratch SQLite card table/5 synthetic rows was created only inside scratch cwd orig-v2-run to make the original UI render; it is not shipped and no original data was copied. Original routes/HTML were probed via curl and rendered in headless Chromium session swarm-p12 at 1280x900 and 390x844. X11/computer_use is unavailable on this host, so visual observation used headless Chromium screenshots/vision only.",
+  "url": "http://127.0.0.1:18113 (black-box original Flask heirloom_v2 app); public original candidates unreachable: http://heirloom.heliohost.org/ DNS failure, https://github.com/8ullyMaguire/mtg 404, Wayback CDX timeout",
+  "original_url": "http://127.0.0.1:18113/ (/ and /index home form; /search?select=...&q=...; /user/Guest; unknown -> 404 Flasky - Page Not Found)",
+  "original_method/url": "Black-box Flask heirloom_v2 on 127.0.0.1:18113 (scratch venv311, scratch cwd, synthetic scratch card table only) observed via curl + headless Chromium swarm-p12 at 1280x900 and 390x844; public live URL DNS/404/Wayback blocked; no upstream source read.",
+  "build": "CARGO_TARGET_DIR=$PWD/target cargo build --release -p port-p12-heirloom -> Finished release profile [optimized] target(s); cargo test -p port-p12-heirloom -> 13 passed, 0 failed (baseline 12; added v2_light_shell_and_search_states_match_observed_original)",
+  "launch": "./target/release/port-p12-heirloom --headless --data-dir /home/alvaro/.hermes/profiles/coding/cache/scratch/parity-close-2026-12-23/p12-local-after serve --addr 127.0.0.1:18112",
+  "build/launch": "Release build succeeded; local server launched on 127.0.0.1:18112 with fresh scratch data-dir; original Flask on 127.0.0.1:18113 launched from scratch venv311/cwd; all servers stopped after verification.",
+  "surfaces_walked": [
+    "Original black-box: / and /index (title Index, light Bootstrap-like page, 52px #222 navbar with Heirloom brand + Home, format select Heirloom/Standard/Modern/Legacy, required q input, Search submit; no heading visible), /search?q=Ember&select=Heirloom (title Index, h1 Search results for \"Ember\":, table NAME|COST|USD|TIX, Hollow Ember {R} 0.04 0.02), /search?q=zzzz&select=Heirloom (<p>No Items</p>), /search?q=Sunlit&select=Heirloom (No Items; heirloom_legal=0), /search?q=Sunlit (no select -> Sunlit Archive row), /search with no q (home form only), /user/Guest (title Heirloom, h1 Hello, None!), /nope (404, title Flasky - Page Not Found, h1 Not Found), /check /v1 /v2 /heirloom /prices /admin /sets (404 in original v2 app).",
+    "Original measured geometry at 1280x900: navbar 1280x52 #222 border #080808; brand x55 y1 102x50; Home x157 67x50; container x55 y72 1170 wide; page-header x70 y112 1140x166; form x70 y117 336x16; select 79x20 at x70 y115; q input 189x26 at x153 y112; submit 60x26 at x346 y112; h1 y158 40 high 36px/500; table x70 y208 231x60; th/td padding 5px 6px, th weight 700, td weight 500, borderless, page-header border-bottom #eee. At 390x844: navbar 390x52, Home collapsed, brand x1; table x15 y247 231x60; no horizontal scroll (sw=cw=390).",
+    "Local after: 14 routes walked at both viewports — /, /v1?cardSearch=Ember&format=Heirloom, /v2, /search?q=Ember&select=Heirloom, /heirloom, /check?mode=v1&deck=..., /prices, /trends?card=Hollow%20Ember, /history?card=Hollow%20Ember, /admin, /card/Hollow%20Ember, /user/Guest, /nope, /sets. Visual audit after: AUDITED 14 passed=14 failed=0; a11y desktop and mobile after: 14/14 passed issues=0.",
+    "Local v2 after measured 1280x900: exact 0px delta on every measured original rect (navbar 52px, brand x55 y1 102x50, Home x157, container x55 y72 1170, page-header y112 166, form y117 336x16, select 79x20, input x153 y112 189x26, submit x346 y112 60x26, h1 y158, table x70 y208 231x60). At 390x844: table x15 y247 231x60, sw=cw=390, brand x1, Home hidden until menu. Titles/h1 match observed original: /v2 Index (sr-only h1), /search?q=Ember&select=Heirloom Index + h1 Search results for \"Ember\":, /user/Guest Heirloom + h1 User: Guest, /nope Flasky - Page Not Found + h1 Not Found (404).",
+    "Interaction check at 390x844: .v2-nav-toggle before aria-expanded=false, Home link not visible; click -> aria-expanded=true, .v2-nav-links.open, Home visible; click -> closed; Home link navigates to /v2. Original mobile navbar likewise collapses Home behind hamburger (Bootstrap).",
+    "Local baseline before screenshot walk covered all 14 surfaces at both viewports (baseline binary built from git HEAD archive in scratch for missing captures); paired original before/after screenshots captured for home/search/user/404 at both viewports.",
+    "All local servers and the original Flask process were stopped after verification; ports 18112/18113/18114 reported closed (curl 000)."
+  ],
+  "gaps": [
+    {
+      "id": "P12-G1",
+      "severity": "P1",
+      "type": "visual/UX",
+      "evidence": "Before baseline local /v2, /search?q=Ember&select=Heirloom, /user/Guest and /nope rendered the shared dark port shell (ui_header / dark palette) instead of the observed original light v2 shell; see P12-before-local-{v2,search,user,404}-{desktop,mobile}.png vs P12-before-orig-{home,search,user,404}-{desktop,mobile}.png. Black-box original Flask rendered title Index, dark 52px #222 navbar with Heirloom/Home, light white body, native inline form, h1 36px/500, borderless NAME/COST/USD/TIX table; measured rects recorded above.",
+      "files": [
+        "crates/port-p12-heirloom/src/lib.rs",
+        "crates/port-p12-heirloom/assets/app.css"
+      ],
+      "fix": "Added clean-room v2 shell renderers (ui_v2_header, ui_v2_footer, ui_v2_form, ui_v2_home, ui_v2_search, updated ui_user/ui_404) and scoped .v2-page light CSS with responsive 1170/970/750 container, 52px #222 navbar, native-style form controls, 36px/500 heading, 5px 6px borderless table cells and mobile hamburger. Verified 0px geometry delta vs original measured rects at both viewports. Files unchanged elsewhere.",
+      "status": "fixed"
+    },
+    {
+      "id": "P12-G2",
+      "severity": "P1",
+      "type": "functional/behavior",
+      "evidence": "Before local v2 renderer showed an empty-state message when q was missing and defaulted select to Heirloom even when select param was absent; original black-box showed form-only home for / and /index and for /search without q (original /v2 was 404); original only filtered heirloom_legal when select=Heirloom (e.g. /search?q=Sunlit with no select returned Sunlit Archive; with select=Heirloom returned No Items). Before local empty text was 'No cards matched.' vs original <p>No Items</p>; before local prices used 2/4-decimal formatting vs original compact 0.04/0.02/0.4; before local 404 used dark card 'Page not found' vs original title Flasky - Page Not Found and h1 Not Found.",
+      "files": [
+        "crates/port-p12-heirloom/src/lib.rs"
+      ],
+      "fix": "Implemented exact observed states: ui_v2_home form-only (sr-only h1), ui_v2_search falls back to home when q key absent, selects Search results heading, filters only when select == Heirloom, shows <p>No Items</p> for zero rows, uses compact fmt_v2_price, and 404 renders light v2 shell with Flasky title/Not Found h1 while preserving 404 status/path text. Added unit test v2_light_shell_and_search_states_match_observed_original (13 tests total) and passed gate CLI/HTTP/UI smoke.",
+      "status": "fixed"
+    },
+    {
+      "id": "P12-G3",
+      "severity": "P2",
+      "type": "a11y",
+      "evidence": "Baseline DOM/layout before edits at both 1280x900 and 390x844: checked pages had no html lang, no nav landmark, no skip link; unlabeled controls (up to 4), th without scope (up to 14), duplicate/extra h1 on search, mobile table pages reported horizontal overflow over=4; no table captions/scroll regions.",
+      "files": [
+        "crates/port-p12-heirloom/src/lib.rs",
+        "crates/port-p12-heirloom/assets/app.css"
+      ],
+      "fix": "Added lang=en, viewport/meta color-scheme, skip links, nav/main landmarks, aria-current, labeled form controls with IDs, scope=col, captions/aria-labels and table-scroll wrappers for all local surfaces; after edits all 14 routes pass adapted a11y checks at 1280x900 and 390x844 (14/14 each).",
+      "status": "fixed"
+    },
+    {
+      "id": "P12-G4",
+      "severity": "P2",
+      "type": "a11y/contrast",
+      "evidence": "After initial v2 restyle, adapted a11y desktop and mobile runs failed on /v2, /search, /user/Guest and /nope with [contrast] A.skip-link \"Skip to main content\" ratio 2.63 < 4.5 because .v2-page a overrode the skip-link color with #337ab7 on --accent #7fd4c4 (10/14 passed, 4 failed).",
+      "files": [
+        "crates/port-p12-heirloom/assets/app.css"
+      ],
+      "fix": "Added .v2-page a.skip-link { color: #07110f; } so focus skip link keeps high contrast on --accent. Re-ran both viewports: desktop 14/14 passed and mobile 14/14 passed, issues=0; official hub a11y PASS issues=0.",
+      "status": "fixed"
+    },
+    {
+      "id": "P12-G5",
+      "severity": "P2",
+      "type": "visual/mobile",
+      "evidence": "Before baseline at 390x844 table pages reported over=4 horizontal overflow and bare tables; after table-scroll wrappers and responsive CSS all 14 routes pass visual audit at both viewports; v2 mobile table is 231x60 at x15 y247 inside 360px content and scrollWidth=clientWidth=390.",
+      "files": [
+        "crates/port-p12-heirloom/assets/app.css",
+        "crates/port-p12-heirloom/src/lib.rs"
+      ],
+      "fix": "Wrapped wide tables in role=region scroll containers, applied min-width/overflow and scoped v2 table sizing; official hub audit AUDITED 1 passed=1 failed=0, adapted audit AUDITED 14 passed=14 failed=0 at desktop and mobile.",
+      "status": "fixed"
+    },
+    {
+      "id": "P12-G6",
+      "severity": "P2",
+      "type": "functional/mobile-nav",
+      "evidence": "Original 390x844 navbar collapses Home into a hamburger; baseline local had no matching collapse interaction. After implementation headless interaction check: before aria-expanded=false/Home hidden; click -> aria-expanded=true/.open=true/Home visible; click -> closed; Home link navigates to /v2. Screenshot P12-after-local-v2-menu-mobile.png.",
+      "files": [
+        "crates/port-p12-heirloom/src/lib.rs",
+        "crates/port-p12-heirloom/assets/app.css"
+      ],
+      "fix": "Added accessible .v2-nav-toggle button (aria-controls, aria-expanded) with three-bar icon, mobile CSS and tiny inline toggle script; verified open/close and navigation.",
+      "status": "fixed"
+    },
+    {
+      "id": "P12-G7",
+      "severity": "P3",
+      "type": "functional/deviation",
+      "evidence": "Original /user/Guest black-box rendered h1 'Hello, None!' (apparently a Flask template missing-user artifact). Local preserves h1 'User: Guest' as required by existing gate/tests; not changed to avoid copying an original bug.",
+      "files": [
+        "crates/port-p12-heirloom/src/lib.rs"
+      ],
+      "fix": "Documented intentional clean-room deviation; local v2 shell styling now matches original user page layout/title Heirloom while retaining User: Guest.",
+      "status": "open"
+    },
+    {
+      "id": "P12-G8",
+      "severity": "P1",
+      "type": "visual/scope/blocked",
+      "evidence": "Public original deployment unavailable: http://heirloom.heliohost.org/ DNS failure, https://github.com/8ullyMaguire/mtg 404, Wayback CDX timeout. Original v1 PHP/MySQL application was not run; only black-box Flask heirloom_v2 routes were observable, and its card table was absent so a synthetic scratch SQLite table was required for rendering. Therefore v1 look/feel parity and production v2 data-dependent appearance cannot be independently verified from a live original.",
+      "files": [
+        "NOTICE.md",
+        "parity/P12-heirloom.csv"
+      ],
+      "fix": "No fabricated evidence or upstream source access; documented exact blocked state, synthetic fixture scope, and validated local v2 against all observed original routes/metrics. Remaining v1/original-live verification requires a reachable original deployment or packaged original dataset.",
+      "status": "blocked"
+    }
+  ],
+  "screenshots": {
+    "before": [
+      "P12-before-local-404-desktop.png",
+      "P12-before-local-404-mobile.png",
+      "P12-before-local-admin-desktop.png",
+      "P12-before-local-admin-mobile.png",
+      "P12-before-local-card-desktop.png",
+      "P12-before-local-card-mobile.png",
+      "P12-before-local-check-v1-desktop.png",
+      "P12-before-local-check-v1-mobile.png",
+      "P12-before-local-heirloom-desktop.png",
+      "P12-before-local-heirloom-mobile.png",
+      "P12-before-local-history-desktop.png",
+      "P12-before-local-history-mobile.png",
+      "P12-before-local-hub-desktop.png",
+      "P12-before-local-hub-mobile.png",
+      "P12-before-local-prices-desktop.png",
+      "P12-before-local-prices-mobile.png",
+      "P12-before-local-search-desktop.png",
+      "P12-before-local-search-mobile.png",
+      "P12-before-local-sets-desktop.png",
+      "P12-before-local-sets-mobile.png",
+      "P12-before-local-trends-desktop.png",
+      "P12-before-local-trends-mobile.png",
+      "P12-before-local-user-desktop.png",
+      "P12-before-local-user-mobile.png",
+      "P12-before-local-v1-desktop.png",
+      "P12-before-local-v1-mobile.png",
+      "P12-before-local-v2-desktop.png",
+      "P12-before-local-v2-mobile.png",
+      "P12-before-orig-404-desktop.png",
+      "P12-before-orig-404-mobile.png",
+      "P12-before-orig-home-desktop.png",
+      "P12-before-orig-home-mobile.png",
+      "P12-before-orig-search-desktop.png",
+      "P12-before-orig-search-mobile.png",
+      "P12-before-orig-user-desktop.png",
+      "P12-before-orig-user-mobile.png"
+    ],
+    "after": [
+      "P12-after-local-404-desktop.png",
+      "P12-after-local-404-mobile.png",
+      "P12-after-local-admin-desktop.png",
+      "P12-after-local-admin-mobile.png",
+      "P12-after-local-card-desktop.png",
+      "P12-after-local-card-mobile.png",
+      "P12-after-local-check-v1-desktop.png",
+      "P12-after-local-check-v1-mobile.png",
+      "P12-after-local-heirloom-desktop.png",
+      "P12-after-local-heirloom-mobile.png",
+      "P12-after-local-history-desktop.png",
+      "P12-after-local-history-mobile.png",
+      "P12-after-local-hub-desktop.png",
+      "P12-after-local-hub-mobile.png",
+      "P12-after-local-prices-desktop.png",
+      "P12-after-local-prices-mobile.png",
+      "P12-after-local-search-desktop.png",
+      "P12-after-local-search-mobile.png",
+      "P12-after-local-sets-desktop.png",
+      "P12-after-local-sets-mobile.png",
+      "P12-after-local-trends-desktop.png",
+      "P12-after-local-trends-mobile.png",
+      "P12-after-local-user-desktop.png",
+      "P12-after-local-user-mobile.png",
+      "P12-after-local-v1-desktop.png",
+      "P12-after-local-v1-mobile.png",
+      "P12-after-local-v2-desktop.png",
+      "P12-after-local-v2-menu-mobile.png",
+      "P12-after-local-v2-mobile.png",
+      "P12-after-orig-404-desktop.png",
+      "P12-after-orig-404-mobile.png",
+      "P12-after-orig-home-desktop.png",
+      "P12-after-orig-home-mobile.png",
+      "P12-after-orig-search-desktop.png",
+      "P12-after-orig-search-mobile.png",
+      "P12-after-orig-user-desktop.png",
+      "P12-after-orig-user-mobile.png"
+    ],
+    "workspace_shots": "/home/alvaro/.hermes/profiles/coding/cache/scratch/parity-close-2026-12-23/shots/ (P12-* PNG/JSON artifacts copied)",
+    "evidence_json": [
+      "P12-v2-local-metrics.json",
+      "P12-v2-orig-capture.json",
+      "P12-after-local-metrics.json",
+      "P12-a11y-desktop-pages.json",
+      "P12-a11y-mobile-pages.json",
+      "P12-a11y-official-hub.json",
+      "P12-visual-official-hub.json",
+      "P12-gate-output.txt"
+    ]
+  },
+  "scores": {
+    "visual": "9/10 — v2 home/search/user/404 light shell matches observed original geometry to 0px on every measured desktop/mobile rect; all 14 local surfaces pass visual audit at 1280x900 and 390x844 with no horizontal overflow; paired before/after screenshots exist for every local surface and original home/search/user/404. Not 10 because original public site/CDN and original v1 UI were unavailable, and CSS is a clean-room reconstruction from measured black-box observations rather than copied original assets.",
+    "functional": "9/10 — v2 observed behaviors match (missing-q home, select filter only for Heirloom, No Items, compact prices, 404, mobile menu), all existing workflows remain green (13 tests, gate CLI/HTTP smoke, mutation 7/7, check-parity); not 10 because original v1 PHP/MySQL could not be run, /user/Guest greeting intentionally differs (Hello, None! vs User: Guest), and original live data was unavailable.",
+    "a11y": "10/10 — official hub a11y PASS issues=0; adapted desktop 14/14 and mobile 14/14 passed issues=0 after skip-link contrast fix; all baseline lang/nav/skip/label/scope/overflow gaps fixed.",
+    "notes": "X11/computer_use unavailable (recorded tooling constraint). Headless Chromium session swarm-p12 at 1280x900 and 390x844 used for original and local; original v2 run only as black box in scratch cwd/venv with synthetic scratch card table; no upstream source/art/CSS/markup/data copied; no sign-in/payment/network scraping; all servers stopped after verification."
+  },
+  "parity_rows_added_or_changed": [
+    "P12b-10 evidence expanded with observed original v2 black-box routes/states and local paired verification; row count unchanged (26).",
+    "P12b-13 evidence expanded with measured original/local geometry and search/API checks; row count unchanged (26)."
+  ],
+  "gates": {
+    "gate": "bash scripts/gate-port-p12-heirloom.sh -> RC=0; parity rows: 26; pass=24 blocked=0 out-of-scope=2; 13 tests passed; CLI version ok: port-p12-heirloom 0.1.0; CLI smoke PASS; HTTP smoke PASS; mutation kills 7/7; P12 gate: PASS (output saved P12-gate-output.txt).",
+    "mutation": "bash scripts/gate-port-p12-heirloom.sh mutation battery -> 7/7 killed: raise v2 usd cap; raise v2 tix cap; ignore promo/precon original rarity; require every printing cheap; overwrite lowest-seen instead of min; replace trend average with latest; drop legacy-legal gate; all restored.",
+    "a11y": "Official OUT_DIR scratch: node scripts/visual-audit/a11y.js -> PASS P12-after-local-hub issues=0 / AUDITED 1 passed=1 failed=0. Adapted all 14 routes desktop -> AUDITED 14 passed=14 failed=0; mobile 390x844 -> AUDITED 14 passed=14 failed=0; JSON saved.",
+    "visual": "Official audit.js -> PASS P12-after-local-hub / AUDITED 1 passed=1 failed=0. Adapted p19 audit all 14 surfaces desktop+mobile -> each route PASS / AUDITED 14 passed=14 failed=0; no horizontal overflow, viewport meta, stylesheet present; after screenshots and metrics saved.",
+    "check_parity": "bash scripts/check-parity.sh -> exit 0: parity ok: 46 files, 845 rows, pass=707 blocked=5 out-of-scope=133 (concurrent swarm files; P12 rows 26, 24 pass + 2 out-of-scope unchanged)."
+  },
+  "blocked": [
+    "Public original unavailable: http://heirloom.heliohost.org/ DNS resolution failed; https://github.com/8ullyMaguire/mtg returned 404; Wayback CDX timed out.",
+    "Original v1 PHP/MySQL app not runnable/observed in this environment; v2 black-box Flask required scratch Python 3.11.16 venv + synthetic scratch card table because upstream execution env lacked its DB table.",
+    "Desktop computer_use/X11 unavailable; all visual observation used headless Chromium."
+  ],
+  "escalation": [
+    "P12-G8: if strict original-v1 look/feel parity evidence is required, provide a reachable original deployment or packaged original v1/v2 data; do not infer production v2 rows from the synthetic scratch probe fixture.",
+    "P12-G7: /user/Guest greeting differs intentionally (original observed Hello, None! artifact vs local User: Guest); changing it would require coordinated gate/test update if exact bug-compatible output is desired."
+  ]
+}
