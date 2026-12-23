@@ -305,10 +305,19 @@ try:
     assert '<meta name="viewport"' in html and 'MTG Scanner' in html
     assert 'aria-live' in html and 'role="status"' in html
     assert 'scanForm' in html and 'filterForm' in html and 'batchForm' in html
+    assert 'angleForm' in html and 'setsForm' in html and 'regressionButton' in html
+    assert 'exportButton' in html and 'importFile' in html and 'transferResult' in html
+    assert 'batchesList' in html and '<caption>' in html and 'scope="col"' in html
+    assert 'skip-link' in html
+    assert 'rawDetails' in js and 'summary' in js and 'details' in js
     assert '/api/scan' in js and 'image_base64' in js and 'FileReader' in js
     assert '/api/queue/batch' in js and '/api/filters/set' in js
+    assert '/api/config/set' in js and '/api/sets' in js and '/api/regression' in js
+    assert '/api/export' in js and '/api/import' in js and '/api/batches' in js
+    assert 'body.detail' in js and 'Raw JSON response' in js
     assert 'prefers-reduced-motion' in css and 'focus-visible' in css
     assert 'overflow-x: auto' in css and '(max-width: 720px)' in css
+    assert '--accent-strong: #2f5fb8' in css and '--accent-fg: #ffffff' in css
     for asset in (html, js, css):
         assert 'http://' not in asset and 'https://' not in asset, 'external URL in UI asset'
 

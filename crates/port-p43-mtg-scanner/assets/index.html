@@ -7,16 +7,24 @@
   <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>
-  <header>
-    <h1>MTG Scanner P43</h1>
-    <p class="sub">Offline clean-room single-binary scanner: OCR of collector number/set, filter bins, batch queue and JSON results.</p>
-    <p id="healthStatus" role="status" aria-live="polite">Checking health…</p>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div>
+        <h1 id="app-title">MTG Scanner</h1>
+        <p class="sub">Offline clean-room single-binary scanner: BMP OCR of collector number, set and language, filter bins, batch queue and JSON results.</p>
+      </div>
+      <p id="healthStatus" class="health-pill" role="status" aria-live="polite">Checking health…</p>
+    </div>
   </header>
 
-  <main>
-    <section aria-labelledby="scan-heading">
-      <h2 id="scan-heading">Scan a card</h2>
-      <form id="scanForm">
+  <main id="main" class="wrap">
+    <section class="panel" aria-labelledby="scan-heading">
+      <div class="panel-head">
+        <h2 id="scan-heading">Scan a card</h2>
+        <p class="hint">Upload a BMP, point at a BMP on the server, or paste an OCR line to parse and route.</p>
+      </div>
+      <form id="scanForm" novalidate>
         <div class="grid">
           <label for="scanFile">Card image file (.bmp)
             <input id="scanFile" name="scanFile" type="file" accept=".bmp,image/bmp">
@@ -30,20 +38,24 @@
         </label>
         <div class="actions">
           <button id="scanButton" type="submit">Scan image</button>
-          <button id="parseButton" type="button">Parse OCR text</button>
-          <button id="refreshButton" type="button">Refresh history</button>
+          <button id="parseButton" type="button" class="secondary">Parse OCR text</button>
+          <button id="refreshButton" type="button" class="secondary">Refresh all</button>
         </div>
       </form>
-      <pre id="scanResult" aria-live="polite">No scan yet.</pre>
+      <div id="scanResult" class="result" aria-live="polite">
+        <p class="empty">No scan yet.</p>
+      </div>
     </section>
 
-    <section aria-labelledby="filters-heading">
-      <h2 id="filters-heading">Filter mapping configuration</h2>
-      <p>Bins 0 lands, 1 tokens, 2 unreadable; custom bins 3–15 chain type/ext conditions.</p>
-      <form id="filterForm">
+    <section class="panel" aria-labelledby="filters-heading">
+      <div class="panel-head">
+        <h2 id="filters-heading">Filter mapping configuration</h2>
+        <p class="hint">Reserved bins: 0 lands, 1 tokens, 2 unreadable. Custom bins 3–15 chain type and set conditions in index order.</p>
+      </div>
+      <form id="filterForm" novalidate>
         <div class="grid">
           <label for="filterIndex">Filter bin
-            <input id="filterIndex" name="filterIndex" type="number" min="3" max="15" value="3">
+            <input id="filterIndex" name="filterIndex" type="number" min="3" max="15" step="1" value="3">
           </label>
           <label for="filterType">Card type code
             <select id="filterType" name="filterType">
@@ -64,15 +76,20 @@
         </div>
         <div class="actions">
           <button id="filterSetButton" type="submit">Save filter</button>
-          <button id="filterClearButton" type="button">Clear filter</button>
+          <button id="filterClearButton" type="button" class="secondary">Clear filter</button>
         </div>
       </form>
-      <pre id="filterResult" aria-live="polite">Loading filters…</pre>
+      <div id="filterResult" class="result" aria-live="polite">
+        <p class="empty">Loading filters…</p>
+      </div>
     </section>
 
-    <section aria-labelledby="batch-heading">
-      <h2 id="batch-heading">Batch scan queue</h2>
-      <form id="batchForm">
+    <section class="panel" aria-labelledby="batch-heading">
+      <div class="panel-head">
+        <h2 id="batch-heading">Batch scan queue</h2>
+        <p class="hint">Every BMP in the directory is queued in sorted order and scanned at the nominal two seconds per card.</p>
+      </div>
+      <form id="batchForm" novalidate>
         <label for="batchDir">Directory of BMP scans
           <input id="batchDir" name="batchDir" type="text" placeholder="/path/to/scans">
         </label>
@@ -80,25 +97,128 @@
           <button id="batchButton" type="submit">Enqueue and process</button>
         </div>
       </form>
-      <pre id="batchResult" aria-live="polite">No batch run yet.</pre>
+      <div id="batchResult" class="result" aria-live="polite">
+        <p class="empty">No batch run yet.</p>
+      </div>
+      <h3 class="subhead">Recent batches</h3>
+      <div id="batchesList" class="result">
+        <p class="empty">Loading batches…</p>
+      </div>
     </section>
 
-    <section aria-labelledby="history-heading">
-      <h2 id="history-heading">Scan history</h2>
-      <table id="scansTable">
-        <thead>
-          <tr><th>ID</th><th>File</th><th>OCR</th><th>Number</th><th>Set</th><th>Lang</th><th>Type</th><th>Bin</th><th>Status</th></tr>
-        </thead>
-        <tbody id="scansBody"></tbody>
-      </table>
+    <section class="panel" aria-labelledby="history-heading">
+      <div class="panel-head">
+        <h2 id="history-heading">Scan history</h2>
+        <p class="hint">Persisted scans from this data directory, newest first.</p>
+      </div>
+      <div class="table-wrap">
+        <table id="scansTable">
+          <caption>Scans recorded in this data directory, newest first</caption>
+          <thead>
+            <tr>
+              <th scope="col">ID</th>
+              <th scope="col">File</th>
+              <th scope="col">OCR</th>
+              <th scope="col">Number</th>
+              <th scope="col">Set</th>
+              <th scope="col">Lang</th>
+              <th scope="col">Type</th>
+              <th scope="col">Bin</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody id="scansBody"></tbody>
+        </table>
+      </div>
     </section>
 
-    <section aria-labelledby="prov-heading">
-      <h2 id="prov-heading">Provenance &amp; workflow</h2>
-      <pre id="workflowInfo">Loading workflow…</pre>
-      <pre id="provenance">Loading provenance…</pre>
+    <div class="two-col">
+      <section class="panel" aria-labelledby="angle-heading">
+        <div class="panel-head">
+          <h2 id="angle-heading">Scanner angle</h2>
+          <p class="hint">Camera/feeder angle stored in the local settings table (-180 to 180 degrees).</p>
+        </div>
+        <form id="angleForm" novalidate>
+          <label for="angleInput">Angle in degrees
+            <input id="angleInput" name="angleInput" type="number" min="-180" max="180" step="0.1" value="-10">
+          </label>
+          <p id="angleMeta" class="hint">Loading current angle…</p>
+          <div class="actions">
+            <button id="angleButton" type="submit">Save angle</button>
+          </div>
+        </form>
+        <div id="angleResult" class="result compact" aria-live="polite"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="regression-heading">
+        <div class="panel-head">
+          <h2 id="regression-heading">OCR regression</h2>
+          <p class="hint">Runs the six embedded BMP fixtures through decode, OCR, parsing and bin mapping.</p>
+        </div>
+        <div class="actions">
+          <button id="regressionButton" type="button">Run regression</button>
+        </div>
+        <div id="regressionResult" class="result" aria-live="polite">
+          <p class="empty">Not run yet.</p>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel" aria-labelledby="sets-heading">
+      <div class="panel-head">
+        <h2 id="sets-heading">Set catalog</h2>
+        <p class="hint">Embedded set codes used to validate three-letter extensions in OCR output and filters.</p>
+      </div>
+      <form id="setsForm" novalidate>
+        <div class="search-row">
+          <label for="setsQuery">Search sets
+            <input id="setsQuery" name="setsQuery" type="search" placeholder="Code or name, e.g. m20 or Core Set">
+          </label>
+          <button id="setsButton" type="submit">Search sets</button>
+        </div>
+      </form>
+      <p id="setsCount" class="hint" aria-live="polite"></p>
+      <div id="setsResult" class="result">
+        <p class="empty">Loading sets…</p>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="prov-heading">
+      <div class="panel-head">
+        <h2 id="prov-heading">Provenance &amp; workflow</h2>
+        <p class="hint">Nominal scan workflow timing, embedded fixture hashes and recorded provenance entries.</p>
+      </div>
+      <div id="workflowInfo" class="result">
+        <p class="empty">Loading workflow…</p>
+      </div>
+      <div id="provenance" class="result">
+        <p class="empty">Loading provenance…</p>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="transfer-heading">
+      <div class="panel-head">
+        <h2 id="transfer-heading">State export &amp; import</h2>
+        <p class="hint">Round-trip the p43-state-v1 document: settings, filters, scans and batches.</p>
+      </div>
+      <div class="actions">
+        <button id="exportButton" type="button">Export state</button>
+      </div>
+      <div class="import-row">
+        <label for="importFile">Import state file (.json)
+          <input id="importFile" name="importFile" type="file" accept=".json,application/json">
+        </label>
+        <button id="importButton" type="button" class="secondary">Import state</button>
+      </div>
+      <div id="transferResult" class="result" aria-live="polite"></div>
     </section>
   </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Clean-room offline port of Sigmur/MTG_Scanner (MIT) · authored fixtures only · no network calls.</p>
+    </div>
+  </footer>
   <script src="/assets/app.js"></script>
 </body>
 </html>

@@ -1,0 +1,70 @@
+[
+ {
+  "name": "port-p43-mtg-scanner",
+  "port": 18143,
+  "issues": [],
+  "counts": {
+   "headings": 6,
+   "focusables": 13
+  },
+  "focus": [
+   {
+    "tag": "input",
+    "name": "scanFile",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "scanPath",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "textarea",
+    "name": "ocrText",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Scan image",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Parse OCR text",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Refresh history",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "filterIndex",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "select",
+    "name": "(any)\nC — common\nU — uncommon\nR — rare\nM",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ }
+]

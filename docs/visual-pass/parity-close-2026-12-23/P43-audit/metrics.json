@@ -1,0 +1,41 @@
+[
+ {
+  "name": "port-p43-mtg-scanner",
+  "port": 18143,
+  "desktop": {
+   "title": "P43 MTG Scanner — offline card scan port",
+   "sw": 1280,
+   "cw": 1280,
+   "bg": "rgb(244, 246, 249)",
+   "color": "rgb(24, 33, 43)",
+   "font": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+   "sheets": 1,
+   "styles": 0,
+   "links": 1,
+   "vp": "width=device-width, initial-scale=1",
+   "h1": "MTG Scanner",
+   "text": "Skip to content\nMTG Scanner\n\nOffline clean-room single-binary scanner: BMP OCR of collector number, set and language, fi",
+   "bad": [],
+   "inputs": 21,
+   "tables": 4
+  },
+  "mobile": {
+   "title": "P43 MTG Scanner — offline card scan port",
+   "sw": 390,
+   "cw": 390,
+   "bg": "rgb(244, 246, 249)",
+   "color": "rgb(24, 33, 43)",
+   "font": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+   "sheets": 1,
+   "styles": 0,
+   "links": 1,
+   "vp": "width=device-width, initial-scale=1",
+   "h1": "MTG Scanner",
+   "text": "Skip to content\nMTG Scanner\n\nOffline clean-room single-binary scanner: BMP OCR of collector number, set and language, fi",
+   "bad": [],
+   "inputs": 21,
+   "tables": 4
+  },
+  "ok": true
+ }
+]
