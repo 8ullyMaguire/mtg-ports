@@ -279,7 +279,11 @@ impl BiDate {
         } else {
             (365 * DAY_MS, "year")
         };
-        let n = (abs / amount).max(1);
+        let n = if unit == "month" || unit == "year" {
+            ((abs + amount / 2) / amount).max(1)
+        } else {
+            (abs / amount).max(1)
+        };
         let plural = if n == 1 { "" } else { "s" };
         if diff > 0 {
             format!("in {n} {unit}{plural}")
@@ -735,13 +739,39 @@ pub fn bans_for_sets<'a>(sets: &[V6Set], bans: &'a [V6Ban]) -> Vec<&'a V6Ban> {
         .collect()
 }
 
+/// When the next set entering Standard has a known exact release date, the
+/// earliest undropped round is the one that rotates out on that date. Fill in
+/// its exact exit date so the UI can show the timestamped rotation date (the
+/// rough quarter still remains on the round).
+pub fn infer_next_rotation_exact(rounds: &mut [Round], sets: &[V6Set], now_ms: i64) {
+    let next_enter = sets
+        .iter()
+        .filter_map(|set| set.enter_date.exact.as_deref())
+        .filter_map(parse_iso_ms)
+        .filter(|ms| *ms > now_ms)
+        .min();
+    let Some(next_enter) = next_enter else {
+        return;
+    };
+    let Some(first) = rounds.first_mut() else {
+        return;
+    };
+    if first.is_dropped(now_ms) || first.exit_date.exact.is_some() {
+        return;
+    }
+    if first.exit_ms() <= next_enter {
+        first.exit_date.exact = Some(iso_from_ms(next_enter));
+    }
+}
+
 /// Derived report consumed by the UI and `/api/rotation`.
 pub fn rotation_report(snapshot: &InternalSnapshot, now_ms: i64) -> Value {
     let api = snapshot.api_v6();
     let sets = &api.sets;
     let bans = &api.bans;
     let rounds = roundify(sets);
-    let relevant = relevant_rounds(&rounds, now_ms);
+    let mut relevant = relevant_rounds(&rounds, now_ms);
+    infer_next_rotation_exact(&mut relevant, sets, now_ms);
     let dropped = dropped_rounds(&rounds, now_ms);
     let standard = standard_sets(sets, now_ms);
     let unreleased = unreleased_sets(sets, now_ms);

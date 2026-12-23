@@ -3,28 +3,42 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>What's in Standard?</title>
+  <meta name="description" content="A Magic: The Gathering format describer">
+  <title>🐴 What's in Standard?</title>
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
   <main class="page">
     <header class="site-header">
-      <div>
+      <svg class="site-logo" viewBox="0 0 64 64" role="img" aria-label="What's in Standard? logo" focusable="false">
+        <rect x="5" y="5" width="54" height="54" rx="11" fill="#e9ecef" stroke="#212529" stroke-width="3"/>
+        <rect x="16" y="14" width="32" height="36" rx="4" fill="#495057" stroke="#212529" stroke-width="1.5"/>
+        <path d="M24 26c0-4.4 3.6-8 8-8s8 3.6 8 8c0 3.2-1.9 5.2-4.2 6.7-1.6 1-2.3 1.9-2.3 3.8v1h-3.6v-1.4c0-3 1.2-4.8 3.4-6.2 1.8-1.1 2.7-2.1 2.7-3.9 0-2.4-1.9-4.3-4.3-4.3s-4.2 1.9-4.2 4.3H24z" fill="#ffffff"/>
+        <circle cx="31.5" cy="43" r="2.2" fill="#ffffff"/>
+      </svg>
+      <div class="site-title">
         <h1>What's in Standard?</h1>
-        <p class="subtitle">for Magic: The Gathering — rotation calendar and API v6 parity port</p>
+        <div class="header-meta">
+          <p class="subtitle">for Magic: The Gathering</p>
+          <nav class="header-actions" aria-label="Standard views">
+            <details class="follow-menu">
+              <summary class="button">Follow the bot</summary>
+              <ul class="follow-list">
+                <li><a href="https://mas.to/@whatsinstandard" rel="me noopener" target="_blank"><span>Mastodon</span><span aria-hidden="true">↗</span></a></li>
+                <li><a href="https://twitter.com/whatsinstandard" rel="noopener" target="_blank"><span>Twitter</span><span aria-hidden="true">↗</span></a></li>
+              </ul>
+            </details>
+            <button type="button" class="button" id="toggle-dropped" aria-controls="recently-dropped" aria-expanded="false">
+              Toggle recently dropped
+            </button>
+          </nav>
+        </div>
       </div>
-      <nav class="header-actions" aria-label="Standard views">
-        <a class="button" href="/api/v6/standard.json">API v6 JSON</a>
-        <button type="button" class="button" id="toggle-dropped" aria-controls="recently-dropped" aria-expanded="false">
-          Toggle recently dropped
-        </button>
-      </nav>
     </header>
 
-    <p id="status-line" class="status-line" role="status">Loading Standard rotation…</p>
+    <p id="status-line" class="status-line visually-hidden" role="status">Loading Standard rotation…</p>
 
     <section id="recently-dropped" class="recently-dropped" aria-label="Recently dropped sets" hidden>
-      <h2>Recently dropped</h2>
       <div id="dropped-list"></div>
     </section>
 
@@ -32,57 +46,67 @@
       <div id="timeline" class="timeline"></div>
     </section>
 
-    <div class="columns">
-      <section class="panel" aria-labelledby="bans-heading">
-        <h2 id="bans-heading">Banned cards</h2>
-        <p id="bans-intro" class="muted">
+    <div class="content-columns">
+      <section class="panel bans-panel" aria-labelledby="bans-heading">
+        <h2 id="bans-heading" class="bans-heading">Banned cards</h2>
+        <p id="bans-intro">
           Despite being part of legal sets, the following cards are explicitly not allowed in decks for this format.
         </p>
         <div id="bans-list" class="bans-list"></div>
       </section>
 
-      <section class="panel" aria-labelledby="info-heading">
-        <h2 id="info-heading">What <em>is</em> Standard?</h2>
+      <section class="panel info-panel" aria-labelledby="info-heading">
+        <h2 id="info-heading" class="info-heading">What <em>is</em> Standard?</h2>
         <p>
-          <strong>Standard</strong> is a tournament format containing ~9–12 recent
+          <a href="https://magic.wizards.com/en/content/standard-formats-magic-gathering" rel="noopener" target="_blank"><strong>Standard</strong></a>
+          is a tournament format containing ~9–12 recent
           <em>Magic: The Gathering</em> sets. Sets generally enter the format when they're
           released and drop out 2.5–3 years later in groups of four. This is a rule of
-          thumb; exceptions are frequently made.
+          thumb; exceptions are frequently made. This site will always have accurate information.
         </p>
         <p>
           A <strong>Standard card</strong> is a card from a set currently part of the legal
-          pool. A <strong>Standard deck</strong> contains 60+ Standard cards and can
-          optionally have a sideboard of up to 15 additional such cards.
+          pool. <span class="tip" tabindex="0" title="A card printed in a set currently legal in Standard." aria-label="A card printed in a set currently legal in Standard.">(?)</span>
         </p>
         <p>
-          <strong>Brawl</strong> is a format based on Standard — all rotations listed here
-          apply to Brawl as well — but Brawl has its own banlist. Not all sets enter
-          Standard upon release; for example, Masters sets and Commander sets never enter
-          the format.
+          A <strong>Standard deck</strong> contains 60+ Standard cards and can optionally have a
+          sideboard <span class="tip" tabindex="0" title="Up to 15 additional cards swapped in between games." aria-label="Up to 15 additional cards swapped in between games.">(?)</span>
+          of up to 15 additional such cards. Apart from basic lands, the combined main deck
+          and sideboard cannot have more than four copies of any card.
         </p>
-        <button type="button" class="button" id="toggle-changelog" aria-controls="format-changes" aria-expanded="false">
+
+        <h3 class="related-heading">Related sets and formats</h3>
+        <p>
+          <a href="https://magic.wizards.com/en/game-info/gameplay/formats/brawl" rel="noopener" target="_blank"><strong>Brawl</strong></a>
+          is a format based on Standard—all rotations listed here apply to Brawl as well—but
+          Brawl has its own banlist.
+        </p>
+        <p>
+          Not all sets enter Standard upon release. For example, Masters sets and Commander
+          sets never enter the format.
+        </p>
+
+        <button type="button" class="button block" id="toggle-changelog" aria-controls="format-changes" aria-expanded="false">
           See rules change log
         </button>
         <div id="format-changes" class="changelog" hidden>
           <ul>
             <li>
-              <strong>2023-05-07</strong>: <em>Wizards</em> increases sets' Standard
-              lifespans by one year effective immediately. This increases the average size
-              of Standard from 6½ sets to 10½ sets.
+              <a href="https://magic.wizards.com/en/news/announcements/revitalizing-standard" rel="noopener" target="_blank">2023-05-07</a>:
+              <em>Wizards</em> increases sets' Standard lifespans by one year effective
+              immediately. This increases the average size of Standard from 6 ½ sets to
+              10 ½ sets.
             </li>
           </ul>
         </div>
+
+        <div class="social-links" aria-label="Project links">
+          <a class="button" href="https://mas.to/@whatsinstandard" rel="me noopener" target="_blank">Mastodon ↗</a>
+          <a class="button" href="https://twitter.com/whatsinstandard" rel="noopener" target="_blank">Twitter ↗</a>
+          <a class="button" href="https://github.com/glacials/whatsinstandard" rel="noopener" target="_blank">GitHub ↗</a>
+        </div>
       </section>
     </div>
-
-    <footer class="site-footer">
-      <p class="muted" id="attribution"></p>
-      <p class="muted">
-        Data snapshot served from the local binary. Upstream behavior reference:
-        <a href="https://github.com/glacials/whatsinstandard" rel="noopener">glacials/whatsinstandard</a> (MIT).
-        Not affiliated with or endorsed by Wizards of the Coast.
-      </p>
-    </footer>
   </main>
   <script src="/static/app.js"></script>
 </body>
