@@ -96,6 +96,10 @@ Rules: 1 port per isolated git worktree; originals observed strictly as black bo
 - P24 MTG Analysis Suite — agent-33 (parity/p24-mtg-analysis-suite; black-box app/Wayback best effort)
 - P43 MTG Scanner — agent-34 (parity/p43-mtg-scanner; black-box app/Wayback best effort)
 - P13 Best MTG Deck — agent-35 (parity/p13-best-mtg-deck; black-box app/Wayback best effort)
+- P45 Ironsmith — agent-36 (parity/p45-ironsmith; black-box CLI/docs best effort; P45-25/30 stay blocked unless observed)
+- P32 MTG Mazz3rr — agent-37 (parity/p32-mtg-mazz3rr; black-box CLI/Wayback best effort)
+- P18 Deckscraper — agent-38 (parity/p18-deckscraper; black-box CLI/Wayback best effort)
+- P28 MTG Recommender — agent-39 (parity/p28-mtgrecommender; black-box CLI/Wayback best effort)
 
 ## Turn log (append one line per turn with commit/gate; do not rewrite history)
 
