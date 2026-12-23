@@ -1,0 +1,41 @@
+[
+ {
+  "name": "port-p03-cubecobra",
+  "port": 35807,
+  "desktop": {
+   "title": "CubeCobra local port (P03)",
+   "sw": 1280,
+   "cw": 1280,
+   "bg": "rgb(237, 241, 245)",
+   "color": "rgb(22, 35, 49)",
+   "font": "system-ui, -apple-system, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+   "sheets": 1,
+   "styles": 1,
+   "links": 0,
+   "vp": "width=device-width, initial-scale=1",
+   "h1": "CUBECOBRA LOCAL PORT",
+   "text": "Skip to main content\nCUBECOBRA LOCAL PORT\nHome\nCubes\nCube\nCards\nAnalytics\nCompare\nHistory\nPlaytest\nDraft\nRecords\nCommuni",
+   "bad": [],
+   "inputs": 140,
+   "tables": 0
+  },
+  "mobile": {
+   "title": "CubeCobra local port (P03)",
+   "sw": 390,
+   "cw": 390,
+   "bg": "rgb(237, 241, 245)",
+   "color": "rgb(22, 35, 49)",
+   "font": "system-ui, -apple-system, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+   "sheets": 1,
+   "styles": 1,
+   "links": 0,
+   "vp": "width=device-width, initial-scale=1",
+   "h1": "CUBECOBRA LOCAL PORT",
+   "text": "Skip to main content\nCUBECOBRA LOCAL PORT\nHome\nCubes\nCube\nCards\nAnalytics\nCompare\nHistory\nPlaytest\nDraft\nRecords\nCommuni",
+   "bad": [],
+   "inputs": 140,
+   "tables": 0
+  },
+  "ok": true
+ }
+]

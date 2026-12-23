@@ -5,269 +5,537 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CubeCobra local port (P03)</title>
 <style>
-  :root { color-scheme: dark; --accent: #3fb950; font-family: system-ui, -apple-system, Segoe UI, sans-serif; }
-  body { margin: 0; background: radial-gradient(1000px 500px at 50% -10%, #1c2f45 0%, #10151c 60%); color: #e8eef5; }
-  header { padding: 1rem 1.5rem; background: #0c1118; border-bottom: 3px solid var(--accent); }
-  header h1 { margin: 0 0 .35rem; font-size: 1.35rem; letter-spacing: .08em; text-transform: uppercase; display: flex; align-items: center; gap: .55rem; }
-  header h1::before { content: "C"; display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: var(--accent); color: #0c1118; font-weight: 800; letter-spacing: 0; }
-  nav { display: flex; flex-wrap: wrap; gap: .2rem .2rem; margin-top: .35rem; }
-  nav a { color: #c9d6e4; margin-right: 1rem; text-decoration: none; font-size: .88rem; border-bottom: 2px solid transparent; padding-bottom: .12rem; }
-  nav a:hover, nav a:focus-visible { color: #7ee787; border-bottom-color: var(--accent); }
-  a:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }
-  main { padding: 1rem 1.5rem; display: grid; gap: 1rem; max-width: 1180px; margin: 0 auto; grid-template-columns: minmax(0, 1fr); }
-  section { background: #17212c; border: 1px solid #2b3a4c; border-radius: 8px; padding: 1rem; }
-  section { min-width: 0; }
-  section h2 { margin: 0 0 .6rem; font-size: 1.05rem; color: #b9dcff; }
-  form { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; margin: .4rem 0; }
-  label { display: flex; flex-direction: column; font-size: .78rem; color: #a9b8c8; gap: .15rem; }
-  input, select, textarea, button { font: inherit; padding: .35rem .5rem; border-radius: 5px; border: 1px solid #3a4c62; background: #0f1720; color: #e8eef5; }
-  button { background: #2b6cb0; border-color: #3b82f6; cursor: pointer; }
-  button:hover, button:focus-visible { background: #3b82f6; outline: 2px solid #93c5fd; }
-  pre { background: #0b1118; padding: .75rem; border-radius: 6px; overflow: auto; max-height: 22rem; font-size: .78rem; }
-  .row { display: flex; flex-wrap: wrap; gap: .5rem; }
-  .pill { display: inline-block; padding: .1rem .5rem; border-radius: 999px; background: #243447; margin: .1rem; font-size: .78rem; }
-  .muted { color: #8fa2b5; font-size: .82rem; }
+  :root {
+    color-scheme: light;
+    --accent: #1a7f4b;
+    --accent-dark: #0f5635;
+    --accent-soft: #e3f3ea;
+    --ink: #162331;
+    --muted: #46586a;
+    --line: #c6d2dd;
+    --panel: #ffffff;
+    --canvas: #edf1f5;
+    --nav-bg: #14212b;
+    --nav-text: #e4edf5;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--canvas); color: var(--ink); font-size: 16px; line-height: 1.45; }
+  a { color: #0f5635; }
+  a:hover { color: #0a3d25; }
+  a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 3px solid #0b57d0; outline-offset: 2px; }
+  .skip-link { position: absolute; left: -9999px; top: 0; z-index: 60; background: #ffe08a; color: #1b1b1b; padding: .5rem .8rem; font-weight: 700; }
+  .skip-link:focus { left: .75rem; top: .75rem; }
+
+  /* Top navigation: dark bar with green CubeCobra-inspired accent (clean-room styling). */
+  header.top { background: linear-gradient(180deg, #1a2936, var(--nav-bg)); color: var(--nav-text); border-bottom: 3px solid var(--accent); }
+  .top-inner { max-width: 1200px; margin: 0 auto; padding: .65rem 1.25rem; display: flex; align-items: center; gap: .6rem 1rem; flex-wrap: wrap; }
+  .brand { display: inline-flex; align-items: center; gap: .55rem; color: #ffffff; text-decoration: none; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; font-size: .98rem; }
+  .brand::before { content: "C"; display: inline-grid; place-items: center; width: 1.85rem; height: 1.85rem; border-radius: 50%; background: var(--accent); color: #ffffff; font-weight: 800; letter-spacing: 0; border: 2px solid #9fe0bd; }
+  .brand:hover, .brand:focus-visible { color: #ffffff; }
+  .brand:focus-visible, .site-nav a:focus-visible { outline-color: #ffd166; }
+  nav.site-nav { display: flex; flex-wrap: wrap; gap: .15rem .1rem; margin-left: auto; }
+  nav.site-nav a { color: #dce7f0; text-decoration: none; padding: .32rem .55rem; border-radius: 6px; font-size: .86rem; font-weight: 600; }
+  nav.site-nav a:hover { background: #24384a; color: #ffffff; }
+  nav.site-nav a[aria-current="page"] { background: #1f5f42; color: #ffffff; }
+
+  /* Hero / landing search */
+  .hero { background: radial-gradient(900px 380px at 15% 0%, #1c5a3d 0%, #14352c 42%, #122530 100%); color: #f2f8f5; }
+  .hero-inner { max-width: 1200px; margin: 0 auto; padding: 2.2rem 1.25rem 2rem; }
+  .eyebrow { margin: 0 0 .3rem; font-size: .76rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #b9e6cd; }
+  .hero h1 { margin: 0; font-size: clamp(1.8rem, 4vw, 2.65rem); letter-spacing: .06em; text-transform: uppercase; line-height: 1.1; }
+  .hero .lede { margin: .6rem 0 1.15rem; max-width: 46rem; color: #dceee4; font-size: 1rem; }
+  .hero form { display: flex; flex-wrap: wrap; gap: .65rem; align-items: end; background: rgba(255, 255, 255, .09); border: 1px solid rgba(255, 255, 255, .28); border-radius: 14px; padding: .8rem; margin: 0; }
+  .hero form label { color: #eaf5ee; font-size: .76rem; }
+  .hero form input { background: #ffffff; color: var(--ink); border: 1px solid #ffffff; }
+  .hero form label.q { flex: 2 1 260px; }
+  .hero form label.o { flex: 1 1 140px; }
+  .hero form button { flex: 0 0 auto; }
+  .try-row { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin-top: .75rem; font-size: .82rem; color: #d7ebe0; }
+  .try-row button { background: #1b3d33; color: #eaf7ef; border: 1px solid #5a9179; font-size: .78rem; padding: .22rem .6rem; border-radius: 999px; }
+  .try-row button:hover { background: #275243; }
+  .status { margin: .7rem 0 0; min-height: 1.3rem; font-size: .86rem; color: #c8ecda; }
+  .status.is-error { color: #ffd7d7; font-weight: 600; }
+
+  /* Featured / browse results */
+  .browse { max-width: 1200px; margin: 0 auto; padding: 1.4rem 1.25rem .4rem; }
+  .section-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem .9rem; margin-bottom: .65rem; }
+  .section-head h2 { margin: 0; font-size: 1.15rem; letter-spacing: .06em; text-transform: uppercase; }
+  .section-head .sub { margin: 0; color: var(--muted); font-size: .85rem; }
+  .cube-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: .85rem; }
+  .cube-card { background: var(--panel); border: 1px solid var(--line); border-top: 4px solid var(--accent); border-radius: 10px; padding: .85rem .9rem; display: flex; flex-direction: column; gap: .45rem; box-shadow: 0 1px 2px rgba(16, 35, 50, .08); min-width: 0; }
+  .cube-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
+  .cube-card h3 { margin: 0; font-size: 1rem; line-height: 1.25; overflow-wrap: anywhere; }
+  .vis-badge { flex: 0 0 auto; font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: .12rem .42rem; border-radius: 999px; background: #e8eef4; color: #2f4254; border: 1px solid #b9c8d6; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: .3rem; }
+  .chip { display: inline-block; padding: .1rem .45rem; border-radius: 999px; background: var(--accent-soft); color: #0f4f31; border: 1px solid #b4ddc4; font-size: .72rem; font-weight: 600; }
+  .cube-desc { margin: 0; font-size: .82rem; color: #33475a; }
+  .cube-meta { display: flex; flex-wrap: wrap; gap: .25rem .75rem; margin: 0; font-size: .78rem; color: var(--muted); }
+  .cube-card-actions { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .15rem; }
+  .cube-card-actions button { font-size: .78rem; padding: .32rem .6rem; }
+  .empty { color: #3a4c5e; font-size: .88rem; }
+  .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+  /* Cube list view */
+  .cube-view { margin-top: 1.1rem; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .cube-banner { background: linear-gradient(120deg, #0e4b30, #14653f 55%, #1a5c3e); color: #ffffff; padding: 1rem 1.15rem; }
+  .cube-banner .eyebrow { color: #cfeee0; }
+  .cube-banner h3 { margin: 0 0 .15rem; font-size: 1.4rem; line-height: 1.2; overflow-wrap: anywhere; }
+  .cube-banner .cube-meta { color: #e3f4ea; margin: .15rem 0 .4rem; }
+  .cube-banner .chip { background: #0d3a25; color: #d9f4e4; border-color: #4f8c6d; }
+  .cube-banner .cube-desc { color: #e3f4ea; }
+  .board-tabs { display: flex; flex-wrap: wrap; gap: .4rem; padding: .65rem .9rem; background: #f2f6f9; border-bottom: 1px solid var(--line); }
+  .board-tabs button { background: #ffffff; color: var(--ink); border: 1px solid #8fa3b5; font-size: .82rem; font-weight: 600; }
+  .board-tabs button[aria-selected="true"] { background: var(--accent-dark); color: #ffffff; border-color: var(--accent-dark); }
+  .cube-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(158px, 1fr)); gap: .6rem; padding: .85rem; }
+  .cube-col { border: 1px solid #c0ccd6; border-radius: 8px; padding: .45rem .4rem .5rem; min-width: 0; }
+  .cube-col h4 { margin: .1rem .15rem .4rem; font-size: .9rem; display: flex; justify-content: space-between; gap: .3rem; color: #13202c; }
+  .cube-col h4 span { color: #2f4254; font-weight: 600; }
+  .tint-white { background: #fbf5dc; }
+  .tint-blue { background: #dfeafb; }
+  .tint-black { background: #e6e2f1; }
+  .tint-red { background: #fae1dc; }
+  .tint-green { background: #e0f0dc; }
+  .tint-multicolor { background: #f7efcd; }
+  .tint-colorless, .tint-lands { background: #e9edf0; }
+  .tint-other { background: #eef2f5; }
+  .card-row { display: block; width: 100%; text-align: left; background: transparent; border: 0; border-bottom: 1px solid rgba(19, 32, 44, .18); color: #13202c; padding: .26rem .3rem; font-size: .83rem; border-radius: 4px; cursor: pointer; overflow-wrap: anywhere; }
+  .card-row:hover { background: rgba(255, 255, 255, .72); }
+  .card-row:focus-visible { outline: 3px solid #0b57d0; outline-offset: -3px; }
+
+  /* Main workspace */
+  .workspace { max-width: 1200px; margin: 0 auto; padding: .6rem 1.25rem 2.6rem; display: grid; gap: 1.1rem; grid-template-columns: minmax(0, 1fr) 360px; align-items: start; }
+  .col-main { display: grid; gap: 1rem; min-width: 0; }
+  .col-side { grid-column: 2; grid-row: 1; position: sticky; top: 4.7rem; min-width: 0; }
+  .col-main { grid-column: 1; grid-row: 1; }
+  .tool { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: .55rem .95rem .75rem; min-width: 0; box-shadow: 0 1px 2px rgba(16, 35, 50, .06); }
+  .tool h2 { margin: 0; font-size: 1.02rem; color: #122b3f; line-height: 1.3; }
+  .tool-toggle { display: flex; align-items: center; gap: .4rem; width: 100%; text-align: left; background: #ffffff; color: #122b3f; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: .45rem .1rem .5rem; font-size: 1rem; font-weight: 700; }
+  .tool-toggle::before { content: "\25BE"; display: inline-block; width: 1rem; color: var(--accent-dark); font-size: .85rem; }
+  .tool-toggle[aria-expanded="false"]::before { content: "\25B8"; }
+  .tool-toggle:hover { background: #f3f8f5; color: #0e3f28; border-bottom-color: var(--accent); }
+  .tool-body { padding-top: .55rem; }
+  .tool-body[hidden] { display: none; }
+  .tool h3 { margin: .8rem 0 .45rem; font-size: .95rem; color: #14324a; }
+  .tool h4 { margin: .7rem 0 .35rem; font-size: .88rem; color: #14324a; }
+  .tool > p.hint { margin: 0 0 .35rem; color: var(--muted); font-size: .84rem; }
+
+  form { display: flex; flex-wrap: wrap; gap: .55rem .65rem; align-items: end; margin: .55rem 0 .85rem; padding: .65rem; background: #f6f9fb; border: 1px solid var(--line); border-radius: 8px; }
+  .hero form { background: rgba(255, 255, 255, .09); border-color: rgba(255, 255, 255, .28); padding: .8rem; }
+  label { display: flex; flex-direction: column; gap: .2rem; font-size: .77rem; font-weight: 600; color: #2f4254; min-width: 110px; flex: 1 1 130px; }
+  label.inline { flex-direction: row; align-items: center; gap: .35rem; flex: 0 0 auto; min-width: 0; padding-bottom: .35rem; }
+  input, select, textarea { font: inherit; font-size: .88rem; padding: .38rem .45rem; border-radius: 6px; border: 1px solid #8fa3b5; background: #ffffff; color: var(--ink); min-width: 0; width: 100%; }
+  label.inline input { width: auto; }
+  input[type="checkbox"] { accent-color: var(--accent); }
+  button { font: inherit; font-size: .86rem; font-weight: 600; padding: .4rem .75rem; border-radius: 6px; border: 1px solid #0e4e31; background: #146c43; color: #ffffff; cursor: pointer; }
+  button:hover { background: #0f5635; border-color: #0b4229; }
+  .btn-ghost { background: #ffffff; color: var(--ink); border: 1px solid #8fa3b5; font-weight: 600; }
+  .btn-ghost:hover { background: #e8eef4; }
+  .btn-small { padding: .32rem .6rem; font-size: .78rem; }
+
+  /* Result panel */
+  .result-panel h2 { color: #122b3f; }
+  .result-panel .muted { margin: 0 0 .45rem; color: var(--muted); font-size: .82rem; }
+  pre { background: #0f1a23; color: #e9f1f8; padding: .7rem; border-radius: 6px; overflow: auto; max-height: 24rem; font-size: .76rem; margin: 0; }
+  .muted { color: var(--muted); font-size: .82rem; }
+
+  /* Pack / analytics / tags / history views */
+  .view-box { margin-top: .85rem; border: 1px solid var(--line); border-radius: 9px; padding: .8rem .85rem; background: #fbfdfe; }
+  .view-box h3 { margin-top: 0; }
+  .pack-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: .65rem; margin-top: .5rem; }
+  .pack-card { display: flex; flex-direction: column; gap: .2rem; text-align: left; background: #ffffff; color: var(--ink); border: 1px solid #8fa3b5; border-radius: 10px; padding: .55rem .6rem; font-weight: 500; min-width: 0; }
+  .pack-card:hover { background: #f2f9f5; border-color: var(--accent-dark); }
+  .pack-card[aria-pressed="true"] { border-color: var(--accent-dark); background: #e7f5ed; box-shadow: 0 0 0 2px #8fd4b0; }
+  .pack-card strong { font-size: .9rem; line-height: 1.25; overflow-wrap: anywhere; }
+  .pack-card .p-meta { font-size: .74rem; color: #3a4d5f; }
+  .pack-card .p-type { font-size: .76rem; color: #253848; }
+  .pack-card .p-tags { font-size: .72rem; color: #3a4d5f; }
+  .pack-status { margin: .45rem 0 0; font-size: .82rem; color: #0f4f31; font-weight: 600; }
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: .5rem; margin: .5rem 0 .7rem; }
+  .stat { background: #f2f6f9; border: 1px solid var(--line); border-radius: 8px; padding: .5rem .6rem; }
+  .stat b { display: block; font-size: 1.2rem; color: #10324a; line-height: 1.2; }
+  .stat span { font-size: .74rem; color: #3a4d5f; font-weight: 600; }
+  .curve { display: flex; align-items: flex-end; gap: .4rem; height: 128px; padding: .5rem .55rem .35rem; background: #f2f6f9; border: 1px solid var(--line); border-radius: 8px; }
+  .bar { flex: 1 1 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: .2rem; font-size: .72rem; color: #253848; min-width: 0; }
+  .bar i { display: block; width: 100%; background: #1a7f4b; border-radius: 3px 3px 0 0; min-height: 2px; }
+  .legality-list { display: grid; gap: .3rem; margin-top: .5rem; }
+  .legality-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem; background: #f2f6f9; border: 1px solid var(--line); border-radius: 6px; padding: .32rem .55rem; font-size: .8rem; }
+  .legality-row strong { text-transform: capitalize; }
+  .legality-row span { color: #33475a; }
+  .tag-grid { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .5rem; }
+  .tag-card { background: #ffffff; border: 1px solid #8fa3b5; border-radius: 999px; padding: .32rem .7rem; font-size: .8rem; color: var(--ink); font-weight: 600; }
+  .tag-card:hover { background: var(--accent-soft); border-color: var(--accent-dark); }
+  .tag-card span { color: #3a4d5f; font-weight: 500; }
+  .simple-list { display: grid; gap: .35rem; margin: .55rem 0 0; padding: 0; list-style: none; }
+  .simple-list li { background: #f2f6f9; border: 1px solid var(--line); border-radius: 6px; padding: .4rem .55rem; font-size: .83rem; display: flex; flex-wrap: wrap; gap: .3rem .7rem; justify-content: space-between; }
+  .simple-list li button { font-size: .78rem; padding: .25rem .5rem; }
+  .history-list { display: grid; gap: .5rem; margin-top: .5rem; }
+  .history-item { background: #f6f9fb; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 8px; padding: .55rem .65rem; }
+  .history-item h4 { margin: 0 0 .25rem; font-size: .86rem; }
+  .history-item pre { max-height: 9rem; font-size: .73rem; }
+  .toast { display: none; }
+  footer.site-footer { border-top: 1px solid var(--line); background: #f6f9fb; color: #33475a; font-size: .78rem; }
+  .footer-inner { max-width: 1200px; margin: 0 auto; padding: .85rem 1.25rem; display: flex; flex-wrap: wrap; gap: .3rem 1rem; justify-content: space-between; }
+
+  @media (max-width: 1024px) {
+    .workspace { grid-template-columns: minmax(0, 1fr); }
+    .col-main, .col-side { grid-column: 1; grid-row: auto; }
+    .col-side { position: static; }
+    .toast { display: inline-flex; align-items: center; position: fixed; right: .85rem; bottom: .85rem; z-index: 40; background: #0f4f31; color: #ffffff; border: 1px solid #8fd4b0; border-radius: 999px; padding: .55rem .9rem; font-size: .82rem; font-weight: 700; box-shadow: 0 4px 14px rgba(10, 30, 20, .3); }
+    .toast[hidden] { display: none; }
+  }
   @media (max-width: 720px) {
-    header { padding: .75rem 1rem; }
-    main { padding: .8rem .75rem 2rem; }
+    .top-inner { padding: .55rem .85rem; }
+    nav.site-nav { margin-left: 0; gap: .1rem; }
+    nav.site-nav a { font-size: .8rem; padding: .26rem .42rem; }
+    .hero-inner { padding: 1.5rem .9rem 1.4rem; }
+    .hero form { flex-direction: column; align-items: stretch; }
+    .hero form label, .hero form label.q, .hero form label.o, .hero form button { flex: 0 0 auto; width: 100%; }
+    .browse { padding: 1rem .85rem .2rem; }
+    .workspace { padding: .5rem .85rem 2rem; }
     form { flex-direction: column; align-items: stretch; }
+    label, label.inline { width: 100%; flex: 1 1 auto; }
     input, select, textarea, button { width: 100%; }
+    label.inline { width: auto; }
+    label.inline input { width: auto; }
+    .cube-card-actions button, .board-tabs button, .tag-card, .pack-card, .card-row { width: auto; }
+    .cube-card-actions { flex-direction: column; }
+    .cube-card-actions button { width: 100%; }
+    .board-tabs button { width: auto; }
+    .pack-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+    .pack-card { width: auto; }
+    .cube-columns { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+    .result-panel pre { max-height: 16rem; }
+    .footer-inner { padding: .7rem .85rem; }
   }
 </style>
 </head>
-<body>
-<header>
-  <h1>CubeCobra local port — P03</h1>
-  <div class="muted">Single-binary clean-room cube manager, analytics, history, playtest, draft and community port. No network scraping; data from embedded fixtures or your imports.</div>
-  <nav aria-label="Primary navigation">
-    <a href="#browse">Browse</a><a href="#cube">Cube</a><a href="#cards">Cards</a><a href="#analytics">Analytics</a>
-    <a href="#compare">Compare</a><a href="#history">History</a><a href="#playtest">Playtest</a>
-    <a href="#draft">Draft</a><a href="#records">Pick records</a><a href="#community">Community</a><a href="#tags">Tags</a>
-  </nav>
+<body id="top">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="#top">CubeCobra local port</a>
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="#top" aria-current="page">Home</a>
+      <a href="#browse">Cubes</a>
+      <a href="#cube">Cube</a>
+      <a href="#cards">Cards</a>
+      <a href="#analytics">Analytics</a>
+      <a href="#compare">Compare</a>
+      <a href="#history">History</a>
+      <a href="#playtest">Playtest</a>
+      <a href="#draft">Draft</a>
+      <a href="#records">Records</a>
+      <a href="#community">Community</a>
+      <a href="#tags">Tags</a>
+    </nav>
+  </div>
 </header>
-<main>
-  <section id="browse" aria-labelledby="browse-h">
-    <h2 id="browse-h">Browse and search cubes</h2>
-    <form id="browse-form" aria-label="Browse cube search">
-      <label>Query <input name="q" placeholder="tag:fixture or owner:fixture or visibility:public" aria-label="Cube search query"></label>
-      <label>Owner <input name="owner" placeholder="owner"></label>
-      <button type="submit">Search cubes</button>
-    </form>
-    <div id="cube-list" class="row"></div>
+
+<main id="main">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-inner">
+      <p class="eyebrow">Clean-room single-binary port · P03</p>
+      <h1 id="hero-title">CubeCobra local port</h1>
+      <p class="lede">The home for Magic: The Gathering Cube — browse cubes, manage boards and cards, read analytics, history and playtest packs, all locally from embedded fixtures with no network scraping.</p>
+      <form id="browse-form" aria-label="Browse cube search">
+        <label class="q">Query <input name="q" id="browse-q" placeholder="owner:fixture, tag:removal, cmc&lt;=2"></label>
+        <label class="o">Owner <input name="owner" id="browse-owner" placeholder="owner"></label>
+        <button type="submit">Search cubes</button>
+      </form>
+      <div class="try-row">
+        <span>Try:</span>
+        <button type="button" data-try="tag:fixture">tag:fixture</button>
+        <button type="button" data-try="owner:fixture">owner:fixture</button>
+        <button type="button" data-try="visibility:public">visibility:public</button>
+        <button type="button" data-try="">show all</button>
+      </div>
+      <p class="status" id="status" role="status" aria-live="polite">Ready.</p>
+    </div>
   </section>
 
-  <section id="cube" aria-labelledby="cube-h">
-    <h2 id="cube-h">Cube records, visibility, slug, likes and follows</h2>
-    <form id="create-cube" aria-label="Create cube">
-      <label>Name <input name="name" required value="My Cube"></label>
-      <label>Owner <input name="owner" required value="local"></label>
-      <label>Visibility
-        <select name="visibility" aria-label="Cube visibility">
-          <option value="private">private</option><option value="unlisted">unlisted</option><option value="public" selected>public</option>
-        </select>
-      </label>
-      <label>Slug <input name="slug" placeholder="my-cube"></label>
-      <label>Description <input name="description" placeholder="Cube description"></label>
-      <button type="submit">Create cube</button>
-    </form>
-    <form id="cube-action" aria-label="Cube actions">
-      <label>Cube id or slug <input name="cube" required placeholder="cube-1"></label>
-      <label>Visibility <select name="visibility"><option>private</option><option>unlisted</option><option>public</option></select></label>
-      <label>Slug <input name="slug" placeholder="published-slug"></label>
-      <label>User <input name="user" placeholder="actor (owner)"></label>
-      <button type="submit" name="action" value="publish">Publish / set slug</button>
-      <button type="submit" name="action" value="like">Like</button>
-      <button type="submit" name="action" value="follow">Follow</button>
-      <button type="submit" name="action" value="show">Show cube</button>
-    </form>
+  <section id="browse" class="browse" aria-labelledby="browse-h">
+    <div class="section-head">
+      <h2 id="browse-h">Featured cubes</h2>
+      <p class="sub" id="browse-count">Loading cubes…</p>
+    </div>
+    <div id="cube-list" class="cube-grid" aria-live="polite"></div>
+    <section id="cube-view" class="cube-view" hidden aria-labelledby="cube-view-title">
+      <div class="cube-banner">
+        <p class="eyebrow">Cube list</p>
+        <h3 id="cube-view-title">Cube</h3>
+        <p class="cube-meta" id="cube-view-meta"></p>
+        <div class="chip-row" id="cube-view-tags"></div>
+        <p class="cube-desc" id="cube-view-desc"></p>
+      </div>
+      <div class="board-tabs" role="tablist" aria-label="Cube boards" id="cube-board-tabs"></div>
+      <div id="cube-columns" class="cube-columns" role="tabpanel" aria-labelledby="cube-view-title"></div>
+    </section>
   </section>
 
-  <section id="cards" aria-labelledby="cards-h">
-    <h2 id="cards-h">Boards, tags, categories, notes, custom cards and tokens, import/export</h2>
-    <form id="add-card" aria-label="Add catalogue card">
-      <label>Cube <input name="cube" required placeholder="cube-1"></label>
-      <label>Card name <input name="name" required placeholder="Abrupt Decay"></label>
-      <label>Board <select name="board"><option>mainboard</option><option>maybeboard</option><option>considering</option></select></label>
-      <label>Category <input name="category" placeholder="Removal/Instants"></label>
-      <label>Tags <input name="tags" placeholder="removal;instant"></label>
-      <label>Notes <input name="notes"></label>
-      <label>Status <input name="status" value="Owned"></label>
-      <label>Finish <input name="finish" value="Non-foil"></label>
-      <button type="submit">Add card</button>
-    </form>
-    <form id="add-custom" aria-label="Add custom card or token">
-      <label>Cube <input name="cube" required placeholder="cube-1"></label>
-      <label>Custom name <input name="name" required placeholder="Fixture Custom"></label>
-      <label>Type line <input name="type_line" placeholder="Creature — Test"></label>
-      <label>CMC <input name="cmc" type="number" step="any" value="2"></label>
-      <label>Colors <input name="colors" placeholder="BG"></label>
-      <label>Rarity <input name="rarity" value="rare"></label>
-      <label>Board <select name="board"><option>mainboard</option><option>maybeboard</option><option>considering</option></select></label>
-      <label>Category <input name="category" placeholder="Custom"></label>
-      <label>Tags <input name="tags" placeholder="custom"></label>
-      <label><input type="checkbox" name="token" value="true"> Token</label>
-      <button type="submit">Add custom card / token</button>
-    </form>
-    <form id="edit-card" aria-label="Edit cube card">
-      <label>Cube <input name="cube" required placeholder="cube-1"></label>
-      <label>Row id <input name="row_id" type="number" required placeholder="1"></label>
-      <label>Board <select name="board"><option value="">unchanged</option><option>mainboard</option><option>maybeboard</option><option>considering</option></select></label>
-      <label>Category <input name="category"></label>
-      <label>Tags <input name="tags" placeholder="removal;instant"></label>
-      <label>Notes <input name="notes"></label>
-      <label>Status <input name="status"></label>
-      <label>Finish <input name="finish"></label>
-      <button type="submit">Edit card</button>
-      <button type="submit" name="remove" value="true">Remove card</button>
-    </form>
-    <form id="import-form" aria-label="Import cube or pick records">
-      <label>Cube <input name="cube" required placeholder="cube-1"></label>
-      <label>Kind
-        <select name="kind"><option value="csv">csv (21-column)</option><option value="plaintext">plaintext</option><option value="adapter">adapter JSON</option><option value="pick-json">pick records JSON</option><option value="pick-csv">pick records CSV</option></select>
-      </label>
-      <label>File <input name="file" type="file" required aria-label="Import file"></label>
-      <button type="submit">Import file</button>
-    </form>
-    <form id="filter-form" aria-label="Filter cards and exports">
-      <label>Cube <input name="cube" required placeholder="cube-1"></label>
-      <label>Filter <input name="filter" placeholder="board:mainboard tag:removal -cmc>3"></label>
-      <button type="submit" name="action" value="filter">Filter cards</button>
-      <button type="submit" name="action" value="export">Export CSV</button>
-      <button type="submit" name="action" value="text-export">Export text formats</button>
-      <button type="submit" name="action" value="category-tree">Category tree</button>
-    </form>
-    <div id="cards-out"></div>
-  </section>
+  <div class="workspace">
+    <div class="col-main">
+      <section class="tool" id="cube" aria-labelledby="cube-h">
+        <h2 id="cube-h"><button type="button" class="tool-toggle" aria-expanded="false" aria-controls="cube-body">Cube records, visibility, slug, likes and follows</button></h2>
+        <div class="tool-body" id="cube-body" hidden>
+        <p class="hint">Create cubes, publish or set their slug, like, follow and show them. Owner-only actions use the optional user field (empty acts as the local owner).</p>
+        <form id="create-cube" aria-label="Create cube">
+          <label>Name <input name="name" required value="My Cube"></label>
+          <label>Owner <input name="owner" required value="local"></label>
+          <label>Visibility
+            <select name="visibility" aria-label="Cube visibility">
+              <option value="private">private</option><option value="unlisted">unlisted</option><option value="public" selected>public</option>
+            </select>
+          </label>
+          <label>Slug <input name="slug" placeholder="my-cube"></label>
+          <label>Description <input name="description" placeholder="Cube description"></label>
+          <button type="submit">Create cube</button>
+        </form>
+        <form id="cube-action" aria-label="Cube actions">
+          <label>Cube id or slug <input name="cube" required placeholder="cube-1"></label>
+          <label>Visibility <select name="visibility"><option>private</option><option>unlisted</option><option>public</option></select></label>
+          <label>Slug <input name="slug" placeholder="published-slug"></label>
+          <label>User <input name="user" placeholder="actor (owner)"></label>
+          <button type="submit" name="action" value="publish">Publish / set slug</button>
+          <button type="submit" name="action" value="like">Like</button>
+          <button type="submit" name="action" value="follow">Follow</button>
+          <button type="submit" name="action" value="show">Show cube</button>
+        </form>
+        </div>
+      </section>
 
-  <section id="analytics" aria-labelledby="analytics-h">
-    <h2 id="analytics-h">Analytics and legality view</h2>
-    <form id="analytics-form" aria-label="Analytics and legality">
-      <label>Cube <input name="cube" required placeholder="cube-1"></label>
-      <label>Board <select name="board"><option>mainboard</option><option>maybeboard</option><option>considering</option></select></label>
-      <button type="submit" name="action" value="analytics">Analytics</button>
-      <button type="submit" name="action" value="legality">Legality</button>
-      <button type="submit" name="action" value="pick-stats">Pick stats</button>
-    </form>
-  </section>
+      <section class="tool" id="cards" aria-labelledby="cards-h">
+        <h2 id="cards-h"><button type="button" class="tool-toggle" aria-expanded="false" aria-controls="cards-body">Boards, tags, categories, notes, custom cards and tokens, import/export</button></h2>
+        <div class="tool-body" id="cards-body" hidden>
+        <form id="add-card" aria-label="Add catalogue card">
+          <label>Cube <input name="cube" required placeholder="cube-1"></label>
+          <label>Card name <input name="name" required placeholder="Abrupt Decay"></label>
+          <label>Board <select name="board"><option>mainboard</option><option>maybeboard</option><option>considering</option></select></label>
+          <label>Category <input name="category" placeholder="Removal/Instants"></label>
+          <label>Tags <input name="tags" placeholder="removal;instant"></label>
+          <label>Notes <input name="notes"></label>
+          <label>Status <input name="status" value="Owned"></label>
+          <label>Finish <input name="finish" value="Non-foil"></label>
+          <button type="submit">Add card</button>
+        </form>
+        <form id="add-custom" aria-label="Add custom card or token">
+          <label>Cube <input name="cube" required placeholder="cube-1"></label>
+          <label>Custom name <input name="name" required placeholder="Fixture Custom"></label>
+          <label>Type line <input name="type_line" placeholder="Creature — Test"></label>
+          <label>CMC <input name="cmc" type="number" step="any" value="2"></label>
+          <label>Colors <input name="colors" placeholder="BG"></label>
+          <label>Rarity <input name="rarity" value="rare"></label>
+          <label>Board <select name="board"><option>mainboard</option><option>maybeboard</option><option>considering</option></select></label>
+          <label>Category <input name="category" placeholder="Custom"></label>
+          <label>Tags <input name="tags" placeholder="custom"></label>
+          <label class="inline"><input type="checkbox" name="token" value="true"> Token</label>
+          <button type="submit">Add custom card / token</button>
+        </form>
+        <form id="edit-card" aria-label="Edit cube card">
+          <label>Cube <input name="cube" required placeholder="cube-1"></label>
+          <label>Row id <input name="row_id" type="number" required placeholder="1"></label>
+          <label>Board <select name="board"><option value="">unchanged</option><option>mainboard</option><option>maybeboard</option><option>considering</option></select></label>
+          <label>Category <input name="category"></label>
+          <label>Tags <input name="tags" placeholder="removal;instant"></label>
+          <label>Notes <input name="notes"></label>
+          <label>Status <input name="status"></label>
+          <label>Finish <input name="finish"></label>
+          <button type="submit">Edit card</button>
+          <button type="submit" name="remove" value="true">Remove card</button>
+        </form>
+        <form id="import-form" aria-label="Import cube or pick records">
+          <label>Cube <input name="cube" required placeholder="cube-1"></label>
+          <label>Kind
+            <select name="kind"><option value="csv">csv (21-column)</option><option value="plaintext">plaintext</option><option value="adapter">adapter JSON</option><option value="pick-json">pick records JSON</option><option value="pick-csv">pick records CSV</option></select>
+          </label>
+          <label>File <input name="file" type="file" required aria-label="Import file"></label>
+          <button type="submit">Import file</button>
+        </form>
+        <form id="filter-form" aria-label="Filter cards and exports">
+          <label>Cube <input name="cube" required placeholder="cube-1"></label>
+          <label>Filter <input name="filter" placeholder="board:mainboard tag:removal -cmc>3"></label>
+          <button type="submit" name="action" value="filter">Filter cards</button>
+          <button type="submit" name="action" value="export">Export CSV</button>
+          <button type="submit" name="action" value="text-export">Export text formats</button>
+          <button type="submit" name="action" value="category-tree">Category tree</button>
+        </form>
+        <div id="cards-view" class="view-box" hidden></div>
+        </div>
+      </section>
 
-  <section id="compare" aria-labelledby="compare-h">
-    <h2 id="compare-h">Compare cubes and diff versions</h2>
-    <form id="compare-form" aria-label="Compare cubes">
-      <label>Cube A <input name="cube_a" required placeholder="cube-1"></label>
-      <label>Cube B <input name="cube_b" required placeholder="cube-2"></label>
-      <button type="submit">Compare cubes</button>
-    </form>
-    <form id="diff-form" aria-label="Diff cube versions">
-      <label>Cube <input name="cube" required placeholder="cube-1"></label>
-      <label>From version <input name="from" type="number" value="1"></label>
-      <label>To version <input name="to" type="number" value="2"></label>
-      <button type="submit">Diff versions</button>
-    </form>
-  </section>
+      <section class="tool" id="analytics" aria-labelledby="analytics-h">
+        <h2 id="analytics-h"><button type="button" class="tool-toggle" aria-expanded="false" aria-controls="analytics-body">Analytics and legality view</button></h2>
+        <div class="tool-body" id="analytics-body" hidden>
+        <form id="analytics-form" aria-label="Analytics and legality">
+          <label>Cube <input name="cube" required placeholder="cube-1"></label>
+          <label>Board <select name="board"><option>mainboard</option><option>maybeboard</option><option>considering</option></select></label>
+          <button type="submit" name="action" value="analytics">Analytics</button>
+          <button type="submit" name="action" value="legality">Legality</button>
+          <button type="submit" name="action" value="pick-stats">Pick stats</button>
+        </form>
+        <div id="analytics-view" class="view-box" hidden></div>
+        </div>
+      </section>
 
-  <section id="history" aria-labelledby="history-h">
-    <h2 id="history-h">Changelog, versions and snapshots</h2>
-    <form id="changelog-form" aria-label="Changelog and snapshots">
-      <label>Cube <input name="cube" required placeholder="cube-1"></label>
-      <label>Version <input name="version" type="number" value="1"></label>
-      <label>Changelog id <input name="changelog_id" placeholder="cube-1-v2"></label>
-      <button type="submit" name="action" value="list">List changelog</button>
-      <button type="submit" name="action" value="snapshot">Snapshot at version</button>
-      <button type="submit" name="action" value="restore">Restore version</button>
-      <button type="submit" name="action" value="text">Changelog text</button>
-    </form>
-  </section>
+      <section class="tool" id="compare" aria-labelledby="compare-h">
+        <h2 id="compare-h"><button type="button" class="tool-toggle" aria-expanded="false" aria-controls="compare-body">Compare cubes and diff versions</button></h2>
+        <div class="tool-body" id="compare-body" hidden>
+        <form id="compare-form" aria-label="Compare cubes">
+          <label>Cube A <input name="cube_a" required placeholder="cube-1"></label>
+          <label>Cube B <input name="cube_b" required placeholder="cube-2"></label>
+          <button type="submit">Compare cubes</button>
+        </form>
+        <form id="diff-form" aria-label="Diff cube versions">
+          <label>Cube <input name="cube" required placeholder="cube-1"></label>
+          <label>From version <input name="from" type="number" value="1"></label>
+          <label>To version <input name="to" type="number" value="2"></label>
+          <button type="submit">Diff versions</button>
+        </form>
+        <div id="compare-view" class="view-box" hidden></div>
+        </div>
+      </section>
 
-  <section id="playtest" aria-labelledby="playtest-h">
-    <h2 id="playtest-h">Playtest: sample packs and daily P1P1</h2>
-    <form id="sample-form" aria-label="Sample pack and daily P1P1">
-      <label>Cube <input name="cube" required placeholder="cube-1"></label>
-      <label>Seed <input name="seed" placeholder="2026-01-01"></label>
-      <label>Date <input name="date" type="date" value="2026-01-01"></label>
-      <label><input type="checkbox" name="balanced" value="true"> Balanced</label>
-      <button type="submit" name="action" value="sample">Sample pack</button>
-      <button type="submit" name="action" value="daily">Daily P1P1</button>
-      <label>Voter <input name="user" placeholder="local"></label>
-      <label>Vote card <input name="card" placeholder="Abrupt Decay"></label>
-      <button type="submit" name="action" value="vote">Vote P1P1</button>
-    </form>
-  </section>
+      <section class="tool" id="history" aria-labelledby="history-h">
+        <h2 id="history-h"><button type="button" class="tool-toggle" aria-expanded="false" aria-controls="history-body">Changelog, versions and snapshots</button></h2>
+        <div class="tool-body" id="history-body" hidden>
+        <form id="changelog-form" aria-label="Changelog and snapshots">
+          <label>Cube <input name="cube" required placeholder="cube-1"></label>
+          <label>Version <input name="version" type="number" value="1"></label>
+          <label>Changelog id <input name="changelog_id" placeholder="cube-1-v2"></label>
+          <button type="submit" name="action" value="list">List changelog</button>
+          <button type="submit" name="action" value="snapshot">Snapshot at version</button>
+          <button type="submit" name="action" value="restore">Restore version</button>
+          <button type="submit" name="action" value="text">Changelog text</button>
+        </form>
+        <div id="history-view" class="view-box" hidden></div>
+        </div>
+      </section>
 
-  <section id="draft" aria-labelledby="draft-h">
-    <h2 id="draft-h">Bot draft and multiplayer draft rooms</h2>
-    <form id="bot-form" aria-label="Bot draft">
-      <label>Cube <input name="cube" required placeholder="cube-1"></label>
-      <label>Bots <input name="bots" type="number" value="4" min="2" max="8"></label>
-      <label>Rounds <input name="rounds" type="number" value="3" min="1" max="3"></label>
-      <label>Seed <input name="seed" placeholder="seed-1"></label>
-      <button type="submit">Run bot draft</button>
-    </form>
-    <form id="room-form" aria-label="Draft room">
-      <label>Cube <input name="cube" required placeholder="cube-1"></label>
-      <label>Room name <input name="name" value="Friday draft"></label>
-      <label>Owner <input name="owner" value="local"></label>
-      <label>Seats <input name="seats" type="number" value="2" min="2" max="8"></label>
-      <button type="submit" name="action" value="create">Create room</button>
-      <label>Room id <input name="room" placeholder="room-1"></label>
-      <label>Player <input name="player" placeholder="alice"></label>
-      <button type="submit" name="action" value="join">Join room</button>
-      <button type="submit" name="action" value="start">Start draft</button>
-      <button type="submit" name="action" value="state">Room state</button>
-      <label>Pick card <input name="card" placeholder="Abrupt Decay"></label>
-      <button type="submit" name="action" value="pick">Make pick</button>
-    </form>
-  </section>
+      <section class="tool" id="playtest" aria-labelledby="playtest-h">
+        <h2 id="playtest-h"><button type="button" class="tool-toggle" aria-expanded="false" aria-controls="playtest-body">Playtest: sample packs and daily P1P1</button></h2>
+        <div class="tool-body" id="playtest-body" hidden>
+        <form id="sample-form" aria-label="Sample pack and daily P1P1">
+          <label>Cube <input name="cube" required placeholder="cube-1"></label>
+          <label>Seed <input name="seed" placeholder="2026-01-01"></label>
+          <label>Date <input name="date" type="date" value="2026-01-01"></label>
+          <label class="inline"><input type="checkbox" name="balanced" value="true"> Balanced</label>
+          <button type="submit" name="action" value="sample">Sample pack</button>
+          <button type="submit" name="action" value="daily">Daily P1P1</button>
+          <label>Voter <input name="user" placeholder="local (default)"></label>
+          <label>Vote card <input name="card" placeholder="Abrupt Decay"></label>
+          <button type="submit" name="action" value="vote">Vote P1P1</button>
+        </form>
+        <div id="pack-view" class="view-box" hidden></div>
+        </div>
+      </section>
 
-  <section id="records" aria-labelledby="records-h">
-    <h2 id="records-h">Pick-record import and pick stats</h2>
-    <p class="muted">Use the Import file form above with pick records JSON or CSV; pick stats render under Analytics.</p>
-  </section>
+      <section class="tool" id="draft" aria-labelledby="draft-h">
+        <h2 id="draft-h"><button type="button" class="tool-toggle" aria-expanded="false" aria-controls="draft-body">Bot draft and multiplayer draft rooms</button></h2>
+        <div class="tool-body" id="draft-body" hidden>
+        <form id="bot-form" aria-label="Bot draft">
+          <label>Cube <input name="cube" required placeholder="cube-1"></label>
+          <label>Bots <input name="bots" type="number" value="4" min="2" max="8"></label>
+          <label>Rounds <input name="rounds" type="number" value="3" min="1" max="3"></label>
+          <label>Seed <input name="seed" placeholder="seed-1"></label>
+          <button type="submit">Run bot draft</button>
+        </form>
+        <form id="room-form" aria-label="Draft room">
+          <label>Cube <input name="cube" required placeholder="cube-1"></label>
+          <label>Room name <input name="name" value="Friday draft"></label>
+          <label>Owner <input name="owner" value="local"></label>
+          <label>Seats <input name="seats" type="number" value="2" min="2" max="8"></label>
+          <button type="submit" name="action" value="create">Create room</button>
+          <label>Room id <input name="room" placeholder="room-1"></label>
+          <label>Player <input name="player" placeholder="alice"></label>
+          <button type="submit" name="action" value="join">Join room</button>
+          <button type="submit" name="action" value="start">Start draft</button>
+          <button type="submit" name="action" value="state">Room state</button>
+          <label>Pick card <input name="card" placeholder="Abrupt Decay"></label>
+          <button type="submit" name="action" value="pick">Make pick</button>
+        </form>
+        </div>
+      </section>
 
-  <section id="tags" aria-labelledby="tags-h">
-    <h2 id="tags-h">Tags directory and tag pages</h2>
-    <form id="tags-form" aria-label="Tags directory">
-      <label>Tag <input name="tag" placeholder="removal"></label>
-      <button type="submit">Show tags / tag page</button>
-    </form>
-  </section>
+      <section id="records" class="tool" aria-labelledby="records-h">
+        <h2 id="records-h">Pick-record import and pick stats</h2>
+        <p class="hint">Use the Import file form under Cards with pick records JSON or CSV; pick stats render under Analytics.</p>
+      </section>
 
-  <section id="community" aria-labelledby="community-h">
-    <h2 id="community-h">Profiles, blog and forum</h2>
-    <form id="profile-form" aria-label="Profile">
-      <label>User <input name="name" required placeholder="local"></label>
-      <label>Display name <input name="display_name"></label>
-      <label>Bio <input name="bio"></label>
-      <button type="submit">Save / show profile</button>
-    </form>
-    <form id="blog-form" aria-label="Blog post">
-      <label>User <input name="user" required placeholder="local"></label>
-      <label>Title <input name="title" required></label>
-      <label>Body <input name="body" required></label>
-      <button type="submit" name="action" value="create">Create blog post</button>
-      <button type="submit" name="action" value="list">List blog</button>
-      <label>Post id <input name="post_id" type="number"></label>
-      <label>Comment <input name="comment"></label>
-      <button type="submit" name="action" value="comment">Add comment</button>
-    </form>
-    <form id="forum-form" aria-label="Forum thread">
-      <label>User <input name="user" required placeholder="local"></label>
-      <label>Title <input name="title" required></label>
-      <label>Body <input name="body" required></label>
-      <button type="submit" name="action" value="create">Create thread</button>
-      <button type="submit" name="action" value="list">List forum</button>
-      <label>Thread id <input name="thread_id" type="number"></label>
-      <label>Reply <input name="comment"></label>
-      <button type="submit" name="action" value="reply">Reply</button>
-    </form>
-  </section>
+      <section class="tool" id="tags" aria-labelledby="tags-h">
+        <h2 id="tags-h"><button type="button" class="tool-toggle" aria-expanded="false" aria-controls="tags-body">Tags directory and tag pages</button></h2>
+        <div class="tool-body" id="tags-body" hidden>
+        <form id="tags-form" aria-label="Tags directory">
+          <label>Tag <input name="tag" placeholder="removal"></label>
+          <button type="submit">Show tags / tag page</button>
+        </form>
+        <div id="tags-view" class="view-box" hidden></div>
+        </div>
+      </section>
 
-  <section aria-labelledby="out-h">
-    <h2 id="out-h">Result</h2>
-    <pre id="out" aria-live="polite">Ready.</pre>
-  </section>
+      <section class="tool" id="community" aria-labelledby="community-h">
+        <h2 id="community-h"><button type="button" class="tool-toggle" aria-expanded="false" aria-controls="community-body">Profiles, blog and forum</button></h2>
+        <div class="tool-body" id="community-body" hidden>
+        <form id="profile-form" aria-label="Profile">
+          <label>User <input name="name" required placeholder="local"></label>
+          <label>Display name <input name="display_name"></label>
+          <label>Bio <input name="bio"></label>
+          <button type="submit">Save / show profile</button>
+        </form>
+        <form id="blog-form" aria-label="Blog post">
+          <label>User <input name="user" required placeholder="local"></label>
+          <label>Title <input name="title" required></label>
+          <label>Body <input name="body" required></label>
+          <button type="submit" name="action" value="create">Create blog post</button>
+          <button type="submit" name="action" value="list">List blog</button>
+          <label>Post id <input name="post_id" type="number"></label>
+          <label>Comment <input name="comment"></label>
+          <button type="submit" name="action" value="comment">Add comment</button>
+        </form>
+        <form id="forum-form" aria-label="Forum thread">
+          <label>User <input name="user" required placeholder="local"></label>
+          <label>Title <input name="title" required></label>
+          <label>Body <input name="body" required></label>
+          <button type="submit" name="action" value="create">Create thread</button>
+          <button type="submit" name="action" value="list">List forum</button>
+          <label>Thread id <input name="thread_id" type="number"></label>
+          <label>Reply <input name="comment"></label>
+          <button type="submit" name="action" value="reply">Reply</button>
+        </form>
+        </div>
+      </section>
+    </div>
+
+    <aside class="col-side" aria-labelledby="out-h">
+      <section id="result-panel" class="tool result-panel">
+        <h2 id="out-h">Result</h2>
+        <p class="muted">Every action writes its JSON response here.</p>
+        <pre id="out" tabindex="0" aria-live="polite">Ready.</pre>
+      </section>
+    </aside>
+  </div>
 </main>
+
+<button type="button" id="toast" class="toast" hidden>Response updated — view result</button>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <span>CubeCobra local port · P03 · single binary with embedded SQLite and fixtures</span>
+    <span>Clean-room port · no network scraping · data from embedded fixtures or your imports</span>
+  </div>
+</footer>
+
 <script>
-const out = (v) => { document.getElementById('out').textContent = typeof v === 'string' ? v : JSON.stringify(v, null, 2); };
+const out = (v) => {
+  const text = typeof v === 'string' ? v : JSON.stringify(v, null, 2);
+  document.getElementById('out').textContent = text;
+  const status = document.getElementById('status');
+  const failed = text.startsWith('Error:');
+  status.textContent = failed ? text : 'Response updated — open Result for details.';
+  status.classList.toggle('is-error', failed);
+  const toast = document.getElementById('toast');
+  if (toast) { toast.hidden = false; toast.textContent = failed ? 'Error — view result' : 'Response updated — view result'; }
+};
 async function api(method, path, body) {
   const opts = { method, headers: {} };
   if (body !== undefined) { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
@@ -281,24 +549,447 @@ const val = (form, name) => { const el = form.elements[name]; return el ? el.val
 const checked = (form, name) => { const el = form.elements[name]; return el ? !!el.checked : false; };
 const qs = (o) => new URLSearchParams(Object.entries(o).filter(([,v]) => v !== '' && v !== undefined)).toString();
 function guard(fn) { return async (e) => { e.preventDefault(); try { out(await fn(e.target, e.submitter)); } catch (err) { out('Error: ' + err.message); } }; }
+function el(tag, cls, text) { const node = document.createElement(tag); if (cls) node.className = cls; if (text !== undefined) node.textContent = text; return node; }
+function chip(text) { return el('span', 'chip', text); }
+function slug(text) { return String(text || 'other').toLowerCase().replace(/[^a-z0-9]+/g, '-'); }
 
-document.getElementById('browse-form').onsubmit = guard(async (f) => {
-  const data = await api('GET', '/api/cubes?' + qs({ q: val(f,'q'), owner: val(f,'owner') }));
-  const list = document.getElementById('cube-list'); list.innerHTML = '';
-  for (const c of data.data) {
-    const a = document.createElement('a'); a.className = 'pill'; a.href = '#cube';
-    a.textContent = c.name + ' (' + c.id + ', ' + c.visibility + ')';
-    a.onclick = () => { document.querySelector('#cube-action [name=cube]').value = c.id; };
-    list.appendChild(a);
+/* ---- Accordion tool sections ---- */
+function openSection(sec) {
+  if (!sec) return;
+  const btn = sec.querySelector('.tool-toggle');
+  const body = sec.querySelector('.tool-body');
+  if (btn) btn.setAttribute('aria-expanded', 'true');
+  if (body) body.hidden = false;
+}
+function toggleSection(sec) {
+  const btn = sec.querySelector('.tool-toggle');
+  const body = sec.querySelector('.tool-body');
+  if (!btn || !body) return;
+  const open = btn.getAttribute('aria-expanded') === 'true';
+  btn.setAttribute('aria-expanded', open ? 'false' : 'true');
+  body.hidden = open;
+}
+for (const sec of document.querySelectorAll('.tool')) {
+  const btn = sec.querySelector('.tool-toggle');
+  if (btn) btn.addEventListener('click', () => toggleSection(sec));
+}
+
+/* ---- Featured / browse cube cards ---- */
+function fillCubeInputs(id) {
+  for (const form of document.querySelectorAll('form')) {
+    const input = form.querySelector('input[name="cube"]');
+    if (input) input.value = id;
   }
+  document.getElementById('status').textContent = 'Filled cube id ' + id + ' into the tool forms.';
+}
+function renderCubeCards(cubes) {
+  const list = document.getElementById('cube-list');
+  list.innerHTML = '';
+  if (!cubes || !cubes.length) {
+    list.appendChild(el('p', 'empty', 'No cubes match this search yet. Create one below or widen the query.'));
+    return;
+  }
+  for (const c of cubes) {
+    const art = el('article', 'cube-card');
+    const head = el('div', 'cube-card-head');
+    head.appendChild(el('h3', '', c.name));
+    head.appendChild(el('span', 'vis-badge', c.visibility));
+    art.appendChild(head);
+    const tags = (c.tags_all && c.tags_all.length) ? c.tags_all : (c.tags || []);
+    if (tags.length) {
+      const row = el('div', 'chip-row');
+      for (const t of tags.slice(0, 5)) row.appendChild(chip(t));
+      if (tags.length > 5) row.appendChild(chip('+' + (tags.length - 5)));
+      art.appendChild(row);
+    }
+    if (c.description) art.appendChild(el('p', 'cube-desc', c.description));
+    const meta = el('p', 'cube-meta');
+    meta.appendChild(el('span', '', '♥ ' + (c.like_count ?? 0)));
+    meta.appendChild(el('span', '', '▤ ' + (c.card_count ?? 0) + ' cards'));
+    meta.appendChild(el('span', '', 'by ' + c.owner));
+    art.appendChild(meta);
+    const actions = el('div', 'cube-card-actions');
+    const view = el('button', 'btn-small', 'View cube');
+    view.type = 'button';
+    view.addEventListener('click', () => loadCube(c.slug || c.id));
+    const use = el('button', 'btn-small btn-ghost', 'Use id');
+    use.type = 'button';
+    use.addEventListener('click', () => fillCubeInputs(c.id));
+    actions.appendChild(view);
+    actions.appendChild(use);
+    art.appendChild(actions);
+    list.appendChild(art);
+  }
+}
+async function loadCube(ref) {
+  try {
+    const data = await api('GET', '/api/cubes/' + encodeURIComponent(ref));
+    renderCubeView(data);
+    out(data);
+    document.getElementById('cube-view').scrollIntoView({ behavior: 'instant', block: 'start' });
+  } catch (err) { out('Error: ' + err.message); }
+}
+
+/* ---- Cube list view ---- */
+const COLUMN_ORDER = ['White', 'Blue', 'Black', 'Red', 'Green', 'Multicolored', 'Colorless', 'Lands'];
+function renderCubeView(d) {
+  const view = document.getElementById('cube-view');
+  view.hidden = false;
+  document.getElementById('cube-view-title').textContent = d.name || 'Cube';
+  document.getElementById('cube-view-meta').textContent = (d.card_count ?? 0) + ' Card Cube • by ' + (d.owner || 'unknown') + ' • v' + (d.version ?? 1) + ' • ' + (d.visibility || 'public');
+  const tags = document.getElementById('cube-view-tags');
+  tags.innerHTML = '';
+  for (const t of (d.tags_all || d.tags || [])) tags.appendChild(chip(t));
+  const desc = document.getElementById('cube-view-desc');
+  desc.textContent = d.description || '';
+  desc.hidden = !d.description;
+  const boards = d.boards || {};
+  const tabs = document.getElementById('cube-board-tabs');
+  tabs.innerHTML = '';
+  const names = ['mainboard', 'maybeboard', 'considering'];
+  const panel = document.getElementById('cube-columns');
+  const selectBoard = (board) => {
+    for (const b of tabs.querySelectorAll('button')) b.setAttribute('aria-selected', b.dataset.board === board ? 'true' : 'false');
+    panel.setAttribute('aria-labelledby', 'board-tab-' + board);
+    renderCubeColumns(d, board, panel);
+  };
+  for (const board of names) {
+    const btn = el('button', '', board[0].toUpperCase() + board.slice(1) + ' (' + (boards[board] ?? 0) + ')');
+    btn.type = 'button';
+    btn.id = 'board-tab-' + board;
+    btn.dataset.board = board;
+    btn.setAttribute('role', 'tab');
+    btn.setAttribute('aria-selected', board === 'mainboard' ? 'true' : 'false');
+    btn.setAttribute('aria-controls', 'cube-columns');
+    btn.addEventListener('click', () => selectBoard(board));
+    btn.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      const i = names.indexOf(board);
+      const next = names[(i + (e.key === 'ArrowRight' ? 1 : names.length - 1)) % names.length];
+      const nb = document.getElementById('board-tab-' + next);
+      if (nb) { nb.focus(); selectBoard(next); }
+    });
+    tabs.appendChild(btn);
+  }
+  selectBoard('mainboard');
+}
+function renderCubeColumns(d, board, panel) {
+  panel.innerHTML = '';
+  const cards = (d.cards && d.cards[board]) || [];
+  if (!cards.length) {
+    panel.appendChild(el('p', 'empty', 'No cards on the ' + board + ' yet.'));
+    return;
+  }
+  const groups = new Map();
+  for (const c of cards) {
+    const key = c.color_category || 'Other';
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(c);
+  }
+  const ordered = [...groups.keys()].sort((a, b) => {
+    const ia = COLUMN_ORDER.indexOf(a), ib = COLUMN_ORDER.indexOf(b);
+    if (ia === -1 && ib === -1) return a.localeCompare(b);
+    if (ia === -1) return 1;
+    if (ib === -1) return -1;
+    return ia - ib;
+  });
+  for (const key of ordered) {
+    const items = groups.get(key);
+    const col = el('div', 'cube-col tint-' + slug(key));
+    const h = el('h4', '', key + ' ');
+    h.appendChild(el('span', '', '(' + items.length + ')'));
+    col.appendChild(h);
+    for (const c of items) {
+      const row = el('button', 'card-row', c.name);
+      row.type = 'button';
+      row.title = (c.type_line || 'Card') + ' • ' + (c.category || 'Uncategorized') + (c.mana_cost ? ' • ' + c.mana_cost : '');
+      row.setAttribute('aria-label', 'Edit ' + c.name + ' (row ' + c.index + ')');
+      row.addEventListener('click', () => {
+        const form = document.getElementById('edit-card');
+        openSection(form.closest('.tool'));
+        form.elements['cube'].value = d.slug || d.id;
+        form.elements['row_id'].value = c.index;
+        const sec = form.closest('.tool'); if (sec) openSection(sec);
+        form.scrollIntoView({ behavior: 'instant', block: 'center' });
+        document.getElementById('status').textContent = 'Loaded ' + c.name + ' (row ' + c.index + ') into the Edit card form.';
+      });
+      col.appendChild(row);
+    }
+    panel.appendChild(col);
+  }
+}
+
+/* ---- Card list / category tree views ---- */
+function renderCardsView(d) {
+  const box = document.getElementById('cards-view');
+  box.hidden = false;
+  box.innerHTML = '';
+  if (Array.isArray(d.flat)) {
+    box.appendChild(el('h3', '', 'Category tree (' + d.flat.length + ' paths)'));
+    const list = el('ul', 'simple-list');
+    for (const n of d.flat) {
+      const li = el('li', '');
+      li.appendChild(el('span', '', n.path + ' ' + '\u2014 ' + n.count + ' card(s)'));
+      list.appendChild(li);
+    }
+    box.appendChild(list);
+    return;
+  }
+  const cards = d.cards || [];
+  box.appendChild(el('h3', '', 'Filtered cards (' + (d.total ?? cards.length) + ')'));
+  if (!cards.length) { box.appendChild(el('p', 'empty', 'No cards match this filter.')); return; }
+  const list = el('ul', 'simple-list');
+  for (const c of cards) {
+    const li = el('li', '');
+    li.appendChild(el('span', '', c.name + ' • ' + (c.board || '') + ' • ' + (c.category || 'Uncategorized') + (c.tags && c.tags.length ? ' • tags: ' + c.tags.join(', ') : '')));
+    list.appendChild(li);
+  }
+  box.appendChild(list);
+}
+
+/* ---- Analytics / legality ---- */
+function statTile(label, value) {
+  const tile = el('div', 'stat');
+  tile.appendChild(el('b', '', String(value ?? 0)));
+  tile.appendChild(el('span', '', label));
+  return tile;
+}
+function renderAnalytics(d, kind) {
+  const box = document.getElementById('analytics-view');
+  box.hidden = false;
+  box.innerHTML = '';
+  const title = kind === 'legality' ? 'Legality view' : kind === 'pick-stats' ? 'Pick stats' : 'Cube analytics';
+  box.appendChild(el('h3', '', title + (d.board ? ' — ' + d.board : '')));
+  const grid = el('div', 'stat-grid');
+  if (kind === 'analytics') {
+    const counts = d.counts || {};
+    grid.appendChild(statTile('Total cards', d.count ?? counts.total));
+    grid.appendChild(statTile('Creatures', counts.creatures));
+    grid.appendChild(statTile('Lands', counts.lands));
+    grid.appendChild(statTile('Other', counts.other));
+    grid.appendChild(statTile('Custom', counts.custom));
+    grid.appendChild(statTile('Tokens', counts.tokens));
+    box.appendChild(grid);
+    const curve = d.curve || {};
+    const keys = Object.keys(curve).map(Number).filter(n => !Number.isNaN(n)).sort((a, b) => a - b);
+    if (keys.length) {
+      box.appendChild(el('h4', '', 'Mana curve'));
+      const chart = el('div', 'curve');
+      const max = Math.max(1, ...keys.map(k => Number(curve[k])));
+      for (const k of keys) {
+        const v = Number(curve[k]);
+        const bar = el('div', 'bar');
+        bar.appendChild(el('span', '', String(v)));
+        const fill = el('i', '');
+        fill.style.height = Math.max(2, Math.round((v / max) * 78)) + 'px';
+        bar.appendChild(fill);
+        bar.appendChild(el('span', '', 'CMC ' + k));
+        bar.setAttribute('aria-label', 'CMC ' + k + ': ' + v + ' cards');
+        chart.appendChild(bar);
+      }
+      box.appendChild(chart);
+    }
+    const colorCats = d.color_categories || {};
+    if (Object.keys(colorCats).length) {
+      box.appendChild(el('h4', '', 'Color categories'));
+      const chips = el('div', 'chip-row');
+      for (const [k, v] of Object.entries(colorCats)) chips.appendChild(chip(k + ': ' + v));
+      box.appendChild(chips);
+    }
+  } else if (kind === 'legality') {
+    grid.appendChild(statTile('Cards checked', (d.cards || []).length));
+    box.appendChild(grid);
+    const summary = d.summary || {};
+    const list = el('div', 'legality-list');
+    for (const [format, counts] of Object.entries(summary)) {
+      const row = el('div', 'legality-row');
+      row.appendChild(el('strong', '', format));
+      row.appendChild(el('span', '', (counts.legal ?? 0) + ' legal · ' + (counts.banned ?? 0) + ' banned · ' + (counts.not_legal ?? 0) + ' not legal · ' + (counts.restricted ?? 0) + ' restricted'));
+      list.appendChild(row);
+    }
+    box.appendChild(list);
+  } else {
+    const numeric = Object.entries(d).filter(([, v]) => typeof v === 'number');
+    for (const [k, v] of numeric) grid.appendChild(statTile(k.replace(/_/g, ' '), v));
+    box.appendChild(grid);
+    const list = el('ul', 'simple-list');
+    for (const key of ['top_cards', 'top_first_picks', 'top_cards_picked']) {
+      if (Array.isArray(d[key])) {
+        for (const row of d[key]) list.appendChild(el('li', '', JSON.stringify(row)));
+      }
+    }
+    if (list.childNodes.length) box.appendChild(list);
+  }
+}
+
+/* ---- Pack / daily P1P1 ---- */
+function renderPack(d, label) {
+  const box = document.getElementById('pack-view');
+  box.hidden = false;
+  box.innerHTML = '';
+  box.appendChild(el('h3', '', label));
+  const metaParts = [((d.pack || []).length) + ' cards'];
+  if (d.seed) metaParts.push('seed ' + d.seed);
+  if (d.balanced) metaParts.push('balanced');
+  if (typeof d.total_votes === 'number') metaParts.push(d.total_votes + ' vote(s)');
+  box.appendChild(el('p', 'muted', metaParts.join(' · ')));
+  const grid = el('div', 'pack-grid');
+  const tiles = [];
+  const status = el('p', 'pack-status', 'Click a card tile to choose your P1P1 vote.');
+  status.id = 'pack-status';
+  status.setAttribute('role', 'status');
+  status.setAttribute('aria-live', 'polite');
+  for (const c of (d.pack || [])) {
+    const tile = el('button', 'pack-card');
+    tile.type = 'button';
+    tile.setAttribute('aria-pressed', 'false');
+    tile.appendChild(el('strong', '', c.name));
+    tile.appendChild(el('span', 'p-meta', (c.mana_cost || 'no cost') + ' · CMC ' + c.cmc + (c.rarity ? ' · ' + c.rarity : '')));
+    tile.appendChild(el('span', 'p-type', c.type_line || ''));
+    tile.appendChild(el('span', 'p-tags', (c.category || 'Uncategorized') + (c.set ? ' · ' + c.set.toUpperCase() : '')));
+    tile.addEventListener('click', () => {
+      for (const t of tiles) t.setAttribute('aria-pressed', 'false');
+      tile.setAttribute('aria-pressed', 'true');
+      const form = document.getElementById('sample-form');
+      form.elements['card'].value = c.name;
+      status.textContent = 'Selected ' + c.name + ' — press "Vote P1P1" to record the vote.';
+      document.getElementById('status').textContent = 'Selected ' + c.name + ' as the P1P1 vote card.';
+    });
+    tiles.push(tile);
+    grid.appendChild(tile);
+  }
+  box.appendChild(grid);
+  box.appendChild(status);
+}
+
+/* ---- Tags view ---- */
+function renderTags(d, tag) {
+  const box = document.getElementById('tags-view');
+  box.hidden = false;
+  box.innerHTML = '';
+  if (Array.isArray(d.tags)) {
+    box.appendChild(el('h3', '', 'Tag directory (' + d.total + ')'));
+    if (!d.tags.length) { box.appendChild(el('p', 'empty', 'No tags recorded yet.')); return; }
+    const grid = el('div', 'tag-grid');
+    for (const t of d.tags) {
+      const btn = el('button', 'tag-card');
+      btn.type = 'button';
+      btn.appendChild(document.createTextNode(t.tag + ' '));
+      btn.appendChild(el('span', '', '(' + t.cards + ' cards / ' + t.cubes + ' cubes)'));
+      btn.addEventListener('click', () => {
+        const form = document.getElementById('tags-form');
+        form.elements['tag'].value = t.tag;
+        form.requestSubmit(form.querySelector('button'));
+      });
+      grid.appendChild(btn);
+    }
+    box.appendChild(grid);
+    return;
+  }
+  box.appendChild(el('h3', '', 'Tag: ' + (tag || '')));
+  if ((d.cubes || []).length) {
+    box.appendChild(el('h4', '', 'Cubes (' + d.cubes.length + ')'));
+    const list = el('ul', 'simple-list');
+    for (const c of d.cubes) {
+      const li = el('li', '');
+      li.appendChild(el('span', '', c.name + ' • ' + c.card_count + ' cards • by ' + c.owner));
+      const btn = el('button', 'btn-small', 'View cube');
+      btn.type = 'button';
+      btn.addEventListener('click', () => loadCube(c.slug || c.id));
+      li.appendChild(btn);
+      list.appendChild(li);
+    }
+    box.appendChild(list);
+  } else {
+    box.appendChild(el('p', 'empty', 'No cubes use this tag yet.'));
+  }
+  if ((d.cards || []).length) {
+    box.appendChild(el('h4', '', 'Tagged cards (' + d.cards.length + ')'));
+    const list = el('ul', 'simple-list');
+    for (const row of d.cards) {
+      const card = row.card || row;
+      list.appendChild(el('li', '', (card.name || '') + ' in ' + (row.cube_name || 'cube ' + row.cube_id) + ' • ' + (card.category || 'Uncategorized') + (card.board ? ' • ' + card.board : '')));
+    }
+    box.appendChild(list);
+  }
+}
+
+/* ---- Changelog / compare views ---- */
+function renderChangelog(d, cubeRef) {
+  const box = document.getElementById('history-view');
+  box.hidden = false;
+  box.innerHTML = '';
+  box.appendChild(el('h3', '', 'Changelog (' + (d.total ?? (d.data || []).length) + ' entries)'));
+  if (!(d.data || []).length) { box.appendChild(el('p', 'empty', 'No changelog entries recorded yet. Edit a card to create one.')); return; }
+  const list = el('div', 'history-list');
+  for (const entry of d.data) {
+    const item = el('article', 'history-item');
+    item.appendChild(el('h4', '', 'Version ' + entry.version + ' • ' + (entry.user || 'local') + (entry.created_at ? ' • ' + entry.created_at : '')));
+    item.appendChild(el('pre', '', entry.text || ''));
+    const btn = el('button', 'btn-small btn-ghost', 'Copy text');
+    btn.type = 'button';
+    btn.addEventListener('click', async () => {
+      try {
+        const data = await api('GET', '/api/cubes/' + encodeURIComponent(cubeRef) + '/changelog/' + encodeURIComponent(entry.id) + '/text');
+        out(data);
+      } catch (err) { out('Error: ' + err.message); }
+    });
+    item.appendChild(btn);
+    list.appendChild(item);
+  }
+  box.appendChild(list);
+}
+function renderCompare(d) {
+  const box = document.getElementById('compare-view');
+  box.hidden = false;
+  box.innerHTML = '';
+  box.appendChild(el('h3', '', 'Comparison'));
+  const grid = el('div', 'stat-grid');
+  for (const [k, v] of Object.entries(d.counts || {})) grid.appendChild(statTile(k.replace(/_/g, ' '), v));
+  box.appendChild(grid);
+  if (d.boards) {
+    const list = el('ul', 'simple-list');
+    for (const [k, v] of Object.entries(d.boards)) list.appendChild(el('li', '', k + ': ' + JSON.stringify(v)));
+    box.appendChild(list);
+  }
+}
+
+/* ---- Event wiring ---- */
+const browseForm = document.getElementById('browse-form');
+function submitBrowse() {
+  const btn = browseForm.querySelector('button[type="submit"]');
+  if (btn) browseForm.requestSubmit(btn); else browseForm.requestSubmit();
+}
+browseForm.onsubmit = guard(async (f) => {
+  const data = await api('GET', '/api/cubes?' + qs({ q: val(f,'q'), owner: val(f,'owner') }));
+  renderCubeCards(data.data);
+  document.getElementById('browse-count').textContent = (data.total ?? 0) + ' cube(s) shown' + (val(f,'q') || val(f,'owner') ? ' for this search' : '');
+  if (!val(f,'q') && !val(f,'owner')) document.getElementById('browse-h').textContent = 'Featured cubes';
   return data;
 });
+for (const btn of document.querySelectorAll('[data-try]')) {
+  btn.addEventListener('click', () => {
+    document.getElementById('browse-q').value = btn.dataset.try || '';
+    document.getElementById('browse-owner').value = '';
+    submitBrowse();
+  });
+}
+document.getElementById('toast').addEventListener('click', () => {
+  document.getElementById('result-panel').scrollIntoView({ behavior: 'instant', block: 'start' });
+});
+
 document.getElementById('create-cube').onsubmit = guard((f) => api('POST', '/api/cubes', {
   name: val(f,'name'), owner: val(f,'owner'), visibility: val(f,'visibility'), slug: val(f,'slug') || undefined, description: val(f,'description')
 }));
-document.getElementById('cube-action').onsubmit = guard((f, b) => {
+document.getElementById('cube-action').onsubmit = guard(async (f, b) => {
   const cube = val(f,'cube'), user = val(f,'user') || undefined;
-  if (b.value === 'show') return api('GET', '/api/cubes/' + encodeURIComponent(cube));
+  if (b.value === 'show') {
+    const data = await api('GET', '/api/cubes/' + encodeURIComponent(cube));
+    renderCubeView(data);
+    document.getElementById('cube-view').scrollIntoView({ behavior: 'instant', block: 'start' });
+    return data;
+  }
   if (b.value === 'publish') return api('POST', '/api/cubes/' + encodeURIComponent(cube) + '/publish', { visibility: val(f,'visibility'), slug: val(f,'slug') || undefined, user });
   if (b.value === 'like') return api('POST', '/api/cubes/' + encodeURIComponent(cube) + '/like', { user: user || 'local' });
   if (b.value === 'follow') return api('POST', '/api/cubes/' + encodeURIComponent(cube) + '/follow', { user: user || 'local' });
@@ -326,33 +1017,49 @@ document.getElementById('import-form').onsubmit = guard(async (f) => {
   const path = kind === 'csv' ? '/import/csv' : kind === 'plaintext' ? '/import/plaintext' : '/import/adapter';
   return api('POST', '/api/cubes/' + cube + path, { raw });
 });
-document.getElementById('filter-form').onsubmit = guard((f, b) => {
+document.getElementById('filter-form').onsubmit = guard(async (f, b) => {
   const cube = encodeURIComponent(val(f,'cube'));
-  if (b.value === 'filter') return api('GET', '/api/cubes/' + cube + '/cards?' + qs({ filter: val(f,'filter') }));
+  if (b.value === 'filter') { const d = await api('GET', '/api/cubes/' + cube + '/cards?' + qs({ filter: val(f,'filter') })); renderCardsView(d); return d; }
   if (b.value === 'export') { location.href = '/api/cubes/' + cube + '/export.csv'; return 'Export started.'; }
   if (b.value === 'text-export') return api('GET', '/api/cubes/' + cube + '/export?format=txt');
-  return api('GET', '/api/cubes/' + cube + '/categories');
+  const d = await api('GET', '/api/cubes/' + cube + '/categories'); renderCardsView(d); return d;
 });
-document.getElementById('analytics-form').onsubmit = guard((f, b) => {
+document.getElementById('analytics-form').onsubmit = guard(async (f, b) => {
   const cube = encodeURIComponent(val(f,'cube'));
-  if (b.value === 'analytics') return api('GET', '/api/cubes/' + cube + '/analytics?' + qs({ board: val(f,'board') }));
-  if (b.value === 'legality') return api('GET', '/api/cubes/' + cube + '/legality?' + qs({ board: val(f,'board') }));
-  return api('GET', '/api/cubes/' + cube + '/pick-stats');
+  if (b.value === 'analytics') { const d = await api('GET', '/api/cubes/' + cube + '/analytics?' + qs({ board: val(f,'board') })); renderAnalytics(d, 'analytics'); return d; }
+  if (b.value === 'legality') { const d = await api('GET', '/api/cubes/' + cube + '/legality?' + qs({ board: val(f,'board') })); renderAnalytics(d, 'legality'); return d; }
+  const d = await api('GET', '/api/cubes/' + cube + '/pick-stats'); renderAnalytics(d, 'pick-stats'); return d;
 });
-document.getElementById('compare-form').onsubmit = guard((f) => api('GET', '/api/compare?' + qs({ cube_a: val(f,'cube_a'), cube_b: val(f,'cube_b') })));
+document.getElementById('compare-form').onsubmit = guard(async (f) => {
+  const d = await api('GET', '/api/compare?' + qs({ cube_a: val(f,'cube_a'), cube_b: val(f,'cube_b') })); renderCompare(d); return d;
+});
 document.getElementById('diff-form').onsubmit = guard((f) => api('GET', '/api/cubes/' + encodeURIComponent(val(f,'cube')) + '/diff?' + qs({ from: val(f,'from'), to: val(f,'to') })));
-document.getElementById('changelog-form').onsubmit = guard((f, b) => {
-  const cube = encodeURIComponent(val(f,'cube'));
-  if (b.value === 'list') return api('GET', '/api/cubes/' + cube + '/changelog');
-  if (b.value === 'snapshot') return api('GET', '/api/cubes/' + cube + '/snapshot/' + val(f,'version'));
-  if (b.value === 'restore') return api('POST', '/api/cubes/' + cube + '/restore', { version: Number(val(f,'version')) });
-  if (b.value === 'text') return api('GET', '/api/cubes/' + cube + '/changelog/' + encodeURIComponent(val(f,'changelog_id')) + '/text');
+document.getElementById('changelog-form').onsubmit = guard(async (f, b) => {
+  const cube = val(f,'cube'), enc = encodeURIComponent(cube);
+  if (b.value === 'list') { const d = await api('GET', '/api/cubes/' + enc + '/changelog'); renderChangelog(d, cube); return d; }
+  if (b.value === 'snapshot') return api('GET', '/api/cubes/' + enc + '/snapshot/' + val(f,'version'));
+  if (b.value === 'restore') return api('POST', '/api/cubes/' + enc + '/restore', { version: Number(val(f,'version')) });
+  if (b.value === 'text') return api('GET', '/api/cubes/' + enc + '/changelog/' + encodeURIComponent(val(f,'changelog_id')) + '/text');
 });
-document.getElementById('sample-form').onsubmit = guard((f, b) => {
+document.getElementById('sample-form').onsubmit = guard(async (f, b) => {
   const cube = encodeURIComponent(val(f,'cube'));
-  if (b.value === 'sample') return api('GET', '/api/cubes/' + cube + '/sample-pack?' + qs({ seed: val(f,'seed'), balanced: checked(f,'balanced') ? 'true' : '' }));
-  if (b.value === 'daily') return api('GET', '/api/cubes/' + cube + '/p1p1?' + qs({ date: val(f,'date') }));
-  return api('POST', '/api/cubes/' + cube + '/p1p1/' + encodeURIComponent(val(f,'date')) + '/vote', { user: val(f,'user'), card: val(f,'card') });
+  if (b.value === 'sample') {
+    const d = await api('GET', '/api/cubes/' + cube + '/sample-pack?' + qs({ seed: val(f,'seed'), balanced: checked(f,'balanced') ? 'true' : '' }));
+    renderPack(d, 'Sample pack');
+    return d;
+  }
+  if (b.value === 'daily') {
+    const d = await api('GET', '/api/cubes/' + cube + '/p1p1?' + qs({ date: val(f,'date') }));
+    renderPack(d, 'Daily P1P1 — ' + (d.date || val(f,'date')));
+    return d;
+  }
+  const votedCard = val(f,'card');
+  if (!votedCard) throw new Error('choose a card tile or type a card name first');
+  const d = await api('POST', '/api/cubes/' + cube + '/p1p1/' + encodeURIComponent(val(f,'date')) + '/vote', { user: val(f,'user') || 'local', card: votedCard });
+  const meta = document.querySelector('#pack-view .muted');
+  if (meta && typeof d.total_votes === 'number') meta.textContent = meta.textContent.replace(/\d+ vote\(s\)/, d.total_votes + ' vote(s)');
+  document.getElementById('status').textContent = 'Vote recorded for ' + votedCard + (typeof d.total_votes === 'number' ? ' (' + d.total_votes + ' total)' : '') + '.';
+  return d;
 });
 document.getElementById('bot-form').onsubmit = guard((f) => api('POST', '/api/cubes/' + encodeURIComponent(val(f,'cube')) + '/bot-draft', {
   bots: Number(val(f,'bots')||4), rounds: Number(val(f,'rounds')||3), seed: val(f,'seed') || undefined
@@ -365,7 +1072,12 @@ document.getElementById('room-form').onsubmit = guard((f, b) => {
   if (b.value === 'state') return api('GET', '/api/draft-rooms/' + room);
   return api('POST', '/api/draft-rooms/' + room + '/pick', { name: val(f,'player'), card: val(f,'card') });
 });
-document.getElementById('tags-form').onsubmit = guard((f) => val(f,'tag') ? api('GET', '/api/tags/' + encodeURIComponent(val(f,'tag'))) : api('GET', '/api/tags'));
+document.getElementById('tags-form').onsubmit = guard(async (f) => {
+  const tag = val(f,'tag');
+  const d = tag ? await api('GET', '/api/tags/' + encodeURIComponent(tag)) : await api('GET', '/api/tags');
+  renderTags(d, tag);
+  return d;
+});
 document.getElementById('profile-form').onsubmit = guard(async (f) => {
   await api('POST', '/api/users', { name: val(f,'name'), display_name: val(f,'display_name'), bio: val(f,'bio') });
   return api('GET', '/api/users/' + encodeURIComponent(val(f,'name')));
@@ -380,7 +1092,37 @@ document.getElementById('forum-form').onsubmit = guard((f, b) => {
   if (b.value === 'create') return api('POST', '/api/forum', { user: val(f,'user'), title: val(f,'title'), body: val(f,'body') });
   return api('POST', '/api/forum/' + val(f,'thread_id') + '/posts', { user: val(f,'user'), body: val(f,'comment') });
 });
-api('GET', '/api/cubes').then(d => { out(d); }).catch(() => {});
+
+/* Open a collapsible section when navigation points inside it, and scroll to it. */
+document.addEventListener('click', (e) => {
+  const a = e.target.closest && e.target.closest('a[href^="#"]');
+  if (!a) return;
+  const id = a.getAttribute('href').slice(1);
+  if (!id) return;
+  const target = document.getElementById(id);
+  if (!target) return;
+  const sec = target.closest('.tool');
+  if (sec) { openSection(sec); setTimeout(() => target.scrollIntoView({ behavior: 'instant', block: 'start' }), 0); }
+});
+
+function openHashTarget() {
+  const id = (location.hash || '').slice(1);
+  if (!id) return;
+  const target = document.getElementById(id);
+  if (!target) return;
+  const sec = target.closest('.tool');
+  if (sec) openSection(sec);
+}
+window.addEventListener('hashchange', openHashTarget);
+openHashTarget();
+
+/* Initial featured cubes (no raw JSON dump on load). */
+api('GET', '/api/cubes').then((data) => {
+  renderCubeCards(data.data);
+  document.getElementById('browse-count').textContent = (data.total ?? 0) + ' cube(s) available';
+}).catch((err) => {
+  document.getElementById('browse-count').textContent = 'Could not load cubes: ' + err.message;
+});
 </script>
 </body>
 </html>
