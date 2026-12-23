@@ -5,6 +5,7 @@
 //! commander grouping, text/CSV reports, local source cache with disabled
 //! EDHREC/CubeCobra refusal, SQLite WAL storage, embedded UI, CLI + HTTP.
 
+mod batch;
 mod core;
 
 use anyhow::{anyhow, bail, Context, Result};
@@ -145,6 +146,17 @@ enum Command {
     Provenance,
     Export {
         file: PathBuf,
+    },
+    /// Original-style folder workflow: read every collection file in --input-dir,
+    /// apply application.properties thresholds, and write output/<commander>/*.txt,
+    /// output/_average/*.txt and output/_cube/*.txt.
+    Batch {
+        #[arg(long, default_value = "input")]
+        input_dir: PathBuf,
+        #[arg(long, default_value = "output")]
+        output_dir: PathBuf,
+        #[arg(long)]
+        config: Option<PathBuf>,
     },
 }
 
@@ -300,8 +312,185 @@ fn run() -> Result<()> {
         Command::Export { file } => {
             print_json(&export_corpus_file(&conn, &file)?);
         }
+        Command::Batch {
+            input_dir,
+            output_dir,
+            config,
+        } => {
+            print_json(&run_batch(
+                &conn,
+                &data_dir,
+                &input_dir,
+                &output_dir,
+                config.as_deref(),
+            )?);
+        }
     }
     Ok(())
+}
+
+fn run_batch(
+    conn: &Connection,
+    data_dir: &Path,
+    input_dir: &Path,
+    output_dir: &Path,
+    config_path: Option<&Path>,
+) -> Result<Value> {
+    let (cfg, cfg_source) = match config_path {
+        Some(path) => {
+            let text = fs::read_to_string(path)
+                .with_context(|| format!("read config {}", path.display()))?;
+            (
+                batch::parse_properties(&text)
+                    .with_context(|| format!("parse config {}", path.display()))?,
+                path.display().to_string(),
+            )
+        }
+        None => {
+            let default_path = PathBuf::from("application.properties");
+            if default_path.is_file() {
+                let text = fs::read_to_string(&default_path)
+                    .with_context(|| format!("read config {}", default_path.display()))?;
+                (
+                    batch::parse_properties(&text).with_context(|| {
+                        format!("parse config {}", default_path.display())
+                    })?,
+                    default_path.display().to_string(),
+                )
+            } else {
+                (batch::BatchConfig::default(), "built-in defaults".to_string())
+            }
+        }
+    };
+
+    let input_abs = if input_dir.is_absolute() {
+        input_dir.to_path_buf()
+    } else {
+        std::env::current_dir()?.join(input_dir)
+    };
+    let mut files: Vec<PathBuf> = Vec::new();
+    if let Ok(entries) = fs::read_dir(input_dir) {
+        for entry in entries {
+            let entry = entry?;
+            let path = entry.path();
+            let name = entry.file_name().to_string_lossy().to_string();
+            if path.is_file() && !name.starts_with('.') {
+                files.push(path);
+            }
+        }
+    }
+    files.sort();
+    if files.is_empty() {
+        bail!("No files present in input directory: {}", input_abs.display());
+    }
+
+    let mut merged_counts: BTreeMap<String, i64> = BTreeMap::new();
+    let mut total_lines = 0usize;
+    let mut total_copies = 0i64;
+    let mut formats: Vec<String> = Vec::new();
+    let mut inputs = Vec::new();
+    for path in &files {
+        let raw = fs::read_to_string(path).with_context(|| format!("read {}", path.display()))?;
+        let summary = parse_collection_csv(&raw, "auto")
+            .with_context(|| format!("parse collection {}", path.display()))?;
+        let sha = sha256_hex(raw.as_bytes());
+        record_provenance(
+            data_dir,
+            &format!("batch:{}", path.display()),
+            &sha,
+            raw.len(),
+        )?;
+        for (name, qty) in &summary.counts {
+            *merged_counts.entry(name.clone()).or_insert(0) += qty;
+        }
+        total_lines += summary.lines;
+        total_copies += summary.total_copies;
+        if !formats.contains(&summary.format) {
+            formats.push(summary.format.clone());
+        }
+        inputs.push(json!({
+            "file": path.display().to_string(),
+            "format": summary.format,
+            "lines": summary.lines,
+            "unique_cards": summary.unique_cards,
+            "total_copies": summary.total_copies,
+            "sha256": sha
+        }));
+    }
+    let format = match formats.len() {
+        0 => "auto".to_string(),
+        1 => formats[0].clone(),
+        _ => "multiple".to_string(),
+    };
+    let collection = CollectionSummary {
+        format,
+        lines: total_lines,
+        unique_cards: merged_counts.len(),
+        total_copies,
+        counts: merged_counts,
+    };
+    let opts = ReverseOptions {
+        min_owned_pct: 0.0,
+        max_missing: None,
+        budget_cents: None,
+        price_cap_cents: None,
+        commander: None,
+        kind: "all".to_string(),
+        cube_visibility: "public_owned".to_string(),
+        include_average: true,
+        min_inclusion: 0.5,
+    };
+    validate_options(&opts)?;
+    let corpus = load_corpus(conn)?;
+    let result = reverse_search(&corpus, &collection, &opts)?;
+    let planned = batch::plan_batch(&result, &cfg);
+    let written_paths = batch::write_batch(output_dir, &planned)?;
+    let mut written = Vec::new();
+    let mut deck_files = 0usize;
+    let mut average_files = 0usize;
+    let mut cube_files = 0usize;
+    for (item, path) in planned.iter().zip(written_paths.iter()) {
+        match item.kind.as_str() {
+            "deck" => deck_files += 1,
+            "average" => average_files += 1,
+            "cube" => cube_files += 1,
+            _ => {}
+        }
+        written.push(json!({
+            "kind": item.kind,
+            "group": item.group,
+            "file": item.relative_path,
+            "path": path.display().to_string(),
+            "owned_pct": item.owned_pct,
+            "bytes": item.content.len()
+        }));
+    }
+    Ok(json!({
+        "object": "batch",
+        "config": batch::config_json(&cfg),
+        "config_source": cfg_source,
+        "input_dir": input_abs.display().to_string(),
+        "output_dir": output_dir.display().to_string(),
+        "collection": {
+            "format": collection.format,
+            "lines": collection.lines,
+            "unique_cards": collection.unique_cards,
+            "total_copies": collection.total_copies
+        },
+        "inputs": inputs,
+        "written": written,
+        "counts": {
+            "decks": deck_files,
+            "average": average_files,
+            "cubes": cube_files
+        },
+        "notes": [
+            "clean-room output bodies; folder/file layout follows the upstream README",
+            "no follower metadata in the local corpus, so no _cube/_popular folder is emitted",
+            "ownAllLands: basic lands are already excluded from the owned denominator",
+            "no scraping or network calls: EDHREC/CubeCobra remain refused"
+        ]
+    }))
 }
 
 fn print_json(value: &Value) {
@@ -1347,7 +1536,14 @@ async fn http_collection(
         let (id, summary, sha) = insert_collection(&conn, &state.data_dir, raw, format, source)
             .map_err(|e| {
                 let msg = e.to_string();
-                if msg.contains("collection") || msg.contains("format") || msg.contains("CSV") || msg.contains("empty") {
+                if msg.contains("collection")
+                    || msg.contains("format")
+                    || msg.contains("CSV")
+                    || msg.contains("csv")
+                    || msg.contains("inventory")
+                    || msg.contains("header")
+                    || msg.contains("empty")
+                {
                     api_err(StatusCode::BAD_REQUEST, "bad_query", &msg)
                 } else {
                     api_err(StatusCode::INTERNAL_SERVER_ERROR, "internal_error", &msg)

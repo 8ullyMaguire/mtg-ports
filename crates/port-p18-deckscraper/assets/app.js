@@ -9,6 +9,16 @@
   var avgBody = document.querySelector("#average-table tbody");
   var cubeBody = document.querySelector("#cube-table tbody");
   var ownField = document.getElementById("own");
+  var fileInput = document.getElementById("csv-file");
+  var fileNameEl = document.getElementById("file-name");
+  var searchButton = document.getElementById("search-button");
+  var decksCount = document.getElementById("decks-count");
+  var avgCount = document.getElementById("average-count");
+  var cubeCount = document.getElementById("cube-count");
+  var avgWrap = document.getElementById("average-wrap");
+  var cubeWrap = document.getElementById("cube-wrap");
+  var avgEmpty = document.getElementById("average-empty");
+  var cubeEmpty = document.getElementById("cube-empty");
 
   function el(tag, text, className) {
     var node = document.createElement(tag);
@@ -17,87 +27,168 @@
     return node;
   }
 
+  function clear(node) {
+    while (node.firstChild) node.removeChild(node.firstChild);
+  }
+
   function costLabel(row) {
     if (row.total_usd) return "$" + row.total_usd;
     return row.priced ? "$0.00" : "unpriced";
   }
 
-  function deckTable(rows) {
+  function missingText(row) {
+    var lines = row.lines || [];
+    var parts = lines.filter(function (line) { return line.missing > 0; }).map(function (line) {
+      var cost = line.unpriced ? " (unpriced)" : "";
+      return line.missing + "\u00d7 " + line.name + cost;
+    });
+    return parts.length ? parts.join(", ") : "\u2014";
+  }
+
+  function statusBadge(complete) {
+    var span = el("span", complete ? "complete" : "partial", complete ? "badge ok" : "badge warn");
+    return span;
+  }
+
+  function thCell(label, numeric) {
+    var th = el("th", label, numeric ? "num" : null);
+    th.setAttribute("scope", "col");
+    return th;
+  }
+
+  function tdCell(text, numeric) {
+    return el("td", text, numeric ? "num" : null);
+  }
+
+  function deckTable(rows, commander) {
     var table = el("table");
+    var caption = el("caption", "Decks commanded by " + commander, "sr-only");
+    table.appendChild(caption);
     var head = el("thead");
     var hr = el("tr");
-    ["Deck", "Owned %", "Required", "Missing", "Basics excluded", "Cost", "Complete"].forEach(function (label) {
-      hr.appendChild(el("th", label));
-    });
+    [
+      ["Deck", false], ["Owned %", true], ["Required", true], ["Missing", true],
+      ["Basics excluded", true], ["Cost", false], ["Complete", false], ["Missing cards", false]
+    ].forEach(function (spec) { hr.appendChild(thCell(spec[0], spec[1])); });
     head.appendChild(hr);
     table.appendChild(head);
     var body = el("tbody");
     rows.forEach(function (row) {
       var tr = el("tr");
-      tr.appendChild(el("td", row.name));
-      tr.appendChild(el("td", row.owned_pct.toFixed(1) + "%"));
-      tr.appendChild(el("td", row.owned_required + "/" + row.required));
-      tr.appendChild(el("td", row.missing));
-      tr.appendChild(el("td", row.basics_excluded));
-      tr.appendChild(el("td", costLabel(row)));
-      tr.appendChild(el("td", row.complete ? "yes" : "no"));
+      tr.appendChild(tdCell(row.name));
+      tr.appendChild(tdCell(row.owned_pct.toFixed(1) + "%", true));
+      tr.appendChild(tdCell(row.owned_required + "/" + row.required, true));
+      tr.appendChild(tdCell(row.missing, true));
+      tr.appendChild(tdCell(row.basics_excluded, true));
+      tr.appendChild(tdCell(costLabel(row)));
+      var completeCell = el("td");
+      completeCell.appendChild(statusBadge(!!row.complete));
+      tr.appendChild(completeCell);
+      tr.appendChild(tdCell(missingText(row)));
       body.appendChild(tr);
     });
     table.appendChild(body);
     return table;
   }
 
+  function statCard(label, value) {
+    var card = el("div", null, "stat");
+    card.appendChild(el("span", label, "stat-label"));
+    card.appendChild(el("span", value, "stat-value"));
+    return card;
+  }
+
   function render(payload) {
-    summaryEl.textContent = "";
-    summaryEl.appendChild(el("p",
-      "Collection format: " + payload.collection.format +
-      " | unique cards: " + payload.collection.unique_cards +
-      " | copies: " + payload.collection.total_copies +
-      " | matched decks: " + payload.matched.decks +
-      " | matched cubes: " + payload.matched.cubes +
-      " | _average outputs: " + payload.matched.average));
+    clear(summaryEl);
+    var stats = el("div", null, "stats");
+    stats.appendChild(statCard("Collection format", payload.collection.format));
+    stats.appendChild(statCard("Unique cards", payload.collection.unique_cards));
+    stats.appendChild(statCard("Total copies", payload.collection.total_copies));
+    stats.appendChild(statCard("Matched decks", payload.matched.decks));
+    stats.appendChild(statCard("Average outputs", payload.matched.average));
+    stats.appendChild(statCard("Matched cubes", payload.matched.cubes));
+    summaryEl.appendChild(stats);
     summaryEl.appendChild(el("p", payload.attribution, "note"));
 
-    groupsEl.textContent = "";
+    clear(groupsEl);
     var groups = payload.groups || {};
-    Object.keys(groups).forEach(function (commander) {
-      var section = el("article", null, "group");
-      section.appendChild(el("h3", commander));
+    var groupNames = Object.keys(groups);
+    decksCount.textContent = (payload.decks || []).length + " matched";
+    groupNames.forEach(function (commander) {
       var rows = (payload.decks || []).filter(function (hit) {
         return (hit.commander || "(no commander)") === commander;
       });
-      section.appendChild(deckTable(rows));
+      var section = el("article", null, "group");
+      var head = el("div", null, "group-head");
+      head.appendChild(el("h3", commander));
+      head.appendChild(el("span", rows.length + " deck" + (rows.length === 1 ? "" : "s"), "count"));
+      section.appendChild(head);
+      var wrap = el("div", null, "table-wrap");
+      wrap.setAttribute("tabindex", "0");
+      wrap.setAttribute("role", "region");
+      wrap.setAttribute("aria-label", "Deck table for " + commander);
+      wrap.appendChild(deckTable(rows, commander));
+      section.appendChild(wrap);
       groupsEl.appendChild(section);
     });
-    if (!Object.keys(groups).length) {
+    if (!groupNames.length) {
       groupsEl.appendChild(el("p", "No decks matched these filters.", "empty"));
     }
 
-    avgBody.textContent = "";
-    (payload._average || []).forEach(function (row) {
+    clear(avgBody);
+    var averages = payload._average || [];
+    avgCount.textContent = averages.length + " matched";
+    averages.forEach(function (row) {
       var tr = el("tr");
-      tr.appendChild(el("td", row.commander));
-      tr.appendChild(el("td", row.owned_pct.toFixed(1) + "%"));
-      tr.appendChild(el("td", row.owned_required + "/" + row.required));
-      tr.appendChild(el("td", row.missing));
-      tr.appendChild(el("td", row.basics_excluded));
-      tr.appendChild(el("td", costLabel(row)));
-      tr.appendChild(el("td", row.deck_count));
+      tr.appendChild(tdCell(row.commander));
+      tr.appendChild(tdCell(row.owned_pct.toFixed(1) + "%", true));
+      tr.appendChild(tdCell(row.owned_required + "/" + row.required, true));
+      tr.appendChild(tdCell(row.missing, true));
+      tr.appendChild(tdCell(row.basics_excluded, true));
+      tr.appendChild(tdCell(costLabel(row)));
+      tr.appendChild(tdCell(row.deck_count, true));
       avgBody.appendChild(tr);
     });
+    avgWrap.hidden = averages.length === 0;
+    avgEmpty.hidden = averages.length !== 0;
+    if (!averages.length) avgEmpty.textContent = "No average deck outputs for these filters.";
 
-    cubeBody.textContent = "";
-    (payload._cube || []).forEach(function (row) {
+    clear(cubeBody);
+    var cubes = payload._cube || [];
+    cubeCount.textContent = cubes.length + " matched";
+    cubes.forEach(function (row) {
       var tr = el("tr");
-      tr.appendChild(el("td", row.name));
-      tr.appendChild(el("td", row.visibility || "public"));
-      tr.appendChild(el("td", row.owned_pct.toFixed(1) + "%"));
-      tr.appendChild(el("td", row.owned_required + "/" + row.required));
-      tr.appendChild(el("td", row.missing));
-      tr.appendChild(el("td", row.basics_excluded));
-      tr.appendChild(el("td", costLabel(row)));
+      tr.appendChild(tdCell(row.name));
+      tr.appendChild(tdCell(row.visibility || "public"));
+      tr.appendChild(tdCell(row.owned_pct.toFixed(1) + "%", true));
+      tr.appendChild(tdCell(row.owned_required + "/" + row.required, true));
+      tr.appendChild(tdCell(row.missing, true));
+      tr.appendChild(tdCell(row.basics_excluded, true));
+      tr.appendChild(tdCell(costLabel(row)));
+      tr.appendChild(tdCell(missingText(row)));
       cubeBody.appendChild(tr);
     });
+    cubeWrap.hidden = cubes.length === 0;
+    cubeEmpty.hidden = cubes.length !== 0;
+    if (!cubes.length) cubeEmpty.textContent = "No cubes matched these filters.";
+  }
+
+  function resetResults() {
+    clear(summaryEl);
+    summaryEl.appendChild(el("p", "Run a search to see ownership totals and matches.", "empty"));
+    clear(groupsEl);
+    groupsEl.appendChild(el("p", "No search run yet.", "empty"));
+    clear(avgBody);
+    avgWrap.hidden = true;
+    avgEmpty.hidden = false;
+    avgEmpty.textContent = "Run a search with average outputs enabled.";
+    clear(cubeBody);
+    cubeWrap.hidden = true;
+    cubeEmpty.hidden = false;
+    cubeEmpty.textContent = "Run a search to see cube matches.";
+    decksCount.textContent = "";
+    avgCount.textContent = "";
+    cubeCount.textContent = "";
   }
 
   function numberOrNull(id) {
@@ -107,9 +198,32 @@
     return Number.isFinite(value) ? value : null;
   }
 
+  function showError(message) {
+    statusEl.textContent = message;
+    statusEl.className = "status error";
+    var notice = el("p", message, "notice error");
+    notice.setAttribute("role", "alert");
+    clear(summaryEl);
+    summaryEl.appendChild(notice);
+    clear(groupsEl);
+    groupsEl.appendChild(el("p", "No results shown because the search failed.", "empty"));
+    avgWrap.hidden = true;
+    cubeWrap.hidden = true;
+    avgEmpty.hidden = false;
+    cubeEmpty.hidden = false;
+    avgEmpty.textContent = "No average outputs.";
+    cubeEmpty.textContent = "No cube outputs.";
+    decksCount.textContent = "";
+    avgCount.textContent = "";
+    cubeCount.textContent = "";
+  }
+
   form.addEventListener("submit", function (event) {
     event.preventDefault();
-    statusEl.textContent = "Searching…";
+    statusEl.className = "status";
+    statusEl.textContent = "Searching\u2026";
+    searchButton.disabled = true;
+    form.setAttribute("aria-busy", "true");
     var body = {
       own: ownField.value,
       format: document.getElementById("format").value,
@@ -128,20 +242,61 @@
     }).then(function (resp) {
       return resp.json().then(function (data) { return { ok: resp.ok, data: data }; });
     }).then(function (result) {
+      searchButton.disabled = false;
+      form.removeAttribute("aria-busy");
       if (!result.ok) {
-        statusEl.textContent = (result.data.code || "error") + ": " + (result.data.details || "request failed");
+        showError((result.data.code || "error") + ": " + (result.data.details || "request failed"));
         return;
       }
-      statusEl.textContent = "Done";
+      statusEl.className = "status ok";
+      statusEl.textContent = "Search complete";
       render(result.data);
     }).catch(function (err) {
-      statusEl.textContent = "Request failed: " + err;
+      searchButton.disabled = false;
+      form.removeAttribute("aria-busy");
+      showError("Request failed: " + err);
     });
   });
 
   document.getElementById("load-sample").addEventListener("click", function () {
     fetch("/api/sample-collection").then(function (resp) { return resp.text(); })
-      .then(function (text) { ownField.value = text; statusEl.textContent = "Sample collection loaded"; })
-      .catch(function (err) { statusEl.textContent = "Could not load sample: " + err; });
+      .then(function (text) {
+        ownField.value = text;
+        fileInput.value = "";
+        fileNameEl.textContent = "Sample collection loaded";
+        statusEl.className = "status ok";
+        statusEl.textContent = "Sample collection loaded";
+      })
+      .catch(function (err) {
+        statusEl.className = "status error";
+        statusEl.textContent = "Could not load sample: " + err;
+      });
+  });
+
+  document.getElementById("clear-form").addEventListener("click", function () {
+    form.reset();
+    ownField.value = "";
+    fileInput.value = "";
+    fileNameEl.textContent = "No file selected";
+    statusEl.className = "status";
+    statusEl.textContent = "Cleared";
+    resetResults();
+  });
+
+  fileInput.addEventListener("change", function () {
+    var file = fileInput.files && fileInput.files[0];
+    if (!file) {
+      fileNameEl.textContent = "No file selected";
+      return;
+    }
+    file.text().then(function (text) {
+      ownField.value = text;
+      fileNameEl.textContent = file.name + " (" + text.length.toLocaleString() + " chars)";
+      statusEl.className = "status ok";
+      statusEl.textContent = "Loaded " + file.name;
+    }).catch(function (err) {
+      statusEl.className = "status error";
+      statusEl.textContent = "Could not read file: " + err;
+    });
   });
 })();

@@ -41,12 +41,33 @@ documented permission mode/approved API.
 The upstream is a CLI. This port keeps the collection-to-reverse-search workflow as
 documented CLI verbs/flags/exit codes: `import-collection`, `import-corpus`,
 `reverse`, `report`, `average`, `collections`, `decks`, `cubes`, `cache`, `sources`,
-`stats`, `provenance`, `export`, plus `--headless`, global `--import`/`--export`,
-`--data-dir`, `--version`, and `serve` (default `127.0.0.1:18118`). Because upstream
-has no HTTP surface, `serve` adds a documented local JSON API (`/healthz`,
-`/provenance`, `/api/reverse`, `/api/collection`, `/api/corpus`, `/api/cache`,
-`/api/decks`, `/api/cubes`, `/api/collections`, `/api/sources`, `/api/stats`,
-`/api/export`, `/api/sample-collection`) and an embedded UI at `/`.
+`stats`, `provenance`, `export`, `batch`, plus `--headless`, global
+`--import`/`--export`, `--data-dir`, `--version`, and `serve` (default
+`127.0.0.1:18118`). Because upstream has no HTTP surface, `serve` adds a documented
+local JSON API (`/healthz`, `/provenance`, `/api/reverse`, `/api/collection`,
+`/api/corpus`, `/api/cache`, `/api/decks`, `/api/cubes`, `/api/collections`,
+`/api/sources`, `/api/stats`, `/api/export`, `/api/sample-collection`) and an
+embedded UI at `/`.
+
+## Batch input/output folder workflow
+
+Observed black-box from the packaged upstream release (`28a88b1`): collection CSVs
+are placed in `input/`, settings live in `application.properties`, and results are
+written under `output/<commander>/<pct>_<hash>.txt`,
+`output/_average/<pct>_<tribe-or-budget>_<hash>.txt` and
+`output/_cube/<pct>_<cube-name>_<cube-id>.txt` (with an optional `_cube/_popular`
+subfolder for cubes above a follower threshold). The port's `batch` verb reproduces
+that folder/file layout and parses the observed config keys
+(`normalDeckThreshold`, `monthsToLookBack`, `skipNormalDeckLookup`, `maxLands`,
+`averageDeckThreshold`, `searchUnownedCommanders`, `skipCubeLookup`,
+`cubeThreshold`, `popularCubeFollowerCount`, `ownAllLands`, `minCubeCardCount`,
+`disableNormalDecks`, `disableAverageDecks`, `disableCubes`) using clean-room code.
+The output file bodies are authored by this port (the original bodies were not
+observable without scraping). The local corpus has no follower metadata, so no
+`_popular` subfolder is emitted; `monthsToLookBack`/`searchUnownedCommanders` are
+accepted for config compatibility but have no scraping effect because this port
+never fetches the network. Invalid inventory headers report the observed upstream
+guidance text naming the accepted quantity and card-name columns.
 
 ## Licence
 

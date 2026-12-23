@@ -185,7 +185,7 @@ fn parse_plain_collection(text: &str) -> Result<CollectionSummary> {
     }
     if lines.is_empty() {
         bail!(
-            "collection header must include a quantity column (count/amount/quantity/qty) and a name column (name/card_name/card)"
+            "Your inventory header values couldn't be parsed. Make sure that your inventory csv file has a header, and it has a quantity and card name column. Accepted quantity column names (case insensitive): [count, amount, quantity, qty], accepted card name column names (case insensitive): [name, card_name, card]"
         );
     }
     Ok(summarize_collection("generic".to_string(), &lines))

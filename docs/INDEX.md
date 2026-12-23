@@ -31,7 +31,7 @@ Latest screenshots: `docs/visual-pass/audit-2026-12-23/`; accessibility baseline
 | P15 | `port-p15-goldfishscrape` | `port-p15-goldfishscrape` | 10 | 7 | 0 | 3 | `scripts/gate-port-p15-goldfishscrape.sh` |
 | P16 | `port-p16-validator-badaro` | `port-p16-validator-badaro` | 9 | 8 | 0 | 1 | `scripts/gate-port-p16-validator-badaro.sh` |
 | P17 | `port-p17-mtg-mcp-server` | `port-p17-mtg-mcp-server` | 26 | 17 | 0 | 9 | `scripts/gate-port-p17-mtg-mcp-server.sh` |
-| P18 | `port-p18-deckscraper` | `port-p18-deckscraper` | 18 | 16 | 0 | 2 | `scripts/gate-port-p18-deckscraper.sh` |
+| P18 | `port-p18-deckscraper` | `port-p18-deckscraper` | 19 | 17 | 0 | 2 | `scripts/gate-port-p18-deckscraper.sh` |
 | P19 | `port-p19-mtgdesktopcompanion` | `port-p19-mtgdesktopcompanion` | 17 | 16 | 0 | 1 | `scripts/gate-port-p19-mtgdesktopcompanion.sh` |
 | P20 | `port-p20-mtgap` | `port-p20-mtgap` | 17 | 8 | 0 | 9 | `scripts/gate-port-p20-mtgap.sh` |
 | P21 | `port-p21-mtgtools` | `port-p21-mtgtools` | 13 | 6 | 0 | 7 | `scripts/gate-port-p21-mtgtools.sh` |
