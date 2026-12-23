@@ -1,0 +1,41 @@
+[
+ {
+  "name": "port-p44-mage-xmage",
+  "port": 18544,
+  "desktop": {
+   "title": "P44 — Mage/XMage Oracle Harness",
+   "sw": 1280,
+   "cw": 1280,
+   "bg": "rgb(246, 247, 251)",
+   "color": "rgb(31, 36, 48)",
+   "font": "system-ui, -apple-system, \"Segoe UI\", sans-serif",
+   "sheets": 1,
+   "styles": 0,
+   "links": 1,
+   "vp": "width=device-width, initial-scale=1",
+   "h1": "P44 — Mage/XMage Reference Oracle Harness",
+   "text": "Skip to main content\nP44 — Mage/XMage Reference Oracle Harness\n\nClean-room local-first parity harness for magefree/mage ",
+   "bad": [],
+   "inputs": 9,
+   "tables": 0
+  },
+  "mobile": {
+   "title": "P44 — Mage/XMage Oracle Harness",
+   "sw": 390,
+   "cw": 390,
+   "bg": "rgb(246, 247, 251)",
+   "color": "rgb(31, 36, 48)",
+   "font": "system-ui, -apple-system, \"Segoe UI\", sans-serif",
+   "sheets": 1,
+   "styles": 0,
+   "links": 1,
+   "vp": "width=device-width, initial-scale=1",
+   "h1": "P44 — Mage/XMage Reference Oracle Harness",
+   "text": "Skip to main content\nP44 — Mage/XMage Reference Oracle Harness\n\nClean-room local-first parity harness for magefree/mage ",
+   "bad": [],
+   "inputs": 9,
+   "tables": 0
+  },
+  "ok": true
+ }
+]

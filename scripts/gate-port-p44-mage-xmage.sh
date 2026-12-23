@@ -396,11 +396,16 @@ assert request('GET', '/api/engine')['count'] == 4
 
 html = request('GET', '/')
 assert 'P44' in html and 'Mage/XMage' in html and 'id="oracle-form"' in html and 'label for="oracle-json"' in html
+assert 'class="skip-link"' in html and 'id="main-content"' in html
+assert 'id="oracle-status"' in html and 'id="engine-status"' in html and 'id="compare-status"' in html
+assert 'id="provenance-list"' in html and 'id="comparison-list"' in html and 'id="compare-result"' in html
 js = request('GET', '/static/app.js')
 assert '/api/compare' in js and 'aria-live' in html
+assert 'renderComparison' in js and 'caseTable' in js and '/api/${kind}/${snapshot.id}' in js
 css = request('GET', '/static/style.css')
 assert 'font-family' in css
 assert '(max-width: 720px)' in css and 'outline' in css
+assert '.skip-link' in css and '.table-wrap' in css and 'overflow-x: auto' in css
 shared = request('GET', '/assets/README.txt')
 assert isinstance(shared, str) and len(shared) > 0
 for path in ['/nope', '/api/nope']:

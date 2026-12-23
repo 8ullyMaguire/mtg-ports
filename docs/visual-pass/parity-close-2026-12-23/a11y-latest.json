@@ -1,0 +1,70 @@
+[
+ {
+  "name": "port-p44-mage-xmage",
+  "port": 18544,
+  "issues": [],
+  "counts": {
+   "headings": 11,
+   "focusables": 12
+  },
+  "focus": [
+   {
+    "tag": "button",
+    "name": "Refresh status and lists",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "textarea",
+    "name": "oracle_json",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Import oracle snapshot",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "textarea",
+    "name": "engine_json",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Import engine snapshot",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "summary",
+    "name": "#1 audit-oracle — 3 cases, c4ae74082262…",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "summary",
+    "name": "#1 audit-engine — 3 cases, 39e645469f2a…",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "oracle_id",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ }
+]
