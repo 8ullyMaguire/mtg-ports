@@ -1,0 +1,552 @@
+{
+  "home-desktop": {
+    "title": "\ud83d\udc34 P13 Best-MTG-Deck local port",
+    "h1": [
+      "Best MTG Deck For You"
+    ],
+    "headings": [
+      "H1:Best MTG Deck For You",
+      "H2:Find the Best MTG Deck for You!",
+      "H2:Exporting Your MTGA Collection:",
+      "H2:Stay Connected:",
+      "H2:Support the Project!",
+      "H2:Interactive collection tools (local fixt",
+      "H3:Collection \u2192 cost to complete",
+      "H3:Deck parser / formatter",
+      "H3:Collection value",
+      "H3:Saved collections & provenance"
+    ],
+    "landmarks": [
+      "header:1",
+      "nav:1",
+      "main:1",
+      "footer:1"
+    ],
+    "skipLink": true,
+    "controls": 13,
+    "unlabeledControls": [],
+    "buttons": [
+      "Compare decks",
+      "Translate & Format",
+      "Value collection",
+      "Save collection",
+      "Show provenance"
+    ],
+    "linksNoText": 0,
+    "focusable": 34,
+    "overflow": {
+      "scrollW": 1265,
+      "clientW": 1265,
+      "horizontal": false
+    },
+    "minSampledContrast": 4.63,
+    "minContrastEl": ".nav-link:Home",
+    "tableCount": 0,
+    "cardLinks": 0,
+    "hasLang": "en"
+  },
+  "sign-desktop": {
+    "title": "\ud83d\udc34 Best MTG Deck For You \u2014 Find Decks",
+    "h1": [
+      "Best MTG Deck For You \u2014 Find Decks"
+    ],
+    "headings": [
+      "H1:Best MTG Deck For You \u2014 Find Decks",
+      "H2:Insert Collection"
+    ],
+    "landmarks": [
+      "header:1",
+      "nav:1",
+      "main:1",
+      "footer:1"
+    ],
+    "skipLink": true,
+    "controls": 3,
+    "unlabeledControls": [],
+    "buttons": [
+      "Submit"
+    ],
+    "linksNoText": 0,
+    "focusable": 12,
+    "overflow": {
+      "scrollW": 1280,
+      "clientW": 1280,
+      "horizontal": false
+    },
+    "minSampledContrast": 4.63,
+    "minContrastEl": ".nav-link:Home",
+    "tableCount": 0,
+    "cardLinks": 0,
+    "hasLang": "en"
+  },
+  "value-desktop": {
+    "title": "\ud83d\udc34 Best MTG Deck For You \u2014 Price Cards",
+    "h1": [
+      "Best MTG Deck For You \u2014 Price Cards"
+    ],
+    "headings": [
+      "H1:Best MTG Deck For You \u2014 Price Cards",
+      "H2:Price Cards"
+    ],
+    "landmarks": [
+      "header:1",
+      "nav:1",
+      "main:1",
+      "footer:1"
+    ],
+    "skipLink": true,
+    "controls": 2,
+    "unlabeledControls": [],
+    "buttons": [
+      "Submit"
+    ],
+    "linksNoText": 0,
+    "focusable": 11,
+    "overflow": {
+      "scrollW": 1280,
+      "clientW": 1280,
+      "horizontal": false
+    },
+    "minSampledContrast": 4.63,
+    "minContrastEl": ".nav-link:Home",
+    "tableCount": 0,
+    "cardLinks": 0,
+    "hasLang": "en"
+  },
+  "formatter-desktop": {
+    "title": "\ud83d\udc34 Best MTG Deck For You \u2014 Deck Formatter",
+    "h1": [
+      "Best MTG Deck For You \u2014 Deck Formatter"
+    ],
+    "headings": [
+      "H1:Best MTG Deck For You \u2014 Deck Formatter",
+      "H2:Deck Formatter"
+    ],
+    "landmarks": [
+      "header:1",
+      "nav:1",
+      "main:1",
+      "footer:1"
+    ],
+    "skipLink": true,
+    "controls": 6,
+    "unlabeledControls": [],
+    "buttons": [
+      "Clear Deck",
+      "Translate & Format"
+    ],
+    "linksNoText": 0,
+    "focusable": 17,
+    "overflow": {
+      "scrollW": 1280,
+      "clientW": 1280,
+      "horizontal": false
+    },
+    "minSampledContrast": 4.63,
+    "minContrastEl": ".nav-link:Home",
+    "tableCount": 0,
+    "cardLinks": 0,
+    "hasLang": "en"
+  },
+  "format-desktop": {
+    "title": "\ud83d\udc34 Best MTG Deck For You \u2014 Standard",
+    "h1": [
+      "Best MTG Deck For You \u2014 Standard"
+    ],
+    "headings": [
+      "H1:Best MTG Deck For You \u2014 Standard"
+    ],
+    "landmarks": [
+      "header:1",
+      "nav:1",
+      "main:1",
+      "footer:1"
+    ],
+    "skipLink": true,
+    "controls": 0,
+    "unlabeledControls": [],
+    "buttons": [],
+    "linksNoText": 0,
+    "focusable": 23,
+    "overflow": {
+      "scrollW": 1280,
+      "clientW": 1280,
+      "horizontal": false
+    },
+    "minSampledContrast": 4.63,
+    "minContrastEl": ".nav-link:Home",
+    "tableCount": 2,
+    "cardLinks": 0,
+    "hasLang": "en"
+  },
+  "format-mtga-desktop": {
+    "title": "\ud83d\udc34 Best MTG Deck For You \u2014 Standard",
+    "h1": [
+      "Best MTG Deck For You \u2014 Standard"
+    ],
+    "headings": [
+      "H1:Best MTG Deck For You \u2014 Standard"
+    ],
+    "landmarks": [
+      "header:1",
+      "nav:1",
+      "main:1",
+      "footer:1"
+    ],
+    "skipLink": true,
+    "controls": 0,
+    "unlabeledControls": [],
+    "buttons": [],
+    "linksNoText": 0,
+    "focusable": 14,
+    "overflow": {
+      "scrollW": 1280,
+      "clientW": 1280,
+      "horizontal": false
+    },
+    "minSampledContrast": 4.63,
+    "minContrastEl": ".nav-link:Home",
+    "tableCount": 2,
+    "cardLinks": 0,
+    "hasLang": "en"
+  },
+  "format-usd-desktop": {
+    "title": "\ud83d\udc34 Best MTG Deck For You \u2014 Standard",
+    "h1": [
+      "Best MTG Deck For You \u2014 Standard"
+    ],
+    "headings": [
+      "H1:Best MTG Deck For You \u2014 Standard"
+    ],
+    "landmarks": [
+      "header:1",
+      "nav:1",
+      "main:1",
+      "footer:1"
+    ],
+    "skipLink": true,
+    "controls": 0,
+    "unlabeledControls": [],
+    "buttons": [],
+    "linksNoText": 0,
+    "focusable": 23,
+    "overflow": {
+      "scrollW": 1280,
+      "clientW": 1280,
+      "horizontal": false
+    },
+    "minSampledContrast": 4.63,
+    "minContrastEl": ".nav-link:Home",
+    "tableCount": 2,
+    "cardLinks": 0,
+    "hasLang": "en"
+  },
+  "calc-desktop": {
+    "title": "\ud83d\udc34 Best MTG Deck For You \u2014 Dimir Rogues",
+    "h1": [
+      "Best MTG Deck For You \u2014 Dimir Rogues"
+    ],
+    "headings": [
+      "H1:Best MTG Deck For You \u2014 Dimir Rogues",
+      "H3:MTGA:",
+      "H3:Paper:"
+    ],
+    "landmarks": [
+      "header:1",
+      "nav:1",
+      "main:1",
+      "footer:1"
+    ],
+    "skipLink": true,
+    "controls": 0,
+    "unlabeledControls": [],
+    "buttons": [],
+    "linksNoText": 0,
+    "focusable": 56,
+    "overflow": {
+      "scrollW": 1265,
+      "clientW": 1265,
+      "horizontal": false
+    },
+    "minSampledContrast": 4.63,
+    "minContrastEl": ".nav-link:Home",
+    "tableCount": 2,
+    "cardLinks": 48,
+    "hasLang": "en"
+  },
+  "home-mobile": {
+    "title": "\ud83d\udc34 P13 Best-MTG-Deck local port",
+    "h1": [
+      "Best MTG Deck For You"
+    ],
+    "headings": [
+      "H1:Best MTG Deck For You",
+      "H2:Find the Best MTG Deck for You!",
+      "H2:Exporting Your MTGA Collection:",
+      "H2:Stay Connected:",
+      "H2:Support the Project!",
+      "H2:Interactive collection tools (local fixt",
+      "H3:Collection \u2192 cost to complete",
+      "H3:Deck parser / formatter",
+      "H3:Collection value",
+      "H3:Saved collections & provenance"
+    ],
+    "landmarks": [
+      "header:1",
+      "nav:1",
+      "main:1",
+      "footer:1"
+    ],
+    "skipLink": true,
+    "controls": 13,
+    "unlabeledControls": [],
+    "buttons": [
+      "Compare decks",
+      "Translate & Format",
+      "Value collection",
+      "Save collection",
+      "Show provenance"
+    ],
+    "linksNoText": 0,
+    "focusable": 34,
+    "overflow": {
+      "scrollW": 390,
+      "clientW": 390,
+      "horizontal": false
+    },
+    "minSampledContrast": 4.63,
+    "minContrastEl": ".nav-link:Home",
+    "tableCount": 0,
+    "cardLinks": 0,
+    "hasLang": "en"
+  },
+  "sign-mobile": {
+    "title": "\ud83d\udc34 Best MTG Deck For You \u2014 Find Decks",
+    "h1": [
+      "Best MTG Deck For You \u2014 Find Decks"
+    ],
+    "headings": [
+      "H1:Best MTG Deck For You \u2014 Find Decks",
+      "H2:Insert Collection"
+    ],
+    "landmarks": [
+      "header:1",
+      "nav:1",
+      "main:1",
+      "footer:1"
+    ],
+    "skipLink": true,
+    "controls": 3,
+    "unlabeledControls": [],
+    "buttons": [
+      "Submit"
+    ],
+    "linksNoText": 0,
+    "focusable": 12,
+    "overflow": {
+      "scrollW": 390,
+      "clientW": 390,
+      "horizontal": false
+    },
+    "minSampledContrast": 4.63,
+    "minContrastEl": ".nav-link:Home",
+    "tableCount": 0,
+    "cardLinks": 0,
+    "hasLang": "en"
+  },
+  "value-mobile": {
+    "title": "\ud83d\udc34 Best MTG Deck For You \u2014 Price Cards",
+    "h1": [
+      "Best MTG Deck For You \u2014 Price Cards"
+    ],
+    "headings": [
+      "H1:Best MTG Deck For You \u2014 Price Cards",
+      "H2:Price Cards"
+    ],
+    "landmarks": [
+      "header:1",
+      "nav:1",
+      "main:1",
+      "footer:1"
+    ],
+    "skipLink": true,
+    "controls": 2,
+    "unlabeledControls": [],
+    "buttons": [
+      "Submit"
+    ],
+    "linksNoText": 0,
+    "focusable": 11,
+    "overflow": {
+      "scrollW": 390,
+      "clientW": 390,
+      "horizontal": false
+    },
+    "minSampledContrast": 4.63,
+    "minContrastEl": ".nav-link:Home",
+    "tableCount": 0,
+    "cardLinks": 0,
+    "hasLang": "en"
+  },
+  "formatter-mobile": {
+    "title": "\ud83d\udc34 Best MTG Deck For You \u2014 Deck Formatter",
+    "h1": [
+      "Best MTG Deck For You \u2014 Deck Formatter"
+    ],
+    "headings": [
+      "H1:Best MTG Deck For You \u2014 Deck Formatter",
+      "H2:Deck Formatter"
+    ],
+    "landmarks": [
+      "header:1",
+      "nav:1",
+      "main:1",
+      "footer:1"
+    ],
+    "skipLink": true,
+    "controls": 6,
+    "unlabeledControls": [],
+    "buttons": [
+      "Clear Deck",
+      "Translate & Format"
+    ],
+    "linksNoText": 0,
+    "focusable": 17,
+    "overflow": {
+      "scrollW": 390,
+      "clientW": 390,
+      "horizontal": false
+    },
+    "minSampledContrast": 4.63,
+    "minContrastEl": ".nav-link:Home",
+    "tableCount": 0,
+    "cardLinks": 0,
+    "hasLang": "en"
+  },
+  "format-mobile": {
+    "title": "\ud83d\udc34 Best MTG Deck For You \u2014 Standard",
+    "h1": [
+      "Best MTG Deck For You \u2014 Standard"
+    ],
+    "headings": [
+      "H1:Best MTG Deck For You \u2014 Standard"
+    ],
+    "landmarks": [
+      "header:1",
+      "nav:1",
+      "main:1",
+      "footer:1"
+    ],
+    "skipLink": true,
+    "controls": 0,
+    "unlabeledControls": [],
+    "buttons": [],
+    "linksNoText": 0,
+    "focusable": 23,
+    "overflow": {
+      "scrollW": 390,
+      "clientW": 390,
+      "horizontal": false
+    },
+    "minSampledContrast": 4.63,
+    "minContrastEl": ".nav-link:Home",
+    "tableCount": 2,
+    "cardLinks": 0,
+    "hasLang": "en"
+  },
+  "format-mtga-mobile": {
+    "title": "\ud83d\udc34 Best MTG Deck For You \u2014 Standard",
+    "h1": [
+      "Best MTG Deck For You \u2014 Standard"
+    ],
+    "headings": [
+      "H1:Best MTG Deck For You \u2014 Standard"
+    ],
+    "landmarks": [
+      "header:1",
+      "nav:1",
+      "main:1",
+      "footer:1"
+    ],
+    "skipLink": true,
+    "controls": 0,
+    "unlabeledControls": [],
+    "buttons": [],
+    "linksNoText": 0,
+    "focusable": 14,
+    "overflow": {
+      "scrollW": 390,
+      "clientW": 390,
+      "horizontal": false
+    },
+    "minSampledContrast": 4.63,
+    "minContrastEl": ".nav-link:Home",
+    "tableCount": 2,
+    "cardLinks": 0,
+    "hasLang": "en"
+  },
+  "format-usd-mobile": {
+    "title": "\ud83d\udc34 Best MTG Deck For You \u2014 Standard",
+    "h1": [
+      "Best MTG Deck For You \u2014 Standard"
+    ],
+    "headings": [
+      "H1:Best MTG Deck For You \u2014 Standard"
+    ],
+    "landmarks": [
+      "header:1",
+      "nav:1",
+      "main:1",
+      "footer:1"
+    ],
+    "skipLink": true,
+    "controls": 0,
+    "unlabeledControls": [],
+    "buttons": [],
+    "linksNoText": 0,
+    "focusable": 23,
+    "overflow": {
+      "scrollW": 390,
+      "clientW": 390,
+      "horizontal": false
+    },
+    "minSampledContrast": 4.63,
+    "minContrastEl": ".nav-link:Home",
+    "tableCount": 2,
+    "cardLinks": 0,
+    "hasLang": "en"
+  },
+  "calc-mobile": {
+    "title": "\ud83d\udc34 Best MTG Deck For You \u2014 Dimir Rogues",
+    "h1": [
+      "Best MTG Deck For You \u2014 Dimir Rogues"
+    ],
+    "headings": [
+      "H1:Best MTG Deck For You \u2014 Dimir Rogues",
+      "H3:MTGA:",
+      "H3:Paper:"
+    ],
+    "landmarks": [
+      "header:1",
+      "nav:1",
+      "main:1",
+      "footer:1"
+    ],
+    "skipLink": true,
+    "controls": 0,
+    "unlabeledControls": [],
+    "buttons": [],
+    "linksNoText": 0,
+    "focusable": 56,
+    "overflow": {
+      "scrollW": 390,
+      "clientW": 390,
+      "horizontal": false
+    },
+    "minSampledContrast": 4.63,
+    "minContrastEl": ".nav-link:Home",
+    "tableCount": 2,
+    "cardLinks": 48,
+    "hasLang": "en"
+  }
+}

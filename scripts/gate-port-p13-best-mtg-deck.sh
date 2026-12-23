@@ -357,35 +357,55 @@ try:
     prov_json = json.dumps(hprov)
     assert hprov['count'] >= 5 and 'embedded:fixtures/cards.json' in prov_json and 'http:/api/cards' in prov_json and 'import-cards:' in prov_json, prov_json[:800]
 
-    # Legacy page routes.
+    # Legacy page routes (original Best-MTG-Deck Bootstrap-styled shell).
     sign_page, _ = http('GET', '/sign')
     sign_html = sign_page.decode()
-    assert 'Best-MTG-Deck' in sign_html and '<form' in sign_html and 'name="comment"' in sign_html, sign_html[:300]
+    assert 'Best-MTG-Deck' in sign_html and 'Best MTG Deck for You' in sign_html and '<form' in sign_html and 'name="comment"' in sign_html, sign_html[:300]
+    assert 'name="dollars"' in sign_html and 'name="mtga"' in sign_html and 'Prices in USD' in sign_html and 'placeholder="1 teferi, hero of dominaria"' in sign_html, sign_html[:500]
+    assert 'Find Decks' in sign_html and 'Price Cards' in sign_html and 'Format Decklist' in sign_html and 'aria-current="page"' in sign_html, sign_html[:500]
     fmt_page, _ = http('GET', '/Standard/%E2%82%AC')
     fmt_html = fmt_page.decode()
-    assert 'Dimir Rogues' in fmt_html and 'Value owned' in fmt_html and 'Collection' in fmt_html, fmt_html[:500]
+    assert 'Dimir Rogues' in fmt_html and 'Value you own' in fmt_html and 'Standard Tiers by % Price you already have' in fmt_html, fmt_html[:500]
+    assert 'Tot price (€)' in fmt_html and 'Your Price (€)' in fmt_html and 'Tot Cards' in fmt_html, fmt_html[:500]
+    assert 'href="/Modern/%E2%82%AC"' in fmt_html and '/calc?format=Standard&amp;deck=Dimir%20Rogues&amp;currency=%E2%82%AC' in fmt_html, fmt_html[:800]
+    assert 'sortable' in fmt_html and 'deck-links' in fmt_html, fmt_html[:500]
+    fmt_mtga = http('GET', '/Standard/mtga')[0].decode()
+    assert 'Mythics' in fmt_mtga and 'Rare' in fmt_mtga and 'Uncommon' in fmt_mtga and 'Common' in fmt_mtga, fmt_mtga[:500]
+    assert 'Tot Cards' in fmt_mtga and 'Dimir Rogues' in fmt_mtga and 'Modern' not in fmt_mtga.split('deck-links')[1].split('</div>')[0], fmt_mtga[:800]
+    fmt_usd = http('GET', '/Standard/%24')[0].decode()
+    assert 'Tot price ($)' in fmt_usd and 'Your Price ($)' in fmt_usd, fmt_usd[:500]
+    http('GET', '/Standard/gbp', expect=404)
     post_body = urllib.parse.urlencode({'comment': '4 Lightning Bolt\n4 Mountain\n'})
     posted, _ = http('POST', '/Standard/%E2%82%AC', post_body, headers={'Content-Type': 'application/x-www-form-urlencoded'})
     posted_html = posted.decode()
-    assert 'Collection parsed' in posted_html and 'Dimir Rogues' in posted_html, posted_html[:500]
+    assert 'Dimir Rogues' in posted_html and 'Standard Tiers by % Price you already have' in posted_html and 'Value you own' in posted_html, posted_html[:500]
     dimir_first_card = next(iter(next(d for d in next(f for f in formats_fixture if f['name'] == 'Standard')['decks'] if d['name'] == 'Dimir Rogues')['mainboard']))
     calc_page, _ = http('GET', '/calc/Standard/Dimir%20Rogues/%E2%82%AC')
     calc_html = calc_page.decode()
-    assert dimir_first_card in calc_html and 'Main Deck' in calc_html and 'MTGA' in calc_html and 'Deck list in plain text' in calc_html, calc_html[:600]
+    assert dimir_first_card in calc_html and 'Copies you need' in calc_html and 'Value you own:' in calc_html, calc_html[:600]
+    assert 'Card</th><th># you have / # you need</th><th>Price For You</th><th>Tot Price</th><th>Wildcards</th>' in calc_html, calc_html[:800]
+    assert 'MTGA:' in calc_html and 'Deck list in plain text' in calc_html and 'Paper:' in calc_html and 'Building Dimir Rogues should cost you about' in calc_html, calc_html[:800]
+    assert 'https://deckbox.org/mtg/' in calc_html and 'Your Price (€)' in calc_html, calc_html[:800]
+    calc_mtga = http('GET', '/calc?format=Standard&deck=Dimir%20Rogues&currency=mtga')[0].decode()
+    assert 'MTGA:' in calc_mtga and 'Paper:' not in calc_mtga and 'Copies you need' not in calc_mtga, calc_mtga[:600]
     calc_q, _ = http('GET', '/calc?format=Standard&deck=Dimir%20Rogues&currency=%E2%82%AC')
     assert dimir_first_card in calc_q.decode(), 'query calc page missing card'
     val_page, _ = http('GET', '/value')
-    assert '<form' in val_page.decode() and 'name="comment"' in val_page.decode()
-    val_body = urllib.parse.urlencode({'comment': '4 Island\n1 Unknown Card\n', 'dollars': 'on'})
+    val_page_html = val_page.decode()
+    assert '<form' in val_page_html and 'name="comment"' in val_page_html and 'name="dollars"' in val_page_html, val_page_html[:500]
+    val_body = urllib.parse.urlencode({'comment': '4 Island\n1 Unknown Card\n', 'dollars': 'dollar'})
     val_res, _ = http('POST', '/value_result', val_body, headers={'Content-Type': 'application/x-www-form-urlencoded'})
     val_html = val_res.decode()
-    assert '1.44' in val_html and 'unknown card' in val_html and 'Unrecognized' in val_html, val_html[:500]
+    assert '1.44' in val_html and 'unknown card' in val_html and 'Cards Not Recognised' in val_html and 'Your Collection is worth' in val_html, val_html[:500]
     fmt_form, _ = http('GET', '/decklist_formatter')
-    assert '<form' in fmt_form.decode() and 'name="deck_list"' in fmt_form.decode()
+    fmt_form_html = fmt_form.decode()
+    assert '<form' in fmt_form_html and 'name="deck_list"' in fmt_form_html and 'Deck Formatter' in fmt_form_html, fmt_form_html[:600]
+    assert 'Deck Info' in fmt_form_html and 'Clear Deck' in fmt_form_html and 'Translate &amp; Format' in fmt_form_html and 'Top 16' in fmt_form_html, fmt_form_html[:900]
     fmt_body = urllib.parse.urlencode({'deck_list': open(deck_file).read(), 'deck_name': 'Form Deck', 'player_name': 'Alice', 'event_name': 'Event', 'player_role': 'Winner', 'note_redazione': 'note'})
     fmt_res, _ = http('POST', '/decklist_formatter', fmt_body, headers={'Content-Type': 'application/x-www-form-urlencoded'})
     fmt_html2 = fmt_res.decode()
     assert 'Form Deck' in fmt_html2 and 'Lightning Bolt' in fmt_html2 and 'Mistakes' in fmt_html2 and '[table]' in fmt_html2, fmt_html2[:600]
+    assert 'BBCode Deck:' in fmt_html2 and 'Copy BBCode' in fmt_html2 and 'Parsed Input' in fmt_html2 and 'id="html_out"' in fmt_html2, fmt_html2[:900]
     nf_page, _ = http('GET', '/gibberish', expect=404)
     assert 'The requested URL was not found on the server' in nf_page.decode(), nf_page[:200]
     dl_page, _ = http('GET', '/download1.3', expect=404)
