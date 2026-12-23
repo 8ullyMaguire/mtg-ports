@@ -8,7 +8,7 @@ mod core;
 
 use anyhow::{anyhow, bail, Context, Result};
 use axum::extract::rejection::JsonRejection;
-use axum::extract::{Path as AxPath, Query as AxQuery, State};
+use axum::extract::{OriginalUri, Path as AxPath, Query as AxQuery, State};
 use axum::http::{header, HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{any, delete, get, post};
@@ -2745,6 +2745,56 @@ fn ui_response(path: &str) -> Response {
     )
 }
 
+/// Page metadata for the sidebar-shell UI: (page key, breadcrumb/title, nav key).
+const UI_PAGES: [(&str, &str, &str, &str); 10] = [
+    ("/", "collection", "Collection", "collection"),
+    ("/collection", "collection", "Collection", "collection"),
+    ("/search", "search", "Search", "search"),
+    ("/wishlist", "wishlist", "Wishlist", "wishlist"),
+    ("/stock", "stock", "Stock", "stock"),
+    ("/decks", "decks", "Decks", "decks"),
+    ("/prices", "prices", "Prices", "prices"),
+    ("/trades", "trades", "Trades", "trades"),
+    ("/shop", "trades", "Shop", "shop"),
+    ("/admin", "admin", "Administration", "admin"),
+];
+
+const UI_NAV_KEYS: [&str; 11] = [
+    "collection", "search", "wishlist", "stock", "prices", "sealed", "decks", "deckimport", "trades", "shop",
+    "admin",
+];
+
+fn ui_page_meta(path: &str) -> Option<(&'static str, &'static str, &'static str)> {
+    let trimmed = if path == "/" { "/" } else { path.trim_end_matches('/') };
+    UI_PAGES
+        .iter()
+        .find(|(route, _, _, _)| *route == trimmed)
+        .map(|(_, page, title, nav)| (*page, *title, *nav))
+}
+
+/// Server-render the embedded shell for a page path: sets `<body data-page>`,
+/// page title/breadcrumb tokens and the active sidebar link (`aria-current`).
+fn render_ui_page(path: &str) -> Option<String> {
+    let (page, title, nav) = ui_page_meta(path)?;
+    let raw = CrateAssets::get("index.html")?;
+    let mut html = String::from_utf8(raw.data.to_vec()).ok()?;
+    html = html.replace("%PAGE%", page).replace("%PAGE_TITLE%", title);
+    for key in UI_NAV_KEYS {
+        if key == nav {
+            let anchor = format!("data-nav=\"{key}\"");
+            html = html.replace(&anchor, &format!("data-nav=\"{key}\" data-active=\"true\" aria-current=\"page\""));
+        }
+    }
+    Some(html)
+}
+
+fn ui_page_response(path: &str) -> Response {
+    match render_ui_page(path) {
+        Some(html) => bytes_response("text/html; charset=utf-8", html.into_bytes()),
+        None => ui_response(path),
+    }
+}
+
 fn router(state: AppState) -> Router {
     Router::new()
         .route("/healthz", get(http_healthz))
@@ -3576,12 +3626,12 @@ async fn http_sample_deck() -> Response {
     bytes_response("text/plain; charset=utf-8", FIXTURE_DECK.as_bytes().to_vec())
 }
 
-async fn http_ui() -> Response {
-    ui_response("/")
+async fn http_ui(OriginalUri(uri): OriginalUri) -> Response {
+    ui_page_response(uri.path())
 }
 
-async fn http_ui_page() -> Response {
-    ui_response("/")
+async fn http_ui_page(OriginalUri(uri): OriginalUri) -> Response {
+    ui_page_response(uri.path())
 }
 
 async fn http_asset(AxPath(path): AxPath<String>) -> Response {
