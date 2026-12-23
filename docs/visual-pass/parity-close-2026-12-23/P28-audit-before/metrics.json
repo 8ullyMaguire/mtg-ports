@@ -1,0 +1,41 @@
+[
+ {
+  "name": "port-p28-mtgrecommender",
+  "port": 18280,
+  "desktop": {
+   "title": "MTG Recommender — local P28 port",
+   "sw": 1280,
+   "cw": 1280,
+   "bg": "rgb(246, 243, 238)",
+   "color": "rgb(29, 35, 33)",
+   "font": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+   "sheets": 1,
+   "styles": 0,
+   "links": 1,
+   "vp": "width=device-width, initial-scale=1",
+   "h1": "MTG Recommender",
+   "text": "Skip to content\nMTG Recommender\nWorkbench\nAbout\nStatus JSON\nHealth\nLocal corpus\n\nSingle Rust binary, embedded clean-room",
+   "bad": [],
+   "inputs": 25,
+   "tables": 0
+  },
+  "mobile": {
+   "title": "MTG Recommender — local P28 port",
+   "sw": 390,
+   "cw": 390,
+   "bg": "rgb(246, 243, 238)",
+   "color": "rgb(29, 35, 33)",
+   "font": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+   "sheets": 1,
+   "styles": 0,
+   "links": 1,
+   "vp": "width=device-width, initial-scale=1",
+   "h1": "MTG Recommender",
+   "text": "Skip to content\nMTG Recommender\nWorkbench\nAbout\nStatus JSON\nHealth\nLocal corpus\n\nSingle Rust binary, embedded clean-room",
+   "bad": [],
+   "inputs": 25,
+   "tables": 0
+  },
+  "ok": true
+ }
+]

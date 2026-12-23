@@ -484,9 +484,15 @@ assert "text/html" in index_ct
 index = index_bytes.decode()
 for needle in ['id="rec-cards-form"', 'id="rec-decks-form"', 'id="similar-form"',
                'id="clusters-form"', 'id="eval-submit"', 'id="status-summary"',
-               'id="corpus-file"', 'aria-label="Primary"', "Skip to content",
-               "MTG Recommender"]:
+               'id="corpus-file"', 'id="rec-cards-result"', 'id="rec-decks-result"',
+               'id="similar-result"', 'id="versatile-result"', 'id="clusters-result"',
+               'id="eval-result"', 'id="models-result"', 'id="data-result"',
+               'id="about"', 'href="#about"', 'download="p28-state.json"',
+               'overrides the decklist above', '<details class="raw">',
+               'aria-label="Primary"', "Skip to content", "MTG Recommender"]:
     assert needle in index, f"index missing {needle}"
+assert "Raw response" not in index
+assert index.count('<details class="raw">') >= 6
 assert "http://" not in index and "https://" not in index
 about_bytes, _ = req("/about", raw=True)
 assert about_bytes == index_bytes
@@ -495,13 +501,21 @@ assert "javascript" in appjs_ct
 appjs = appjs_bytes.decode()
 for needle in ["/api/recommend-cards", "/api/recommend-decks", "/api/similar", "/api/versatile",
                "/api/clusters", "/api/train", "/api/eval", "/api/import-corpus", "/api/status",
-               "encodeURIComponent", "Content-Type"]:
+               "encodeURIComponent", "Content-Type", "renderCardRecommendations",
+               "renderDeckRecommendations", "renderSimilarCards", "renderVersatile",
+               "renderClusters", "renderEvaluation", "renderModelList", "clearResult",
+               "aria-busy", "Working…", "pathname === \"/about\"", "replaceChildren"]:
     assert needle in appjs, f"app.js missing {needle}"
+assert "innerHTML" not in appjs
 assert "http://" not in appjs and "https://" not in appjs
 css_bytes, css_ct = req("/static/style.css", raw=True)
 assert "text/css" in css_ct
 css = css_bytes.decode()
 assert "@media (max-width: 820px)" in css and "@media (max-width: 520px)" in css
+for needle in ["--bg: #fdf0d5", "--heading: #af1d21", "--accent: #c72026",
+               ".rank-item", ".metric-table", "details.raw",
+               "outline: 3px solid var(--focus)", "prefers-reduced-motion"]:
+    assert needle in css, f"style.css missing {needle}"
 assert "http://" not in css and "https://" not in css
 shared_bytes, _ = req("/assets/README.txt", raw=True)
 assert shared_bytes, "shared port-ui asset missing"

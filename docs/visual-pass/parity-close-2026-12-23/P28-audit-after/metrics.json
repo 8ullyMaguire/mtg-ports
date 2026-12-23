@@ -1,0 +1,41 @@
+[
+ {
+  "name": "port-p28-mtgrecommender",
+  "port": 18280,
+  "desktop": {
+   "title": "MTG Recommender — local clean-room port",
+   "sw": 1280,
+   "cw": 1280,
+   "bg": "rgb(253, 240, 213)",
+   "color": "rgb(27, 26, 23)",
+   "font": "Georgia, \"Times New Roman\", serif",
+   "sheets": 1,
+   "styles": 0,
+   "links": 1,
+   "vp": "width=device-width, initial-scale=1",
+   "h1": "MTG Recommender",
+   "text": "Skip to content\nMTG Recommender\n\nK-means card and deck recommendations from a local clean-room corpus\n\nWorkbench\nAbout\nS",
+   "bad": [],
+   "inputs": 24,
+   "tables": 0
+  },
+  "mobile": {
+   "title": "MTG Recommender — local clean-room port",
+   "sw": 390,
+   "cw": 390,
+   "bg": "rgb(253, 240, 213)",
+   "color": "rgb(27, 26, 23)",
+   "font": "Georgia, \"Times New Roman\", serif",
+   "sheets": 1,
+   "styles": 0,
+   "links": 1,
+   "vp": "width=device-width, initial-scale=1",
+   "h1": "MTG Recommender",
+   "text": "Skip to content\nMTG Recommender\n\nK-means card and deck recommendations from a local clean-room corpus\n\nWorkbench\nAbout\nS",
+   "bad": [],
+   "inputs": 24,
+   "tables": 0
+  },
+  "ok": true
+ }
+]

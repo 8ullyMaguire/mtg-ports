@@ -417,6 +417,82 @@ fn evaluation_harness_metrics_are_deterministic_and_reasonable() {
 }
 
 #[test]
+fn ui_assets_render_structured_results_and_about_section() {
+    let html = include_str!("../assets/index.html");
+    let js = include_str!("../assets/app.js");
+    let css = include_str!("../assets/style.css");
+
+    // Every recommendation panel exposes a rendered-result region plus a raw JSON disclosure.
+    for id in [
+        "rec-cards-result",
+        "rec-decks-result",
+        "similar-result",
+        "versatile-result",
+        "clusters-result",
+        "eval-result",
+        "models-result",
+        "data-result",
+        "status-summary",
+        "rec-cards-form",
+        "rec-decks-form",
+        "similar-form",
+        "clusters-form",
+        "eval-submit",
+        "corpus-file",
+    ] {
+        assert!(html.contains(&format!("id=\"{id}\"")), "index missing #{id}");
+    }
+    assert!(html.matches("<details class=\"raw\">").count() >= 6, "raw JSON blocks should be collapsed details");
+    assert!(!html.contains("Raw response"), "old raw-response heading should be gone");
+    assert!(html.contains("id=\"about\""), "about section missing");
+    assert!(html.contains("href=\"#about\""), "about nav should target the in-page section");
+    assert!(html.contains("id=\"rec-cards-commander\"") && html.contains("overrides the decklist above"),
+        "commander precedence should be explained");
+    assert!(
+        html.contains("href=\"/api/export\"") && html.contains("download=\"p28-state.json\""),
+        "state export should be a download link"
+    );
+    assert!(html.contains("aria-label=\"Primary\"") && html.contains("Skip to content"));
+    assert!(html.contains("MTG Recommender"));
+    assert!(html.contains("clean-room"));
+
+    // Structured renderers exist and errors clear stale structured + raw output.
+    for fn_name in [
+        "renderCardRecommendations",
+        "renderDeckRecommendations",
+        "renderSimilarCards",
+        "renderVersatile",
+        "renderClusters",
+        "renderEvaluation",
+        "renderModelList",
+        "renderTrainedModel",
+        "renderCorpus",
+        "renderFeatures",
+        "renderProvenance",
+        "renderImportCorpus",
+    ] {
+        assert!(js.contains(fn_name), "app.js missing {fn_name}");
+    }
+    assert!(js.contains("clearResult") && js.contains("replaceChildren"));
+    assert!(js.contains("aria-busy") && js.contains("Working…"));
+    assert!(js.contains("pathname === \"/about\""), "about deep-link handling missing");
+    assert!(!js.contains("innerHTML"), "results must be built with textContent, never innerHTML");
+
+    // Clean-room paper/red palette observed from the published project writeup.
+    assert!(css.contains("--bg: #fdf0d5"));
+    assert!(css.contains("--heading: #af1d21"));
+    assert!(css.contains("--accent: #c72026"));
+    assert!(css.contains(".rank-item") && css.contains(".metric-table"));
+    assert!(css.contains("outline: 3px solid var(--focus)"));
+    assert!(css.contains("@media (max-width: 820px)") && css.contains("@media (max-width: 520px)"));
+
+    // The shipped assets never reference external URLs.
+    for asset in [html, js, css] {
+        assert!(!asset.contains("http://") && !asset.contains("https://"));
+    }
+}
+
+#[test]
 fn fixture_hashes_cover_committed_inputs() {
     let hashes = fixture_hashes();
     assert_eq!(hashes.len(), 4);

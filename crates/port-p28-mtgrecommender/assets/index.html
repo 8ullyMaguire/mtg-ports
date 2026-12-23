@@ -3,18 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MTG Recommender — local P28 port</title>
+  <title>MTG Recommender — local clean-room port</title>
   <link rel="stylesheet" href="/static/style.css">
   <script src="/static/app.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="hero-head">
+  <header class="site-head">
     <div class="header-inner">
-      <h1><a href="/">MTG Recommender</a></h1>
+      <div class="brand">
+        <h1><a href="/">MTG Recommender</a></h1>
+        <p class="tagline">K-means card and deck recommendations from a local clean-room corpus</p>
+      </div>
       <nav aria-label="Primary">
-        <a href="/">Workbench</a>
-        <a href="/about">About</a>
+        <a href="/#main" id="nav-workbench" aria-current="page">Workbench</a>
+        <a href="#about" id="nav-about">About</a>
         <a href="/api/status">Status JSON</a>
         <a href="/healthz">Health</a>
       </nav>
@@ -22,9 +25,9 @@
   </header>
 
   <main id="main">
-    <section class="panel" aria-labelledby="status-heading">
+    <section class="panel" id="workbench" aria-labelledby="status-heading">
       <h2 id="status-heading">Local corpus</h2>
-      <p class="help">Single Rust binary, embedded clean-room corpus, SQLite under <code>--data-dir</code>. No Python, numpy, network or scraping; every recommendation includes its reasons.</p>
+      <p class="help">Pick a decklist, a commander or a card to get ranked recommendations. Everything runs from one embedded clean-room corpus and every recommendation explains its score. No account, network or upload is required.</p>
       <div class="button-row">
         <button type="button" id="status-button">Refresh status</button>
         <button type="button" id="corpus-button">Show corpus</button>
@@ -32,15 +35,18 @@
         <button type="button" id="provenance-button">Show provenance</button>
       </div>
       <div id="status-summary" class="summary" aria-live="polite"></div>
+      <p class="tech-note">Runtime details: single Rust binary with embedded SQLite under <code>--data-dir</code>; no Python, numpy, network or scraping.</p>
+      <details class="raw status-raw"><summary>Status JSON (raw)</summary><pre id="global-output" class="output"></pre></details>
     </section>
 
     <div class="grid">
-      <section class="panel" aria-labelledby="cards-heading">
+      <section class="panel" id="cards" aria-labelledby="cards-heading">
         <h2 id="cards-heading">Card recommendations</h2>
-        <form id="rec-cards-form">
+        <p class="help" id="rec-cards-help">Enter one card per line in <code>4 Card Name</code> form (the quantity is optional), or name a commander. If both are filled, the commander is used.</p>
+        <form id="rec-cards-form" aria-describedby="rec-cards-help">
           <label for="rec-cards-input">Decklist or card list</label>
-          <textarea id="rec-cards-input" rows="6" spellcheck="false" placeholder="4 Lightning Bolt&#10;4 Lava Spike&#10;2 Mountain"></textarea>
-          <label for="rec-cards-commander">Or commander name</label>
+          <textarea id="rec-cards-input" rows="6" spellcheck="false" placeholder="4 Lightning Bolt&#10;4 Lava Spike&#10;2 Mountain" aria-describedby="rec-cards-help"></textarea>
+          <label for="rec-cards-commander">Or commander name <span class="label-note">(overrides the decklist above)</span></label>
           <input id="rec-cards-commander" type="text" placeholder="Omnath, Locus of Rage">
           <label for="rec-cards-limit">Result limit</label>
           <input id="rec-cards-limit" type="number" min="1" max="50" value="5">
@@ -49,14 +55,16 @@
           </div>
         </form>
         <p id="rec-cards-error" class="error-box" role="alert" hidden></p>
-        <pre id="rec-cards-output" class="output" aria-live="polite"></pre>
+        <div id="rec-cards-result" class="result" role="region" aria-label="Card recommendation results" aria-live="polite"></div>
+        <details class="raw"><summary>Raw JSON</summary><pre id="rec-cards-output" class="output"></pre></details>
       </section>
 
-      <section class="panel" aria-labelledby="decks-heading">
+      <section class="panel" id="decks" aria-labelledby="decks-heading">
         <h2 id="decks-heading">Deck recommendations</h2>
-        <form id="rec-decks-form">
+        <p class="help" id="rec-decks-help">Paste the cards you already have; the corpus decks sharing the most cards are ranked first, with suggested additions.</p>
+        <form id="rec-decks-form" aria-describedby="rec-decks-help">
           <label for="rec-decks-input">Partial deck or card list</label>
-          <textarea id="rec-decks-input" rows="6" spellcheck="false" placeholder="4 Lightning Bolt&#10;4 Lava Spike"></textarea>
+          <textarea id="rec-decks-input" rows="6" spellcheck="false" placeholder="4 Lightning Bolt&#10;4 Lava Spike" aria-describedby="rec-decks-help"></textarea>
           <label for="rec-decks-limit">Result limit</label>
           <input id="rec-decks-limit" type="number" min="1" max="50" value="5">
           <div class="button-row">
@@ -64,12 +72,14 @@
           </div>
         </form>
         <p id="rec-decks-error" class="error-box" role="alert" hidden></p>
-        <pre id="rec-decks-output" class="output" aria-live="polite"></pre>
+        <div id="rec-decks-result" class="result" role="region" aria-label="Deck recommendation results" aria-live="polite"></div>
+        <details class="raw"><summary>Raw JSON</summary><pre id="rec-decks-output" class="output"></pre></details>
       </section>
 
-      <section class="panel" aria-labelledby="similar-heading">
+      <section class="panel" id="similar" aria-labelledby="similar-heading">
         <h2 id="similar-heading">Card similarity</h2>
-        <form id="similar-form">
+        <p class="help" id="similar-help">Find the cards whose cluster apparition-ratio vectors are closest to one card, or rank cards that appear across the most clusters.</p>
+        <form id="similar-form" aria-describedby="similar-help">
           <label for="similar-card">Card name</label>
           <input id="similar-card" type="text" value="Lightning Bolt">
           <label for="similar-limit">Result limit</label>
@@ -80,13 +90,15 @@
           </div>
         </form>
         <p id="similar-error" class="error-box" role="alert" hidden></p>
-        <pre id="similar-output" class="output" aria-live="polite"></pre>
-        <pre id="versatile-output" class="output" aria-live="polite"></pre>
+        <div id="similar-result" class="result" role="region" aria-label="Card similarity results" aria-live="polite"></div>
+        <div id="versatile-result" class="result" role="region" aria-label="Versatile card results" aria-live="polite"></div>
+        <details class="raw"><summary>Raw JSON</summary><pre id="similar-output" class="output"></pre><pre id="versatile-output" class="output"></pre></details>
       </section>
 
-      <section class="panel" aria-labelledby="clusters-heading">
+      <section class="panel" id="clusters" aria-labelledby="clusters-heading">
         <h2 id="clusters-heading">K-means clustering</h2>
-        <form id="clusters-form">
+        <p class="help" id="clusters-help">Cluster the decks and cards with deterministic seeded K-means++ / Lloyd iterations, or train and save the model as the active one.</p>
+        <form id="clusters-form" aria-describedby="clusters-help">
           <label for="clusters-count">Clusters</label>
           <input id="clusters-count" type="number" min="1" max="16" value="4">
           <label for="clusters-seed">Deterministic seed</label>
@@ -99,10 +111,11 @@
           </div>
         </form>
         <p id="clusters-error" class="error-box" role="alert" hidden></p>
-        <pre id="clusters-output" class="output" aria-live="polite"></pre>
+        <div id="clusters-result" class="result" role="region" aria-label="Clustering results" aria-live="polite"></div>
+        <details class="raw"><summary>Raw JSON</summary><pre id="clusters-output" class="output"></pre></details>
       </section>
 
-      <section class="panel" aria-labelledby="eval-heading">
+      <section class="panel" id="eval" aria-labelledby="eval-heading">
         <h2 id="eval-heading">Evaluation harness</h2>
         <p class="help">Runs deterministic leave-one-card-out card recommendations and held-out-half deck recommendations against the local corpus.</p>
         <div class="button-row">
@@ -110,17 +123,18 @@
           <button type="button" id="models-button">List models</button>
         </div>
         <p id="eval-error" class="error-box" role="alert" hidden></p>
-        <pre id="eval-output" class="output" aria-live="polite"></pre>
-        <pre id="models-output" class="output" aria-live="polite"></pre>
+        <div id="eval-result" class="result" role="region" aria-label="Evaluation results" aria-live="polite"></div>
+        <div id="models-result" class="result" role="region" aria-label="Model list" aria-live="polite"></div>
+        <details class="raw"><summary>Raw JSON</summary><pre id="eval-output" class="output"></pre><pre id="models-output" class="output"></pre></details>
       </section>
 
-      <section class="panel" aria-labelledby="data-heading">
+      <section class="panel" id="data" aria-labelledby="data-heading">
         <h2 id="data-heading">Offline model and corpus import/export</h2>
-        <p class="help">Model artefacts are portable JSON weights; corpus imports are local files only (network URLs are refused).</p>
+        <p class="help">Model artefacts, the active corpus and the full state are portable JSON downloads. Corpus imports are local files only; network URLs are refused.</p>
         <div class="button-row">
           <a class="button-link" href="/api/export-model" download="p28-model.json">Download model artefact</a>
           <a class="button-link" href="/api/export-corpus" download="corpus.json">Download active corpus</a>
-          <button type="button" id="import-state-button">Export state JSON</button>
+          <a class="button-link" href="/api/export" download="p28-state.json" id="import-state-button">Download state JSON</a>
         </div>
         <label for="corpus-file">Import local corpus JSON</label>
         <input id="corpus-file" type="file" accept=".json,application/json">
@@ -128,14 +142,34 @@
           <button type="button" id="corpus-import-submit">Import corpus</button>
         </div>
         <p id="data-error" class="error-box" role="alert" hidden></p>
-        <pre id="data-output" class="output" aria-live="polite"></pre>
+        <div id="data-result" class="result" role="region" aria-label="Corpus and provenance results" aria-live="polite"></div>
+        <details class="raw"><summary>Raw JSON</summary><pre id="data-output" class="output"></pre></details>
       </section>
     </div>
 
-    <section class="panel" aria-labelledby="json-heading">
-      <h2 id="json-heading">Raw response</h2>
-      <pre id="global-output" class="output" aria-live="polite"></pre>
+    <section class="panel" id="about" aria-labelledby="about-heading">
+      <h2 id="about-heading">About this port</h2>
+      <p>This workbench is a clean-room Rust port of the <strong>MtGRecommender</strong> notebook workflow: turn decklists into card-count vectors, cluster the decks with seeded K-means, then recommend cards by co-occurrence, profile similarity and cluster affinity, or rank similar decks by overlap.</p>
+      <h3>How to use it</h3>
+      <ol class="steps">
+        <li>Type a decklist (one <code>quantity Card Name</code> line per card) or a commander into Card recommendations.</li>
+        <li>Run Deck recommendations to find corpus decks that share cards, or Card similarity to get the closest cards to one card.</li>
+        <li>Adjust Clusters, seed and iterations for reproducible K-means runs; train a model or run the evaluation benchmark to check ranking quality.</li>
+        <li>Download the corpus, model artefact or full state as JSON, or import a local corpus file. Network URLs are refused by design.</li>
+      </ol>
+      <h3>Defaults and provenance</h3>
+      <ul>
+        <li>The embedded corpus is a hand-authored clean-room fixture of 16 decks and 39 cards. The original notebook clustered a larger scraped dataset into 8 clusters; this port defaults to 4 clusters over its smaller fixture and lets you change clusters, seed and iterations.</li>
+        <li>Card recommendations publish their weights and per-reason contributions; every response is deterministic for a given seed and iteration cap.</li>
+        <li>No upstream notebook code, decklists or data were copied. Fixture and model hashes are recorded in provenance.</li>
+      </ul>
+      <h3>Accessibility</h3>
+      <p>Forms use explicit labels, errors are announced with <code>role="alert"</code>, result regions use polite live updates with a plain-text summary, and all controls have a visible keyboard focus outline. The page is usable at 320px wide and wider.</p>
     </section>
   </main>
+
+  <footer class="site-foot">
+    <p>Clean-room local port of the MtGRecommender workflow. Magic: The Gathering is a trademark of Wizards of the Coast; this port is not affiliated with or endorsed by Wizards of the Coast.</p>
+  </footer>
 </body>
 </html>
