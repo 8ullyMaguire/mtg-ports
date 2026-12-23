@@ -4,7 +4,7 @@ State list for the /goal swarm. Read this file first each turn. Reach rank is th
 
 Rules: 1 port per isolated git worktree; originals observed strictly as black boxes via rendered UI/user workflows (never inspect/copy upstream source); build, launch, drive both UIs via browser/CDP (desktop computer_use unavailable: X11 not reachable), paired screenshots, diff matrix, plan/fix, gate + mutation + a11y/visual, merge passing branches; record blocked with exact evidence.
 
-## Open (40/46 closed)
+## Open (44/46 closed)
 
 | Rank | Port | Crate | Worktree status | Gate | Matrix |
 |---:|---|---|---|---|---|
@@ -45,18 +45,22 @@ Rules: 1 port per isolated git worktree; originals observed strictly as black bo
 | 35 | P18 | `port-p18-deckscraper` | CLOSED (merge f7e9004; gate PASS 16 tests, 11/11 mutations, a11y/visual PASS; +1 row P18-19) | `scripts/gate-port-p18-deckscraper.sh` | parity/P18-*.csv |
 | 36 | P28 | `port-p28-mtgrecommender` | CLOSED (merge b097360; gate PASS 12 tests, 13/13 mutations, a11y/visual PASS) | `scripts/gate-port-p28-mtgrecommender.sh` | parity/P28-*.csv |
 | 37 | P38 | `port-p38-wordpress-mtg-tooltips` | CLOSED (merge 04289ca; gate PASS 7 tests, 6/6 mutations, a11y/visual PASS; +4 rows) | `scripts/gate-port-p38-wordpress-mtg-tooltips.sh` | parity/P38-*.csv |
-| 38 | P34 | `port-p34-magic-preconstructed-decks` | OPEN | `scripts/gate-port-p34-magic-preconstructed-decks.sh` | parity/P34-*.csv |
-| 39 | P42 | `port-p42-mtg-card-analyzer` | OPEN | `scripts/gate-port-p42-mtg-card-analyzer.sh` | parity/P42-*.csv |
-| 40 | P46 | `port-p46-mtg-to-xmage` | OPEN | `scripts/gate-port-p46-mtg-to-xmage.sh` | parity/P46-*.csv |
+| 38 | P34 | `port-p34-magic-preconstructed-decks` | CLOSED (merge 99d09dc; gate PASS 7 tests, 6/6 mutations, a11y/visual PASS) | `scripts/gate-port-p34-magic-preconstructed-decks.sh` | parity/P34-*.csv |
+| 39 | P42 | `port-p42-mtg-card-analyzer` | CLOSED (merge 2918117; gate PASS 18 tests, 6/6 mutations, a11y/visual PASS) | `scripts/gate-port-p42-mtg-card-analyzer.sh` | parity/P42-*.csv |
+| 40 | P46 | `port-p46-mtg-to-xmage` | CLOSED (merge 33b6553; gate PASS 15 tests, 10/10 mutations, a11y/visual PASS) | `scripts/gate-port-p46-mtg-to-xmage.sh` | parity/P46-*.csv |
 | 41 | P09 | `port-p09-penny-dreadful` | CLOSED (merge 8435bbc; gate PASS 16 tests, 6/6 mutations, a11y/visual PASS; +1 row P09-20) | `scripts/gate-port-p09-penny-dreadful-tools.sh` | parity/P09-*.csv |
 | 42 | P10 | `port-p10-gatherling` | CLOSED (merge e6b91b8; gate PASS 9 tests, 9/9 mutations, a11y/visual PASS; +7 rows P10-19..25) | `scripts/gate-port-p10-gatherling.sh` | parity/P10-*.csv |
-| 43 | P11 | `port-p11-legality-checker` | OPEN | `scripts/gate-port-p11-legality-checker.sh` | parity/P11-*.csv |
+| 43 | P11 | `port-p11-legality-checker` | CLOSED (merge fb9aad9; gate PASS 18 tests, 6/6 mutations, a11y/visual PASS) | `scripts/gate-port-p11-legality-checker.sh` | parity/P11-*.csv |
 | 44 | P12 | `port-p12-heirloom` | OPEN | `scripts/gate-port-p12-heirloom.sh` | parity/P12-*.csv |
 | 45 | P14 | `port-p14-deck-migration-tool` | OPEN | `scripts/gate-port-p14-deck-migration-tool.sh` | parity/P14-*.csv |
 | 46 | P16 | `port-p16-validator-badaro` | CLOSED (merge 7fc681b; gate PASS 7 tests, 7/7 mutations, a11y/visual PASS; +1 row P16-10) | `scripts/gate-port-p16-validator-badaro.sh` | parity/P16-*.csv |
 
 ## Done
 
+- P34 Magic Preconstructed Decks — closed 2026-12-23 (agent-40 054c48a, merge 99d09dc); mtg.wtf/deck + GitHub README black-box; set-grouped browse, deck detail, mobile stacking, sets annotations, a11y; reports/agent-40.*
+- P42 MTG Card Analyzer — closed 2026-12-23 (agent-41 1f7d6b8, merge 2918117); docs/CLI black-box; structured summaries, scan overrides, contrast/skip link/XSS fix, log ERROR column; reports/agent-41.*
+- P46 MTG to XMage — closed 2026-12-23 (agent-42 cecbe2f, merge 33b6553); GitHub README/help black-box; saved-config reuse, legacy help, deck detail/filter/history, warning surfacing; reports/agent-42.*
+- P11 Legality Checker — closed 2026-12-23 (agent-43 7fc3281, merge fb9aad9); upstream Flask run locally black-box; plain HTML match to 0.1px, results/validator behavior, mobile fixes; reports/agent-43.*
 - P45 Ironsmith — closed 2026-12-23 (agent-36 5eb73d3, merge a6ca2e0); live original; dark gold table, phase chips/END TURN, Menu dialog, card preview; +4 rows P45-34..37; P45-25/30 stay blocked; reports/agent-36.*
 - P32 MTG Mazz3rr — closed 2026-12-23 (agent-37 bc80f19, merge 5111396); GitHub/release dumps black-box; rebuilt UI, card import surfaces, Forge/XMage import-back, named export downloads; reports/agent-37.*
 - P18 Deckscraper — closed 2026-12-23 (agent-38 7989a2f, merge f7e9004); packaged CLI black-box; batch workflow, UI redesign, error mapping; +1 row P18-19; reports/agent-38.*
@@ -100,10 +104,6 @@ Rules: 1 port per isolated git worktree; originals observed strictly as black bo
 
 ## In flight (isolated worktrees, background subagents; report in scratch parity-close-2026-12-23/reports/)
 
-- P34 Magic Preconstructed Decks — agent-40 (parity/p34-magic-preconstructed-decks; black-box CLI/Wayback best effort)
-- P42 MTG Card Analyzer — agent-41 (parity/p42-mtg-card-analyzer; black-box CLI/Wayback best effort)
-- P46 MTG to XMage — agent-42 (parity/p46-mtg-to-xmage; black-box CLI/docs best effort)
-- P11 Legality Checker — agent-43 (parity/p11-legality-checker; black-box CLI/Wayback best effort)
 - P12 Heirloom — agent-44 (parity/p12-heirloom; black-box CLI/Wayback best effort)
 - P14 Deck Migration Tool — agent-45 (parity/p14-deck-migration-tool; black-box CLI/Wayback best effort)
 
@@ -131,3 +131,5 @@ Rules: 1 port per isolated git worktree; originals observed strictly as black bo
 - Turn 10: wave 8 verified independently (P39/P24/P43/P13 gates rerun PASS) and merged: P39 c75a8c7, P24 716789e, P43 62656e1, P13 7103e9e; parity 840 rows, pass=702 blocked=5 out=133 (P39-03/P39-11 newly blocked: licensed art/ImageMagick + -d download); reports agent-32..35 committed.
 
 - Turn 11: wave 9 verified independently (P45/P32/P18/P28 gates rerun PASS) and merged: P45 a6ca2e0, P32 5111396, P18 f7e9004, P28 b097360; parity 845 rows, pass=707 blocked=5 out=133; reports agent-36..39 committed.
+
+- Turn 12: wave 10 verified independently (P34/P42/P46/P11 gates rerun PASS) and merged: P34 99d09dc, P42 2918117, P46 33b6553, P11 fb9aad9; parity 845 rows, pass=707 blocked=5 out=133; reports agent-40..43 committed.

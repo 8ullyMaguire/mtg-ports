@@ -1,0 +1,201 @@
+{
+  "agent": 43,
+  "port": "P11",
+  "crate": "port-p11-legality-checker",
+  "branch": "parity/p11-legality-checker",
+  "commit": "7fc3281bdfe6fc0e8655ebaa10aede75bc4234bf",
+  "status": "done",
+  "original_method": "Black-box rendered observation of the upstream Flask app (8ullyMaguire/mtg legality_checker) executed as a packaged original from the checkout at /home/alvaro/code/upstream/mtg/mtg-8ullymaguire/legality_checker with PYTHONDONTWRITEBYTECODE=1, launched from a scratch cwd containing a committed clean-room synthetic oracle_cards.json and format files (upstream checkout data/oracle_cards.json was absent; first run error FileNotFoundError: 'data/oracle_cards.json'). The upstream GitHub repo is 404/private and no live deployment exists, so the locally executed Flask app (rendered HTML/DOM/CSS/JS only via HTTP and headless Chromium) was the packaged original fallback. Upstream source was never read/grepped/cat/copied; only rendered HTTP responses, DOM text, computed metrics and screenshots were observed. Desktop computer_use unavailable because X11 is not reachable; headless Chromium via browser_exec session swarm-p11 at 1280x900 and 390x844.",
+  "url": "http://127.0.0.1:5000 (packaged upstream Flask app black-box fallback; GitHub repo 404/private, no live site)",
+  "build": "CARGO_TARGET_DIR=$PWD/target cargo build --release -p port-p11-legality-checker",
+  "launch": "./target/release/port-p11-legality-checker --data-dir <scratch>/p11-local/data serve --addr 127.0.0.1:18911 (polled /healthz -> status ok, port p11-legality-checker); gate script separately builds and smoke-tests the release binary on a free port",
+  "surfaces_walked": [
+    "Original black-box rendered desktop 1280x900 and mobile 390x844: / (h1 MTG Card Search, GET form input placeholder Enter Scryfall query..., Search button, h2 Results (0), empty ul), /search?q=bolt (Results (1), li <strong>Lightning Bolt</strong> - Instant - {R}), /validator (h1 Deck Validator, label Select format:, select options heirloom.json/premodern.json/standard.json labelled Heirloom/Premodern/Standard with standard selected, View allowed cards link to /format_cards/standard.json target _blank, textarea, Validate button)",
+    "Original validator interactions: option change JS updates #view-cards-link href to /format_cards/<value>.json; POST /validator legal and invalid-ish decks render Validation Results: h2, ul with one li.ok per input line, p.ok ✅ Your deck is valid.; empty deck omits ul and renders p.ok",
+    "Original search edge cases: empty q -> Results (0); unmatched foo -> Results (0); c:r -> 2 results; t:instant -> 8 results; unterminated quote o:\"unterminated -> HTTP 200 Results (0); special !@# -> Results (0); /static/app.css, /formats, /api/formats -> 404; /format_cards/premodern.json -> 200 blank body with clean-room synthetic data; /nope -> Flask 404",
+    "Original title/DOM/computed metrics: title '🐴 MTG Tool', default Times New Roman serif body/headings, black on white, blue underlined links, default gray input/button; desktop h1 x8 y57.4 h37 fs32, input 185x21, form y115.9, results h2 y166.8, li x48 y213.7; original has no meta viewport (mobile emulation documents 980px wide scaled)",
+    "Local before: home/search/validator desktop+mobile screenshots and DOM; custom styled header card UI, extra Formats nav link, h2 Search cards, table results, label Decklist, result cards with hash/count",
+    "Local after: home/search/search-empty/search-bad/validator/formats/format/premodern at desktop+mobile; validator select change, invalid POST result state and valid POST result state; title/nav/headings/forms/JS/label/aria/main/viewport and overflow verified",
+    "Local API/CLI smoke via gate: status/formats/format/format-file/format-cards/definitions/build/percentile/validate/check/search/csv/import/export/update/snapshots/provenance/state and HTTP routes/assets/errors",
+    "Parity CSV P11-01..P11-18 review and scripts/check-parity.sh"
+  ],
+  "gaps": [
+    {
+      "id": "P11-G1",
+      "severity": "P0",
+      "type": "visual/layout",
+      "evidence": "Before local was a styled card/header layout with Forms nav link and custom CSS (P11-before-local-home-desktop.png) while original is plain browser-default HTML: title '🐴 MTG Tool', nav Card Search/Deck Validator, hr, default Times serif headings, no Stylesheet link; original has no /formats route (404) and no CSS asset. Desktop after metrics match original exactly: nav x8/105.6 y8, h1 x8 y57.4 h37 fs32, input 185x21 y115.9, button x197 w58.2 h21, results h2 y166.8.",
+      "files": ["crates/port-p11-legality-checker/src/lib.rs"],
+      "fix": "Rewrote layout() clean-room as browser-default HTML: title 🐴 MTG Tool, nav with only Card Search/Deck Validator, hr, inline style matching observed rules (textarea 400x200, select/input margin-bottom 10, nav link spacing, ok/error colors), main landmark wrapper; removed Formats link and stylesheet link from primary pages; kept /static/app.css route served.",
+      "status": "closed"
+    },
+    {
+      "id": "P11-G2",
+      "severity": "P0",
+      "type": "visual/search markup",
+      "evidence": "Before local home/search used h2 Search cards, visible label Scryfall-style query, form action /search, hint paragraph and a 5-column Name/Set/Rarity/Type/USD table. Original renders h1 MTG Card Search, form method GET without action, input placeholder 'Enter Scryfall query...', button Search, h2 Results (N), and ul li '<strong>Name</strong> - type - cost' (observed Lightning Bolt - Instant - {R}).",
+      "files": ["crates/port-p11-legality-checker/src/lib.rs", "crates/port-p11-legality-checker/src/main.rs"],
+      "fix": "Render / and /search as original: h1 MTG Card Search, GET form with placeholder Enter Scryfall query..., Search button, h2 Results (count), ul with li strong card name - type_line - mana_cost; no table/hint; aria-label retained invisibly for a11y. Search results still use local clean-room search engine.",
+      "status": "closed"
+    },
+    {
+      "id": "P11-G3",
+      "severity": "P0",
+      "type": "functional/search error state",
+      "evidence": "Original /search?q=o:%22unterminated returns HTTP 200 and Results (0). Before local render_page propagated the search error, yielding an error response instead of the observed result page.",
+      "files": ["crates/port-p11-legality-checker/src/lib.rs"],
+      "fix": "UI search now falls back to empty result list on query parse error (unwrap_or_default), while /api/search still returns 400 bad_query as tested. Gate asserts Results (0) for the malformed query page; unit test added.",
+      "status": "closed"
+    },
+    {
+      "id": "P11-G4",
+      "severity": "P0",
+      "type": "visual+functional/validator",
+      "evidence": "Before local validator used h2 Deck validator, label Format, select values without .json, no View allowed cards link, label Decklist and a Result card with hash/counts. Original renders h1 Deck Validator, label 'Select format:', select values heirloom.json/premodern.json/standard.json (standard selected), View allowed cards link target _blank to /format_cards/standard.json with change script, br + textarea + br + Validate button, then on POST h2 'Validation Results:', ul of li.ok (empty for valid lines) and p.ok '✅ Your deck is valid.'; invalid CSS class .error exists.",
+      "files": ["crates/port-p11-legality-checker/src/lib.rs", "crates/port-p11-legality-checker/src/main.rs", "scripts/gate-port-p11-legality-checker.sh"],
+      "fix": "Rebuilt render_validator_page clean-room to observed markup: h1 Deck Validator; label Select format:; options <id>.json with capitalized labels and selected state; view-cards-link + JS change handler; br/textarea (aria-label Decklist)/br/Validate; Validation Results h2 with one li.ok per legal deck line and li.error for banned/illegal/over_budget issues; p.ok ✅ Your deck is valid. / p.error ❌ Your deck is invalid. Deck hash/counts remain in JSON API/CLI.",
+      "status": "closed"
+    },
+    {
+      "id": "P11-G5",
+      "severity": "P1",
+      "type": "functional/validator .json values",
+      "evidence": "Original select submits format values like premodern.json and the link href uses the same suffix. Local routes already accepted both id and .json in format_file, but POST format=premodern.json was passed unnormalized to render_validator_page so no option would be marked selected and link href would keep .json only by accident.",
+      "files": ["crates/port-p11-legality-checker/src/main.rs", "crates/port-p11-legality-checker/src/lib.rs"],
+      "fix": "Normalize selected format with normalize_format_id in GET query and POST form before rendering/validation; forms now retain selected option and link href /format_cards/<id>.json for both suffix and bare id input; tests cover premodern.json selection and link.",
+      "status": "closed"
+    },
+    {
+      "id": "P11-G6",
+      "severity": "P1",
+      "type": "a11y/mobile",
+      "evidence": "Targeted mobile check found /format/premodern overflowed 390px viewport (scrollWidth 507) due to 64-char hash in code; local textarea fixed width risked mobile overflow. Original lacks meta viewport (mobile layout 980px, fails audit.js), lacks lang, main landmark and search input label; audit.js PASS requires viewport width=device-width and a11y.js requires main landmark and labels.",
+      "files": ["crates/port-p11-legality-checker/src/lib.rs"],
+      "fix": "Added code { overflow-wrap: anywhere; }, textarea max-width: 100%, html lang=en, meta viewport, main landmark, aria-label on search input and decklist textarea (kept visible markup/geometry matching original). After: all HTML routes desktop/mobile scrollWidth == innerWidth (390/390), custom checks issues=0, a11y.js PASS issues=0. Deliberate improvement over original mobile (no viewport meta) documented in notes.",
+      "status": "closed"
+    },
+    {
+      "id": "P11-G7",
+      "severity": "P1",
+      "type": "a11y/contrast",
+      "evidence": "Original inline CSS uses .error { color: red; } (#ff0000), measured 4.0:1 contrast on white for 16px text below WCAG AA 4.5:1; .ok green passes (~5.1:1).",
+      "files": ["crates/port-p11-legality-checker/src/lib.rs"],
+      "fix": "Kept observed ok green (#008000) and used slightly darker red #c00000 for .error (5.9:1) so invalid result states also pass contrast; invalid result-state browser check issues=0. Error-state wording is clean-room inferred because original invalid message was not observable with synthetic data (see limitation).",
+      "status": "closed"
+    },
+    {
+      "id": "P11-G8",
+      "severity": "P2",
+      "type": "functional/original data limitation",
+      "evidence": "Upstream Flask app with the clean-room synthetic oracle fixture returned valid for every probed deck (including Black Lotus/Shock/Not A Card) and rendered empty li.ok items, so the original's illegal-result message strings and validator legality behavior against real upstream format data could not be observed without upstream data/source; format_cards returned empty body for our synthetic formats.",
+      "files": ["crates/port-p11-legality-checker/src/lib.rs"],
+      "fix": "Did not fabricate upstream messages: local invalid result renders observed template structure (Validation Results h2, ul li.error, p.error) with clean-room statuses 'Card - banned/illegal' and inferred '❌ Your deck is invalid.'; local validation semantics remain the tested port behavior. Reported honestly as observation limitation, not a copied upstream string.",
+      "status": "accepted-limitation"
+    },
+    {
+      "id": "P11-G9",
+      "severity": "P2",
+      "type": "responsive/original deviation",
+      "evidence": "Original has no meta viewport so mobile 390x844 emulation lays out 980px and scales down (docW 980); original also has no lang, no main and no search input label. Local deliberately keeps viewport width=device-width + a11y attributes resulting in readable 390px mobile layout (docW 390); audit.js PASS local vs FAIL original.",
+      "files": ["crates/port-p11-legality-checker/src/lib.rs"],
+      "fix": "Kept mobile/a11y improvements as deliberate clean-room enhancements rather than reproducing accessibility regressions; desktop rendered geometry matches original exactly and both sides captured at 1280x900 and 390x844.",
+      "status": "accepted-limitation"
+    },
+    {
+      "id": "P11-G10",
+      "severity": "P3",
+      "type": "parity CSV evidence",
+      "evidence": "P11-12/P11-16 evidence described prior styled UI and omitted observed original plain markup, .json select values, view-cards-link and 404 status of extra upstream routes.",
+      "files": ["parity/P11-legality-checker.csv"],
+      "fix": "Updated P11-12 behavior/evidence to observed original markup + local extra convenience pages; updated P11-16 evidence with black-box 404 probes and /validator valid+invalid smoke; row count unchanged (18); scripts/check-parity.sh passes.",
+      "status": "closed"
+    }
+  ],
+  "screenshots": {
+    "before": [
+      "docs/visual-pass/parity-close-2026-12-23/P11-before-local-home-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P11-before-local-home-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P11-before-local-search-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P11-before-local-search-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P11-before-local-validator-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P11-before-local-validator-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P11-before-orig-home-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P11-before-orig-home-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P11-before-orig-search-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P11-before-orig-search-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P11-before-orig-validator-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P11-before-orig-validator-mobile.png"
+    ],
+    "after": [
+      "docs/visual-pass/parity-close-2026-12-23/P11-after-local-home-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P11-after-local-home-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P11-after-local-search-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P11-after-local-search-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P11-after-local-validator-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P11-after-local-validator-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P11-after-local-validator-result-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P11-after-local-validator-result-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P11-after-local-validator-valid-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P11-after-orig-home-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P11-after-orig-home-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P11-after-orig-search-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P11-after-orig-search-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P11-after-orig-validator-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P11-after-orig-validator-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P11-after-orig-validator-valid-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/a11y-p11/latest.json",
+      "docs/visual-pass/parity-close-2026-12-23/audit-p11/metrics.json",
+      "docs/visual-pass/parity-close-2026-12-23/p11-checks.json"
+    ]
+  },
+  "scores": {
+    "visual": 0.98,
+    "functional": 0.92,
+    "a11y": 1.0,
+    "notes": "Desktop rendered metrics match the original to 0.1px on /, /search?q=bolt and /validator (title, nav links, h1/h2, form, input, button, select, view-cards link, textarea). Mobile local is readable 390px no-overflow; original lacks meta viewport and renders 980px scaled (documented deliberate deviation). Visual score docked slightly for original mobile deviation and for invalid-state text/color being clean-room inferred (original invalid state not observable with clean-room synthetic oracle data). Functional 0.92 reflects verified UI workflow (search, malformed query Results (0), select change link, POST valid/invalid) while original validator legality behavior could not be compared because upstream oracle/format data is absent and source is off-limits. A11y 1.0 on local: a11y.js PASS issues=0, audit.js PASS, custom checks issues=0 across /, /search, malformed search, /validator, /formats, /format/premodern at desktop+mobile and validator valid/invalid result states."
+  },
+  "parity_rows_added_or_changed": {
+    "added": [],
+    "changed": ["P11-12", "P11-16"],
+    "notes": "Row count kept at 18 by gate; P11-12 behavior/evidence now records observed plain HTML UI and .json select/link/results markup; P11-16 evidence records black-box 404 of /formats and /format/<id> in original and local extra convenience pages. scripts/check-parity.sh passes."
+  },
+  "gates": {
+    "gate": {
+      "command": "bash scripts/gate-port-p11-legality-checker.sh",
+      "result": "PASS",
+      "output_tail": "parity rows: 18; pass=17 blocked=0 out=1\nfixture hashes: oracle_cards.json 68620d1a142ffbfa1ecbb19a38664f4e8ab6fc07d5b21945b1c0adbb512fda38; expected_premodern.csv e329ef9a357b26e4d685a85681651cee3d75e94a2459047bb315fbac466a3852\nrunning 18 tests: 18 passed; 0 failed\nCLI smoke: status/formats/format/format-file/format-cards/definitions/build/percentile/validate/check/search/csv/import/export/update/snapshots/provenance/state PASS\nHTTP smoke: healthz/status/formats/csv/format_cards/validate/search/percentile/update/snapshots/import/export/build/UI/assets/errors PASS\nmutation kills: 6/6\nP11 gate: PASS"
+    },
+    "mutation": {
+      "command": "bash scripts/mutate-p11-legality-checker.sh",
+      "result": "PASS 6/6 kills",
+      "output": "mutation killed: disable banned precedence in deck validation\nmutation killed: invert percentile direction\nmutation killed: disable CardFilter banned exclusion\nmutation killed: break comment line skipping\nmutation killed: invert update threshold comparison\nmutation killed: change Moxfield header count\nmutation kills: 6/6"
+    },
+    "a11y": {
+      "commands": [
+        "OUT_DIR=docs/visual-pass/parity-close-2026-12-23/a11y-p11 SERVERS=<scratch>/p11-servers.json node scripts/visual-audit/a11y.js",
+        "custom playwright check across 7 HTML routes x 2 viewports + validator valid/invalid result state",
+        "result-state contrast/landmark check"
+      ],
+      "result": "PASS p11-local issues=0 (AUDITED 1 passed=1 failed=0); custom checks all 14 route/viewport pairs issues=0; invalid/valid result states issues=0 (headings H1 Deck Validator > H2 Validation Results, contrast pass, no overflow)"
+    },
+    "visual": {
+      "commands": [
+        "OUT_DIR=docs/visual-pass/parity-close-2026-12-23/audit-p11 SERVERS=<scratch>/p11-servers.json node scripts/visual-audit/audit.js",
+        "browser_exec metric comparison local vs original at 1280x900 and 390x844"
+      ],
+      "result": "PASS p11-local (AUDITED 1 passed=1 failed=0); desktop geometry matches original (h1 x8 y57.4 h37 fs32, input 185x21, button x197 w58.2 h21, results h2 y166.8, li x48 y213.7, select x102.2 w88 h19, textarea 406x206, nav links 78.6/96.1 w x8/105.6); local mobile 390/390 no overflow; original mobile 980/980 scaled and audit.js FAIL (documented deviation)"
+    },
+    "check_parity": {
+      "command": "bash scripts/check-parity.sh",
+      "result": "PASS",
+      "output": "parity ok: 46 files, 840 rows, pass=702 blocked=5 out-of-scope=133"
+    }
+  },
+  "blocked": [
+    "Original live site unavailable: GitHub repo 8ullyMaguire/mtg returned HTTP 404 and has no homepage/pages; no live deployment. Used locally executed upstream Flask app as packaged black-box fallback.",
+    "First black-box launch of upstream app failed with FileNotFoundError: 'data/oracle_cards.json' because upstream checkout lacks its Scryfall oracle bulk data; ran black-box from a scratch cwd with the committed clean-room synthetic oracle_cards.json/format fixtures instead (no upstream data copied, no upstream checkout file written).",
+    "Original validator invalid-result message strings could not be observed: with clean-room synthetic oracle/format data every probed deck (including banned/illegal/nonexistent cards) rendered valid and empty li.ok; local invalid state keeps observed result template structure with clean-room status text and is reported as inferred.",
+    "Desktop computer_use unavailable because X11 is not reachable; all observation via headless Chromium browser_exec session swarm-p11 (1280x900 and 390x844) and HTTP rendered pages."
+  ],
+  "escalation": "None. No merge or push performed; commit is on parity/p11-legality-checker in the isolated worktree only. Original upstream checkout contents left unmodified (first run's empty logs dir created under upstream was removed; subsequent black-box run used scratch cwd)."
+}

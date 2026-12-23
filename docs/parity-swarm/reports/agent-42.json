@@ -1,0 +1,144 @@
+{
+  "agent": 42,
+  "port": "P46",
+  "crate": "port-p46-mtg-to-xmage",
+  "branch": "parity/p46-mtg-to-xmage",
+  "commit": "cecbe2fef58bac98b9f86a9e2007a8203134b210",
+  "status": "done",
+  "original_method": "Strictly black-box public fallback: rendered GitHub repository README/help page https://github.com/thebear132/MTG-To-XMage and releases page https://github.com/thebear132/MTG-To-XMage/releases observed in browser_exec headless Chromium session swarm-p46 at 1280x900 and 390x844; public repo metadata/README/issue pages via web_extract/web_search; Wayback snapshot checked. The original is a Python CLI with no live web UI, no GitHub release assets and no Docker/package; running it would require an upstream source clone plus pip installs and live scraping of Moxfield/MTGGoldfish/Archidekt/TappedOut, so it was not executed and no upstream source/checkout was read, grepped, cat-ed or inspected. X11 desktop computer_use was unavailable (no reachable X11 display), recorded as a tooling constraint; embedded UI is a port-only surface compared against CLI/README behavior and accessibility standards.",
+  "original_url": "https://github.com/thebear132/MTG-To-XMage (README help block observed); https://github.com/thebear132/MTG-To-XMage/releases (rendered 'There aren’t any releases here'); https://web.archive.org/web/20240111133814/https://github.com/thebear132/MTG-To-XMage",
+  "build": "CARGO_TARGET_DIR=$PWD/target cargo build --release -p port-p46-mtg-to-xmage -> Compiling port-p46-mtg-to-xmage v0.1.0; Finished `release` profile [optimized]; gate runs 15 unit tests, 15 passed 0 failed",
+  "launch": "./target/release/port-p46-mtg-to-xmage --data-dir /tmp/p46-after-data --headless serve --addr 127.0.0.1:18146; /healthz -> status ok, port p46-mtg-to-xmage, version 0.1.0, runtime rust-single-binary, decks 5, imports 0, routes 18, ui_assets 3, shared_ui_assets 1, fixture_count 9",
+  "surfaces_walked": [
+    "original rendered README/help desktop+mobile: install steps, saved-config no-flag/shortcut instruction, help block usage/options for -moxfield/-mtggoldfish/-archidekt/-tappedout/-o/-v/-vv; overflow false (1265/1280 desktop, 390/390 mobile); releases page shows no releases",
+    "local before UI desktop/mobile: 5 h2 sections, fetch form, import form, converted decks table, config form, raw provenance dump; 0 unlabeled inputs; th scope all null; deck row click did nothing; mobile overflow false (390/390); fetch archidekt succeeded in-page; empty import error showed '400 bad_request: bad_request: payload must not be empty'",
+    "local before CLI: --help/-h printed clap help (not legacy argparse help); `fetch ... -o` failed 'unexpected argument --output'; `run` with no flags exited 1 bad_request; `--data-dir X` with no subcommand defaulted to HTTP serve on 18146 (bind error when occupied); legacy -moxfield -o -v worked but printed no problematic warning",
+    "local after UI desktop/mobile: deck filter by source/username (archidekt -> 1 deck, clear -> 5 decks), deck detail panel via View (dck content, public URL link, problematic warning, Copy .dck/Download .dck/Close detail), import history table after UI import, scoped table headers, skip link, structured 6-section layout; no overflow desktop 1265/1265 and mobile 390/390",
+    "local after CLI: --help/-h legacy argparse help, fetch --help clap help, fetch -o/--out works, no-flag fresh config prints legacy usage rc 0, no-flag/saved config runs Moxfield and writes decks, legacy -v prints exact problematic warning, HTTP error detail no longer duplicates prefix",
+    "local a11y: scripts/visual-audit/a11y.js PASS issues=0 (12 focusables baseline; after includes skip link); dynamic desktop dark/light + mobile light deck-detail state 0 issues, 0 unlabeled controls, headings 8, contrast pass, overflow false"
+  ],
+  "gaps": [
+    {
+      "id": "P46-G1",
+      "severity": "P1",
+      "type": "functional/CLI parity",
+      "evidence": "README (rendered original) says usernames are saved in config.json so future runs only need `$ python program.py` or the .bat/.desktop shortcuts. Before: `port-p46-mtg-to-xmage --data-dir <fresh>` defaulted to serve (`error: bind 127.0.0.1:18146: Address already in use`), and `run` with no flags exited 1 `bad_request: no source username given`; wrappers invoke the binary with no args so installed shortcuts could not fetch saved decks.",
+      "files": ["crates/port-p46-mtg-to-xmage/src/main.rs", "crates/port-p46-mtg-to-xmage/src/lib.rs", "crates/port-p46-mtg-to-xmage/src/tests.rs", "scripts/gate-port-p46-mtg-to-xmage.sh"],
+      "fix": "Added legacy_saved_pairs() to collect non-blank saved usernames in upstream source order; no-subcommand/no-flag invocation now defaults to legacy Run; Run with no source flags reuses saved config.json usernames and prints legacy help when none are saved. Unit test legacy_saved_config_pairs_skip_blanks_in_source_order plus gate smoke saved-config/no-flag runs assert Starting Moxfield and 2 decks converted.",
+      "status": "fixed"
+    },
+    {
+      "id": "P46-G2",
+      "severity": "P1",
+      "type": "functional/CLI parity",
+      "evidence": "Before: `port-p46-mtg-to-xmage --help` and `-h` printed clap help ('Clean-room local-first MTG-To-XMage port ... Commands: fetch run ...'), while the original public help block (README) is argparse usage `usage: program.py [-h] [-moxfield username] ... MTG-To-Xmage | Download your online MTG decks to the XMage format`.",
+      "files": ["crates/port-p46-mtg-to-xmage/src/main.rs", "scripts/gate-port-p46-mtg-to-xmage.sh"],
+      "fix": "preprocess_args maps bare -h/--help (no subcommand) to help-legacy, keeping `fetch --help`/subcommand help as clap. Gate smoke asserts both --help and -h print legacy usage/options and fetch --help prints `Usage: port-p46-mtg-to-xmage fetch`.",
+      "status": "fixed"
+    },
+    {
+      "id": "P46-G3",
+      "severity": "P2",
+      "type": "functional/CLI",
+      "evidence": "Before: `fetch moxfield fixture_mage -o <dir> --json` failed rc 2 `error: unexpected argument '--output' found` because preprocessing rewrote all -o to --output while fetch only declared --out; P46-10 claims -o/--output support.",
+      "files": ["crates/port-p46-mtg-to-xmage/src/main.rs", "scripts/gate-port-p46-mtg-to-xmage.sh"],
+      "fix": "preprocess_args rewrites -o to --out when fetch is the subcommand and --output otherwise; Fetch arg gains alias `output`. Gate smoke fetches archidekt with short -o and asserts out_dir/path.",
+      "status": "fixed"
+    },
+    {
+      "id": "P46-G4",
+      "severity": "P1",
+      "type": "functional/UI",
+      "evidence": "Before: converted-deck rows had no action (row click changed nothing, no dck_content shown) although GET /api/decks/{id} returns dck_content/public_url/problematic_count; deck list ignored source/username query filters; /api/imports had no UI despite import history being recorded (before-local-deck-click-desktop.png vs after-local-deck-detail-desktop.png and after-local-import-history-desktop.png).",
+      "files": ["crates/port-p46-mtg-to-xmage/assets/index.html", "crates/port-p46-mtg-to-xmage/assets/app.js", "crates/port-p46-mtg-to-xmage/assets/style.css", "scripts/gate-port-p46-mtg-to-xmage.sh"],
+      "fix": "Added deckFilterForm (source/username) wired to /api/decks query params with Clear filter, View buttons per row opening deckDetail panel (summary, warning, public_url anchor, .dck content, Copy .dck via clipboard, Download .dck via Blob), importsTable via /api/imports, and decksCount live status. Verified in browser: filter archidekt -> 1 deck filtered, clear -> 5; detail shows Arcades .dck lines; import shows history row. Gate asserts UI markers and HTTP query filter.",
+      "status": "fixed"
+    },
+    {
+      "id": "P46-G5",
+      "severity": "P2",
+      "type": "functional/parity",
+      "evidence": "P46-22 claims the upstream warning message string is preserved, but before `problematic_message()` was only called from a unit test: legacy/fetch output and UI showed counts only, never `[!] 1 card(s) might not have been imported incorrectly, check your deck.`",
+      "files": ["crates/port-p46-mtg-to-xmage/src/main.rs", "crates/port-p46-mtg-to-xmage/assets/app.js", "scripts/gate-port-p46-mtg-to-xmage.sh", "scripts/mutate-p46-mtg-to-xmage.sh"],
+      "fix": "Legacy run and text fetch print problematic_message(n) for each deck with problematic cards; deck detail shows a warning banner for problematic_count > 0. Gate smoke asserts the exact warning in legacy output; mutation battery kills warning wording drift.",
+      "status": "fixed"
+    },
+    {
+      "id": "P46-G6",
+      "severity": "P2",
+      "type": "UX/error handling",
+      "evidence": "Before: empty UI import displayed `Import error: 400 bad_request: bad_request: payload must not be empty` (before-local-import-error-desktop.png); API error detail repeated the error code prefix because main::error_response put the full anyhow string into detail.",
+      "files": ["crates/port-p46-mtg-to-xmage/src/main.rs", "crates/port-p46-mtg-to-xmage/assets/app.js", "scripts/gate-port-p46-mtg-to-xmage.sh"],
+      "fix": "error_response strips the `<code>:` prefix from detail; client formats status/error/detail without duplication. Re-driven empty import shows `Import error: 400 bad_request: payload must not be empty` (after-local-import-error-desktop.png). Gate asserts detail == 'import-deck requires source, username, deck_id and payload' and error == 'bad_request'.",
+      "status": "fixed"
+    },
+    {
+      "id": "P46-G7",
+      "severity": "P2",
+      "type": "a11y/visual",
+      "evidence": "Before: no skip link, table headers lacked scope attributes (all thScopes null), detail heading focus produced an unintended black focus box in the after screenshot found by vision_analyze; forms lacked required attributes on import fields. Dynamic a11y otherwise passed but skipped navigation/header semantics.",
+      "files": ["crates/port-p46-mtg-to-xmage/assets/index.html", "crates/port-p46-mtg-to-xmage/assets/style.css", "crates/port-p46-mtg-to-xmage/assets/app.js"],
+      "fix": "Added skip-link + main id/tabindex, sr-only captions, scope=\"col\" on all deck/import table headers, required attributes on import username/deck id/payload, a:focus-visible + skip-link focus styles, and `#deckDetailHeading:focus { outline: none }` after vision check; re-captured detail desktop/mobile confirming computed outline none. scripts/visual-audit/a11y.js PASS issues=0; dynamic desktop dark/light + mobile detail audit 0 issues, 0 overflow.",
+      "status": "fixed"
+    },
+    {
+      "id": "P46-G8",
+      "severity": "P3",
+      "type": "scope/original-availability",
+      "evidence": "Original is a Python CLI repo with no live web app, no release assets (GitHub releases API [] and rendered releases page 'There aren’t any releases here'), and no packaged desktop binary; its README requires git clone + pip install + live site scraping, so the original could not be executed or visually compared as a running UI under the strict no-source-inspection rule. Public rendered README/help is the fallback observed.",
+      "files": ["docs/visual-pass/parity-close-2026-12-23/P46-before-orig-repo-desktop.png", "docs/visual-pass/parity-close-2026-12-23/P46-before-orig-releases-desktop.png"],
+      "fix": "Not fixable without an upstream packaged release or licensed black-box binary; behaviour compared against the documented help/config.json/CLI workflow and the port's embedded UI audited as a clean-room extension. Recorded as blocked original execution with exact evidence.",
+      "status": "open"
+    }
+  ],
+  "screenshots": {
+    "before": [
+      "P46-before-local-home-desktop.png",
+      "P46-before-local-home-mobile.png",
+      "P46-before-local-home-after-fetch-desktop.png",
+      "P46-before-local-deck-click-desktop.png",
+      "P46-before-local-import-error-desktop.png",
+      "P46-before-local-home-state-mobile.png",
+      "P46-before-orig-repo-desktop.png",
+      "P46-before-orig-repo-mobile.png",
+      "P46-before-orig-releases-desktop.png"
+    ],
+    "after": [
+      "P46-after-local-home-desktop.png",
+      "P46-after-local-home-mobile.png",
+      "P46-after-local-deck-detail-desktop.png",
+      "P46-after-local-deck-detail-mobile.png",
+      "P46-after-local-deck-filter-desktop.png",
+      "P46-after-local-import-error-desktop.png",
+      "P46-after-local-import-history-desktop.png",
+      "P46-after-orig-repo-desktop.png",
+      "P46-after-orig-repo-mobile.png"
+    ],
+    "notes": "Paired captures were taken with browser_exec headless Chromium session swarm-p46 at 1280x900 and 390x844. Original captures are the rendered public GitHub README/help page (no live original UI exists); after-orig files were recaptured in light scheme to pair with before-orig. Local before/after pairs live in worktree docs/visual-pass/parity-close-2026-12-23/ and all 18 P46-* PNGs were copied to workspace shots/.",
+    "workspace_shots": "/home/alvaro/.hermes/profiles/coding/cache/scratch/parity-close-2026-12-23/shots/ (18 P46-* files copied)"
+  },
+  "scores": {
+    "visual": "8/10 — original is CLI-only with no UI to mirror; local embedded UI is a clean dark/light responsive application with structured sections, filters, detail panel and warning banner, plus legacy help text matching the README. Mobile table intentionally scrolls inside a wrapper (page overflow false 390/390); vision checks found and fixed a stray heading focus outline. Remaining limitation: no live original UI screenshot exists (P46-G8).",
+    "functional": "9/10 — documented CLI workflow now matches the original: legacy argparse --help/-h, no-flag/config reuse, single-dash source flags, -o on legacy and fetch, -v/-vv, wrappers, preserved problematic warning; HTTP API/CLI/gate all pass with no network client or scraping. Embedded UI adds deck detail/view/copy/download, filtering, import history and error formatting; 15 unit tests and 10/10 mutations pass.",
+    "a11y": "9/10 — scripts/visual-audit/a11y.js PASS issues=0; dynamic browser audit on desktop dark, desktop light and mobile light deck-detail states: 0 heading/label/contrast/duplicate-id/overflow issues, 1265/1265 and 390/390 widths, 8 heading levels, 0 unlabeled controls, skip link and scoped table headers; focus-visible outlines verified by the a11y gate.",
+    "notes": "X11 computer_use unavailable; headless Chromium session swarm-p46 used. Original execution blocked by no packaged release/live site and strict no-upstream-source rule; public README/help/releases pages observed as fallback. No upstream source, assets or fixtures were read or copied; fixture hashes unchanged."
+  },
+  "parity_rows_added_or_changed": [
+    "No rows added; parity/P46-mtg-to-xmage.csv remains 22 rows, pass=22 blocked=0 out=0. Updated behavior/evidence for P46-09 (saved-config no-flag run), P46-10 (fetch -o/--out/--output), P46-11 (legacy -h/--help), P46-16 (UI detail/filter/import history/skip link), P46-19 (UI filter/detail), P46-22 (warning surfaced in CLI/UI)."
+  ],
+  "gates": {
+    "gate": "CARGO_TARGET_DIR=$PWD/target bash scripts/gate-port-p46-mtg-to-xmage.sh -> parity rows: 22; pass=22 blocked=0 out=0; no-network dependency check ok; fixture hashes printed (unchanged 9 fixtures); running 15 tests ... test result: ok. 15 passed; 0 failed; Finished release profile; smoke walk: CLI + legacy flags + HTTP + UI + provenance PASSED; mutation battery: 10/10 killed; restored sha256 ae2206525a9007f98b5e389168d4dd4c4d7318c15b061215eab3ae47ade1cc11; PASS (EXIT=0)",
+    "mutation": "bash scripts/mutate-p46-mtg-to-xmage.sh (inside gate) -> 10/10 killed: Moxfield PLST collector split, promo first-character drop, commander sideboard mapping, split-layout exemption, unknown config key, MTGGoldfish sideboard divider, format tag suffix, deck id length, saved-config blank usernames, problematic warning wording; restored sha256 ae2206525a9007f98b5e389168d4dd4c4d7318c15b061215eab3ae47ade1cc11",
+    "a11y": "node scripts/visual-audit/a11y.js with p46 server -> PASS p46-mtg-to-xmage issues=0; AUDITED 1 passed=1 failed=0. Saved P46-a11y-before.json and P46-a11y-after.json. Dynamic browser audit saved P46-a11y-dynamic-after.json: desktop dark detail issues=[], desktop light detail issues=[], mobile light detail issues=[], widths 1265/1265 and 390/390, 8 headings, 0 unlabeled controls.",
+    "visual": "Paired headless Chromium screenshots at 1280x900 + 390x844 (session swarm-p46); before local home/deck-click/import-error, after local home/detail/filter/import-history/import-error + orig GitHub README/releases; vision_analyze reviewed before desktop, after detail desktop and after detail mobile (identified focus outline defect then fixed and re-captured, computed outline none).",
+    "check_parity": "bash scripts/check-parity.sh -> parity ok: 46 files, 840 rows, pass=702 blocked=5 out-of-scope=133 (EXIT=0)"
+  },
+  "blocked": [
+    "Original live app: none exists — thebear132/MTG-To-XMage is a Python CLI repository with no hosted UI; rendered GitHub README/help page used as the public black-box fallback.",
+    "Original execution: GitHub releases API returned [] and rendered https://github.com/thebear132/MTG-To-XMage/releases shows 'There aren’t any releases here'; no packaged binary/Docker image. Running would require cloning upstream source (forbidden to inspect/create an upstream checkout) plus pip installs and live scraping of four deck sites; not run.",
+    "X11 desktop computer_use unavailable (no reachable X11 display); browser_exec headless Chromium used for all rendered surfaces."
+  ],
+  "escalation": [
+    "P46-G8: visual comparison against the original is limited to its public README/help and documented CLI behavior because no original UI or packaged release exists. If maintainers want a true rendered original comparison, provide a packaged black-box original binary or an approved sandbox run; no change made to fixtures or scope."
+  ]
+}

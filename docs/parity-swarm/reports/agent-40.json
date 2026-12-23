@@ -1,0 +1,181 @@
+{
+ "agent": "agent-40",
+ "port": "P34",
+ "crate": "port-p34-magic-preconstructed-decks",
+ "branch": "parity/p34-magic-preconstructed-decks",
+ "commit": "054c48a490eccee0b9590463d60b22316a525af3",
+ "original_method": "Strictly black-box. X11 computer_use unavailable (recorded constraint); used browser_exec headless Chromium session swarm-p34 at 1280x900 and 390x844. taw/magic-preconstructed-decks is a Ruby dataset/build-script repo with no LICENSE and no hosted UI of its own, so its rendered GitHub page (README + top-level file tree) was observed only for documented CLI/data semantics (README: bundle exec bin/build_jsons decks.json, bundle exec bin/validate_card_names, [SET] / [SET:number] / [foil] card annotations). The public rendered viewer of the dataset, https://mtg.wtf/deck and https://mtg.wtf/deck/blb/hare-raising (HTTP 200, no auth), was walked live as the user-visible original surface: set-grouped index with 'Deck Name (Type, N cards)', search form, deck page headline 'Set — Type — Format deck — date', Export button and per-section card counts. No upstream source, checkout, Ruby scripts, CSS, assets, dataset rows or card data were read, cloned, grepped, copied or scraped; Wayback was not needed. Screenshots: P34-before-orig-{docs,deckindex,deckdetail}-{desktop,mobile}.png.",
+ "original_urls": [
+  "https://mtg.wtf/deck",
+  "https://mtg.wtf/deck/blb/hare-raising",
+  "https://github.com/taw/magic-preconstructed-decks"
+ ],
+ "build": "CARGO_TARGET_DIR=$PWD/target cargo build --release -p port-p34-magic-preconstructed-decks -> Finished release profile (binary target/release/port-p34-magic-preconstructed-decks); cargo test -p port-p34-magic-preconstructed-decks: 7 passed; 0 failed",
+ "launch": "./target/release/port-p34-magic-preconstructed-decks --headless --data-dir /tmp/p34-after/data serve --addr 127.0.0.1:18134; GET /healthz -> {\"annotations\":15,\"api\":\"/api\",\"cards\":195,\"decks\":6,\"distinct_cards\":173,\"port\":\"p34-magic-preconstructed-decks\",\"runtime\":\"rust-single-binary\",\"sets\":10,\"status\":\"ok\",\"ui_assets\":4,\"version\":\"0.1.0\"}. Server stopped after audit.",
+ "surfaces_walked": [
+  "Original (black box): https://mtg.wtf/deck index (search form, set-grouped deck lists with card counts, 88,624px tall page) at desktop 1280x900 and mobile 390x844; /deck/blb/hare-raising deck page (headline metadata, Export button, per-type card sections with counts, 2-column list, card image) at desktop and mobile; GitHub rendered README/tree of taw/magic-preconstructed-decks for CLI/data docs.",
+  "Local before: / browse (flat 8-column table, 5 single-variable filters, no grouping, no card totals, no empty state, no clear link, bare header/footer-less shell, overlapping/duplicate CSS rules), /decks/6 Call of the Kor - Advanced Deck (dense one-line metadata, empty Commander (0) heading, plain text links), /decks/5 Enchantress Rubinia, /pool (195 rows), /sets (counts table with code linking to raw JSON), /assets/index.html (divergent 7-column static page with dead app.js on server-rendered /), mobile 390x844 (table clipped to horizontal overflow: THEAD/TR to 1267px).",
+  "Local after: all same surfaces walked again; browse grouped into 5 set sections with badges and total card counts, filter q=Hare narrows to 1 group, q=zzzz shows empty state, deck detail metadata grid/headline/export buttons/cross-set badge/commander section, pool filters (q=Plains&deck=6 -> 1 row annotated), sets page set links + 15-row cross-set annotations table, static shell loads grouped decks via app.js; browser-driven import: file picker loaded a 3429-char exported deck JSON, Import returned HTTP 200 imported=1 updated=1 inserted=0 provenance_recorded=true, bad JSON returned HTTP 400 bad_request, page refreshed list; mobile 390x844 on all 6 pages sw==390, zero overflowing elements, tables stack into labelled cards."
+ ],
+ "gaps": [
+  {
+   "id": "P34-G1",
+   "severity": "P1",
+   "type": "visual/ux/functional",
+   "evidence": "Original mtg.wtf/deck groups decks under set headings with 'Name (Type, N cards)' entries (P34-before-orig-deckindex-desktop.png); local browse rendered one flat table with no set grouping and no total card count (P34-before-local-home-desktop.png).",
+   "files": [
+    "crates/port-p34-magic-preconstructed-decks/src/main.rs",
+    "crates/port-p34-magic-preconstructed-decks/assets/app.css",
+    "crates/port-p34-magic-preconstructed-decks/assets/app.js",
+    "crates/port-p34-magic-preconstructed-decks/assets/index.html"
+   ],
+   "fix": "Server-rendered browse now groups filtered decks into set sections (h3 with set name, code badge, deck count), each with a captioned table including a Cards column with total copies (main+sideboard+commander), Clear filters link, and an empty state with reset link; static /assets/index.html + app.js render the same grouped layout.",
+   "status": "fixed"
+  },
+  {
+   "id": "P34-G2",
+   "severity": "P1",
+   "type": "ux/functional/deck-detail",
+   "evidence": "Original deck page shows headline 'Bloomburrow — Starter Kit — Standard deck — 2024-08-02', a prominent Export control and sectioned card counts (P34-before-orig-deckdetail-desktop.png). Local detail page crammed metadata into one middot line, showed 'Commander (0)' / 'No commander entries' noise, had no section badges, no export button styling, no extra-section rendering and no link to the deck's pool entries (P34-before-local-deck-desktop.png).",
+   "files": [
+    "crates/port-p34-magic-preconstructed-decks/src/main.rs",
+    "crates/port-p34-magic-preconstructed-decks/assets/app.css"
+   ],
+   "fix": "Detail page now renders the Set — Type — Format deck — Date headline, a definition-list metadata grid (type, set link to /?set=, release, format, category, total card counts, path, origin, source), primary Download decklist .txt + secondary JSON buttons, cross-set/foil/etched/token badges, sectioned tables only for non-empty boards plus extra sections, and a link to /pool?deck=<id>.",
+   "status": "fixed"
+  },
+  {
+   "id": "P34-G3",
+   "severity": "P1",
+   "type": "responsive/visual",
+   "evidence": "Baseline 390x844: table content extended to 1267px inside a scroll container, columns clipped, vision audit noted cut-off Type column and truncated header (P34-before-local-home-mobile.png, P34-before-local-deck-mobile.png). Original stacks with no horizontal overflow (P34-before-orig-deckdetail-mobile.png).",
+   "files": [
+    "crates/port-p34-magic-preconstructed-decks/src/main.rs",
+    "crates/port-p34-magic-preconstructed-decks/assets/app.css"
+   ],
+   "fix": "Every table carries class=stack, sr-only caption, scope=col headers and per-cell data-label; at <=720px rows become labelled cards with thead hidden and full-width controls. Re-measured all six pages at 390x844: scrollWidth==390, zero elements beyond viewport.",
+   "status": "fixed"
+  },
+  {
+   "id": "P34-G4",
+   "severity": "P2",
+   "type": "a11y/visual",
+   "evidence": "Baseline shell had no skip link, no aria-current/active nav state, no footer/provenance, no table captions or scope attributes, and relied on browser-default focus outlines; baseline a11y.js reported 0 issues on / only, but detail/pool/sets/static were never checked.",
+   "files": [
+    "crates/port-p34-magic-preconstructed-decks/src/main.rs",
+    "crates/port-p34-magic-preconstructed-decks/assets/app.css"
+   ],
+   "fix": "Added skip-to-main link, main#main landmark, aria-current nav, labelled tagline/footer, sr-only table captions + scope=col, explicit high-contrast :focus-visible outline and WCAG-checked palette (incl. ::placeholder and badge colours). a11y.js: PASS issues=0; extended page sweep (/, /decks/6, /decks/5, /pool, /sets, /assets/index.html): 6/6 PASS, focus indicators present on tab stops.",
+   "status": "fixed"
+  },
+  {
+   "id": "P34-G5",
+   "severity": "P2",
+   "type": "functional/annotations",
+   "evidence": "Parity row P34-03 exposes per-set annotation counts and explicit annotation metadata, but /sets rendered only count columns and linked set codes to raw /api/sets/{code}; the 15 cross-set annotations were invisible in the UI.",
+   "files": [
+    "crates/port-p34-magic-preconstructed-decks/src/main.rs"
+   ],
+   "fix": "/sets now links set codes to filtered browse (/?set=code) plus an API link, and renders a Cross-set annotations table (card, set, number, count, board, deck link, flags) with captions/scope headers/data-labels; verified 10 set rows + 15 annotation rows (Plains tmp * 18 main).",
+   "status": "fixed"
+  },
+  {
+   "id": "P34-G6",
+   "severity": "P2",
+   "type": "functional/import",
+   "evidence": "UI import required pasting JSON into a textarea only, gave no refresh on success, and the embedded /assets/index.html was a divergent 7-column page whose JS loadDecks was dead on server-rendered / (missing #deckRows/#deckSummary).",
+   "files": [
+    "crates/port-p34-magic-preconstructed-decks/src/main.rs",
+    "crates/port-p34-magic-preconstructed-decks/assets/index.html",
+    "crates/port-p34-magic-preconstructed-decks/assets/app.js"
+   ],
+   "fix": "Added a labelled JSON file picker feeding the textarea, status/error output (role handled by aria-live pre), and list refresh/reload after successful import; unified the static shell with the server shell (skip link, header/nav, footer, 8-column grouped renderer) and updated app.js to render the same set-grouped tables; verified file load + HTTP 200 import + HTTP 400 bad JSON path + list refresh in the browser.",
+   "status": "fixed"
+  },
+  {
+   "id": "P34-G7",
+   "severity": "P3",
+   "type": "data-model/parity",
+   "evidence": "Original mtg.wtf deck page groups cards by card TYPE (Creature/Instant/Sorcery/Artifact/Enchantment/Land with per-type counts), mana costs and card images. The portable clean-room fixtures only contain name/set_code/number/count/flags (no type line, mana cost or artwork), and upstream dataset redistribution is already out-of-scope/licence-blocked (P34-08, P34-10).",
+   "files": [
+    "crates/port-p34-magic-preconstructed-decks/fixtures/precons_m21.json",
+    "crates/port-p34-magic-preconstructed-decks/fixtures/precons_extra.json"
+   ],
+   "fix": "Not fixed: would require inventing or copying card type/mana/art data, forbidden by clean-room/no-invention rules. Local cards are grouped by board (Main/Sideboard/Commander/extra) with counts and annotation badges instead.",
+   "status": "open"
+  },
+  {
+   "id": "P34-G8",
+   "severity": "P3",
+   "type": "ux/pagination",
+   "evidence": "/pool renders all 195 entries without pagination (46,316px tall when stacked at 390px); the public API/library pool() has no offset parameter. The original mtg.wtf index is likewise a single 88,624px list, so this matches the original's long-list behaviour.",
+   "files": [
+    "crates/port-p34-magic-preconstructed-decks/src/main.rs"
+   ],
+   "fix": "Not fixed (no pagination contract in the port/parity rows); documented as an accepted long-list behaviour.",
+   "status": "open"
+  }
+ ],
+ "screenshots": {
+  "before": {
+   "local": [
+    "docs/visual-pass/parity-close-2026-12-23/P34-before-local-home-desktop.png",
+    "docs/visual-pass/parity-close-2026-12-23/P34-before-local-home-mobile.png",
+    "docs/visual-pass/parity-close-2026-12-23/P34-before-local-deck-desktop.png",
+    "docs/visual-pass/parity-close-2026-12-23/P34-before-local-deck-mobile.png",
+    "docs/visual-pass/parity-close-2026-12-23/P34-before-local-pool-desktop.png",
+    "docs/visual-pass/parity-close-2026-12-23/P34-before-local-pool-mobile.png",
+    "docs/visual-pass/parity-close-2026-12-23/P34-before-local-sets-desktop.png",
+    "docs/visual-pass/parity-close-2026-12-23/P34-before-local-sets-mobile.png"
+   ],
+   "orig": [
+    "docs/visual-pass/parity-close-2026-12-23/P34-before-orig-deckindex-desktop.png",
+    "docs/visual-pass/parity-close-2026-12-23/P34-before-orig-deckindex-mobile.png",
+    "docs/visual-pass/parity-close-2026-12-23/P34-before-orig-deckdetail-desktop.png",
+    "docs/visual-pass/parity-close-2026-12-23/P34-before-orig-deckdetail-mobile.png",
+    "docs/visual-pass/parity-close-2026-12-23/P34-before-orig-docs-desktop.png",
+    "docs/visual-pass/parity-close-2026-12-23/P34-before-orig-docs-mobile.png"
+   ],
+   "workspace_shots": "shots/P34-before-*.png (25 P34 PNGs copied to workspace shots/)"
+  },
+  "after": {
+   "local": [
+    "docs/visual-pass/parity-close-2026-12-23/P34-after-local-home-desktop.png",
+    "docs/visual-pass/parity-close-2026-12-23/P34-after-local-home-mobile.png",
+    "docs/visual-pass/parity-close-2026-12-23/P34-after-local-deck-desktop.png",
+    "docs/visual-pass/parity-close-2026-12-23/P34-after-local-deck-mobile.png",
+    "docs/visual-pass/parity-close-2026-12-23/P34-after-local-deckcmd-desktop.png",
+    "docs/visual-pass/parity-close-2026-12-23/P34-after-local-deckcmd-mobile.png",
+    "docs/visual-pass/parity-close-2026-12-23/P34-after-local-pool-desktop.png",
+    "docs/visual-pass/parity-close-2026-12-23/P34-after-local-pool-mobile.png",
+    "docs/visual-pass/parity-close-2026-12-23/P34-after-local-sets-desktop.png",
+    "docs/visual-pass/parity-close-2026-12-23/P34-after-local-sets-mobile.png",
+    "docs/visual-pass/parity-close-2026-12-23/P34-after-local-static-desktop.png",
+    "docs/visual-pass/parity-close-2026-12-23/P34-after-local-static-mobile.png"
+   ],
+   "orig": [
+    "docs/visual-pass/parity-close-2026-12-23/P34-after-orig-deckindex-desktop.png",
+    "docs/visual-pass/parity-close-2026-12-23/P34-after-orig-deckindex-mobile.png",
+    "docs/visual-pass/parity-close-2026-12-23/P34-after-orig-deckdetail-desktop.png",
+    "docs/visual-pass/parity-close-2026-12-23/P34-after-orig-deckdetail-mobile.png"
+   ],
+   "workspace_shots": "shots/P34-after-*.png"
+  }
+ },
+ "scores": {
+  "visual": "before 5/10 (flat bare dark page, clipped mobile tables, unstyled duplicate shell) -> after 9/10 (grouped set sections, branded header/footer, metadata grid, buttons, badges, stacked mobile cards; 0 overflow at 390px)",
+  "functional": "before 7/10 (CLI/HTTP complete but UI hid annotations, card totals, import file input; duplicate static page) -> after 9/10 (set-grouped browse, cards totals, clear/empty states, export buttons, cross-set/foil badges, annotations table, file import + refresh); card-type/mana grouping remains open (P34-G7) due to fixture data model",
+  "a11y": "before: a11y.js PASS issues=0 on / only (uncaptioned tables, no skip link/active nav/footer); after: a11y.js PASS issues=0 plus extended sweep 6/6 pages PASS (headings, labels, landmarks, focus-visible, contrast, duplicate-id/ARIA checks)",
+  "notes": "Original observed strictly black-box via live public renderer mtg.wtf/deck and rendered GitHub README/tree; taw/magic-preconstructed-decks ships no own web UI and no LICENSE. Visual style kept the port family's dark theme rather than copying mtg.wtf light theme/markup/art."
+ },
+ "parity_rows_added_or_changed": [],
+ "gates": {
+  "gate": "PASS - bash scripts/gate-port-p34-magic-preconstructed-decks.sh exit 0: parity rows: 10; pass=8 blocked=2 out=0; cargo test -p port-p34-magic-preconstructed-decks: 7 passed; CLI walk PASS; HTTP walk PASS; restart persistence PASS; smoke walk: CLI + HTTP + /healthz + UI + assets + restart restore PASS; P34 gate: PASS. Log: p34-gate-final.log",
+  "mutation": "PASS - scripts/mutate-p34-magic-preconstructed-decks.sh: 6/6 killed (printed annotations disabled, foil as non-foil, exact section size inverted, cross-set annotation index disabled, browse set filter inverted, source metadata never read); restored source sha256 f8a080b10c6663fc9c70a8657c1e65fe859c56cea08efc1f5f58c84271c95370",
+  "a11y": "PASS - scripts/visual-audit/a11y.js: PASS port-p34-magic-preconstructed-decks issues=0; extended same inspector over /, /decks/6, /decks/5, /pool, /sets, /assets/index.html: AUDITED 6 passed=6 failed=0. Files: p34-a11y.out, p34-a11y-latest.json, p34-a11y-pages.out, p34-a11y-pages-latest.json",
+  "visual": "PASS - scripts/visual-audit/audit.js: PASS port-p34-magic-preconstructed-decks desktop sw=1280 mobile sw=390 bad=[]; browser overflow checks on all 6 pages at 390x844 show sw==390 and zero overflowing elements. Files: p34-audit.out, p34-audit-metrics.json; paired before/after screenshots in worktree docs/visual-pass/parity-close-2026-12-23/ and workspace shots/",
+  "check_parity": "PASS - bash scripts/check-parity.sh: parity ok: 46 files, 840 rows, pass=702 blocked=5 out-of-scope=133 (log p34-check-parity.log)"
+ },
+ "blocked": "No task-level blocker. Environment constraint recorded: X11 computer_use unavailable, used headless Chromium browser_exec session swarm-p34 at 1280x900 and 390x844. Upstream repo has no own web UI/packaged app and no LICENSE; user-visible original observed via the live public viewer mtg.wtf/deck and rendered GitHub docs page. Card-type/mana/image grouping (P34-G7) remains open because the committed clean-room fixtures carry no type/mana/art fields and upstream dataset redistribution is licence-blocked (P34-08/P34-10 already out-of-scope in parity CSV).",
+ "escalation": "If card-type section grouping or mana-cost display is required for P34 detail parity, an owner decision is needed on supplying licensed card type/mana metadata (or extending the clean-room fixture schema); not invented here. Otherwise P34 UI parity-close is complete and committed on branch parity/p34-magic-preconstructed-decks (not merged/pushed)."
+}

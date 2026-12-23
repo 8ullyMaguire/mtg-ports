@@ -1,0 +1,199 @@
+{
+  "agent": 41,
+  "port": "P42",
+  "name": "MTG Card Analyzer",
+  "crate": "port-p42-mtg-card-analyzer",
+  "branch": "parity/p42-mtg-card-analyzer",
+  "worktree": "/home/alvaro/code-local/rust/mtg-ports-parity-wt/p42-mtg-card-analyzer",
+  "commit": "1f7d6b824a90563c153b5c247244b764d38cfcfb",
+  "original_method": "Strict black-box observation of the official packaged release 0.2.1 (GitHub release npm tarball mtg-card-analyzer-0.2.1.tgz, 12,868,331 bytes) installed under a sandbox HOME: CLI probes for --version/--help, config list|get|set, names seed, scan (missing file, authored fixture before/after seeding, --no-pretty), log dump (table and JSON), log stats, collection help, diagnostics help. Public rendered project docs site observed for visual reference only. No upstream source checkout was read, grepped, or copied; shipped docs/Readme/config example inside the package were read as behavior references matching NOTICE.",
+  "original_url": "https://github.com/dills122/MTG-Card-Analyzer/releases/download/0.2.1/mtg-card-analyzer-0.2.1.tgz ; https://dills122.github.io/MTG-Card-Analyzer",
+  "tooling_constraint": "Desktop computer_use/X11 is unavailable here. browser_exec headless Chromium session swarm-p42 (with swarm-p42-orig for the public docs site) at 1280x900 and 390x844 was used. The original has no browser UI (CLI-only), so P42-before/after-orig screenshots are the public rendered docs site; functional parity was observed through the packaged CLI.",
+  "build_launch": {
+    "build": "CARGO_TARGET_DIR=$PWD/target cargo build --release -p port-p42-mtg-card-analyzer",
+    "launch_local": "./target/release/port-p42-mtg-card-analyzer --data-dir <scratch-dir> --headless serve --addr 127.0.0.1:44203 (before) / 44204 (after); polled /healthz; stopped all servers after verification",
+    "launch_original": "HOME=<sandbox>/home <sandbox>/app/node_modules/.bin/mtg-card-analyzer <command> (sandbox install of mtg-card-analyzer-0.2.1.tgz with npm)",
+    "original_seed": "names seed inserted 35661 matchable card names (2 rejected, 7 duplicate catalog entries) in sandbox HOME"
+  },
+  "surfaces_walked": [
+    "Local web UI desktop 1280x900 and mobile 390x844: fresh home, scan upload dry-run and with both collection opt-ins, analyze Pacifism and unknown card, collection list/update/remove, scan log + stats, diagnostics + provenance, dark scheme",
+    "Local CLI: --version, config list/get/set (including cwd ./mtg.config.json creation), scan pretty/JSON, log dump table/JSON, log stats, diagnostics contract covered by gate",
+    "Local HTTP: /healthz, /api/status, /api/names, /api/cards, /api/analyze, /api/scan (path, upload, option overrides, invalid image/JSON), /api/collection (GET/update/DELETE), /api/log, /api/log/stats, /api/diagnostics, /api/provenance, UI assets",
+    "Original packaged CLI: --version, --help, config list/get/set, scan missing file, scan authored fixture before/after names seed, log dump table/json, log stats, names seed",
+    "Original public docs site: desktop 1280x900 and mobile 390x844 visual reference"
+  ],
+  "gaps": [
+    {
+      "id": "P42-G1",
+      "severity": "P2",
+      "type": "visual/UX-functional",
+      "evidence": "Before: Scan/Analyze/Diagnostics showed only raw JSON in <pre> boxes (populated pre blocks 416px tall each; full desktop page 221099-byte screenshot shows a wall of truncated JSON; user cannot read 'Scan results' summary as the original CLI presents it).",
+      "files": [
+        "crates/port-p42-mtg-card-analyzer/assets/index.html",
+        "crates/port-p42-mtg-card-analyzer/assets/style.css",
+        "crates/port-p42-mtg-card-analyzer/assets/app.js"
+      ],
+      "fix": "Added structured dark terminal-style 'Scan results' and 'Card analysis' summary panels (decision chip, sets/printings/mana lines, extraction/card/persistence stat grids, keyword/theme chips, oracle text, printings) plus Diagnostics summary cards, environment check chips and collapsed raw JSON <details>; raw API JSON unchanged.",
+      "status": "fixed",
+      "after_evidence": "After screenshots show structured Scan results (358px) and Card analysis (460px) panels, all raw <details> collapsed (openDetails 0), diagnostics summary cards + 'Embedded fixture hashes (13)' collapsed table; a11y/audit PASS."
+    },
+    {
+      "id": "P42-G2",
+      "severity": "P2",
+      "type": "functional",
+      "evidence": "Before: browser upload could not opt into collection writes (UI sent only filename+data_base64; /api/scan ignored per-scan overrides, so with default dry-run config the collection workflow was unreachable from the browser); collection view had update form but no Remove control; log showed rows without stats.",
+      "files": [
+        "crates/port-p42-mtg-card-analyzer/src/main.rs",
+        "crates/port-p42-mtg-card-analyzer/assets/index.html",
+        "crates/port-p42-mtg-card-analyzer/assets/app.js",
+        "crates/port-p42-mtg-card-analyzer/src/tests.rs",
+        "scripts/gate-port-p42-mtg-card-analyzer.sh"
+      ],
+      "fix": "HTTP /api/scan accepts optional query/enable_collection/debug/no_local_cache booleans overriding config (validated strict booleans, 400 otherwise, with scan_path_with_cache for no_local_cache); UI adds three scan option checkboxes, per-entry Remove buttons calling DELETE /api/collection with confirmation status, log stats line and refresh actions.",
+      "status": "fixed",
+      "after_evidence": "Browser walk: both opt-ins checked -> 'Decision: matched', collection row 'Pacifism (M20) · qty 1 · $0.25' with Remove button, log stats 'Total 1 · errors 0 · avg top confidence 100% · by decision: matched 1'; clicking Remove showed 'Removed Pacifism (M20).' and empty list. Gate default-config server proves dry-run by default, both opt-ins write quantity 1, single opt-in does not write, invalid boolean 400."
+    },
+    {
+      "id": "P42-G3",
+      "severity": "P2",
+      "type": "accessibility",
+      "evidence": "Before: dark-mode primary button used white text on rgb(183,148,244) = 2.45:1 contrast (WCAG AA <4.5:1), measured via getComputedStyle in headless Chromium with prefers-color-scheme dark; no skip link/main landmark; mobile Remove target was 40px high. The repo a11y.js passed before but did not cover dark scheme/button contrast.",
+      "files": [
+        "crates/port-p42-mtg-card-analyzer/assets/style.css",
+        "crates/port-p42-mtg-card-analyzer/assets/index.html",
+        "crates/port-p42-mtg-card-analyzer/assets/app.js"
+      ],
+      "fix": "Separated link accent from button --accent-strong (light #8f3d16, dark #a8461a), added skip link + <main id=main>, 44px minimum controls/option labels, and fixed the dynamically added light-background 'Environment checks' heading to use --accent after a11y.js caught a 2.03:1 contrast regression during re-drive.",
+      "status": "fixed",
+      "after_evidence": "scripts/visual-audit/a11y.js: PASS port-p42-mtg-card-analyzer issues=0 (headings 7, focusables 21); measured dark primary button contrast 5.91:1, dark link 8.51:1, dark muted 8.62:1; mobile overflow count 0; button/label targets all 44px."
+    },
+    {
+      "id": "P42-G4",
+      "severity": "P2",
+      "type": "security/robustness",
+      "evidence": "Before: app.js interpolated untrusted card_name/card_set/filePath into innerHTML; upload filenames flow into log filePath, so a crafted filename could inject HTML/script into the log/collection lists.",
+      "files": [
+        "crates/port-p42-mtg-card-analyzer/assets/app.js",
+        "crates/port-p42-mtg-card-analyzer/src/tests.rs",
+        "scripts/gate-port-p42-mtg-card-analyzer.sh"
+      ],
+      "fix": "Rewrote rendering with document.createElement/textContent (zero innerHTML usage), added unit invariant and gate assertion that app.js contains no innerHTML and uses textContent, plus gate assertions for remove/options/provenance wiring.",
+      "status": "fixed",
+      "after_evidence": "Live upload with filename '<img src=x onerror=window.__xss=1>.bmp' produced log row 0 injected #log-list img nodes, literal text '<img src=x' present, and window.__xss undefined; gate PASS and unit embedded_ui_surfaces_are_accessible_and_safe PASS."
+    },
+    {
+      "id": "P42-G5",
+      "severity": "P3",
+      "type": "UX/validation",
+      "evidence": "Before: failed analyze left the previous result visible while status changed; empty/unsupported client input had no clear inline message; file input accepted image/* including types the server rejects (e.g., TIFF) and was unstyled.",
+      "files": [
+        "crates/port-p42-mtg-card-analyzer/assets/index.html",
+        "crates/port-p42-mtg-card-analyzer/assets/app.js",
+        "crates/port-p42-mtg-card-analyzer/assets/style.css"
+      ],
+      "fix": "Restricted accept to .bmp,.png,.jpg,.jpeg,.gif, added client-side name/quantity/file/type validation with role=status messages, cleared stale summaries and raw details on error, and mapped error codes to readable labels.",
+      "status": "fixed",
+      "after_evidence": "Browser walk: unknown card showed readable 'Error: Not found: ...' error and analyze summary hidden; empty input guarded; gate asserts restricted accept and no image/*; structured forms retain labelled controls."
+    },
+    {
+      "id": "P42-G6",
+      "severity": "P3",
+      "type": "CLI parity",
+      "evidence": "Original packaged CLI log dump table prints columns including error detail, and empty log dump prints 'No operations logged yet.'; local table lacked an ERROR column and empty text said 'No log entries.'",
+      "files": [
+        "crates/port-p42-mtg-card-analyzer/src/main.rs",
+        "scripts/gate-port-p42-mtg-card-analyzer.sh"
+      ],
+      "fix": "Added ERROR column to local log dump table while preserving SEQ-first contract, and changed empty-log wording to 'No operations logged yet.'.",
+      "status": "fixed",
+      "after_evidence": "Gate smoke asserts table starts with SEQ, contains ERROR and bad_image detail; 18 unit tests and gate PASS."
+    }
+  ],
+  "screenshots": {
+    "before": [
+      "docs/visual-pass/parity-close-2026-12-23/P42-before-local-home-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P42-before-local-home-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P42-before-local-scan-full-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P42-before-local-scan-full-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P42-before-local-dark-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P42-before-orig-docs-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P42-before-orig-docs-mobile.png"
+    ],
+    "after": [
+      "docs/visual-pass/parity-close-2026-12-23/P42-after-local-fresh-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P42-after-local-fresh-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P42-after-local-home-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P42-after-local-home-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P42-after-local-scan-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P42-after-local-scan-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P42-after-local-analyze-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P42-after-local-collection-log-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P42-after-local-collection-log-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P42-after-local-log-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P42-after-local-diagnostics-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P42-after-local-diagnostics-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P42-after-local-dark-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P42-after-orig-docs-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P42-after-orig-docs-mobile.png"
+    ],
+    "copied_to_workspace_shots": true,
+    "notes": "Full-page captureBeyondViewport calls started timing out partway through re-drive, so after evidence uses per-surface viewport shots at 1280x900 and 390x844; the before full-page shots are retained. A temporary XSS-probe data dir was used only to prove escaping; final after screenshots were re-captured from a fresh clean data dir (one matched Pacifism scan, collection qty 1, no probe payload)."
+  },
+  "scores": {
+    "visual": {
+      "before": 2.5,
+      "after": 4.5,
+      "notes": "Before: single-column but raw JSON walls, native file input, unstyled pre strips. After: warm editorial palette, terminal-style structured result panels, stat grids/chips, compact diagnostics cards/provenance, consistent form alignment, collapsed raw JSON; no mobile overflow at 390px."
+    },
+    "functional": {
+      "before": 3.0,
+      "after": 4.5,
+      "notes": "Scan/analyze/collection/log/diagnostics core APIs existed; after browser UI can opt into collection writes per scan, remove collection entries, read log stats, and render structured summaries; CLI log table now carries ERROR column and upstream empty-log wording."
+    },
+    "a11y": {
+      "before": 3.0,
+      "after": 4.5,
+      "notes": "a11y.js PASS issues=0 both before and after, but before had dark primary button 2.45:1, no skip link, 40px remove target; after dark contrast 5.91:1, skip link/main landmark, 44px targets, and a transient Environment checks heading contrast failure (2.03:1) was caught and fixed before final PASS."
+    }
+  },
+  "parity_rows_added_or_changed": {
+    "added": [],
+    "changed": ["P42-03", "P42-09", "P42-14", "P42-15", "P42-16", "P42-18", "P42-20", "P42-21"],
+    "row_count": 25,
+    "check_parity": "parity ok: 46 files, 840 rows, pass=702 blocked=5 out-of-scope=133"
+  },
+  "gates": {
+    "gate": {
+      "command": "bash scripts/gate-port-p42-mtg-card-analyzer.sh",
+      "result": "PASS",
+      "output": "parity rows: 25; pass=20 blocked=0 out=5\ncargo test -p port-p42-mtg-card-analyzer: 18 passed; 0 failed\nsmoke walk: CLI + HTTP + UI + provenance PASSED\nmutation battery: 6/6 killed\nrestored source sha256: 1bd150e640af230ba6d5ac6165cac5ec7c716558c80496a1f60ae9970418f858\nPASS"
+    },
+    "mutation": {
+      "command": "bash scripts/mutate-p42-mtg-card-analyzer.sh",
+      "result": "6/6 killed",
+      "output": "mutation killed: name punctuation normalization disabled\nmutation killed: image pixel-axis limit disabled\nmutation killed: exact fuzzy match confidence zeroed\nmutation killed: generic mana symbols omitted from mana value\nmutation killed: mythic rarity mapped to rare\nmutation killed: verified single-candidate decision downgraded\nrestored source sha256: 1bd150e640af230ba6d5ac6165cac5ec7c716558c80496a1f60ae9970418f858\nmutation battery: 6/6 killed"
+    },
+    "a11y": {
+      "command": "SERVERS=.../p42-servers-after.json OUT_DIR=.../p42-a11y-after node scripts/visual-audit/a11y.js",
+      "result": "PASS port-p42-mtg-card-analyzer issues=0",
+      "before": "PASS issues=0 (manual dark button contrast 2.45:1; no skip link; 40px remove target)",
+      "after": "PASS issues=0; manual dark primary button contrast 5.91:1; 0 mobile overflows; all buttons/option labels 44px"
+    },
+    "visual": {
+      "command": "SERVERS=.../p42-servers-after.json OUT_DIR=.../p42-audit-after node scripts/visual-audit/audit.js",
+      "result": "PASS port-p42-mtg-card-analyzer",
+      "metrics_before": "desktop/mobile ok true; h1 MTG Card Analyzer; inputs 11; tables 0; bg rgb(246, 244, 239); bad []",
+      "metrics_after": "desktop/mobile ok true; h1 MTG Card Analyzer; inputs 15; tables 1; bg rgb(247, 242, 232); bad []"
+    },
+    "check_parity": {
+      "command": "bash scripts/check-parity.sh",
+      "result": "parity ok: 46 files, 840 rows, pass=702 blocked=5 out-of-scope=133"
+    }
+  },
+  "blocked": [
+    "Original has no web UI (CLI-only); desktop computer_use/X11 is unavailable here. Visual comparison for the original side uses its public rendered docs site (desktop/mobile) plus packaged CLI black-box observations; no original browser app exists to pair surface-for-surface.",
+    "Existing ledger blockers left unchanged: P42-08 exact upstream internal report JSON schema (upstream only exposes text/CLI output), P42-12 live Scryfall sampling/download at runtime (port is offline/fixture-only by design; names seed was observed against Scryfall in the packaged original only), P42-22 MySQL/RDS storage adapter (out of scope).",
+    "Dark-mode mobile screenshot was not captured after several headless Chromium screenshot/evaluate timeouts; dark desktop and mobile light surfaces were captured, and dark contrast/overflow were verified by computed-style/DOM checks."
+  ],
+  "escalation": "None required beyond documented blockers/out-of-scope ledger rows. Worktree branch parity/p42-mtg-card-analyzer has commit 1f7d6b824a90563c153b5c247244b764d38cfcfb, not merged or pushed; all local servers stopped."
+}
