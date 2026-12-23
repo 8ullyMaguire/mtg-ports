@@ -84,6 +84,10 @@ Rules: 1 port per isolated git worktree; originals observed strictly as black bo
 - P25 RyanSaxe mtg — agent-21 (parity/p25-mtg-ryansaxe; black-box packaged/CLI best effort)
 - P40 MTG Card Detector — agent-22 (parity/p40-mtg-card-detector; black-box packaged/Docker best effort)
 - P31 MagicTCGPriceAPI — agent-23 (parity/p31-magictcgpriceapi; black-box service best effort)
+- P21 mtgtools — agent-24 (parity/p21-mtgtools; black-box packaged/CLI best effort)
+- P35 MTG Printable Labels — agent-25 (parity/p35-mtg-printable-labels; black-box app/Wayback best effort)
+- P41 MTG Card Reader — agent-26 (parity/p41-mtg-card-reader; live/packaged original best effort)
+- P30 MTG Hunter — agent-27 (parity/p30-mtg-hunter; black-box packaged/CLI best effort)
 
 ## Turn log (append one line per turn with commit/gate; do not rewrite history)
 
