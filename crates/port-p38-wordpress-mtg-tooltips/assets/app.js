@@ -18,14 +18,15 @@
     try {
       examples = JSON.parse(raw.textContent || "[]");
     } catch (err) {
-      list.innerHTML = "<li>Could not parse examples fixture.</li>";
+      list.innerHTML = "<li class=\"example-card\">Could not parse examples fixture.</li>";
       return;
     }
     list.innerHTML = examples.map(function (ex) {
       return (
-        "<li><strong>" + esc(ex.label) + "</strong> " +
-        "<button type=\"button\" class=\"exampleBtn\" data-example-id=\"" + esc(ex.id) + "\">Use example</button>" +
-        "<pre>" + esc(ex.shortcode) + "</pre></li>"
+        "<li class=\"example-card\">" +
+        "<div class=\"example-head\"><strong>" + esc(ex.label) + "</strong>" +
+        "<button type=\"button\" class=\"exampleBtn secondary\" data-example-id=\"" + esc(ex.id) + "\">Use example</button></div>" +
+        "<pre class=\"example-code\">" + esc(ex.shortcode) + "</pre></li>"
       );
     }).join("");
     Array.prototype.forEach.call(list.querySelectorAll(".exampleBtn"), function (btn) {
@@ -41,6 +42,10 @@
     });
   }
 
+  function announceRendered() {
+    document.dispatchEvent(new Event("deckbox:rendered"));
+  }
+
   async function render() {
     var box = document.getElementById("shortcodeInput");
     var out = document.getElementById("renderResult");
@@ -50,6 +55,7 @@
     if (!content.trim()) {
       out.innerHTML = "<p class=\"muted\">Nothing to render yet.</p>";
       if (src) src.textContent = "";
+      announceRendered();
       return;
     }
     out.textContent = "Rendering…";
@@ -63,6 +69,7 @@
       if (!res.ok) {
         out.textContent = "Error (HTTP " + res.status + "): " + (data.message || data.error);
         if (src) src.textContent = "";
+        announceRendered();
         return;
       }
       out.innerHTML = data.html;
@@ -70,6 +77,7 @@
     } catch (err) {
       out.textContent = "Render failed: " + err;
     }
+    announceRendered();
   }
 
   document.addEventListener("DOMContentLoaded", function () {

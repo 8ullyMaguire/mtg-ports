@@ -1736,9 +1736,11 @@ impl App {
     pub fn tooltip_html(&self, payload: &Value) -> String {
         if payload["found"].as_bool() != Some(true) {
             let name = payload["name"].as_str().unwrap_or("");
+            let deckbox_url = payload["deckbox_url"].as_str().unwrap_or("");
             return format!(
-                "<div class=\"deckbox_local_tooltip\" data-found=\"false\"><div class=\"tooltip-name\">{}</div><div class=\"tooltip-note\">Not in local fixture index — no card data invented.</div></div>",
-                esc_html(name)
+                "<div class=\"deckbox_local_tooltip\" data-found=\"false\"><div class=\"tooltip-name\">{}</div><div class=\"tooltip-note\">Not in local fixture index — no card data invented.</div><div class=\"tooltip-link\"><a href=\"{}\" target=\"_blank\" rel=\"noopener\">Deckbox page</a></div></div>",
+                esc_html(name),
+                esc_attr(deckbox_url)
             );
         }
         let name = payload["name"].as_str().unwrap_or("");
@@ -1747,15 +1749,29 @@ impl App {
         let oracle_text = payload["oracle_text"].as_str().unwrap_or("");
         let image_uri = payload["image_uri"].as_str();
         let deckbox_url = payload["deckbox_url"].as_str().unwrap_or("");
-        let mut html = format!(
-            "<div class=\"deckbox_local_tooltip\" data-found=\"true\"><div class=\"tooltip-name\">{}</div>",
-            esc_html(name)
-        );
-        if !mana_cost.is_empty() || !type_line.is_empty() {
+        let mut html = String::from("<div class=\"deckbox_local_tooltip\" data-found=\"true\">");
+        // Observed deckbox hover preview leads with the card image.
+        if let Some(uri) = image_uri {
             html.push_str(&format!(
-                "<div class=\"tooltip-type\">{} <span class=\"tooltip-mana\">{}</span></div>",
-                esc_html(type_line),
-                esc_html(mana_cost)
+                "<img class=\"tooltip-image\" src=\"{}\" alt=\"{}\" />",
+                esc_attr(uri),
+                esc_attr(name)
+            ));
+        }
+        html.push_str(&format!(
+            "<div class=\"tooltip-name\">{}</div>",
+            esc_html(name)
+        ));
+        if !mana_cost.is_empty() || !type_line.is_empty() {
+            let type_text = [type_line, mana_cost]
+                .iter()
+                .filter(|s| !s.is_empty())
+                .copied()
+                .collect::<Vec<_>>()
+                .join(" ");
+            html.push_str(&format!(
+                "<div class=\"tooltip-type\">{}</div>",
+                esc_html(&type_text)
             ));
         }
         if !oracle_text.is_empty() {
@@ -1764,13 +1780,7 @@ impl App {
                 esc_html(oracle_text).replace('\n', "<br />")
             ));
         }
-        if let Some(uri) = image_uri {
-            html.push_str(&format!(
-                "<img class=\"tooltip-image\" src=\"{}\" alt=\"{}\" />",
-                esc_attr(uri),
-                esc_attr(name)
-            ));
-        } else {
+        if image_uri.is_none() {
             html.push_str("<div class=\"tooltip-noimage\">No image in local fixture.</div>");
         }
         html.push_str(&format!(
@@ -2386,13 +2396,20 @@ mod tests {
         assert_eq!(limited["total"], 40);
         assert!(app.search_cards(None, None, None, Some(0), None).is_err());
         assert!(app.search_cards(None, None, None, None, Some(-1)).is_err());
-        // Tooltip HTML partial includes type/oracle/image or explicit no-data notice.
+        // Tooltip HTML partial leads with the card image, then metadata/link;
+        // missing cards keep explicit no-data notice without invented fields.
         let html = app.tooltip_html(&tip);
         assert!(html.contains("Abrupt Decay"));
         assert!(html.contains("Instant"));
         assert!(html.contains("tooltip-image"));
+        let img_pos = html.find("class=\"tooltip-image\"").unwrap();
+        let name_pos = html.find("class=\"tooltip-name\"").unwrap();
+        assert!(img_pos < name_pos, "card preview image should lead tooltip: {html}");
+        assert!(html.contains("Deckbox page") && html.contains("nr=57"));
         let missing_html = app.tooltip_html(&missing);
         assert!(missing_html.contains("data-found=\"false\""));
+        assert!(missing_html.contains("Deckbox page"));
+        assert!(!missing_html.contains("tooltip-image"));
         // Settings update changes the rendered deck defaults.
         app.update_settings(Some("embedded"), Some("620"), Some("95"), Some("130"))
             .unwrap();

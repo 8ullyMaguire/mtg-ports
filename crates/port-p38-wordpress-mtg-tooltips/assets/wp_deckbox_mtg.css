@@ -24,56 +24,98 @@ a.deckbox_link img {
   border-radius: 4.75% / 3.5%;
 }
 
+a.deckbox_link {
+  color: #1763b6;
+}
+
 a.deckbox_link:has(img) {
   display: block;
   width: fit-content;
   margin: 10px auto;
 }
 
+a.deckbox_link:has(img) img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Local hover tooltip mirrors the observed deckbox card-preview panel:
+   light grey surface, 1px #ccc border, 10px padding, image leading. */
 .deckbox_local_tooltip {
   position: absolute;
-  z-index: 9999;
-  width: 320px;
+  z-index: 1000;
+  width: 280px;
   max-width: calc(100vw - 16px);
-  padding: 0.6rem 0.75rem;
-  background: #f7f3e9;
+  box-sizing: border-box;
+  padding: 10px;
+  background: #f7f7f7;
   color: #1c1a17;
-  border: 1px solid #6d6455;
-  border-radius: 6px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-  font-size: 0.85rem;
+  border: 1px solid #cccccc;
+  border-radius: 0;
+  box-shadow: none;
+  font-size: 0.82rem;
   line-height: 1.35;
-}
-
-.deckbox_local_tooltip .tooltip-name {
-  font-weight: 700;
-  margin-bottom: 0.2rem;
-}
-
-.deckbox_local_tooltip .tooltip-type {
-  font-style: italic;
-  margin-bottom: 0.25rem;
-}
-
-.deckbox_local_tooltip .tooltip-oracle {
-  white-space: pre-wrap;
-  margin-bottom: 0.35rem;
 }
 
 .deckbox_local_tooltip .tooltip-image {
   display: block;
+  width: auto;
   max-width: 100%;
-  max-height: 240px;
-  margin: 0.35rem auto;
+  max-height: 250px;
+  margin: 0 auto 0.5rem;
   border-radius: 4.75% / 3.5%;
+}
+
+.deckbox_local_tooltip .tooltip-name {
+  font-weight: 700;
+  margin-bottom: 0.15rem;
+}
+
+.deckbox_local_tooltip .tooltip-type {
+  font-style: italic;
+  margin-bottom: 0.2rem;
+}
+
+.deckbox_local_tooltip .tooltip-oracle {
+  white-space: pre-wrap;
+  margin-bottom: 0.3rem;
 }
 
 .deckbox_local_tooltip .tooltip-noimage,
 .deckbox_local_tooltip .tooltip-note {
-  color: #5d564b;
-  margin-bottom: 0.35rem;
+  color: #5a544a;
+  margin-bottom: 0.3rem;
 }
 
 .deckbox_local_tooltip .tooltip-link a {
   color: #1c4c7a;
+}
+
+@media (max-width: 720px) {
+  table.mtg_deck {
+    max-width: 100% !important;
+    width: 100%;
+    margin: 8px 0;
+    font-size: 95%;
+    table-layout: auto;
+  }
+  table.mtg_deck td {
+    overflow-wrap: break-word;
+    padding: 3px 4px;
+  }
+  table.mtg_deck td.card_box {
+    width: 104px;
+  }
+  table.mtg_deck td.card_box img {
+    width: 104px !important;
+    max-width: 104px !important;
+    max-height: 150px !important;
+    height: auto;
+  }
+  .deckbox_local_tooltip {
+    width: 260px;
+  }
+  .deckbox_local_tooltip .tooltip-image {
+    max-height: 170px;
+  }
 }

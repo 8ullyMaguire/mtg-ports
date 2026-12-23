@@ -25,13 +25,13 @@ for r in rows:
         sys.exit(f'bad status in {r["id"]}: {r["status"]}')
     if 'todo' in r.values():
         sys.exit(f'todo row remains: {r["id"]}')
-if len(rows) != 12:
-    sys.exit(f'expected 12 P38 inventory rows, got {len(rows)}')
+if len(rows) != 16:
+    sys.exit(f'expected 16 P38 inventory rows, got {len(rows)}')
 ids = [r['id'] for r in rows]
-if ids != [f'P38-{i:02d}' for i in range(1, 13)]:
+if ids != [f'P38-{i:02d}' for i in range(1, 17)]:
     sys.exit(f'unexpected ids: {ids}')
 counts = {s: sum(r['status'] == s for r in rows) for s in allowed}
-if counts['pass'] != 10 or counts['blocked'] != 0 or counts['out-of-scope'] != 2:
+if counts['pass'] != 14 or counts['blocked'] != 0 or counts['out-of-scope'] != 2:
     sys.exit(f'unexpected counts: {counts}')
 print(f'parity rows: {len(rows)}; pass={counts["pass"]} blocked={counts["blocked"]} out={counts["out-of-scope"]}')
 PY
@@ -347,6 +347,7 @@ try:
     form_resp = http('POST', '/admin/settings', body=form_body,
                      headers={'Content-Type': 'application/x-www-form-urlencoded'})
     assert 'settings saved' in form_resp and 'Deckbox MtG Card Tooltips Settings' in form_resp
+    assert 'class="updated"' in form_resp and 'class="form-table"' in form_resp
     bad_form = http('POST', '/admin/settings', body=form_body.replace(nonce, 'deadbeef'), expect=403)
     assert 'Security check failed!' in bad_form
     st3 = http('GET', '/api/settings')
@@ -362,8 +363,17 @@ try:
     assert b'a.deckbox_link' in http('GET', '/assets/wp_deckbox_mtg.css', raw=True)[1]
     assert b'a.deckbox_link' in http('GET', '/wp_deckbox_mtg.css', raw=True)[1]
     assert b'/api/render' in http('GET', '/assets/app.js', raw=True)[1]
+    tipjs = http('GET', '/assets/tooltip.js', raw=True)[1]
+    assert b'aria-describedby' in tipjs and b'offsetHeight' in tipjs
+    assert b'deckboxLocalTooltip' in tipjs and b'swapEmbeddedImage' in tipjs
+    assert b'deckbox:rendered' in tipjs and b'isConnected' in tipjs
+    assert b'deckbox:rendered' in http('GET', '/assets/app.js', raw=True)[1]
     p38css = http('GET', '/assets/app.css', raw=True)[1]
     assert b':root' in p38css and b'@media' in p38css and b'overflow-wrap' in p38css
+    assert b'.hero' in p38css and b'.site-nav' in p38css and b'.panel' in p38css
+    wpcss = http('GET', '/assets/wp_deckbox_mtg.css', raw=True)[1]
+    assert b'#f7f7f7' in wpcss and b'border: 1px solid #cccccc' in wpcss
+    assert b'max-height: 250px' in wpcss and b'z-index: 1000' in wpcss
     index_asset = http('GET', '/assets/index.html', raw=True)[1]
     assert b'<form' in index_asset and b'shortcodeInput' in index_asset
     assert b'Static assets for mtg-ports are embedded' in http('GET', '/assets/README.txt', raw=True)[1]
@@ -371,15 +381,21 @@ try:
     assert 'P38 wordpress_mtg_tooltips local port' in ui and 'id="shortcodeInput"' in ui
     assert 'id="renderBtn"' in ui and 'id="exampleList"' in ui and 'examplesData' in ui
     assert 'tooltip.js' in ui and 'a class="deckbox_link"' in ui
+    assert 'class="hero"' in ui and 'class="site-nav"' in ui and 'aria-current="page"' in ui
+    assert '<footer' in ui and 'id="renderResult"' in ui and 'id="renderSource"' in ui
     cards_ui = http('GET', '/cards?q=Abrupt')
     assert 'Local card index' in cards_ui and 'label for="q"' in cards_ui and 'Abrupt Decay' in cards_ui
+    assert 'class="table-wrap"' in cards_ui and 'scope="col"' in cards_ui
+    assert 'cards.scryfall.io' in cards_ui and 'aria-current="page"' in cards_ui
     docs_ui = http('GET', '/docs')
     assert 'Shortcode reference' in docs_ui and '[card]' in docs_ui and 'deckbox_settings_nonce' in docs_ui
+    assert 'class="panel"' in docs_ui and 'doc-list' in docs_ui
     settings_ui = http('GET', '/settings')
     assert 'Deckbox MtG Card Tooltips Settings' in settings_ui and 'deckbox_tooltip_options' in settings_ui
+    assert 'class="form-table"' in settings_ui and 'aria-current="page"' in settings_ui
     assert 'Playground' in http('GET', '/render')
     notfound = http('GET', '/no-such-page', expect=404)
-    assert '404 not found' in notfound
+    assert '404 not found' in notfound and 'class="site-footer"' in notfound
     api_nf = http('GET', '/api/nope', expect=404)
     assert api_nf['error'] == 'not_found'
     assert stat.S_IMODE(os.stat(server_data).st_mode) == 0o700
