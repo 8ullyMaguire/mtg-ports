@@ -4,7 +4,7 @@ State list for the /goal swarm. Read this file first each turn. Reach rank is th
 
 Rules: 1 port per isolated git worktree; originals observed strictly as black boxes via rendered UI/user workflows (never inspect/copy upstream source); build, launch, drive both UIs via browser/CDP (desktop computer_use unavailable: X11 not reachable), paired screenshots, diff matrix, plan/fix, gate + mutation + a11y/visual, merge passing branches; record blocked with exact evidence.
 
-## Open (20/46 closed)
+## Open (24/46 closed)
 
 | Rank | Port | Crate | Worktree status | Gate | Matrix |
 |---:|---|---|---|---|---|
@@ -20,13 +20,13 @@ Rules: 1 port per isolated git worktree; originals observed strictly as black bo
 | 10 | P08 | `port-p08-phase` | CLOSED (merge 239e755; gate PASS 19 tests, 5/5 mutations, a11y/visual PASS; +1 row P08-19) | `scripts/gate-port-p08-phase.sh` | parity/P08-*.csv |
 | 11 | P03 | `port-p03-cubecobra` | CLOSED (merge 639701f; gate PASS 12 tests, 5/5 mutations, a11y/visual PASS) | `scripts/gate-port-p03-cubecobra.sh` | parity/P03-*.csv |
 | 12 | P19 | `port-p19-mtgdesktopcompanion` | CLOSED (merge fc67ac7; gate PASS 11 tests, 10/10 mutations, a11y/visual PASS) | `scripts/gate-port-p19-mtgdesktopcompanion.sh` | parity/P19-*.csv |
-| 13 | P20 | `port-p20-mtgap` | OPEN | `scripts/gate-port-p20-mtgap.sh` | parity/P20-*.csv |
-| 14 | P25 | `port-p25-mtg-ryansaxe` | OPEN | `scripts/gate-port-p25-mtg-ryansaxe.sh` | parity/P25-*.csv |
-| 15 | P40 | `port-p40-mtg-card-detector` | OPEN | `scripts/gate-port-p40-mtg-card-detector.sh` | parity/P40-*.csv |
+| 13 | P20 | `port-p20-mtgap` | CLOSED (merge cba554a; gate PASS 10 tests, 10/10 mutations, a11y/visual PASS) | `scripts/gate-port-p20-mtgap.sh` | parity/P20-*.csv |
+| 14 | P25 | `port-p25-mtg-ryansaxe` | CLOSED (merge c9886e7; gate PASS 21 tests, 8/8 mutations, a11y/visual PASS) | `scripts/gate-port-p25-mtg-ryansaxe.sh` | parity/P25-*.csv |
+| 15 | P40 | `port-p40-mtg-card-detector` | CLOSED (merge bb798b4; gate PASS 9 tests, 6/6 mutations, a11y/visual PASS) | `scripts/gate-port-p40-mtg-card-detector.sh` | parity/P40-*.csv |
 | 16 | P33 | `port-p33-whatsinstandard` | CLOSED (merge a77a54b; gate PASS 10 rows, 7/7 mutations, a11y/visual PASS) | `scripts/gate-port-p33-whatsinstandard.sh` | parity/P33-*.csv |
 | 17 | P04 | `port-p04-draftmancer` | CLOSED (merge ff67b94; gate PASS 33 tests, 6/6 mutations, a11y/visual PASS; +1 row P04-33) | `scripts/gate-port-p04-draftmancer.sh` | parity/P04-*.csv |
 | 18 | P26 | `port-p26-landlord` | CLOSED (merge 49a88ad; gate PASS 13 tests, 6/6 mutations, a11y/visual PASS) | `scripts/gate-port-p26-landlord.sh` | parity/P26-*.csv |
-| 19 | P31 | `port-p31-magictcgpriceapi` | OPEN | `scripts/gate-port-p31-magictcgpriceapi.sh` | parity/P31-*.csv |
+| 19 | P31 | `port-p31-magictcgpriceapi` | CLOSED (merge f393c88; gate PASS 14 tests, 7/7 mutations, a11y/visual PASS; +1 row P31-13) | `scripts/gate-port-p31-magictcgpriceapi.sh` | parity/P31-*.csv |
 | 20 | P21 | `port-p21-mtgtools` | OPEN | `scripts/gate-port-p21-mtgtools.sh` | parity/P21-*.csv |
 | 21 | P35 | `port-p35-mtg-printable-labels` | OPEN | `scripts/gate-port-p35-mtg-printable-labels.sh` | parity/P35-*.csv |
 | 22 | P29 | `port-p29-magic-search-engine` | CLOSED (merge 9570515; gate PASS 15 tests, 6/6 mutations, a11y/visual PASS; +3 rows P29-15..17) | `scripts/gate-port-p29-magic-search-engine.sh` | parity/P29-*.csv |
@@ -57,6 +57,10 @@ Rules: 1 port per isolated git worktree; originals observed strictly as black bo
 
 ## Done
 
+- P20 MTG Arena Tool — closed 2026-12-23 (agent-20 c136ac3, merge cba554a); packaged AppImage 7.2.4 + app.mtgatool.com black-box; dark tabbed shell, deckbuild/collection/history/settings; reports/agent-20.*
+- P25 RyanSaxe mtg — closed 2026-12-23 (agent-21 31e5f62, merge c9886e7); rendered README docs black-box (no runnable original); tabbed console wiring 23 routes, deckbuilder/draft/explore/data/models; reports/agent-21.*
+- P40 MTG Card Detector — closed 2026-12-23 (agent-22 3236c2e, merge bb798b4); packaged CLI black-box; annotated PNG renderer, sample fixtures, overlay/cards/confidence UI; reports/agent-22.*
+- P31 MagicTCGPriceAPI — closed 2026-12-23 (agent-23 32a2a17, merge f393c88); Wayback black-box (live 503); legacy empty-array parity/cache headers, quote cards/raw JSON; reports/agent-23.*
 - P09 Penny Dreadful — closed 2026-12-23 (agent-16 f454da7, merge 8435bbc); live pennydreadfulmagic.com; shell/rail/dashboard/metagame/dark mode/mobile drawer; reports/agent-16.*
 - P10 Gatherling — closed 2026-12-23 (agent-17 3eff64a, merge e6b91b8); live gatherling.com; portal/event reports/deck/series/ratings/search/register pages, new migration; reports/agent-17.*
 - P16 Validator Badaro — closed 2026-12-23 (agent-18 f174cb2, merge 7fc681b); live badaro.github.io/validator; Bootstrap light UI, card-list validation endpoint/exact messages; reports/agent-18.*
@@ -80,10 +84,6 @@ Rules: 1 port per isolated git worktree; originals observed strictly as black bo
 
 ## In flight (isolated worktrees, background subagents; report in scratch parity-close-2026-12-23/reports/)
 
-- P20 MTG Arena Tool — agent-20 (parity/p20-mtgap; packaged desktop original best effort)
-- P25 RyanSaxe mtg — agent-21 (parity/p25-mtg-ryansaxe; black-box packaged/CLI best effort)
-- P40 MTG Card Detector — agent-22 (parity/p40-mtg-card-detector; black-box packaged/Docker best effort)
-- P31 MagicTCGPriceAPI — agent-23 (parity/p31-magictcgpriceapi; black-box service best effort)
 - P21 mtgtools — agent-24 (parity/p21-mtgtools; black-box packaged/CLI best effort)
 - P35 MTG Printable Labels — agent-25 (parity/p35-mtg-printable-labels; black-box app/Wayback best effort)
 - P41 MTG Card Reader — agent-26 (parity/p41-mtg-card-reader; live/packaged original best effort)
@@ -103,3 +103,5 @@ Rules: 1 port per isolated git worktree; originals observed strictly as black bo
 - Turn 5: wave 3 verified independently (P04/P26/P29/P33 gates rerun PASS) and merged: P04 ff67b94, P26 49a88ad, P29 9570515, P33 a77a54b; parity 820 rows, pass=682 blocked=2 out=136; reports agent-12..15 committed.
 
 - Turn 6: wave 4 verified independently (P09/P10/P16/P38 gates rerun PASS) and merged: P09 8435bbc, P10 e6b91b8, P16 7fc681b, P38 04289ca; parity 833 rows, pass=695 blocked=2 out=136; reports agent-16..19 committed.
+
+- Turn 7: wave 5 verified independently (P20/P25/P40/P31 gates rerun PASS) and merged: P20 cba554a, P25 c9886e7, P40 bb798b4, P31 f393c88; parity 834 rows, pass=696 blocked=2 out=136; reports agent-20..23 committed.

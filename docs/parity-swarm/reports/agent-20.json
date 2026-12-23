@@ -1,0 +1,170 @@
+{
+  "agent": 20,
+  "port": "P20",
+  "crate": "port-p20-mtgap",
+  "branch": "parity/p20-mtgap",
+  "commit": "c136ac3",
+  "original_method": "Strictly black-box observation. Official packaged Linux release mtgatool-desktop v7.2.4 (mtgatool-desktop-linux-installer.tar.gz -> mtgatool-desktop-7.2.4.AppImage, 174256925 bytes, release tag v7.2.4 of mtgatool/mtgatool-desktop, the Linux continuation of Razviar/mtgap whose own releases are Windows .exe/nupkg and macOS .zip only). Ran headless under Xvfb :98 (1280x900) with --no-sandbox --disable-gpu and APPIMAGE_EXTRACT_AND_RUN=1 (libfuse.so.2 missing), window 'MTG Arena Tool' 1000x700, driven with xdotool + ImageMagick import (X11 computer_use unavailable: X11 not reachable). Also observed the public web app https://app.mtgatool.com/auth -> /home at 1280x900 and 390x844 in browser_exec headless Chromium session swarm-p20. Never read/grepped/copied upstream source, CSS, fonts, art or fixtures; no sign-in/payment.",
+  "original_url": "https://github.com/mtgatool/mtgatool-desktop/releases/download/v7.2.4/mtgatool-desktop-linux-installer.tar.gz ; https://app.mtgatool.com/auth ; https://mtgatool.com/",
+  "build_launch": {
+    "local_build": "CARGO_TARGET_DIR=$PWD/target cargo build --release -p port-p20-mtgap -> Finished release profile [optimized] target(s)",
+    "local_launch": "./target/release/port-p20-mtgap --data-dir <tmp> serve --addr 127.0.0.1:18200 ; GET /healthz 200 status ok port p20-mtgap runtime rust-single-binary",
+    "original_launch": "Xvfb :98 -screen 0 1280x900x24 ; DISPLAY=:98 APPIMAGE_EXTRACT_AND_RUN=1 ./mtgatool-desktop-7.2.4.AppImage --no-sandbox --disable-gpu ; dismissed v7.2.4 Release Notes 'Got it' -> login screen -> 'Continue offline' -> Home",
+    "tooling_notes": "X11 computer_use unavailable (no reachable X11 display); native original driven via Xvfb + xdotool + import screenshots. Original desktop is fixed 1000x700 and not responsive; mobile comparison used the official web app at 390x844 (it enforces ~474px effective width; local port checked at true 390x844 with zero page overflow)."
+  },
+  "surfaces_walked": {
+    "local_before": [
+      "Overview (white default-styled page): Inventory summary cards, Import Player.log textarea, Card search form/table, Deckbuild select + raw JSON pre, Decks list, Match history table, nav links to raw JSON endpoints; desktop 1280x900 and mobile 390x844 captured."
+    ],
+    "local_after": [
+      "HOME (Welcome back, Planeswalker; Inventory summary stat tiles; Wildcards/Boosters mini-tables; Recent matches table)",
+      "MY DECKS (decks table, deck detail panel with main/sideboard tables, deckbuild select + rendered coverage/missing/wildcard-plan/suggestions + raw JSON details)",
+      "HISTORY (Performance stat tiles: matches/wins/losses/draws/win rate; Completed matches table)",
+      "COLLECTION (summary stat tiles + unresolved grpIds note; search form; results table with empty state)",
+      "SETTINGS via gear (Logs import form + error toast, Data provenance mini-rows + export/JSON links, About attribution/out-of-scope notes)",
+      "All views re-driven at 1280x900 and 390x844, including bad-log import error toast and collection search 'bolt'."
+    ],
+    "original": [
+      "Release notes modal (v7.2.4)",
+      "Login screen (Username/Password, Login, Sign up, Forgot password, Continue offline, gear, v7.2.4)",
+      "Home (Welcome back, Planeswalker; Top ranked players Constructed/Limited; Performance stats; error toast 'Player log not found! please check your settings.')",
+      "MY DECKS (Played/Saved toggles, All format, From 01/01/1970, All Time, Search by name, Constructed/Limited, mana pips, Show hidden, columns Last Used/Name/Winrate/Games played/Colors, pagination, Show 25)",
+      "HISTORY (filters All/From/All Time; columns Date/Rank/Duration/Wins/Losses/Event/Opponent Colors/Player Colors; pagination)",
+      "TIMELINE (empty state 'No matches yet — play some games and your timeline will appear here.')",
+      "DRAFTS (empty state 'No drafts yet' + illustration)",
+      "EXPLORE ('Explore — the field, by event'; event rows Ladder 241 decks · 4339 games, Brawl Ladder, Play, Play Brawl Historic, Historic Ladder)",
+      "COLLECTION (Export toggles Include unowned cards / Include digital sets, Download CSV, 'Collection last updated 1/1/1970 1:00:00 AM', Advanced Filters, search 'f:standard r>token', set-symbol groups STANDARD/EXPLORER/HISTORIC/ALCHEMY/OTHER, SORT pills Name/Rarity/CMC/Collector ID/Set, card grid)",
+      "Settings -> My Account (profile, Private mode, Twitch/YouTube/Instagram, password) and Settings -> Logs (Arena Log path picker 'Arena Log Location', File found/Reading, Resume/Stop reading log, Game Memory No access, Reader Activity)",
+      "Web app https://app.mtgatool.com/auth -> release notes modal -> /home at 1280x900 and 390x844; computed tokens: body #cccccc lato; panel rgb(32,32,33) radius 2px padding 20-24px; accent #aabedf; heading #b7c89e roboto-italic 30px; nav belerenbold uppercase."
+    ]
+  },
+  "gaps": [
+    {
+      "id": "G1",
+      "severity": "P1",
+      "type": "visual",
+      "evidence": "P20-before-local-home-desktop.png is a default white browser page (black text, blue underlined links, native buttons), while P20-before-orig-home-desktop.png and P20-before-orig-web-home-desktop.png show a dark charcoal app shell: near-black background, #202021 panels, #cccccc text, #aabedf accent buttons, #b7c89e italic headings, uppercase serif nav, bottom-left toast.",
+      "files": ["crates/port-p20-mtgap/assets/index.html", "crates/port-p20-mtgap/assets/style.css", "crates/port-p20-mtgap/assets/app.js"],
+      "fix": "Clean-room dark theme tokens (panel #202021, accent #aabedf, heading #b7c89e, text #cccccc, radius 2px), gradient background (no copied artwork), uppercase serif nav, italic display headings, accent buttons, skip link and bottom-left toast. No original art/fonts/CSS copied.",
+      "status": "fixed"
+    },
+    {
+      "id": "G2",
+      "severity": "P1",
+      "type": "functional_ux",
+      "evidence": "Before: single flat page with raw JSON links (/api/collection, /api/decks, /api/matches, /provenance), deckbuild only dumped raw JSON into <pre>, no deck detail view, no Collection summary view; original has top-nav tabs HOME / MY DECKS / HISTORY / TIMELINE / DRAFTS / EXPLORE / COLLECTION and a gear Settings modal with Logs/Data/About style panes.",
+      "files": ["crates/port-p20-mtgap/assets/index.html", "crates/port-p20-mtgap/assets/app.js", "crates/port-p20-mtgap/assets/style.css"],
+      "fix": "Tabbed shell HOME / MY DECKS / HISTORY / COLLECTION plus gear-opened Settings (Logs/Data/About) covering exactly the surfaces the port implements; deck detail panel with main/sideboard tables; deckbuild rendered as coverage badges, missing-cards table, wildcard-plan table and suggestions with raw JSON kept in details disclosure; collection summary + search; history Performance tiles; provenance mini-rows. Out-of-scope original tabs (Timeline/Drafts/Explore/account) deliberately not fabricated.",
+      "status": "fixed"
+    },
+    {
+      "id": "G3",
+      "severity": "P2",
+      "type": "visual_a11y",
+      "evidence": "After first restyle pass, mobile 390x844 decks view had 48px page-level horizontal overflow (document.scrollWidth 438 vs clientWidth 390) because deckbuild plan tables sat directly in CSS grid columns; before the fix no empty states existed for decks/matches/search and import/search/deckbuild errors only wrote to a status sentence.",
+      "files": ["crates/port-p20-mtgap/assets/style.css", "crates/port-p20-mtgap/assets/app.js"],
+      "fix": "Wrapped all dynamic tables in .table-wrap overflow-x containers, added .plan-grid > * { min-width: 0 }, mobile media query at 760px, ::placeholder contrast, skip link and bottom-left toast for success/error feedback; added empty-state rows/copy. Re-measured 0px overflow on all five views at 390x844.",
+      "status": "fixed"
+    },
+    {
+      "id": "G4",
+      "severity": "P2",
+      "type": "a11y",
+      "evidence": "No automated a11y regression existed for the new shell; visual-audit a11y.js had never been run against restyled P20; labels/heading structure needed verifying across non-home views.",
+      "files": ["crates/port-p20-mtgap/src/tests.rs", "crates/port-p20-mtgap/assets/index.html"],
+      "fix": "Extended embedded-asset unit test with shell/palette/responsive assertions; ran visual-audit a11y.js (PASS issues=0) and per-view DOM audit (single h1, no unlabeled controls, no duplicate ids, main landmark, overflow 0); contrast tokens computed: muted 6.03:1 on panel, text 10.14:1, accent 8.64:1, heading 9.12:1, ok 7.74:1, danger 6.33:1.",
+      "status": "fixed"
+    },
+    {
+      "id": "G5",
+      "severity": "P2",
+      "type": "visual",
+      "evidence": "Original uses custom fonts (Lato/Beleren/roboto-italic), card art thumbnails, illustrated background and online leaderboard/artwork; these assets are not present in local port and cannot be copied under clean-room rules.",
+      "files": ["crates/port-p20-mtgap/assets/style.css"],
+      "fix": "Approximated typography with system sans stack (Lato, Segoe UI, system-ui) and Georgia italic for display headings; abstract CSS radial-gradient background; no card art/leaderboard invented. Remains an intentional visual approximation, not byte-identical.",
+      "status": "remaining_intentional"
+    },
+    {
+      "id": "G6",
+      "severity": "P3",
+      "type": "functional_original_unverified",
+      "evidence": "Original desktop Logs panel accepted a directory containing a synthetic Player.log (File found, Reading, Resume/Stop reading log) but Reader Activity stayed '0 reads' and appending the log did not update Collection (date stayed 1/1/1970); original populated collection/decks/history states could not be observed in this sandbox.",
+      "files": [],
+      "fix": "No fix attempted against original; local populated states remain verified by existing CLI/HTTP gate assertions (17 parity rows, 10 tests, mutation 10/10). Recorded as observation limitation, not fabricated.",
+      "status": "blocked_observation_only"
+    },
+    {
+      "id": "G7",
+      "severity": "P3",
+      "type": "out_of_scope",
+      "evidence": "Original Timeline, Drafts, Explore, leaderboard, login/account, memory reader, live log tailing and overlays render in the original; parity CSV rows P20-05, P20-08, P20-10..P20-16 mark these out-of-scope for the portable single-binary port.",
+      "files": ["parity/P20-mtgap.csv"],
+      "fix": "Deliberately not implemented; local Settings > About states the out-of-scope list and Settings > Logs explains paste-only import. Parity CSV unchanged (17 rows; gate asserts exact inventory).",
+      "status": "out_of_scope"
+    }
+  ],
+  "screenshots": {
+    "before": {
+      "local": [
+        "docs/visual-pass/parity-close-2026-12-23/P20-before-local-home-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P20-before-local-home-mobile.png"
+      ],
+      "orig": [
+        "docs/visual-pass/parity-close-2026-12-23/P20-before-orig-login-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P20-before-orig-home-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P20-before-orig-decks-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P20-before-orig-history-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P20-before-orig-timeline-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P20-before-orig-drafts-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P20-before-orig-explore-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P20-before-orig-collection-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P20-before-orig-settings-logs-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P20-before-orig-settings-account-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P20-before-orig-web-auth-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P20-before-orig-web-home-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P20-before-orig-web-home-mobile.png"
+      ]
+    },
+    "after": {
+      "local": [
+        "docs/visual-pass/parity-close-2026-12-23/P20-after-local-home-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P20-after-local-home-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P20-after-local-decks-deckbuild-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P20-after-local-decks-deckbuild-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P20-after-local-deck-detail-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P20-after-local-history-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P20-after-local-history-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P20-after-local-collection-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P20-after-local-collection-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P20-after-local-settings-logs-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P20-after-local-settings-data-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P20-after-local-settings-logs-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P20-after-local-settings-logs-error-mobile.png"
+      ],
+      "orig": [
+        "docs/visual-pass/parity-close-2026-12-23/P20-after-orig-home-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P20-after-orig-decks-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P20-after-orig-history-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P20-after-orig-collection-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P20-after-orig-settings-logs-desktop.png"
+      ],
+      "workspace_shots": "20 paired/key P20 screenshots copied to parity-close-2026-12-23/shots/"
+    }
+  },
+  "scores": {
+    "visual": 0.78,
+    "functional": 0.8,
+    "a11y": 1.0,
+    "notes": "Visual: dark shell, panel radius/padding, typography roles, accent/heading palette, tabbed nav, tables, stat tiles and toasts now match the observed original language; custom fonts/art/card thumbnails deliberately not copied (clean-room) and out-of-scope original tabs absent. Functional: all 8 passing parity surfaces are reachable through the new shell with rendered deck detail and deckbuild plan, CLI/HTTP behaviour unchanged and gated; original populated states could not be observed (reader stayed 0 reads). A11y: visual-audit a11y.js 0 issues, per-view DOM audit clean, mobile 390 overflow 0 on all views, text contrast >=5.46:1."
+  },
+  "parity_rows_added_or_changed": "none (parity/P20-mtgap.csv unchanged at 17 rows: pass=8 blocked=0 out-of-scope=9; scripts/check-parity.sh still ok)",
+  "gates": {
+    "gate": "PASS. `bash scripts/gate-port-p20-mtgap.sh` -> 'parity rows: 17; pass=8 blocked=0 out=9'; fixture hashes printed; `cargo test -p port-p20-mtgap --quiet` -> 'test result: ok. 10 passed; 0 failed'; release build ok; CLI smoke PASS (seed/read/deckbuild/UI-data, global --export/--import, import-log/map/deck, error envelopes); HTTP smoke PASS (health, provenance, fixture bytes, all API routes, CLI equality, imports, errors, UI assets); HTTP restart persistence PASS; mutation battery 10/10 killed; 'P20 gate: PASS'. Log: p20-work/gate-final.log.",
+    "mutation": "10/10 killed via `bash scripts/mutate-p20-mtgap.sh` -> restored source sha256 1b05b4e9ec60e8b92ff7dae63c07630a2e5aff8eb1aa2fcd961cef8431603e3c; mutation battery: 10/10 killed.",
+    "a11y": "PASS. visual-audit a11y.js with SERVERS=[{port-p20-mtgap:18200}] -> 'PASS port-p20-mtgap issues=0' / 'AUDITED 1 passed=1 failed=0'. Artifact: docs/visual-pass/parity-close-2026-12-23/P20-a11y-final.json. Per-view DOM checks: home/decks/history/collection/settings each single visible h1, 0 unlabeled controls, 0 duplicate ids, main landmark present, overflow 0 at 1280x900 and 390x844.",
+    "visual": "PASS. visual-audit audit.js -> 'PASS port-p20-mtgap' / 'AUDITED 1 passed=1 failed=0'. Artifact: docs/visual-pass/parity-close-2026-12-23/P20-audit-metrics.json. before/after screenshots at 1280x900 and 390x844 in docs/visual-pass/parity-close-2026-12-23/ and workspace shots/. Bad-log import showed visible error status + toast ('Import error: bad_log: log contains no recognized InventoryInfo, DeckSummaries or completed match records').",
+    "check_parity": "PASS. `bash scripts/check-parity.sh` -> 'parity ok: 46 files, 820 rows, pass=682 blocked=2 out-of-scope=136'."
+  },
+  "blocked": false,
+  "escalation": "No blocking escalation. Observation limitation: Razviar/mtgap upstream releases are Windows .exe/nupkg and macOS .zip only; the official Linux packaged release of the same product line (mtgatool-desktop v7.2.4 AppImage) was used as the black-box original, plus the live web app app.mtgatool.com. Original log reader did not ingest the synthetic Player.log in this sandbox (0 reads, collection stayed epoch), so populated original states (owned collection grid, deck rows, history rows) were not observed; if strict v2.2.35 Razviar-specific populated-state parity is required, a Wine/Windows runner would be needed."
+}

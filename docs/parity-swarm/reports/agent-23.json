@@ -1,0 +1,165 @@
+{
+  "agent": 23,
+  "port": "P31",
+  "crate": "port-p31-magictcgpriceapi",
+  "branch": "parity/p31-magictcgpriceapi",
+  "commit": "32a2a172af3d649795235642316c648721f15a5a",
+  "original_method": "Black-box observation of the live original. Live http://magictcgprices.appspot.com/ and all four /api routes returned HTTP 503 Google Frontend on 2026-12-23, so the archived original responses were read through Wayback (web.archive.org/web/<ts>id_/...): root 20160109165523 & 20180109223841, tcgplayer 20140722124802 & 20190107024809, ebay 20160106020431, cfb 20150126013836, images 20150320191209, unknown-route 404 20150320233205; plus rendered README API docs at github.com/bedoherty/MagicTCGPriceAPI. Wayback's web UI rendered 'Internet Archive: Temporarily Offline' in headless Chromium, so the exact archived response bytes were rendered in the same headless Chromium (session swarm-p31) for screenshots. Desktop computer_use was unavailable (X11 unreachable); browser_exec headless Chromium used at 1280x900 and 390x844. No upstream source/checkout was read, grepped, cat'd or copied.",
+  "original_url": "http://magictcgprices.appspot.com/",
+  "build_launch": "CARGO_TARGET_DIR=$PWD/target cargo build --release -p port-p31-magictcgpriceapi; ./target/release/port-p31-magictcgpriceapi --data-dir /home/alvaro/.hermes/profiles/coding/cache/scratch/parity-close-2026-12-23/p31-final/data --headless serve --addr 127.0.0.1:18931; /healthz 200 {status: ok, port: p31-magictcgpriceapi, version: 0.1.0, routes: 21, ui_assets: 3, shared_ui_assets >= 1, cards: 5, printings: 6, observations: 19, price_books: 1}. Gate ran its own CLI/HTTP smoke on ephemeral ports with temp data dirs.",
+  "surfaces_walked": [
+    "Original (archived black-box): / raw root ('Hello world', 11 bytes, text/plain), /api/tcgplayer/price.json?cardname= (['','','']), /api/ebay/price.json? (['']), /api/cfb/price.json? (['']), /api/images/imageurl.json? (['']), unknown /api/images/imageurl.xml? (404 text/plain '404 Not Found...'), README API parameter tables and documented Tarmogoyf/Restoration Angel/Dark Confidant examples; desktop 1280x900 + mobile 390x844 reference renders.",
+    "Local before: / desktop+mobile, quote lookup (Tarmogoyf / Modern Masters -> raw JSON + Cache: HIT), history table, cards filter (empty and populated), import sample, status/snapshots; empty-cardname API response (400 bad_query) vs original arrays.",
+    "Local after: / desktop+mobile, skip-link focus, structured LOW/MID/HIGH quote cards + cache chip + collapsible Raw JSON, history rows, cards empty-state 'No printings match that filter.', cards populated rows, sample import -> snapshot #2, status/snapshots table, /ui, /healthz, all four legacy endpoints with absent, blank and known cardname, unknown card 404, unknown route 404, Cache-Control: no-cache, X-Cache MISS/HIT.",
+    "Gates/smoke: gate script CLI + HTTP + restart persistence + mutation battery, check-parity.sh, visual-audit a11y.js and audit.js against the running local port."
+  ],
+  "gaps": [
+    {
+      "id": "P31-G1",
+      "severity": "P1",
+      "type": "functional/API parity",
+      "evidence": "Before: GET /api/tcgplayer/price.json returned HTTP 400 {\"code\":400,\"detail\":\"cardname is required\",\"error\":\"bad_query\"}. Original black-box Wayback captures returned HTTP 200 application/json with no cardname: tcgplayer 20190107024809/20140722124802 = [\"\", \"\", \"\"] (12 bytes), ebay 20160106020431 = [\"\"] (4 bytes), cfb 20150126013836 = [\"\"], images 20150320191209 = [\"\"]. After local bytes equal the archived original bytes exactly for all four endpoints and for cardname=%20%20 (blank); unknown non-empty card still returns documented 404 price_not_found, CLI still returns bad_query for --cardname ''.",
+      "files": [
+        "crates/port-p31-magictcgpriceapi/src/lib.rs",
+        "crates/port-p31-magictcgpriceapi/src/main.rs",
+        "crates/port-p31-magictcgpriceapi/src/tests.rs",
+        "parity/P31-magictcgpriceapi.csv",
+        "scripts/gate-port-p31-magictcgpriceapi.sh",
+        "scripts/mutate-p31-magictcgpriceapi.sh"
+      ],
+      "fix": "Added legacy_empty_payload() in lib.rs, routed blank/missing cardname in HTTP legacy_http through the quote cache to that original empty-array body while keeping CLI validation; added test empty_cardname_matches_original_empty_arrays, gate assertions on bytes/content-type/cache-control, parity row P31-13, and a mutation case (killed).",
+      "status": "fixed"
+    },
+    {
+      "id": "P31-G2",
+      "severity": "P2",
+      "type": "functional/headers",
+      "evidence": "Before: legacy quote responses had Content-Type/X-Cache/X-Cache-TTL only; archived original 200 responses carried Cache-Control: no-cache (x-archive-orig-cache-control: no-cache, observed on tcgplayer/ebay/cfb/images captures). After: all legacy responses including empty-cardname responses return HTTP 200, Content-Type application/json, Cache-Control no-cache plus local X-Cache MISS/HIT and X-Cache-TTL 300.",
+      "files": [
+        "crates/port-p31-magictcgpriceapi/src/main.rs",
+        "scripts/gate-port-p31-magictcgpriceapi.sh"
+      ],
+      "fix": "Added (header::CACHE_CONTROL, \"no-cache\") to legacy_body_response and asserted it in the gate legacy_quote helper and empty-cardname loop.",
+      "status": "fixed"
+    },
+    {
+      "id": "P31-G3",
+      "severity": "P2",
+      "type": "documentation/parity contract",
+      "evidence": "Before: parity CSV P31-06 and P31-12 claimed root body 'Hello world' preserved, but local / serves the embedded HTML app (required by audit.js which expects CSS+viewport meta on /). Original root capture 20180109223841 is exactly 11 bytes text/plain 'Hello world'. After: CSV states the original root fact and that local root serves the UI extension (also at /ui), while legacy JSON routes keep byte/format/header parity.",
+      "files": [
+        "parity/P31-magictcgpriceapi.csv",
+        "scripts/gate-port-p31-magictcgpriceapi.sh"
+      ],
+      "fix": "Corrected P31-06/P31-12 evidence to remove the false root-preservation claim, documented the UI-as-root/JSON-404 as extensions, added P31-13, and updated gate row expectation to 13 rows.",
+      "status": "fixed"
+    },
+    {
+      "id": "P31-G4",
+      "severity": "P2",
+      "type": "visual/UX",
+      "evidence": "Before screenshots P31-before-local-quote-desktop.png showed quote result as raw JSON text plus 'Cache: HIT'; history/cards tables showed bare headers with no empty-state copy; before home had no visible focus styling. After P31-after-local-quote-desktop.png shows LOW $97.25 / MID $115.20 / HIGH $149.98 price cards, a cache chip, and collapsed Raw JSON; history shows 'No history loaded yet. Search a card above.'; empty cards filter shows 'No printings match that filter.'.",
+      "files": [
+        "crates/port-p31-magictcgpriceapi/assets/index.html",
+        "crates/port-p31-magictcgpriceapi/assets/app.js",
+        "crates/port-p31-magictcgpriceapi/assets/style.css"
+      ],
+      "fix": "renderQuote() builds labelled price items from the legacy array with provider-specific labels, a cache chip and a details/summary Raw JSON block; emptyRow() adds placeholder rows for empty history/cards/snapshots; table captions and col scopes added.",
+      "status": "fixed"
+    },
+    {
+      "id": "P31-G5",
+      "severity": "P2",
+      "type": "a11y/responsive",
+      "evidence": "Before: no skip link or explicit focus-visible styles; muted text #5b6474 on #f4f1e8 measured 5.28:1 (close to AA floor) and on chip #efe3c8 4.69:1. After: skip link focuses at top=12px with solid 2px outline, --muted #4a5363 gives 7.18:1 on #faf6ea and 6.09:1 on chip; a11y.js reports issues=0 headings=7 focusables=20 with visible 2px outlines on all 8 sampled tab stops; audit.js PASS desktop sw=1280 cw=1280 and mobile sw=390 cw=390 bad=[].",
+      "files": [
+        "crates/port-p31-magictcgpriceapi/assets/index.html",
+        "crates/port-p31-magictcgpriceapi/assets/style.css"
+      ],
+      "fix": "Added .skip-link targeting main#main, focus-visible outlines for links/buttons/inputs/selects/textareas/summaries, table captions/scope=col, aria-describedby on the price-book textarea, darker AA-comfortable muted token, and empty-state/result styles; verified no horizontal overflow at 390 and 1280.",
+      "status": "fixed"
+    },
+    {
+      "id": "P31-G6",
+      "severity": "P3",
+      "type": "scope/clean-room limitation",
+      "evidence": "Original is an API-only Google App Engine service: root is plain 'Hello world', unknown routes return text/plain '404 Not Found\\n\\nThe resource could not be found.\\n\\n   ' (52 bytes, 20150320233205), and it renders no UI or responsive page. Local keeps the embedded clean-room UI at / and /ui and named JSON 404s at /nope and /static/nope.js for the local audit/product requirements; these are documented extensions, not byte-cloned original surfaces. P31-08 vendor feed adapters remain out-of-scope lacking written vendor permission/licensed snapshots.",
+      "files": [
+        "parity/P31-magictcgpriceapi.csv",
+        "crates/port-p31-magictcgpriceapi/src/main.rs"
+      ],
+      "fix": "Left documented as intentional extensions/clean-room constraint; original API behavior for the four legacy routes is matched, UI/404 envelope deviations recorded in P31-06/P31-12 and report.",
+      "status": "left-accepted (documented)"
+    }
+  ],
+  "screenshots": {
+    "before": [
+      "docs/visual-pass/parity-close-2026-12-23/P31-before-local-home-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P31-before-local-home-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P31-before-local-quote-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P31-before-local-quote-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P31-before-local-history-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P31-before-local-cards-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P31-before-local-cards-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P31-before-local-import-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P31-before-local-status-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P31-before-orig-root-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P31-before-orig-root-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P31-before-orig-tcgplayer-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P31-before-orig-tcgplayer-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P31-before-orig-ebay-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P31-before-orig-cfb-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P31-before-orig-image-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P31-before-orig-404-desktop.png"
+    ],
+    "after": [
+      "docs/visual-pass/parity-close-2026-12-23/P31-after-local-home-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P31-after-local-home-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P31-after-local-quote-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P31-after-local-quote-raw-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P31-after-local-quote-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P31-after-local-history-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P31-after-local-history-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P31-after-local-cards-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P31-after-local-import-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P31-after-local-status-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P31-after-local-skip-focus-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P31-after-orig-root-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P31-after-orig-root-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P31-after-orig-tcgplayer-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P31-after-orig-tcgplayer-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P31-after-orig-ebay-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P31-after-orig-cfb-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P31-after-orig-image-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P31-after-orig-404-desktop.png"
+    ],
+    "workspace_shots": "36 P31-*.png copied to /home/alvaro/.hermes/profiles/coding/cache/scratch/parity-close-2026-12-23/shots/",
+    "artifacts": [
+      "docs/visual-pass/parity-close-2026-12-23/P31-a11y/latest.json",
+      "docs/visual-pass/parity-close-2026-12-23/P31-audit/metrics.json",
+      "docs/visual-pass/parity-close-2026-12-23/P31-gate-final.log"
+    ]
+  },
+  "scores": {
+    "visual": "4/5 (original is an API-only plain-text service with no UI to clone; local clean-room UI is polished, responsive with no overflow at 1280/390, structured quote result and empty states; root remains the local UI extension)",
+    "functional": "5/5 (legacy four endpoints byte-equal to archived original for documented examples and empty/blank cardname alike; application/json + Cache-Control no-cache; cache MISS/HIT, import/export, history, CLI and restart persistence unchanged and gated)",
+    "a11y": "5/5 (a11y.js PASS issues=0 headings=7 focusables=20, visible 2px focus outlines on all sampled tab stops, skip link visible on focus, contrast >= 6.09:1 for muted on chip and 7.18:1 on result backgrounds)",
+    "notes": "Live original was 503; Wayback UI was temporarily offline inside headless Chromium, so archived response bytes fetched via Wayback id_ URLs were rendered in Chromium for paired screenshots. Original root/404 plain-text envelope and lack of UI are recorded as documented deviations in favor of the local UI/JSON error extensions; P31-08 vendor feeds remain out-of-scope."
+  },
+  "parity_rows_added_or_changed": [
+    "P31-02 evidence updated (blank cardname original array shape)",
+    "P31-04 evidence updated (blank cardname original [\"\"] shape)",
+    "P31-06 evidence corrected (original root Hello world vs local root UI extension; no-cache header)",
+    "P31-12 evidence corrected (documented UI root and JSON 404 extensions; blank-cardname arrays/no-cache preserved)",
+    "P31-13 added (Empty/missing cardname legacy compatibility)"
+  ],
+  "gates": {
+    "gate": "CARGO_TARGET_DIR=$PWD/target bash scripts/gate-port-p31-magictcgpriceapi.sh -> EXIT 0: parity rows: 13; pass=12 blocked=0 out=1; running 14 tests, test result: ok. 14 passed; 0 failed; CLI smoke PASS; HTTP smoke PASS (UI, legacy byte parity, cache MISS/HIT, history, import/export, state, errors, provenance); HTTP restart persistence PASS; P31 gate: PASS",
+    "mutation": "7/7 killed (dollar formatting, python separator, set code matching, latest quote picks oldest, history sort, cache expiry, empty cardname legacy slot count); restored source sha256 322554d1b96778485f7a01f0452a326d07139b30fe51270fc8def09ddd91a3da",
+    "a11y": "SERVERS=p31-servers.json NODE_PATH=.../node_modules_tmp/node_modules node scripts/visual-audit/a11y.js -> PASS port-p31-magictcgpriceapi issues=0; AUDITED 1 passed=1 failed=0; counts headings=7 focusables=20; latest.json in docs/visual-pass/parity-close-2026-12-23/P31-a11y/",
+    "visual": "SERVERS=p31-servers.json node scripts/visual-audit/audit.js -> PASS port-p31-magictcgpriceapi; AUDITED 1 passed=1 failed=0; desktop sw=1280 cw=1280 bad=[]; mobile sw=390 cw=390 bad=[]; metrics.json in docs/visual-pass/parity-close-2026-12-23/P31-audit/",
+    "check_parity": "bash scripts/check-parity.sh -> parity ok: 46 files, 821 rows, pass=683 blocked=2 out-of-scope=136"
+  },
+  "blocked": "No blocker to closure. Live original magictcgprices.appspot.com returned HTTP 503 (Google Frontend) for / and all /api routes; used archived original responses from Wayback as black-box fallback. Wayback web UI itself rendered 'Internet Archive: Temporarily Offline' in headless Chromium, so raw archived response captures were fetched with curl and rendered in headless Chromium for screenshots. X11/computer_use unavailable (headless browser_exec used). P31-08 vendor feed adapters remain out-of-scope without written vendor permission/licensed offline snapshots (unchanged).",
+  "escalation": "none"
+}

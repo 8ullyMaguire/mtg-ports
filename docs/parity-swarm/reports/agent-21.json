@@ -1,0 +1,158 @@
+{
+  "agent": 21,
+  "port": "P25",
+  "crate": "port-p25-mtg-ryansaxe",
+  "branch": "parity/p25-mtg-ryansaxe",
+  "commit": "31e5f629d3c73a849b58978e985444577bfd96fb",
+  "original_method": "Strict black-box live rendered GitHub documentation observed in headless Chromium (session swarm-p25) at 1280x900 and 390x844: repo README + mtg/ml, mtg/obj, mtg/scripts READMEs + linked UI repo RyanSaxe/MTGA_Draft_17Lands README. No clone, install, source read, grep or cat of upstream. The assigned original repo publishes no releases, no hosted web UI and no pretrained weights; its README declares the live Arena UI a separate TODO repo requiring MTG Arena. Local port UI is a clean-room console for the repo's CLI/library behaviors, so exact pixel parity against an original web UI is not applicable.",
+  "original_url": "https://github.com/RyanSaxe/mtg",
+  "build_launch": "CARGO_TARGET_DIR=$PWD/target cargo build --release -p port-p25-mtg-ryansaxe; ./target/release/port-p25-mtg-ryansaxe --headless --data-dir <tmp> serve --addr 127.0.0.1:18250; /healthz 200 ok (cards=31, ratings=28, picks=92, decks=2, models=2, routes=23).",
+  "surfaces_walked": [
+    "Original rendered repo README (desktop/mobile) and subfolder docs",
+    "Original linked Arena UI repo README (docs only, desktop)",
+    "Local Draft: recommendation form -> ranked table; simulation form -> stats + seat pools",
+    "Local Deckbuilder: pool build (40 cards: 12 spells + 28 basics), embedded draft d1 build (40 cards: 23 spells + 17 basics), copy button wiring, source toggle disables pool",
+    "Local Explore: color averages, mana curve, top ratings, top picks",
+    "Local Charts: colors/cmc/picks SVG rendering and aria-label",
+    "Local Data: disabled 17lands_api refusal (source_refused), sample draft load + import (8 rows, SHA-256), export snapshot preview + blob download, feature summary (45 dim x 32 rows) + CSV links",
+    "Local Models & status: eval, preprocess, models list, deterministic train-drafter, sources permissions + fixture/provenance hashes",
+    "All tabs at desktop 1280x900 and mobile 390x844; light and dark schemes; populated result states; keyboard ArrowRight/End tab navigation"
+  ],
+  "gaps": [
+    {
+      "id": "P25-G1",
+      "severity": "P1",
+      "type": "visual/usability",
+      "evidence": "Before: single-page grid of 5 panels with empty unlabeled <pre> boxes, uneven card heights, raw JSON output, anchor nav with no active state (P25-before-local-home-desktop.png, P25-before-local-recommend-desktop.png).",
+      "files": [
+        "crates/port-p25-mtg-ryansaxe/assets/index.html",
+        "crates/port-p25-mtg-ryansaxe/assets/app.js",
+        "crates/port-p25-mtg-ryansaxe/assets/style.css"
+      ],
+      "fix": "Rebuilt as tabbed console (Draft, Deckbuilder, Explore, Data, Models & status) with brand header, distinct result cards, empty/loading/error states and readable tables/text renderers for every workflow.",
+      "status": "fixed"
+    },
+    {
+      "id": "P25-G2",
+      "severity": "P1",
+      "type": "functional/coverage",
+      "evidence": "Before index.html/app.js only wired 4 endpoints (recommend, draft-sim, build-deck, explore, viz) of 23 routes; import/export/features/eval/train/preprocess/models/sources/provenance were unreachable from UI.",
+      "files": [
+        "crates/port-p25-mtg-ryansaxe/assets/index.html",
+        "crates/port-p25-mtg-ryansaxe/assets/app.js",
+        "crates/port-p25-mtg-ryansaxe/src/tests.rs",
+        "scripts/gate-port-p25-mtg-ryansaxe.sh"
+      ],
+      "fix": "Added Data tab (import/refusal, export snapshot download, feature matrix, cards/ratings links) and Models & status tab (eval/train/preprocess/models/provenance); unit test and gate now assert all wired endpoints/renderers.",
+      "status": "fixed"
+    },
+    {
+      "id": "P25-G3",
+      "severity": "P2",
+      "type": "ux/accessibility",
+      "evidence": "Before result regions had no empty-state text, no loading/error distinction, no accessible status announcements and no copy action; pick position 0-based unexplained; forms empty on first load.",
+      "files": [
+        "crates/port-p25-mtg-ryansaxe/assets/index.html",
+        "crates/port-p25-mtg-ryansaxe/assets/app.js",
+        "crates/port-p25-mtg-ryansaxe/assets/style.css"
+      ],
+      "fix": "Added role=status live result regions, help text tied via aria-describedby, pre-filled examples, disabled/busy states, error alerts, deck copy button, single h1, skip link, visible focus outlines and sr-only live app status.",
+      "status": "fixed"
+    },
+    {
+      "id": "P25-G4",
+      "severity": "P2",
+      "type": "functional/deckbuilder-simulation",
+      "evidence": "Before deck form accepted only pool text (API/CLI support --draft-id d1/d2), simulation form omitted packs/picks_per_pack inputs though API supports them.",
+      "files": [
+        "crates/port-p25-mtg-ryansaxe/assets/index.html",
+        "crates/port-p25-mtg-ryansaxe/assets/app.js"
+      ],
+      "fix": "Added pool source selector (pool / embedded draft d1 / d2) with disabled pool toggle; verified d1 build returns 40 cards (23 spells, 17 basics). Added packs and picks-per-pack inputs.",
+      "status": "fixed"
+    },
+    {
+      "id": "P25-G5",
+      "severity": "P2",
+      "type": "visual/responsive",
+      "evidence": "Before mobile nav wrapped as raw underlined links and layout relied on minmax(320px) cards; no touch-target sizing; charts/wide content unmanaged (P25-before-local-home-mobile.png).",
+      "files": [
+        "crates/port-p25-mtg-ryansaxe/assets/style.css"
+      ],
+      "fix": "Added responsive tabs with 44px touch targets, split form/result columns collapsing at 820px, scrollable table wrappers, mobile typography/padding, verified no horizontal overflow on every tab and populated state at 390x844.",
+      "status": "fixed"
+    },
+    {
+      "id": "P25-G6",
+      "severity": "P3",
+      "type": "visual/dark-mode",
+      "evidence": "Before charts used a bare white SVG inside dark-themed panel; palette contrast only lightly tuned.",
+      "files": [
+        "crates/port-p25-mtg-ryansaxe/assets/style.css"
+      ],
+      "fix": "Added dark/light design tokens (including highlighted recommended row), explicit white chart frame surface with border, verified contrast in dark mode across every tab (a11y-p25/all-surfaces.json, 0 issues).",
+      "status": "fixed"
+    },
+    {
+      "id": "P25-G7",
+      "severity": "P3",
+      "type": "original-observation/blocked",
+      "evidence": "Original repo renders documentation only: rendered README states 'No releases published', 'I am not currently providing a pretrained instance of the Draft AI or DeckBulder AI in this repository', and the live Arena UI is a separate TODO repo (RyanSaxe/MTGA_Draft_17Lands, Windows/Mac Arena overlay). Observed via browser_exec new_tab('https://github.com/RyanSaxe/mtg') at 1280x900/390x844; no runnable original web surface exists to launch. X11 computer_use unavailable; headless Chromium used.",
+      "files": [
+        "docs/visual-pass/parity-close-2026-12-23/P25-README.md"
+      ],
+      "fix": "No invented original UI parity: documented black-box docs observation, captured before/after original README screenshots, and aligned local UI to the repo's documented CLI/library workflows while keeping live Arena UI out of scope (P25-05).",
+      "status": "blocked/not-applicable"
+    }
+  ],
+  "screenshots": {
+    "before": [
+      "docs/visual-pass/parity-close-2026-12-23/P25-before-local-home-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P25-before-local-home-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P25-before-local-recommend-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P25-before-local-charts-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P25-before-orig-readme-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P25-before-orig-readme-mobile.png"
+    ],
+    "after": [
+      "docs/visual-pass/parity-close-2026-12-23/P25-after-local-draft-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P25-after-local-draft-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P25-after-local-sim-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P25-after-local-deck-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P25-after-local-deck-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P25-after-local-explore-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P25-after-local-explore-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P25-after-local-charts-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P25-after-local-charts-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P25-after-local-data-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P25-after-local-data-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P25-after-local-import-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P25-after-local-import-refusal-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P25-after-local-features-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P25-after-local-tools-eval-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P25-after-local-tools-status-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P25-after-local-tools-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P25-after-local-status-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P25-after-orig-readme-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P25-after-orig-readme-mobile.png"
+    ]
+  },
+  "scores": {
+    "visual": 8.5,
+    "functional": 9.0,
+    "a11y": 10.0,
+    "notes": "Before UI was a sparse single-page JSON console (functional coverage 5/23 routes, poor result presentation). After is a cohesive tabbed console covering every CLI/HTTP workflow with readable renderers, responsive layout and clean light/dark a11y. Original repo has no runnable web UI, so visual parity target is the port's own documented workflows, not pixel-cloning docs."
+  },
+  "parity_rows_added_or_changed": "none (12 rows unchanged: 10 pass, 2 out-of-scope; gate enforces P25-01..P25-12; original renders no additional web surfaces to add)",
+  "gates": {
+    "gate": "PASS — bash scripts/gate-port-p25-mtg-ryansaxe.sh (parity rows 12; 21 unit tests passed; release build; CLI smoke; HTTP UI/assets/data/POST/import/restart smoke; log docs/visual-pass/parity-close-2026-12-23/p25-gates/gate.log)",
+    "mutation": "8/8 killed — scripts/mutate-p25-mtg-ryansaxe.sh (log .../p25-gates/mutation.log)",
+    "a11y": "PASS — scripts/visual-audit/a11y.js: PASS port-p25-mtg-ryansaxe issues=0; all-tab light/dark/populated-state audit ok=true, 0 issues, 0 page errors (a11y-p25/all-surfaces.json)",
+    "visual": "PASS — scripts/visual-audit/audit.js: desktop 1280x1280 scrollWidth==clientWidth, mobile 390==390, bad=[], ok=true (audit-p25/metrics.json)",
+    "check_parity": "PASS — bash scripts/check-parity.sh: parity ok: 46 files, 820 rows, pass=682 blocked=2 out-of-scope=136"
+  },
+  "blocked": [
+    "Interactive original UI could not be launched: RyanSaxe/mtg publishes no releases and no hosted web UI, ships no pretrained weights, and its live Arena application UI is a separate TODO repo (RyanSaxe/MTGA_Draft_17Lands) requiring Windows/Mac MTG Arena. Observation was limited to live rendered GitHub documentation (before/after screenshots captured). X11 computer_use unavailable; headless Chromium session swarm-p25 used."
+  ],
+  "escalation": "none — original observation limitation is inherent (docs-only upstream); local port audited/fixed/gated cleanly. Note pre-existing doc counts for P25-11 list status out-of-scope in parity CSV while some docs summarize it as blocked; gate and check-parity pass on actual CSV (10 pass, 2 out-of-scope)."
+}

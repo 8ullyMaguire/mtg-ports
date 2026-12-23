@@ -1,0 +1,140 @@
+{
+  "agent": 22,
+  "port": "P40",
+  "crate": "port-p40-mtg-card-detector",
+  "branch": "parity/p40-mtg-card-detector",
+  "commit": "3236c2ea70e1add80148978ea9484605aa341976",
+  "original_method": "Strictly black-box observation. Original github.com/hj3yoo/mtg_card_detector is a Python/OpenCV CLI with no web UI. Observed rendered GitHub README, reference detection figure and YouTube demo page in headless Chromium, then ran the downloaded release CLI unmodified through a thin runtime-shim launcher (python3 opencv_dnn.py -i <scene> -o <dir> -hs 16; shim adapted modern OpenCV findContours/putText and mapped the unsupported .avi output extension to .png; -dsp display unavailable headless). Upstream output on local clean-room scenes: gray background, bright-green boxes rgb(0,255,0), green label bands and white labels 'Skred' (scene_one) and 'Skred' + 'Restore the Peace' (scene_two). No upstream source or checkout was inspected/grepped/read; no upstream source, art, fonts, card data, weights or fixtures were copied. X11 computer_use unavailable; browser evidence via browser_exec headless Chromium session swarm-p40 at 1280x900 and 390x844.",
+  "original_url": "https://github.com/hj3yoo/mtg_card_detector (rendered README/figure) + https://www.youtube.com/watch?v=BZkRZDyhMRE (demo page) + downloaded release CLI executed under runtime shims; web UI does not exist upstream",
+  "build_launch": {
+    "build": "cd /home/alvaro/code-local/rust/mtg-ports-parity-wt/p40-mtg-card-detector && CARGO_TARGET_DIR=$PWD/target cargo build --release -p port-p40-mtg-card-detector",
+    "launch": "./target/release/port-p40-mtg-card-detector --data-dir /home/alvaro/.hermes/profiles/coding/cache/scratch/p40-work/after-data --headless serve --addr 127.0.0.1:18140",
+    "healthz": "{\"api\":\"/api\",\"cards\":3,\"fixtures\":13,\"index_entries\":3,\"limitations\":5,\"port\":\"p40-mtg-card-detector\",\"runtime\":\"rust-single-binary\",\"status\":\"ok\",\"ui_assets\":4,\"version\":\"0.1.0\",\"yolo_weights_available\":false}",
+    "browser": "browser_exec headless Chromium session swarm-p40; cdp('Emulation.setDeviceMetricsOverride', width=1280, height=900, deviceScaleFactor=1, mobile=False) and width=390,height=844,mobile=True; desktop computer_use/X11 unavailable"
+  },
+  "surfaces_walked": [
+    "local GET / home (desktop 1280x900 + mobile 390x844) before and after",
+    "local sample scene_one identify -> matched Fixture Card A, SVG overlay + result card",
+    "local sample scene_two identify -> status 'Matched 2 card(s) from the local index.', 2 SVG boxes/labels Fixture Card A/B, 2 result cards, combined distance 0",
+    "local mode detect on scene_two -> 2 generic boxes labeled card",
+    "local GET /api/fixtures catalog (6 scenes, 5 cards) and /api/fixtures/scenes/scene_one.png exact bytes",
+    "local CLI identify --out (scene_one -> 360x240 PNG, 4664 pure green pixels) and detect --out (scene_two -> 460x280 PNG, 2 boxes); non_card 0 boxes pixel-preserving",
+    "local HTTP POST /api/annotate?mode=identify|detect, invalid mode -> 400 bad_query, garbage -> 400 bad_png",
+    "local GET /api/index filter, not-found 404, validation errors, provenance/restart (gate walk)",
+    "original rendered README desktop/mobile, reference detection figure, YouTube demo page, actual original CLI output for scene_one and scene_two"
+  ],
+  "gaps": [
+    {
+      "id": "P40-G1",
+      "severity": "high",
+      "type": "functional/visual identity",
+      "evidence": "Before local UI had only file input, mode select, Run button, static table and no result preview/overlay/samples (P40-before-local-home-{desktop,mobile}.png). Original observable output is an annotated image with bright-green boxes and green name bands with white card-name text (P40-before-orig-cli-scene-{one,two}.png); local port could not render that output at all.",
+      "files": [
+        "crates/port-p40-mtg-card-detector/src/annotate.rs",
+        "crates/port-p40-mtg-card-detector/src/lib.rs",
+        "crates/port-p40-mtg-card-detector/src/main.rs",
+        "crates/port-p40-mtg-card-detector/assets/app.js"
+      ],
+      "fix": "Added pure-Rust annotated PNG renderer (3px green box, green label band, white 5x7 bitmap name/reason text, untouched outside pixels); CLI identify/detect --out; HTTP POST /api/annotate?mode=identify|detect; UI SVG overlay and client-side Download annotated PNG. Output PNG bytes are identical between CLI --out and HTTP /api/annotate for scene_one.",
+      "status": "fixed"
+    },
+    {
+      "id": "P40-G2",
+      "severity": "medium",
+      "type": "functional UI",
+      "evidence": "Before there was no embedded sample input, no preview, no per-detection detail, no index filter or image thumbnails, and no way to inspect raw JSON from the UI. After screenshots show sample buttons, aligned overlay, result cards with distances, filterable index and actions.",
+      "files": [
+        "crates/port-p40-mtg-card-detector/assets/index.html",
+        "crates/port-p40-mtg-card-detector/assets/app.js",
+        "crates/port-p40-mtg-card-detector/assets/app.css",
+        "crates/port-p40-mtg-card-detector/src/lib.rs",
+        "crates/port-p40-mtg-card-detector/src/main.rs"
+      ],
+      "fix": "Added GET /api/fixtures + safe GET /api/fixtures/{*path} (scenes/cards PNG only, traversal/non-PNG refused), sample scene buttons, instant SVG overlay, status chips, per-detection cards (thumbnail, box, confidence meter, combined/dHash/aHash/colour/threshold), filterable index with thumbnails, Clear, Download annotated PNG, raw JSON disclosure and Local API links.",
+      "status": "fixed"
+    },
+    {
+      "id": "P40-G3",
+      "severity": "medium",
+      "type": "visual/a11y",
+      "evidence": "Before page was an unstyled vertical form with browser-default table and no hierarchy. During the visual pass the hero label measured 4.44:1 white-on-green (below AA 4.5:1) and the mobile form-row .field flex-basis created a large dead gap; both fixed (signal #08743a gives 5.88:1; field flex reset on mobile). Final visual audit passes with no overflow at 1265/1265 desktop and 390/390 mobile.",
+      "files": [
+        "crates/port-p40-mtg-card-detector/assets/index.html",
+        "crates/port-p40-mtg-card-detector/assets/app.css"
+      ],
+      "fix": "Clean-room black/green card-detector visual system: dark green header + hero with CSS card art, cream panels, chips, responsive single-column mobile layout, skip link, focus-visible outlines, aria-live status, captioned/scoped tables, labelled controls. Fixed contrast and mobile spacing defects.",
+      "status": "fixed"
+    },
+    {
+      "id": "P40-G4",
+      "severity": "low",
+      "type": "test/gate",
+      "evidence": "Before only four parity tests and gate checks pinned existing routes/UI with no annotation, fixture catalog or fixture-serving assertions.",
+      "files": [
+        "crates/port-p40-mtg-card-detector/tests/parity.rs",
+        "scripts/gate-port-p40-mtg-card-detector.sh",
+        "parity/P40-mtg-card-detector.csv"
+      ],
+      "fix": "Added p40_annotate_draws_green_boxes_and_labels (green pixel count, box corners, white label text pixels, untouched pixels, non-card zero boxes, bad_query/bad_png, fixture catalog/lookup/traversal refusals); extended gate smoke for CLI --out, HTTP /api/annotate PNG IHDR dims/bytes/errors, /api/fixtures catalog/exact bytes/404s and UI/JS/CSS needles; updated P40-01/P40-08 evidence while keeping exactly 10 rows.",
+      "status": "fixed"
+    },
+    {
+      "id": "P40-G5",
+      "severity": "high",
+      "type": "data/corpus identity",
+      "evidence": "Original CLI labels real cards 'Skred' and 'Restore the Peace' from its card_pool.pck corpus; local clean-room fixtures are named Fixture Card A/B/C. Upstream has no LICENSE and copying card data/art/hashes is forbidden and would fabricate provenance.",
+      "files": [
+        "parity/P40-mtg-card-detector.csv (P40-10)"
+      ],
+      "fix": "Not copied or invented: local port labels its own synthetic index and records P40-10 as out-of-scope/blocked pending licensed upstream weights/corpus. Clean-room corpus evaluation is verified as a local proxy only.",
+      "status": "out-of-scope"
+    }
+  ],
+  "screenshots": {
+    "before": {
+      "local": [
+        "docs/visual-pass/parity-close-2026-12-23/P40-before-local-home-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P40-before-local-home-mobile.png"
+      ],
+      "orig": [
+        "docs/visual-pass/parity-close-2026-12-23/P40-before-orig-readme-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P40-before-orig-readme-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P40-before-orig-demo-detection.png",
+        "docs/visual-pass/parity-close-2026-12-23/P40-before-orig-demo-video.png",
+        "docs/visual-pass/parity-close-2026-12-23/P40-before-orig-cli-scene-one.png",
+        "docs/visual-pass/parity-close-2026-12-23/P40-before-orig-cli-scene-two.png"
+      ]
+    },
+    "after": {
+      "local": [
+        "docs/visual-pass/parity-close-2026-12-23/P40-after-local-home-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P40-after-local-home-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P40-after-local-identify-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P40-after-local-identify-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P40-after-local-detect-desktop.png"
+      ],
+      "orig": []
+    },
+    "workspace_shots_copy": "/home/alvaro/.hermes/profiles/coding/cache/scratch/parity-close-2026-12-23/shots/ (P40-*.png plus a11y-p40*, audit-p40*)"
+  },
+  "scores": {
+    "visual": 0.84,
+    "functional": 0.92,
+    "a11y": 1.0,
+    "notes": "Upstream has no web UI, so visual parity is anchored to the observable CLI annotated-output idiom (green boxes/name bands, no confidence scores) plus clean-room shell polish; exact upstream pixel styling cannot be compared. Functional parity covers detect/identify/refusals/annotate/fixture serving/import-export/transform/yolo-blocked via gate, with real-card corpus naming explicitly out-of-scope. A11y gate and visual audit both pass 0 issues / no overflow at 1280x900 and 390x844."
+  },
+  "parity_rows_added_or_changed": "Updated P40-01 (annotated output behavior/evidence/test) and P40-08 (fixture catalog, /api/annotate, UI interactions/evidence); no rows added or removed; exactly 10 rows remain. check-parity.sh: parity ok: 46 files, 820 rows, pass=682 blocked=2 out-of-scope=136.",
+  "gates": {
+    "gate": "bash scripts/gate-port-p40-mtg-card-detector.sh -> EXIT:0; parity rows: 10; cargo test 9 passed; CLI walk PASS; HTTP walk PASS; restart persistence PASS; smoke walk PASS; 'P40 gate: PASS'",
+    "mutation": "scripts/mutate-p40-mtg-card-detector.sh (invoked by gate) -> 'mutation killed' 6/6 (seed skip, import provenance, ambiguous margin, unknown threshold, transform seed offset, detector threshold); 'mutation battery: 6/6 killed'",
+    "a11y": "NODE_PATH=.../node_modules_tmp/node_modules SERVERS=/tmp/p40-servers.json OUT_DIR=.../a11y-p40 node scripts/visual-audit/a11y.js -> 'PASS port-p40-mtg-card-detector issues=0'; 'AUDITED 1 passed=1 failed=0' (before also PASS issues=0; after contrast fix re-run)",
+    "visual": "NODE_PATH=... SERVERS=/tmp/p40-servers.json OUT_DIR=.../audit-p40 node scripts/visual-audit/audit.js -> 'PASS port-p40-mtg-card-detector'; 'AUDITED 1 passed=1 failed=0'; browser metrics desktop 1265/1265, mobile 390/390",
+    "check_parity": "bash scripts/check-parity.sh -> 'parity ok: 46 files, 820 rows, pass=682 blocked=2 out-of-scope=136'"
+  },
+  "blocked": [
+    "P40-10 exact upstream model/corpus parity remains out-of-scope: upstream weights (weights/second_general/tiny_yolo_final.weights), card_pool.pck and test corpus are absent/unlicensed; original real card names Skred/Restore the Peace cannot be reproduced without copying data.",
+    "Original Python/OpenCV CLI needed Python 3.12 + OpenCV 4.11 + imagehash/pandas/scipy in a temporary venv and runtime shims for modern OpenCV APIs; -dsp display/video and .avi output are not runnable headless, so only -o PNG output was observed. Shipped Rust port remains single-binary with no Python/OpenCV/TensorFlow/network runtime.",
+    "X11 computer_use unavailable; browser evidence was captured with browser_exec headless Chromium at the required desktop/mobile viewports."
+  ],
+  "escalation": "No merge or push performed; commit exists only on parity/p40-mtg-card-detector. Note: the worktree git status contains pre-existing unrelated modified files in other-port crates; agent 22 staged and committed only P40 paths (31 files, 2224 insertions). png.rs/vision.rs incidental fmt changes were reverted. Local server on 127.0.0.1:18140 was stopped."
+}
