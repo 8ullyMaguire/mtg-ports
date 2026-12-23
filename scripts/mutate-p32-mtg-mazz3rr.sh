@@ -71,5 +71,19 @@ run_mutation "invert aggro average-CMC threshold" \
 run_mutation "export extended decklist for arena format" \
   '("\"arena\" | \"regular\" => Ok(deck.decklist.clone()),", "\"arena\" | \"regular\" => Ok(deck.decklist_extended.clone()),")'
 
+# 9. Forge/XMage metadata `Name=`/`NAME:` headers must populate metadata.name
+#    so exports import back with their deck name.
+run_mutation "drop exported deck Name metadata on import" \
+  '("        \"name\" => metadata.name = Some(value),", "        \"name\" => metadata.name = None,")'
+
+# 10. XMage card lines put `[SET:COLLECTOR]` before the card name; that prefix
+#     must be parsed rather than left as part of the name.
+run_mutation "stop parsing XMage [SET:COLLECTOR] prefix" \
+  '("if let Some((set_code, collector, card_name)) = split_xmage_prefix(rest) {", "if let Some((set_code, collector, card_name)) = Option::<(String, String, String)>::None {")'
+
+# 11. Forge/XMage exports use the `.dck` extension in generated filenames.
+run_mutation "use wrong extension for forge/xmage export filenames" \
+  '("\"forge\" | \"xmage\" => \"dck\",", "\"forge\" | \"xmage\" => \"txt\",")'
+
 echo "mutation kills: $kills/$total"
 test "$kills" -eq "$total"

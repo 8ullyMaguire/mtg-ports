@@ -1,0 +1,50 @@
+{
+ "home": {
+  "sw": 390,
+  "cw": 390,
+  "sh": 1400,
+  "overflowCount": 0,
+  "overflow": [],
+  "shot": "/home/alvaro/code-local/rust/mtg-ports-parity-wt/p32-mtg-mazz3rr/docs/visual-pass/parity-close-2026-12-23/P32-before-local-home-mobile.png"
+ },
+ "decks": {
+  "sw": 485,
+  "cw": 390,
+  "sh": 1048,
+  "overflowCount": 0,
+  "overflow": [],
+  "shot": "/home/alvaro/code-local/rust/mtg-ports-parity-wt/p32-mtg-mazz3rr/docs/visual-pass/parity-close-2026-12-23/P32-before-local-decks-mobile.png"
+ },
+ "deck": {
+  "sw": 624,
+  "cw": 390,
+  "sh": 8157,
+  "overflowCount": 0,
+  "overflow": [],
+  "shot": "/home/alvaro/code-local/rust/mtg-ports-parity-wt/p32-mtg-mazz3rr/docs/visual-pass/parity-close-2026-12-23/P32-before-local-deck-mobile.png"
+ },
+ "cards": {
+  "sw": 535,
+  "cw": 390,
+  "sh": 2237,
+  "overflowCount": 0,
+  "overflow": [],
+  "shot": "/home/alvaro/code-local/rust/mtg-ports-parity-wt/p32-mtg-mazz3rr/docs/visual-pass/parity-close-2026-12-23/P32-before-local-cards-mobile.png"
+ },
+ "sources": {
+  "sw": 450,
+  "cw": 390,
+  "sh": 4936,
+  "overflowCount": 0,
+  "overflow": [],
+  "shot": "/home/alvaro/code-local/rust/mtg-ports-parity-wt/p32-mtg-mazz3rr/docs/visual-pass/parity-close-2026-12-23/P32-before-local-sources-mobile.png"
+ },
+ "provenance": {
+  "sw": 1032,
+  "cw": 390,
+  "sh": 2234,
+  "overflowCount": 0,
+  "overflow": [],
+  "shot": "/home/alvaro/code-local/rust/mtg-ports-parity-wt/p32-mtg-mazz3rr/docs/visual-pass/parity-close-2026-12-23/P32-before-local-provenance-mobile.png"
+ }
+}

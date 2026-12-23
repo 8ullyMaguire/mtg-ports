@@ -318,6 +318,77 @@ fn export_formats_round_trip_shapes() {
 }
 
 #[test]
+fn forge_and_xmage_exports_import_back() {
+    let deck = normalized_fixture();
+    let forge = export_deck_text(&deck, "forge").unwrap();
+    let parsed_forge = parse_decklist(&forge).unwrap();
+    assert_eq!(parsed_forge.metadata.name.as_deref(), Some("P32 Cleanroom Mono-Red"));
+    assert_eq!(parsed_forge.metadata.format.as_deref(), Some("modern"));
+    assert_eq!(parsed_forge.metadata.author.as_deref(), Some("cleanroom-fixture"));
+    assert_eq!(parsed_forge.counts.mainboard, 60);
+    assert_eq!(parsed_forge.counts.sideboard, 15);
+    let bolt = parsed_forge.mainboard.iter().find(|e| e.name == "Lightning Bolt").unwrap();
+    assert_eq!(bolt.quantity, 4);
+    assert_eq!(bolt.set_code.as_deref(), Some("m10"));
+    assert_eq!(bolt.collector_number, None, "Forge lines carry only Name|SET");
+    let side = parsed_forge.sideboard.iter().find(|e| e.name == "Smash to Smithereens").unwrap();
+    assert_eq!(side.quantity, 4);
+    assert_eq!(side.set_code.as_deref(), Some("m13"));
+    let renorm = normalize_deck(&parsed_forge, &fixture_cards(), &fixture_opts(), "user-supplied").unwrap();
+    assert_eq!(renorm.counts.mainboard, 60);
+    assert_eq!(renorm.counts.sideboard, 15);
+
+    let xmage = export_deck_text(&deck, "xmage").unwrap();
+    let parsed_xmage = parse_decklist(&xmage).unwrap();
+    assert_eq!(parsed_xmage.metadata.name.as_deref(), Some("P32 Cleanroom Mono-Red"));
+    assert_eq!(parsed_xmage.metadata.format.as_deref(), Some("modern"));
+    assert_eq!(parsed_xmage.metadata.author.as_deref(), Some("cleanroom-fixture"));
+    assert_eq!(parsed_xmage.counts.mainboard, 60);
+    assert_eq!(parsed_xmage.counts.sideboard, 15);
+    let xbolt = parsed_xmage.mainboard.iter().find(|e| e.name == "Lightning Bolt").unwrap();
+    assert_eq!(xbolt.quantity, 4);
+    assert_eq!(xbolt.set_code.as_deref(), Some("m10"));
+    assert_eq!(xbolt.collector_number.as_deref(), Some("146"));
+    let xside = parsed_xmage.sideboard.iter().find(|e| e.name == "Smash to Smithereens").unwrap();
+    assert_eq!(xside.set_code.as_deref(), Some("m13"));
+    assert_eq!(xside.collector_number.as_deref(), Some("148"));
+    let renorm_x = normalize_deck(&parsed_xmage, &fixture_cards(), &fixture_opts(), "user-supplied").unwrap();
+    assert_eq!(renorm_x.counts.mainboard, 60);
+    assert_eq!(renorm_x.counts.sideboard, 15);
+
+    // Commander round-trips: Forge keeps a [Commander] section; XMage puts
+    // the commander in `SB:` lines and the mainboard stays at 60 cards.
+    let commander = parse_decklist(FIXTURE_COMMANDER).unwrap();
+    let cmd = normalize_deck(&commander, &fixture_cards(), &fixture_opts(), "permitted-fixture").unwrap();
+    let cmd_forge_text = export_deck_text(&cmd, "forge").unwrap();
+    let cmd_forge = parse_decklist(&cmd_forge_text).unwrap();
+    assert_eq!(cmd_forge.counts.commander, 1);
+    assert_eq!(cmd_forge.counts.mainboard, 60);
+    assert_eq!(cmd_forge.commander[0].name, "Atraxa, Praetors' Voice");
+    assert_eq!(cmd_forge.commander[0].set_code.as_deref(), Some("c16"));
+    let cmd_xmage_text = export_deck_text(&cmd, "xmage").unwrap();
+    let cmd_xmage = parse_decklist(&cmd_xmage_text).unwrap();
+    assert_eq!(cmd_xmage.counts.mainboard, 60);
+    assert!(cmd_xmage.sideboard.iter().any(|e| e.name == "Atraxa, Praetors' Voice"));
+    assert_eq!(cmd_xmage.metadata.name.as_deref(), Some("P32 Cleanroom Atraxa"));
+
+    assert_eq!(
+        descriptive_export_filename(
+            "forge",
+            Some("2024-12-19"),
+            Some("Benji_the_Brewer"),
+            Some("Delirious Discard")
+        ),
+        "forge_2024-12-19__Benji_the_Brewer_Delirious_Discard.dck"
+    );
+    assert_eq!(
+        descriptive_export_filename("modern", None, Some("cleanroom-fixture"), Some("P32 Cleanroom Mono-Red")),
+        "modern__cleanroom-fixture_P32_Cleanroom_Mono-Red.txt"
+    );
+    assert_eq!(descriptive_export_filename("json", None, None, None), "json.json");
+}
+
+#[test]
 fn source_policy_allows_explicit_modes_and_refuses_scraping_names() {
     assert!(validate_source_name(None).unwrap_err().to_string().contains("source_required"));
     assert_eq!(validate_source_name(Some(" user-supplied ")).unwrap(), "user-supplied");
@@ -502,8 +573,16 @@ fn ui_render_pages_and_assets_strings() {
     assert!(root.contains("<form id=\"deck-form\""));
     assert!(root.contains("user-supplied"));
     assert!(root.contains("youtube"));
+    assert!(root.contains("id=\"card-form\""), "card bulk import form rendered");
+    assert!(root.contains("id=\"cards-json\""));
+    assert!(root.contains("id=\"load-sample\""), "sample fixture loader rendered");
+    assert!(root.contains("id=\"deck-author\""), "author override rendered");
+    assert!(root.contains("class=\"skip-link\""), "skip link rendered");
+    assert!(root.contains("aria-current=\"page\""), "current nav item marked");
+    assert!(root.contains("payload[i]") || root.contains("P32 Cleanroom Mono-Red") || root.contains("deck-form"));
     let import_page = app.render_page("/import", &q).unwrap().unwrap();
     assert!(import_page.contains("Import deck data"));
+    assert!(import_page.contains("aria-current=\"page\""));
     let decks = app.render_page("/decks", &q).unwrap().unwrap();
     assert!(decks.contains("P32 Cleanroom Mono-Red"));
     assert!(decks.contains("P32 Cleanroom Atraxa"));
@@ -513,6 +592,10 @@ fn ui_render_pages_and_assets_strings() {
     assert!(detail.contains("Lightning Bolt"));
     assert!(detail.contains("Sideboard"));
     assert!(detail.contains("/api/decks/p32-cleanroom-mono-red/export?format=forge"));
+    assert!(detail.contains("raw=1&amp;download=1"));
+    assert!(detail.contains("download=\"forge__cleanroom-fixture_P32_Cleanroom_Mono-Red.dck\""));
+    assert!(detail.contains("class=\"table-wrap\""));
+    assert!(detail.contains("aria-current=\"page\""));
     let cards = app.render_page("/cards", &q).unwrap().unwrap();
     assert!(cards.contains("Lightning Bolt"));
     assert!(cards.contains("/cards/Lightning%20Bolt"));
@@ -526,12 +609,20 @@ fn ui_render_pages_and_assets_strings() {
     let prov = app.render_page("/provenance", &q).unwrap().unwrap();
     assert!(prov.contains("embedded:fixtures/cards.json"));
     assert!(prov.contains("Provenance"));
+    assert!(prov.contains("class=\"table-wrap\""));
+    assert!(prov.contains("class=\"hash\""));
     assert!(app.render_page("/nope", &q).unwrap().is_none());
     assert!(app.render_page("/decks/missing", &q).unwrap_err().to_string().contains("deck_not_found"));
     assert!(app.render_page("/cards/Missing", &q).unwrap_err().to_string().contains("card_not_found"));
     assert!(ASSET_INDEX.contains("mtg-mazz3rr"));
+    assert!(ASSET_INDEX.contains("class=\"skip-link\""));
     assert!(ASSET_APP_JS.contains("/api/normalize"));
+    assert!(ASSET_APP_JS.contains("/api/import-cards"));
+    assert!(ASSET_APP_JS.contains("load-sample"));
     assert!(ASSET_STYLE.contains("color-scheme"));
+    assert!(ASSET_STYLE.contains(":focus-visible"));
+    assert!(ASSET_STYLE.contains(".table-wrap"));
+    assert!(ASSET_STYLE.contains("prefers-color-scheme"));
     assert!(fixture_hashes().iter().all(|(_, h, _)| h.len() == 64));
     assert_eq!(fixture_hashes().len(), 10);
 }

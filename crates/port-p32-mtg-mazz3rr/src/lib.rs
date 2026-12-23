@@ -526,12 +526,71 @@ fn section_candidates(kind: &str) -> &'static [&'static str] {
     }
 }
 
+/// Match bracketed Forge-style sections such as `[metadata]`, `[Main]`,
+/// `[Commander]` and `[Sideboard]`.
+fn bracketed_section_kind(trimmed: &str) -> Option<&'static str> {
+    let inner = trimmed.strip_prefix('[')?.strip_suffix(']')?;
+    let lower = collapse_ws(inner).to_ascii_lowercase();
+    match lower.as_str() {
+        "metadata" => Some("metadata"),
+        "main" | "mainboard" | "main deck" | "deck" => Some("main"),
+        "side" | "sideboard" | "side deck" => Some("side"),
+        "commander" => Some("commander"),
+        "companion" => Some("companion"),
+        _ => None,
+    }
+}
+
+/// Recognize metadata header lines from Forge (`Name=...`) and XMage
+/// (`NAME:...`) exported decks. Returns the canonical metadata field name.
+fn metadata_header(line: &str) -> Option<(&'static str, String)> {
+    let sep = line.find(|c| c == ':' || c == '=')?;
+    if sep == 0 {
+        return None;
+    }
+    let key = line[..sep].trim().to_ascii_lowercase();
+    let value = line[sep + 1..].trim();
+    if value.is_empty() {
+        return None;
+    }
+    let field = match key.as_str() {
+        "name" => "name",
+        "format" => "format",
+        "author" => "author",
+        "date" => "date",
+        "url" => "url",
+        "archetype" => "archetype",
+        "theme" => "theme",
+        "source" => "source",
+        _ => return None,
+    };
+    Some((field, value.to_string()))
+}
+
+fn apply_metadata(metadata: &mut DeckMetadata, field: &str, value: String) {
+    match field {
+        "name" => metadata.name = Some(value),
+        "format" => metadata.format = Some(value),
+        "author" => metadata.author = Some(value),
+        "date" => metadata.date = Some(value),
+        "url" => metadata.url = Some(value),
+        "archetype" => metadata.archetype = Some(value),
+        "theme" => metadata.theme = Some(value),
+        // `Source` is consumed so it is not mistaken for a card line; the
+        // port records provenance through explicit source modes.
+        _ => {}
+    }
+}
+
 /// Strip an optional trailing section count such as `Deck (60)`, `Sideboard 15`
 /// or `Commander: 1`, then match the section keyword case-insensitively.
 fn section_kind(line: &str) -> Option<&'static str> {
     let mut trimmed = line.trim();
     if trimmed.is_empty() {
         return None;
+    }
+    if let Some(kind) = bracketed_section_kind(trimmed) {
+        return Some(kind);
     }
     if trimmed.ends_with(':') {
         trimmed = trimmed[..trimmed.len() - 1].trim_end();
@@ -573,10 +632,56 @@ fn section_kind(line: &str) -> Option<&'static str> {
     None
 }
 
+/// Parse the leading `[SET:COLLECTOR]` marker of an XMage card line, e.g.
+/// `[M10:146] Lightning Bolt`.
+fn split_xmage_prefix(rest: &str) -> Option<(String, String, String)> {
+    let trimmed = rest.trim();
+    let bracketed = trimmed.strip_prefix('[')?;
+    let close = bracketed.find(']')?;
+    let inside = &bracketed[..close];
+    let after = bracketed[close + 1..].trim();
+    if after.is_empty() {
+        return None;
+    }
+    let (set, collector) = inside.split_once(':')?;
+    let set = set.trim();
+    let collector = collector.trim();
+    if !valid_set_code(set) || collector.is_empty() {
+        return None;
+    }
+    if !collector
+        .chars()
+        .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '*' || c == '+')
+    {
+        return None;
+    }
+    Some((
+        set.to_ascii_lowercase(),
+        collector.to_string(),
+        after.to_string(),
+    ))
+}
+
 fn split_extended(name_and_rest: &str) -> (String, Option<String>, Option<String>, bool) {
     let mut name = name_and_rest.trim().to_string();
     let mut set_code = None;
     let mut collector = None;
+    // Forge exports use `Name|SET` (optionally `Name|SET|COLLECTOR`).
+    if name.contains('|') {
+        let parts: Vec<&str> = name.split('|').map(str::trim).collect();
+        if parts.len() >= 2 && !parts[0].is_empty() && valid_set_code(parts[1]) {
+            let set = parts[1].to_ascii_lowercase();
+            let coll = parts
+                .get(2)
+                .filter(|c| {
+                    !c.is_empty()
+                        && c.chars()
+                            .all(|ch| ch.is_ascii_alphanumeric() || ch == '-' || ch == '*' || ch == '+')
+                })
+                .map(|c| c.to_string());
+            return (normalize_name(parts[0]), Some(set), coll, false);
+        }
+    }
     if let Some(open) = name.rfind('(') {
         if let Some(close_rel) = name[open + 1..].find(')') {
             let close = open + 1 + close_rel;
@@ -642,6 +747,10 @@ fn parse_playset_line(line: &str) -> Option<(i64, String, Option<String>, Option
     };
     if qty <= 0 || qty > 999 {
         return Some((qty, String::new(), None, None, false));
+    }
+    // XMage exports put the printing before the name: `4 [M10:146] Lightning Bolt`.
+    if let Some((set_code, collector, card_name)) = split_xmage_prefix(rest) {
+        return Some((qty, normalize_name(&card_name), Some(set_code), Some(collector), false));
     }
     let (name, set_code, collector, foil) = split_extended(rest);
     Some((qty, name, set_code, collector, foil))
@@ -872,8 +981,18 @@ pub fn parse_decklists(raw: &str) -> Result<Vec<ParsedDeck>> {
                     state.in_about = false;
                     state.current = Some("companion");
                 }
+                "metadata" => {
+                    // Forge `[metadata]` block: header keys are handled below.
+                    state.in_about = false;
+                    state.current = None;
+                }
                 _ => {}
             }
+            continue;
+        }
+        // Forge `Name=...` / XMage `NAME:...` metadata headers.
+        if let Some((field, value)) = metadata_header(trimmed) {
+            apply_metadata(&mut state.metadata, field, value);
             continue;
         }
         if state.in_about {
@@ -1627,6 +1746,74 @@ pub const EXPORT_FORMATS: &[&str] = &["arena", "arena-extended", "json", "forge"
 
 pub fn export_formats_json() -> Value {
     json!({"object": "export_formats", "formats": EXPORT_FORMATS})
+}
+
+fn export_extension(format: &str) -> &'static str {
+    match format {
+        "forge" | "xmage" => "dck",
+        "json" => "json",
+        _ => "txt",
+    }
+}
+
+fn sanitize_filename_part(input: &str) -> String {
+    let mut out = String::new();
+    let mut prev_sep = false;
+    for ch in input.chars() {
+        if ch.is_ascii_alphanumeric() || ch == '-' || ch == '.' {
+            out.push(ch);
+            prev_sep = false;
+        } else if ch.is_whitespace()
+            || matches!(ch, '_' | '(' | ')' | ',' | '\'' | ':' | '/' | '&' | '+' | '[' | ']')
+        {
+            if !prev_sep && !out.is_empty() {
+                out.push('_');
+                prev_sep = true;
+            }
+        }
+    }
+    while out.ends_with('_') || out.ends_with('.') {
+        out.pop();
+    }
+    let trimmed = out.trim_matches('_').to_string();
+    if trimmed.len() > 80 {
+        trimmed[..80].trim_end_matches('_').to_string()
+    } else {
+        trimmed
+    }
+}
+
+/// Autogenerated descriptive export filename based on deck metadata, e.g.
+/// `modern__cleanroom-fixture_P32_Cleanroom_Mono-Red.dck`. Mirrors the
+/// upstream release dumps that ship decodeable, metadata-derived names.
+pub fn descriptive_export_filename(
+    format: &str,
+    date: Option<&str>,
+    author: Option<&str>,
+    name: Option<&str>,
+) -> String {
+    let fmt = format.trim().to_ascii_lowercase();
+    let fmt_part = sanitize_filename_part(&fmt);
+    let mut head = if fmt_part.is_empty() {
+        "deck".to_string()
+    } else {
+        fmt_part
+    };
+    if let Some(date) = date.map(sanitize_filename_part).filter(|s| !s.is_empty()) {
+        head.push('_');
+        head.push_str(&date);
+    }
+    let mut tail: Vec<String> = Vec::new();
+    for value in [author, name] {
+        if let Some(part) = value.map(sanitize_filename_part).filter(|s| !s.is_empty()) {
+            tail.push(part);
+        }
+    }
+    if !tail.is_empty() {
+        head.push_str("__");
+        head.push_str(&tail.join("_"));
+    }
+    format!("{head}.{}", export_extension(&fmt))
 }
 
 fn forge_line(entry: &NormalizedEntry) -> String {
@@ -2702,12 +2889,19 @@ impl App {
             .map_err(|e| port_err("internal_error", format!("bad stored deck: {e}")))?;
         let text = export_deck_text(&normalized, format)?;
         let sha = sha256_hex(text.as_bytes());
+        let filename = descriptive_export_filename(
+            format,
+            normalized.metadata.date.as_deref(),
+            normalized.metadata.author.as_deref(),
+            normalized.metadata.name.as_deref(),
+        );
         Ok(json!({
             "object": "deck_export",
             "key": key,
             "format": format.trim().to_ascii_lowercase(),
             "sha256": sha,
             "bytes": text.len(),
+            "filename": filename,
             "text": text,
         }))
     }
@@ -3036,43 +3230,87 @@ impl App {
 
     fn page_root(&self, is_import: bool) -> Result<String> {
         let status = self.status_summary()?;
-        let heading = if is_import { "Import deck data" } else { "P32 mtg-mazz3rr local port" };
+        let heading = if is_import {
+            "Import deck data"
+        } else {
+            "Parse, normalise and import decks"
+        };
+        let active = if is_import { "/import" } else { "/" };
+        let snapshot = status["active_snapshot"]["version"]
+            .as_str()
+            .unwrap_or("none")
+            .to_string();
+        let stats = stat_list(&[
+            ("Cards", status["cards"].to_string()),
+            ("Card snapshots", status["card_snapshots"].to_string()),
+            ("Decks", status["decks"].to_string()),
+            ("Decklists", status["decklists"].to_string()),
+            ("Imports", status["imports"].to_string()),
+            ("Active snapshot", snapshot),
+        ]);
         let body = format!(
-            r#"<section aria-labelledby="import-heading">
+            r#"<section class="panel" aria-labelledby="import-heading">
 <h2 id="import-heading">{heading}</h2>
-<p class="note">Deck data importer/normaliser for explicit user-supplied files. Allowed source modes: <code>user-supplied</code>, <code>permitted-fixture</code>, <code>permitted-snapshot</code>. Live scrapers (for example <code>youtube</code> and <code>aetherhub</code>) are disabled and refused by name.</p>
+<p class="lede">Deck data importer and normaliser for explicit files. Allowed source modes: <code>user-supplied</code>, <code>permitted-fixture</code>, <code>permitted-snapshot</code>. Live scrapers (for example <code>youtube</code> and <code>aetherhub</code>) are disabled and refused by name.</p>
 <form id="deck-form" aria-label="Decklist parser form">
-  <label for="decklist">Decklist text (Arena or MTGO format)</label>
-  <textarea id="decklist" name="decklist" rows="10" placeholder="About&#10;Name Mono-Red&#10;Deck&#10;4 Lightning Bolt (M10) 146&#10;20 Mountain (M10) 243"></textarea>
+  <div class="field">
+    <label for="decklist">Decklist text (Arena, MTGO, Forge or XMage export)</label>
+    <textarea id="decklist" name="decklist" rows="10" aria-describedby="decklist-help" placeholder="About&#10;Name Mono-Red&#10;Deck&#10;4 Lightning Bolt (M10) 146&#10;20 Mountain (M10) 243"></textarea>
+    <p class="help" id="decklist-help">Sections: About/Name, Deck/Main, Sideboard, Commander, Companion. Accepts 4x, SB:, comments, regular and extended Arena lines, Forge <code>[Main]</code> / <code>4 Card|SET</code> and XMage <code>4 [SET:COLL] Card</code> exports (import back supported).</p>
+  </div>
   <div class="grid">
-    <div><label for="source">Explicit source mode</label>
-      <select id="source" name="source">
+    <div class="field"><label for="source">Explicit source mode</label>
+      <select id="source" name="source" aria-describedby="source-help">
         <option value="user-supplied">user-supplied</option>
         <option value="permitted-fixture">permitted-fixture</option>
         <option value="permitted-snapshot">permitted-snapshot</option>
       </select>
+      <p class="help" id="source-help">Required for imports; this binary never fetches the network.</p>
     </div>
-    <div><label for="deck-name">Deck name override</label><input id="deck-name" name="name" type="text" placeholder="optional"></div>
-    <div><label for="deck-format">Format</label><input id="deck-format" name="format" type="text" placeholder="optional"></div>
+    <div class="field"><label for="deck-name">Deck name override</label><input id="deck-name" name="name" type="text" placeholder="optional"></div>
+    <div class="field"><label for="deck-author">Author override</label><input id="deck-author" name="author" type="text" placeholder="optional"></div>
+    <div class="field"><label for="deck-format">Format override</label><input id="deck-format" name="format" type="text" placeholder="optional"></div>
   </div>
   <div class="row">
-    <button type="submit" data-action="normalize">Normalise (preview)</button>
-    <button type="button" id="import-deck">Import deck</button>
+    <button class="btn btn-primary" type="submit" data-action="normalize">Normalise (preview)</button>
+    <button class="btn" type="button" id="import-deck">Import deck</button>
+    <button class="btn btn-ghost" type="button" id="load-sample">Load sample fixture deck</button>
   </div>
 </form>
-<pre id="output" aria-live="polite"></pre>
-<h3>Current store</h3>
-<p>Cards: {cards} &middot; snapshots: {snaps} &middot; decks: {decks} &middot; decklists: {decklists} &middot; imports: {imports}</p>
-<p>Parse via <code>POST /api/parse-decklist</code>, normalise via <code>POST /api/normalize</code>, import via <code>POST /api/import-deck?source=user-supplied</code>, card bulk via <code>POST /api/import-cards?source=user-supplied</code>.</p>
-<p>Upstream scraping features (YouTube and 43 deck sites) are out of scope; no network client exists in this binary.</p>
+<div class="result-panel">
+  <p id="output-status" class="result-status" role="status" aria-live="polite">Ready. Paste a decklist or load the sample fixture deck.</p>
+  <pre id="output" aria-live="polite" aria-label="Deck parser output"></pre>
+</div>
+</section>
+<section class="panel" aria-labelledby="cards-heading">
+<h2 id="cards-heading">Scryfall-shaped bulk card data</h2>
+<p class="lede">Import a card snapshot from JSON you paste below (array, <code>data[]</code> or <code>cards[]</code>). Explicit user-supplied source only; the binary never downloads bulk data.</p>
+<form id="card-form" aria-label="Card snapshot import form">
+  <div class="field">
+    <label for="cards-json">Card bulk JSON</label>
+    <textarea id="cards-json" name="cards-json" rows="6" aria-describedby="cards-help" placeholder='[{{"id":"local-1","name":"Lightning Bolt","set":"M10","collector_number":"146","cmc":1,"type_line":"Instant","legalities":{{"modern":"legal"}}}}]'></textarea>
+    <p class="help" id="cards-help">Tokens and cards legal nowhere are skipped. Content with the same SHA-256 as an existing snapshot is deduplicated.</p>
+  </div>
+  <div class="grid">
+    <div class="field"><label for="cards-version">Snapshot version label</label><input id="cards-version" name="version" type="text" placeholder="optional, e.g. local-v2"></div>
+  </div>
+  <div class="row"><button class="btn btn-primary" type="submit">Import card snapshot</button></div>
+</form>
+<div class="result-panel">
+  <p id="card-output-status" class="result-status" role="status" aria-live="polite">No card snapshot imported yet.</p>
+  <pre id="card-output" aria-live="polite" aria-label="Card import output"></pre>
+</div>
+</section>
+<section class="panel" aria-labelledby="store-heading">
+<h2 id="store-heading">Current store</h2>
+{stats}
+<p class="note">Parse via <code>POST /api/parse-decklist</code>, normalise via <code>POST /api/normalize</code>, import via <code>POST /api/import-deck?source=user-supplied</code>, card bulk via <code>POST /api/import-cards?source=user-supplied</code>.</p>
+<p class="note">Upstream scraping features (YouTube and 43 deck sites) are out of scope; no network client exists in this binary.</p>
 </section>"#,
-            cards = status["cards"],
-            snaps = status["card_snapshots"],
-            decks = status["decks"],
-            decklists = status["decklists"],
-            imports = status["imports"]
+            heading = heading,
+            stats = stats,
         );
-        Ok(html_page("P32 mtg-mazz3rr", &body))
+        Ok(html_page("P32 mtg-mazz3rr", &body, active))
     }
 
     fn page_decks(&self, query: &std::collections::HashMap<String, String>) -> Result<String> {
@@ -3085,7 +3323,7 @@ impl App {
             let slug = deck["slug"].as_str().unwrap_or("");
             let name = esc(deck["name"].as_str().unwrap_or(""));
             rows.push_str(&format!(
-                "<tr><td><a href=\"/decks/{slug}\">{name}</a></td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
+                "<tr><td><a href=\"/decks/{slug}\">{name}</a></td><td>{}</td><td>{}</td><td>{}</td><td class=\"num\">{}</td><td class=\"num\">{}</td></tr>",
                 esc(deck["format"].as_str().unwrap_or("")),
                 esc(deck["archetype"].as_str().unwrap_or("")),
                 esc(deck["color"].as_str().unwrap_or("")),
@@ -3097,33 +3335,55 @@ impl App {
             rows.push_str("<tr><td colspan=\"6\">No decks match.</td></tr>".into());
         }
         let body = format!(
-            r#"<h2>Decks</h2>
+            r#"<section class="panel" aria-labelledby="decks-heading">
+<h2 id="decks-heading">Decks</h2>
 <form method="get" action="/decks" aria-label="Deck filters">
   <div class="grid">
-    <div><label for="format">Format</label><input id="format" name="format" type="text" value="{}" placeholder="modern"></div>
-    <div><label for="archetype">Archetype</label><input id="archetype" name="archetype" type="text" value="{}" placeholder="aggro"></div>
+    <div class="field"><label for="format">Format</label><input id="format" name="format" type="text" value="{}" placeholder="modern"></div>
+    <div class="field"><label for="archetype">Archetype</label><input id="archetype" name="archetype" type="text" value="{}" placeholder="aggro"></div>
   </div>
-  <button type="submit">Filter</button>
+  <div class="row">
+    <button class="btn btn-primary" type="submit">Filter</button>
+    <a class="btn btn-ghost" href="/decks">Clear filters</a>
+  </div>
 </form>
-<p>{} deck(s).</p>
-<table><thead><tr><th>Name</th><th>Format</th><th>Archetype</th><th>Color</th><th>Main</th><th>Side</th></tr></thead><tbody>{rows}</tbody></table>
+<p class="lede">{} deck(s) stored.</p>
+<div class="table-wrap" role="region" aria-label="Deck list" tabindex="0">
+<table>
+<caption>Decks — {} matching record(s)</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Format</th><th scope="col">Archetype</th><th scope="col">Color</th><th scope="col" class="num">Main</th><th scope="col" class="num">Side</th></tr></thead>
+<tbody>{rows}</tbody>
+</table>
+</div>
+</section>
 "#,
             esc(query.get("format").map(String::as_str).unwrap_or("")),
             esc(query.get("archetype").map(String::as_str).unwrap_or("")),
-            summary["count"]
+            summary["count"],
+            summary["count"],
         );
-        Ok(html_page("Decks — P32 mtg-mazz3rr", &body))
+        Ok(html_page("Decks — P32 mtg-mazz3rr", &body, "/decks"))
     }
 
     fn page_deck(&self, key: &str) -> Result<String> {
         let deck = self.deck_detail(key)?;
         let name = esc(deck["name"].as_str().unwrap_or(""));
         let slug = esc(deck["slug"].as_str().unwrap_or(""));
-        let section_table = |entries: &Value| -> String {
-            let mut out = String::from("<table><thead><tr><th>Qty</th><th>Card</th><th>Set</th><th>Collector</th><th>Type</th></tr></thead><tbody>");
+        let section_table = |title: &str, entries: &Value| -> String {
+            let count: i64 = entries
+                .as_array()
+                .map(|a| a.iter().map(|e| e["quantity"].as_i64().unwrap_or(0)).sum())
+                .unwrap_or(0);
+            let mut out = format!(
+                "<div class=\"table-wrap\" role=\"region\" aria-label=\"{title} cards\" tabindex=\"0\"><table><caption>{title} — {count} card(s)</caption><thead><tr><th scope=\"col\" class=\"num\">Qty</th><th scope=\"col\">Card</th><th scope=\"col\">Set</th><th scope=\"col\">Collector</th><th scope=\"col\">Type</th></tr></thead><tbody>",
+                title = esc(title),
+                count = count
+            );
+            let mut row_count = 0;
             for e in entries.as_array().unwrap_or(&vec![]) {
+                row_count += 1;
                 out.push_str(&format!(
-                    "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
+                    "<tr><td class=\"num\">{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
                     e["quantity"],
                     esc(e["name"].as_str().unwrap_or("")),
                     esc(e["set"].as_str().unwrap_or("")),
@@ -3131,30 +3391,80 @@ impl App {
                     esc(e["type_line"].as_str().unwrap_or("")),
                 ));
             }
-            out.push_str("</tbody></table>");
+            if row_count == 0 {
+                out.push_str("<tr><td colspan=\"5\">No cards in this section.</td></tr>");
+            }
+            out.push_str("</tbody></table></div>");
             out
         };
         let commander_section = if deck["commander"].as_array().map(|a| !a.is_empty()).unwrap_or(false) {
-            format!("<h3>Commander</h3>{}", section_table(&deck["commander"]))
+            format!(
+                "<h3>Commander</h3>{}",
+                section_table("Commander", &deck["commander"])
+            )
         } else {
             String::new()
         };
         let side_section = if deck["sideboard"].as_array().map(|a| !a.is_empty()).unwrap_or(false) {
-            format!("<h3>Sideboard</h3>{}", section_table(&deck["sideboard"]))
+            format!(
+                "<h3>Sideboard</h3>{}",
+                section_table("Sideboard", &deck["sideboard"])
+            )
         } else {
             String::new()
         };
+        let warnings = deck["warnings"].as_array().cloned().unwrap_or_default();
+        let warnings_section = if warnings.is_empty() {
+            String::new()
+        } else {
+            let mut items = String::new();
+            for warning in &warnings {
+                items.push_str(&format!("<li>{}</li>", esc(warning.as_str().unwrap_or(""))));
+            }
+            format!("<h3>Warnings</h3><ul class=\"warnings\">{items}</ul>")
+        };
+        let date = deck["metadata"]["date"].as_str();
+        let author = deck["author"]
+            .as_str()
+            .or_else(|| deck["metadata"]["author"].as_str());
+        let deck_name = deck["name"].as_str();
+        let fn_arena = descriptive_export_filename("arena", date, author, deck_name);
+        let fn_extended = descriptive_export_filename("arena-extended", date, author, deck_name);
+        let fn_forge = descriptive_export_filename("forge", date, author, deck_name);
+        let fn_xmage = descriptive_export_filename("xmage", date, author, deck_name);
+        let fn_json = descriptive_export_filename("json", date, author, deck_name);
         let body = format!(
-            r#"<h2>{name}</h2>
-<p>Slug: <code>{slug}</code> &middot; Format: <code>{fmt}</code> &middot; Archetype: <code>{arch}</code> &middot; Color: <code>{color}</code> &middot; Avg CMC: {avg:.3}</p>
-<p>Source: <code>{source}</code> &middot; decklist ID: <code>{did}</code> &middot; extended ID: <code>{deid}</code></p>
-<p>Decklist SHA-256: <code>{dsha}</code> &middot; Extended SHA-256: <code>{esha}</code></p>
-<p>Mainboard {main} &middot; Sideboard {side} &middot; Commander {cmd} &middot; Total {total}</p>
-<p>Exports: <a href="/api/decks/{slug}/export?format=arena">arena</a> &middot; <a href="/api/decks/{slug}/export?format=arena-extended">arena-extended</a> &middot; <a href="/api/decks/{slug}/export?format=forge">forge</a> &middot; <a href="/api/decks/{slug}/export?format=xmage">xmage</a> &middot; <a href="/api/decks/{slug}/export?format=json">json</a></p>
+            r#"<section class="panel" aria-labelledby="deck-heading">
+<p class="crumbs"><a href="/decks">← Back to decks</a></p>
+<h2 id="deck-heading">{name}</h2>
+<dl class="meta-grid">
+  <div><dt>Format</dt><dd><code>{fmt}</code></dd></div>
+  <div><dt>Archetype</dt><dd>{arch}</dd></div>
+  <div><dt>Color</dt><dd>{color}</dd></div>
+  <div><dt>Average CMC</dt><dd>{avg:.3}</dd></div>
+  <div><dt>Mainboard / Sideboard</dt><dd>{main} / {side}</dd></div>
+  <div><dt>Commander / Total</dt><dd>{cmd} / {total}</dd></div>
+</dl>
+<p class="note">Slug <code>{slug}</code> &middot; source <code>{source}</code> &middot; decklist ID <code>{did}</code> &middot; extended ID <code>{deid}</code></p>
+<p class="note">Decklist SHA-256 <code class="hash">{dsha}</code> &middot; extended SHA-256 <code class="hash">{esha}</code></p>
+{warnings_section}
+<h3>Exports</h3>
+<div class="export-links">
+  <a href="/api/decks/{slug}/export?format=arena&amp;raw=1&amp;download=1" download="{fn_arena}">arena (.txt)</a>
+  <a href="/api/decks/{slug}/export?format=arena-extended&amp;raw=1&amp;download=1" download="{fn_extended}">arena-extended (.txt)</a>
+  <a href="/api/decks/{slug}/export?format=forge&amp;raw=1&amp;download=1" download="{fn_forge}">forge (.dck)</a>
+  <a href="/api/decks/{slug}/export?format=xmage&amp;raw=1&amp;download=1" download="{fn_xmage}">xmage (.dck)</a>
+  <a href="/api/decks/{slug}/export?format=json&amp;raw=1&amp;download=1" download="{fn_json}">json (.json)</a>
+</div>
 {commander_section}
 <h3>Mainboard</h3>{main_table}
 {side_section}
-<h3>Normalised JSON</h3><pre>{json}</pre>
+<h3>Normalised JSON</h3>
+<details class="json-details">
+  <summary>Show normalised deck JSON</summary>
+  <pre>{json}</pre>
+</details>
+</section>
 "#,
             slug = slug,
             fmt = esc(deck["format"].as_str().unwrap_or("")),
@@ -3170,10 +3480,18 @@ impl App {
             side = deck["counts"]["sideboard"],
             cmd = deck["counts"]["commander"],
             total = deck["counts"]["total"],
-            main_table = section_table(&deck["mainboard"]),
+            warnings_section = warnings_section,
+            fn_arena = esc(&fn_arena),
+            fn_extended = esc(&fn_extended),
+            fn_forge = esc(&fn_forge),
+            fn_xmage = esc(&fn_xmage),
+            fn_json = esc(&fn_json),
+            commander_section = commander_section,
+            main_table = section_table("Mainboard", &deck["mainboard"]),
+            side_section = side_section,
             json = esc(&serde_json::to_string_pretty(&deck)?),
         );
-        Ok(html_page(&format!("{name} — P32 mtg-mazz3rr"), &body))
+        Ok(html_page(&format!("{name} — P32 mtg-mazz3rr"), &body, "/decks"))
     }
 
     fn page_cards(&self, query: &std::collections::HashMap<String, String>) -> Result<String> {
@@ -3197,39 +3515,116 @@ impl App {
             rows.push_str("<tr><td colspan=\"6\">No cards match.</td></tr>".into());
         }
         let body = format!(
-            r#"<h2>Cards</h2>
+            r#"<section class="panel" aria-labelledby="cards-list-heading">
+<h2 id="cards-list-heading">Cards</h2>
 <form method="get" action="/cards" aria-label="Card search">
-  <label for="q">Search by name, type or set</label>
-  <input id="q" name="q" type="text" value="{}" placeholder="Lightning">
-  <button type="submit">Search</button>
+  <div class="grid">
+    <div class="field"><label for="q">Search by name, type or set</label><input id="q" name="q" type="text" value="{}" placeholder="Lightning"></div>
+  </div>
+  <div class="row">
+    <button class="btn btn-primary" type="submit">Search</button>
+    <a class="btn btn-ghost" href="/cards">Clear</a>
+  </div>
 </form>
-<p>{} card(s) in the active card snapshot.</p>
-<table><thead><tr><th>Name</th><th>Set</th><th>Collector</th><th>Type</th><th>Rarity</th><th>CMC</th></tr></thead><tbody>{rows}</tbody></table>
+<p class="lede">{} card(s) in the active card snapshot.</p>
+<div class="table-wrap" role="region" aria-label="Card list" tabindex="0">
+<table>
+<caption>Cards in the active snapshot — {} record(s)</caption>
+<thead><tr><th scope="col">Name</th><th scope="col">Set</th><th scope="col">Collector</th><th scope="col">Type</th><th scope="col">Rarity</th><th scope="col" class="num">CMC</th></tr></thead>
+<tbody>{rows}</tbody>
+</table>
+</div>
+</section>
 "#,
             esc(q.unwrap_or("")),
+            summary["count"],
             summary["count"]
         );
-        Ok(html_page("Cards — P32 mtg-mazz3rr", &body))
+        Ok(html_page("Cards — P32 mtg-mazz3rr", &body, "/cards"))
     }
 
     fn page_card(&self, name: &str) -> Result<String> {
         let card = self.card_detail(name, None, None, None)?;
+        let legal_formats: Vec<String> = card["legalities"]
+            .as_object()
+            .map(|m| {
+                m.iter()
+                    .filter(|(_, v)| v.as_str() == Some("legal"))
+                    .map(|(k, _)| k.clone())
+                    .collect()
+            })
+            .unwrap_or_default();
+        let legal_text = if legal_formats.is_empty() {
+            "None in the embedded snapshot".to_string()
+        } else {
+            legal_formats.join(", ")
+        };
+        let identity = card["color_identity"]
+            .as_array()
+            .map(|a| {
+                a.iter()
+                    .filter_map(|v| v.as_str())
+                    .collect::<Vec<_>>()
+                    .join("")
+            })
+            .filter(|s| !s.is_empty())
+            .unwrap_or_else(|| "Colorless".to_string());
+        let oracle_text = card["oracle_text"].as_str().unwrap_or("").trim();
         let body = format!(
-            "<h2>{}</h2><pre>{}</pre><p><a href=\"/cards\">Back to cards</a></p>",
-            esc(card["name"].as_str().unwrap_or(name)),
-            esc(&serde_json::to_string_pretty(&card)?)
+            r#"<section class="panel" aria-labelledby="card-heading">
+<p class="crumbs"><a href="/cards">← Back to cards</a></p>
+<h2 id="card-heading">{name}</h2>
+<dl class="meta-grid">
+  <div><dt>Card ID</dt><dd><code>{id}</code></dd></div>
+  <div><dt>Mana cost</dt><dd><code>{mana}</code></dd></div>
+  <div><dt>CMC</dt><dd>{cmc}</dd></div>
+  <div><dt>Type</dt><dd>{type_line}</dd></div>
+  <div><dt>Set</dt><dd>{set} · #{collector}</dd></div>
+  <div><dt>Rarity</dt><dd>{rarity}</dd></div>
+  <div><dt>Color identity</dt><dd>{identity}</dd></div>
+  <div><dt>Legal in (snapshot)</dt><dd>{legal_text}</dd></div>
+  <div><dt>Oracle ID</dt><dd><code>{oracle_id}</code></dd></div>
+</dl>
+{oracle_block}
+<h3>Card JSON</h3>
+<details class="json-details">
+  <summary>Show card record</summary>
+  <pre>{json}</pre>
+</details>
+</section>
+"#,
+            name = esc(card["name"].as_str().unwrap_or(name)),
+            id = esc(card["id"].as_str().unwrap_or("")),
+            mana = esc(card["mana_cost"].as_str().unwrap_or("")),
+            cmc = esc(&card["cmc"].to_string()),
+            type_line = esc(card["type_line"].as_str().unwrap_or("")),
+            set = esc(card["set"].as_str().unwrap_or("")),
+            collector = esc(card["collector_number"].as_str().unwrap_or("")),
+            rarity = esc(card["rarity"].as_str().unwrap_or("")),
+            identity = esc(&identity),
+            legal_text = esc(&legal_text),
+            oracle_id = esc(card["oracle_id"].as_str().unwrap_or("")),
+            oracle_block = if oracle_text.is_empty() {
+                String::new()
+            } else {
+                format!("<p class=\"lede\">{}</p>", esc(oracle_text))
+            },
+            json = esc(&serde_json::to_string_pretty(&card)?),
         );
         Ok(html_page(
             &format!("{} — P32 mtg-mazz3rr", card["name"].as_str().unwrap_or(name)),
             &body,
+            "/cards",
         ))
     }
 
     fn page_sources(&self) -> Result<String> {
         let sources = self.sources_value()?;
-        let source_table = |items: &Value, status: &str| -> String {
+        let source_table = |label: &str, items: &Value, status: &str| -> String {
             let mut rows = String::new();
+            let mut count = 0;
             for item in items.as_array().unwrap_or(&vec![]) {
+                count += 1;
                 rows.push_str(&format!(
                     "<tr><td><code>{}</code></td><td>{}</td><td>{}</td></tr>",
                     esc(item["name"].as_str().unwrap_or("")),
@@ -3237,23 +3632,28 @@ impl App {
                     esc(item["reason"].as_str().unwrap_or("")),
                 ));
             }
-            format!("<table><thead><tr><th>Source</th><th>Status</th><th>Reason</th></tr></thead><tbody>{rows}</tbody></table>")
+            format!(
+                "<div class=\"table-wrap\" role=\"region\" aria-label=\"{label}\" tabindex=\"0\"><table><caption>{label} — {count} record(s)</caption><thead><tr><th scope=\"col\">Source</th><th scope=\"col\">Status</th><th scope=\"col\">Reason</th></tr></thead><tbody>{rows}</tbody></table></div>",
+                label = esc(label)
+            )
         };
         let body = format!(
-            r#"<h2>Sources</h2>
-<p>{policy}</p>
+            r#"<section class="panel" aria-labelledby="sources-heading">
+<h2 id="sources-heading">Sources</h2>
+<p class="lede">{policy}</p>
 <h3>Allowed explicit source modes</h3>
 {allowed}
 <h3>Disabled sources (refused by name)</h3>
-<p>{disabled_count} disabled source name(s), including <code>youtube</code>, <code>aetherhub</code>, <code>archidekt</code>, <code>goldfish</code>, <code>moxfield</code> and <code>tappedout</code>.</p>
+<p class="note">{disabled_count} disabled source name(s), including <code>youtube</code>, <code>aetherhub</code>, <code>archidekt</code>, <code>goldfish</code>, <code>moxfield</code> and <code>tappedout</code>.</p>
 {disabled}
+</section>
 "#,
             policy = esc(sources["policy"].as_str().unwrap_or("")),
-            allowed = source_table(&sources["allowed"], "enabled"),
+            allowed = source_table("Allowed explicit source modes", &sources["allowed"], "enabled"),
             disabled_count = sources["disabled_count"],
-            disabled = source_table(&sources["disabled"], "disabled"),
+            disabled = source_table("Disabled sources refused by name", &sources["disabled"], "disabled"),
         );
-        Ok(html_page("Sources — P32 mtg-mazz3rr", &body))
+        Ok(html_page("Sources — P32 mtg-mazz3rr", &body, "/sources"))
     }
 
     fn page_provenance(&self) -> Result<String> {
@@ -3261,7 +3661,7 @@ impl App {
         let mut rows = String::new();
         for entry in prov["entries"].as_array().unwrap_or(&vec![]) {
             rows.push_str(&format!(
-                "<tr><td>{}</td><td><code>{}</code></td><td><code>{}</code></td><td>{}</td></tr>",
+                "<tr><td class=\"num\">{}</td><td><code class=\"path\">{}</code></td><td><code class=\"hash\">{}</code></td><td class=\"num\">{}</td></tr>",
                 entry["line"],
                 esc(entry["source"].as_str().unwrap_or("")),
                 esc(entry["sha256"].as_str().unwrap_or("")),
@@ -3269,11 +3669,22 @@ impl App {
             ));
         }
         let body = format!(
-            "<h2>Provenance</h2><p>{} record(s) in <code>{}</code>.</p><table><thead><tr><th>#</th><th>Source</th><th>SHA-256</th><th>Bytes</th></tr></thead><tbody>{rows}</tbody></table>",
-            prov["count"],
-            esc(prov["file"].as_str().unwrap_or(""))
+            r#"<section class="panel" aria-labelledby="provenance-heading">
+<h2 id="provenance-heading">Provenance</h2>
+<p class="lede">{count} record(s) in <code class="path">{file}</code>.</p>
+<div class="table-wrap" role="region" aria-label="Provenance records" tabindex="0">
+<table>
+<caption>Provenance records — {count} record(s)</caption>
+<thead><tr><th scope="col" class="num">#</th><th scope="col">Source</th><th scope="col">SHA-256</th><th scope="col" class="num">Bytes</th></tr></thead>
+<tbody>{rows}</tbody>
+</table>
+</div>
+</section>
+"#,
+            count = prov["count"],
+            file = esc(prov["file"].as_str().unwrap_or("")),
         );
-        Ok(html_page("Provenance — P32 mtg-mazz3rr", &body))
+        Ok(html_page("Provenance — P32 mtg-mazz3rr", &body, "/provenance"))
     }
 }
 
@@ -3318,28 +3729,90 @@ pub fn percent_decode(input: &str) -> String {
     String::from_utf8_lossy(&out).into_owned()
 }
 
-fn html_page(title: &str, body: &str) -> String {
+fn stat_list(items: &[(&str, String)]) -> String {
+    let mut out = String::from("<ul class=\"stats\">");
+    for (label, value) in items {
+        out.push_str(&format!(
+            "<li><span class=\"stat-label\">{}</span><span class=\"stat-value\">{}</span></li>",
+            esc(label),
+            esc(value)
+        ));
+    }
+    out.push_str("</ul>");
+    out
+}
+
+fn html_page(title: &str, body: &str, active: &str) -> String {
+    let nav_items = [
+        ("/", "Import", active == "/" || active == "/import"),
+        ("/cards", "Cards", active == "/cards"),
+        ("/decks", "Decks", active == "/decks"),
+        ("/sources", "Sources", active == "/sources"),
+        ("/provenance", "Provenance", active == "/provenance"),
+    ];
+    let mut nav = String::new();
+    for (href, label, is_active) in nav_items {
+        if is_active {
+            nav.push_str(&format!(
+                "<li><a href=\"{href}\" aria-current=\"page\">{label}</a></li>"
+            ));
+        } else {
+            nav.push_str(&format!("<li><a href=\"{href}\">{label}</a></li>"));
+        }
+    }
     format!(
-        r#"<!doctype html>
+        r##"<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="P32 mtg-mazz3rr clean-room local deck data importer and normaliser.">
 <title>{title}</title>
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-<header>
-<h1>P32 mtg-mazz3rr</h1>
-<p class="note">Clean-room local deck data importer/normaliser. No scraping, no default network fetch.</p>
-<nav aria-label="Primary"><a href="/">Import</a> <a href="/cards">Cards</a> <a href="/decks">Decks</a> <a href="/sources">Sources</a> <a href="/provenance">Provenance</a></nav>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" focusable="false">
+          <rect x="4" y="8" width="20" height="27" rx="3" fill="#8a1c1c" stroke="#f8f4f0" stroke-width="1.5"/>
+          <rect x="11" y="5" width="20" height="27" rx="3" fill="#33262b" stroke="#f8f4f0" stroke-width="1.5"/>
+          <rect x="17" y="12" width="17" height="23" rx="3" fill="#f8f4f0" stroke="#33262b" stroke-width="1.5"/>
+        </svg>
+      </span>
+      <div>
+        <p class="eyebrow">Clean-room local port · mtg-mazz3rr</p>
+        <h1>P32 mtg-mazz3rr</h1>
+      </div>
+    </div>
+    <ul class="chips" aria-label="Runtime properties">
+      <li class="chip">single binary</li>
+      <li class="chip">no scraping</li>
+      <li class="chip">embedded SQLite</li>
+    </ul>
+  </div>
+  <p class="tagline">Clean-room local deck data importer and normaliser. No scraping, no default network fetch.</p>
+  <nav aria-label="Primary">
+    <div class="nav-inner">
+      <ul class="nav-list">{nav}</ul>
+    </div>
+  </nav>
 </header>
-<main>{body}</main>
+<main id="main" class="page" tabindex="-1">
+{body}
+</main>
+<footer class="site-footer">
+  <p>Clean-room behavior port of <code>mazz3rr/mtg</code> (MIT upstream reference); no upstream code, assets or scraped data copied. No network client; scraping surfaces are disabled.</p>
+</footer>
 <script src="/static/app.js"></script>
 </body>
 </html>
-"#,
+"##,
         title = esc(title),
+        nav = nav,
+        body = body,
     )
 }
 
