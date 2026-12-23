@@ -59,6 +59,16 @@ Rules: 1 port per isolated git worktree; originals observed strictly as black bo
 
 - P01 Scryfall — closed 2026-12-23 (b5f88f3), report `reports/P01.md`; home tools, numeric search, a11y fixes; screenshots under docs/visual-pass/parity-close-2026-12-23/.
 
+## In flight (isolated worktrees, background subagents; report in scratch parity-close-2026-12-23/reports/)
+
+- P05 EDHREC — agent-1 (parity/p05-edhrec)
+- P02 Archidekt — agent-2 (parity/p02-archidekt)
+- P15 MTGGoldfish — agent-3 (parity/p15-goldfishscrape)
+- P36 CardConjurer — agent-4 (parity/p36-cardconjurer)
+- P07 Forge — agent-5 (parity/p07-forge; native Java original, black-box best effort)
+- P44 XMage — agent-6 (parity/p44-mage-xmage; native Java original, black-box best effort)
+- P06 Cockatrice — agent-7 (parity/p06-cockatrice; Qt original, black-box best effort)
+
 ## Turn log (append one line per turn with commit/gate; do not rewrite history)
 
 
