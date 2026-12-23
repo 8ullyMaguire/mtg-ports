@@ -5,21 +5,33 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>port-p17-mtg-mcp-server</title>
 <style>
-body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 74rem; padding: 0 1rem; color: #17202a; background: #f7f8fa; }
-h1 { font-size: 1.4rem; } code, pre { background: #eef1f5; border-radius: 4px; }
-pre { padding: 0.75rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; } .card { background: #fff; border: 1px solid #d9dee7; border-radius: 8px; padding: 1rem; margin: 1rem 0; }
-button { background: #1f4e79; border: 0; border-radius: 5px; color: #fff; cursor: pointer; padding: 0.45rem 0.8rem; }
-input, select { border: 1px solid #c5ccd6; border-radius: 4px; padding: 0.35rem; }
-table { border-collapse: collapse; width: 100%; font-size: 0.85rem; } th, td { border-bottom: 1px solid #e4e8ef; padding: 0.3rem; text-align: left; vertical-align: top; }
-.muted { color: #5b6b7d; font-size: 0.85rem; }
+:root { color-scheme: light; }
 * { box-sizing: border-box; }
-input { max-width: 100%; }
-.card { overflow-x: auto; }
+body { font-family: system-ui, sans-serif; line-height: 1.45; margin: 2rem auto; max-width: 74rem; padding: 0 1rem; color: #17202a; background: #f7f8fa; }
+h1 { font-size: 1.45rem; margin-bottom: 0.5rem; }
+h2 { font-size: 1.05rem; margin: 0 0 0.6rem; }
+code, pre { background: #eef1f5; border-radius: 4px; }
+code { padding: 0.1rem 0.25rem; overflow-wrap: anywhere; }
+pre { padding: 0.75rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.6rem 0; font-size: 0.85rem; }
+.card { background: #fff; border: 1px solid #d9dee7; border-radius: 8px; padding: 1rem; margin: 1rem 0; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }
+.field { display: flex; flex-direction: column; gap: 0.25rem; margin: 0.6rem 0; }
+.field label { font-weight: 600; font-size: 0.9rem; }
+button { background: #1f4e79; border: 0; border-radius: 5px; color: #fff; cursor: pointer; padding: 0.5rem 0.85rem; font: inherit; }
+button:hover { background: #173d60; }
+a { color: #1f4e79; }
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid #b45309; outline-offset: 2px; }
+input, select, textarea { border: 1px solid #7a8796; border-radius: 4px; padding: 0.4rem; font: inherit; max-width: 100%; }
+textarea { width: 100%; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85rem; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.85rem; }
+th, td { border-bottom: 1px solid #e4e8ef; padding: 0.35rem; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+th { font-weight: 600; }
+.muted { color: #4a5968; font-size: 0.85rem; }
 @media (max-width: 720px) {
   body { margin: 1rem auto; padding: 0 0.75rem; }
   .card { padding: 0.75rem; }
-  input { width: 100%; }
-  table { display: block; overflow-x: auto; white-space: nowrap; }
+  table { font-size: 0.8rem; }
 }
 </style>
 </head>
@@ -30,40 +42,104 @@ input { max-width: 100%; }
 MCP JSON-RPC over stdio (<code>stdio</code> subcommand) or streamable HTTP
 (<code>POST /mcp</code>); all responses come from embedded/local fixtures and
 include provenance. No network calls, no scraping.</p>
-<div class="card">
-  <strong>Live status</strong>
-  <pre id="health">loading…</pre>
-  <button onclick="loadHealth()">Refresh</button>
-  <a href="/provenance">/provenance</a> · <a href="/config">/config</a> · <a href="/stats">/stats</a> ·
-  <a href="/api/tools">/api/tools</a> · <a href="/api/prompts">/api/prompts</a> · <a href="/api/resources">/api/resources</a>
-</div>
-<div class="card">
-  <strong>Call a tool (MCP JSON-RPC via POST /mcp)</strong><br><br>
-  <label for="tool">Tool name</label> <input id="tool" value="ping" size="30" aria-label="Tool name">
-  <label for="args">Arguments JSON</label> <input id="args" value="{}" size="50" aria-label="Arguments JSON">
-  <button onclick="callTool()">Call</button>
-  <pre id="result">—</pre>
-</div>
-<div class="card">
-  <strong>Catalogue</strong>
-  <p class="muted">69 tools · 19 prompts · 21 resource templates. See the CLI:
-  <code>--headless tools|prompts|resources|call TOOL --args JSON|resource mtg://…|health|provenance</code>.</p>
-  <pre id="counts">loading…</pre>
-</div>
+<section class="card" aria-labelledby="h-status">
+  <h2 id="h-status">Live status</h2>
+  <pre id="health" role="status" aria-live="polite">loading…</pre>
+  <div class="row">
+    <button type="button" onclick="loadHealth()">Refresh</button>
+    <a href="/provenance">/provenance</a> · <a href="/config">/config</a> · <a href="/stats">/stats</a> ·
+    <a href="/api/tools">/api/tools</a> · <a href="/api/prompts">/api/prompts</a> · <a href="/api/resources">/api/resources</a>
+  </div>
+</section>
+<section class="card" aria-labelledby="h-call">
+  <h2 id="h-call">Call a tool <span class="muted">(MCP JSON-RPC via POST /mcp)</span></h2>
+  <div class="field">
+    <label for="tool">Tool name</label>
+    <input id="tool" list="tool-list" value="ping" autocomplete="off" aria-label="Tool name">
+    <datalist id="tool-list"></datalist>
+  </div>
+  <div class="field">
+    <label for="args">Arguments JSON</label>
+    <textarea id="args" rows="2" spellcheck="false" aria-label="Arguments JSON">{}</textarea>
+  </div>
+  <button type="button" onclick="callTool()">Call</button>
+  <pre id="result" role="status" aria-live="polite">—</pre>
+</section>
+<section class="card" aria-labelledby="h-cat">
+  <h2 id="h-cat">Catalogue</h2>
+  <p class="muted">69 tools · 19 prompts · 2 static resources · 19 resource templates (21 resource entries).
+  CLI: <code>--headless tools|prompts|resources|call TOOL --args JSON|resource mtg://…|health|provenance</code>.</p>
+  <pre id="counts" role="status" aria-live="polite">loading…</pre>
+</section>
+<section class="card" aria-labelledby="h-res">
+  <h2 id="h-res">Resources and templates</h2>
+  <p class="muted">Static resources are read with <code>resources/read</code>; templates use the provider-prefixed URI schemes below.</p>
+  <div class="table-wrap">
+    <table>
+      <caption class="muted">Static resources and resource templates exposed by resources/list and resources/templates/list</caption>
+      <thead><tr><th scope="col">URI / URI template</th><th scope="col">Name</th><th scope="col">Description</th></tr></thead>
+      <tbody id="resource-rows"><tr><td colspan="3">loading…</td></tr></tbody>
+    </table>
+  </div>
+</section>
 <script>
 async function loadHealth() {
-  const r = await fetch('/healthz'); document.getElementById('health').textContent = JSON.stringify(await r.json(), null, 2);
+  const el = document.getElementById('health');
+  try {
+    const r = await fetch('/healthz');
+    el.textContent = JSON.stringify(await r.json(), null, 2);
+  } catch (e) {
+    el.textContent = 'Health check failed: ' + e;
+  }
 }
 async function callTool() {
+  const out = document.getElementById('result');
   let args = {};
-  try { args = JSON.parse(document.getElementById('args').value); } catch (e) { document.getElementById('result').textContent = 'Bad args JSON: ' + e; return; }
-  const r = await fetch('/mcp', {method: 'POST', headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({jsonrpc: '2.0', id: 1, method: 'tools/call', params: {name: document.getElementById('tool').value, arguments: args}})});
-  document.getElementById('result').textContent = JSON.stringify(await r.json(), null, 2);
+  try {
+    args = JSON.parse(document.getElementById('args').value);
+  } catch (e) {
+    out.textContent = 'Bad args JSON: ' + e;
+    return;
+  }
+  try {
+    const r = await fetch('/mcp', {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({jsonrpc: '2.0', id: 1, method: 'tools/call', params: {name: document.getElementById('tool').value, arguments: args}})});
+    out.textContent = JSON.stringify(await r.json(), null, 2);
+  } catch (e) {
+    out.textContent = 'Tool call failed: ' + e;
+  }
+}
+function addRow(uri, name, description) {
+  const tr = document.createElement('tr');
+  for (const text of [uri, name, description || '']) {
+    const td = document.createElement('td');
+    td.textContent = text;
+    tr.appendChild(td);
+  }
+  document.getElementById('resource-rows').appendChild(tr);
 }
 (async () => {
   await loadHealth();
-  const r = await fetch('/stats'); document.getElementById('counts').textContent = JSON.stringify(await r.json(), null, 2);
+  try {
+    const [stats, tools, resources] = await Promise.all([
+      fetch('/stats').then(r => r.json()),
+      fetch('/api/tools').then(r => r.json()),
+      fetch('/api/resources').then(r => r.json()),
+    ]);
+    document.getElementById('counts').textContent = JSON.stringify(stats, null, 2);
+    const list = document.getElementById('tool-list');
+    for (const t of (tools.tools || [])) {
+      const opt = document.createElement('option');
+      opt.value = t.name;
+      list.appendChild(opt);
+    }
+    const rows = document.getElementById('resource-rows');
+    rows.textContent = '';
+    for (const r of (resources.resources || [])) addRow(r.uri, r.name, r.description);
+    for (const t of (resources.resourceTemplates || [])) addRow(t.uriTemplate, t.name, t.description);
+  } catch (e) {
+    document.getElementById('counts').textContent = 'Catalogue load failed: ' + e;
+  }
 })();
 </script>
 </main>

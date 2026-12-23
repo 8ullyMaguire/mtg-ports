@@ -58,25 +58,30 @@ fn schema(props: Vec<(&str, Value)>, required: &[&str]) -> Value {
     for (k, v) in props {
         map.insert(k.to_string(), v);
     }
-    json!({
-        "type": "object",
-        "properties": Value::Object(map),
-        "required": required,
-        "additionalProperties": false,
-    })
+    let mut obj = Map::new();
+    obj.insert("type".to_string(), json!("object"));
+    obj.insert("properties".to_string(), Value::Object(map));
+    if !required.is_empty() {
+        obj.insert("required".to_string(), json!(required));
+    }
+    obj.insert("additionalProperties".to_string(), json!(false));
+    Value::Object(obj)
 }
 
 fn p_str(desc: &str) -> Value {
     json!({"type": "string", "description": desc})
 }
+fn p_str_def(desc: &str, default: &str) -> Value {
+    json!({"type": "string", "description": desc, "default": default})
+}
 fn p_opt_str(desc: &str) -> Value {
-    json!({"type": ["string", "null"], "description": desc})
+    json!({"type": ["string", "null"], "description": desc, "default": null})
 }
 fn p_int(desc: &str, default: i64) -> Value {
     json!({"type": "integer", "description": desc, "default": default})
 }
 fn p_opt_int(desc: &str) -> Value {
-    json!({"type": ["integer", "null"], "description": desc})
+    json!({"type": ["integer", "null"], "description": desc, "default": null})
 }
 fn p_bool(desc: &str, default: bool) -> Value {
     json!({"type": "boolean", "description": desc, "default": default})
@@ -84,8 +89,11 @@ fn p_bool(desc: &str, default: bool) -> Value {
 fn p_num(desc: &str) -> Value {
     json!({"type": "number", "description": desc})
 }
+fn p_num_def(desc: &str, default: f64) -> Value {
+    json!({"type": "number", "description": desc, "default": default})
+}
 fn p_opt_num(desc: &str) -> Value {
-    json!({"type": ["number", "null"], "description": desc})
+    json!({"type": ["number", "null"], "description": desc, "default": null})
 }
 fn p_enum(desc: &str, values: &[&str], default: &str) -> Value {
     json!({"type": "string", "description": desc, "enum": values, "default": default})
@@ -132,7 +140,11 @@ pub fn tool_defs() -> Vec<ToolDef> {
         ("set_code", p_str("Set code, e.g. mdd")),
     ], &["set_code"])));
     v.push(td("scryfall_whats_new", "List recently released or previewed cards relative to the latest catalogue release.", "scryfall", TAGS_SEARCH, true, schema(vec![
-        ("days", p_int("Look-back window in days", 30)), ("response_format", p_fmt()),
+        ("days", p_int("Look-back window in days", 30)),
+        ("set_code", p_opt_str("Filter to a set code, e.g. mdd")),
+        ("format", p_opt_str("Filter to cards legal in a format")),
+        ("limit", p_int("Maximum cards to return (0 for all)", 30)),
+        ("response_format", p_fmt()),
     ], &[])));
 
     // Bulk (9)
@@ -143,12 +155,18 @@ pub fn tool_defs() -> Vec<ToolDef> {
         ("query", p_str("Search text")), ("search_field", p_enum("Field to search", &["name", "type", "text"], "name")),
         ("limit", p_int("Maximum results", 20)), ("response_format", p_fmt()),
     ], &["query"])));
-    v.push(td("bulk_format_legality", "Check whether a card is legal in a format.", "bulk", TAGS_VALIDATE, true, schema(vec![
-        ("card_name", p_str("Card name")), ("format", p_str("Format name")),
-    ], &["card_name", "format"])));
+    v.push(td("bulk_format_legality", "Batch legality check for cards in a specific format.", "bulk", TAGS_VALIDATE, true, schema(vec![
+        ("cards", arr_schema("Card names to check legality for", "string")),
+        ("format", p_str("Format to check, e.g. commander, modern, standard, legacy")),
+    ], &["cards", "format"])));
     v.push(td("bulk_format_search", "Search cards legal in a specific format.", "bulk", TAGS_SEARCH, true, schema(vec![
-        ("format", p_str("Format name")), ("query", p_str("Name/type/text substring")),
-        ("limit", p_int("Maximum results", 20)), ("response_format", p_fmt()),
+        ("format", p_str("Format name")),
+        ("query", p_str("Name/type/oracle text substring")),
+        ("color_identity", p_opt_str("Colour identity filter, e.g. sultai, WU, red")),
+        ("max_price", p_opt_num("Maximum USD price filter")),
+        ("rarity", p_opt_str("Rarity filter, e.g. common, rare")),
+        ("limit", p_int("Maximum results", 20)),
+        ("response_format", p_fmt()),
     ], &["format", "query"])));
     v.push(td("bulk_format_staples", "Rank staple cards legal in a format by EDHREC rank or competitive/tournament score.", "bulk", TAGS_ALL_FORMATS, true, schema(vec![
         ("format", p_str("Format name")),
@@ -165,23 +183,29 @@ pub fn tool_defs() -> Vec<ToolDef> {
         ("card_name", p_str("Card name")),
     ], &["card_name"])));
     v.push(td("bulk_random_card", "Get a deterministic pseudo-random local card, optionally filtered.", "bulk", TAGS_LOOKUP, true, schema(vec![
-        ("format", p_opt_str("Format filter")), ("card_type", p_opt_str("Card type filter")),
+        ("format", p_opt_str("Format filter")),
+        ("color_identity", p_opt_str("Colour identity filter, e.g. sultai, WU, red")),
+        ("card_type", p_opt_str("Card type filter, e.g. creature, instant, land")),
+        ("rarity", p_opt_str("Rarity filter, e.g. common, rare")),
     ], &[])));
     v.push(td("bulk_similar_cards", "Find cards similar by type, keywords, colour and mana value.", "bulk", TAGS_SEARCH, true, schema(vec![
-        ("card_name", p_str("Seed card name")), ("limit", p_int("Maximum results", 10)), ("response_format", p_fmt()),
+        ("card_name", p_str("Seed card name")),
+        ("format", p_opt_str("Format filter (only legal cards returned)")),
+        ("max_price", p_opt_num("Maximum USD price filter")),
+        ("limit", p_int("Maximum results", 10)),
+        ("response_format", p_fmt()),
     ], &["card_name"])));
 
     // Spellbook (4)
     v.push(td("spellbook_find_combos", "Search local combo fixtures involving a card or within a colour identity.", "spellbook", TAGS_COMBO, true, schema(vec![
         ("card_name", p_str("Card name")), ("color_identity", p_opt_str("Colour identity filter")),
-        ("limit", p_int("Maximum combos", 10)), ("response_format", p_fmt()),
+        ("limit", p_int("Maximum combos", 10)),
     ], &["card_name"])));
     v.push(td("spellbook_combo_details", "Get detailed combo steps by combo ID.", "spellbook", TAGS_COMBO, true, schema(vec![
-        ("combo_id", p_str("Combo ID")), ("response_format", p_fmt()),
+        ("combo_id", p_str("Combo ID")),
     ], &["combo_id"])));
     v.push(td("spellbook_find_decklist_combos", "Find combos present in (or nearly present in) a Commander decklist.", "spellbook", TAGS_COMBO, true, schema(vec![
         ("commanders", arr_schema("Commander names", "string")), ("decklist", arr_schema("Decklist card names", "string")),
-        ("response_format", p_fmt()),
     ], &["commanders", "decklist"])));
     v.push(td("spellbook_estimate_bracket", "Estimate the Commander bracket for a decklist from combo density and game changers.", "spellbook", TAGS_COMBO, true, schema(vec![
         ("commanders", arr_schema("Commander names", "string")), ("decklist", arr_schema("Decklist card names", "string")),
@@ -189,15 +213,14 @@ pub fn tool_defs() -> Vec<ToolDef> {
 
     // Draft (2)
     v.push(td("draft_card_ratings", "Get card win rates and draft data for a set.", "draft", TAGS_DRAFT, true, schema(vec![
-        ("set_code", p_str("Set code")), ("event_type", p_str("Event type (default PremierDraft)")),
+        ("set_code", p_str("Set code")), ("event_type", p_str_def("Event type", "PremierDraft")),
         ("limit", p_int("Maximum results (0 for all)", 50)),
-        ("sort_by", p_enum("Sort field", &["gih_wr", "alsa", "iwd", "name"], "gih_wr")),
+        ("sort_by", p_str_def("Sort field", "gih_wr")),
         ("response_format", p_fmt()),
     ], &["set_code"])));
     v.push(td("draft_archetype_stats", "Get win rates by colour pair for a draft set and date window.", "draft", TAGS_DRAFT, true, schema(vec![
         ("set_code", p_str("Set code")), ("start_date", p_str("Start date YYYY-MM-DD")),
-        ("end_date", p_str("End date YYYY-MM-DD")), ("event_type", p_str("Event type (default PremierDraft)")),
-        ("response_format", p_fmt()),
+        ("end_date", p_str("End date YYYY-MM-DD")), ("event_type", p_str_def("Event type", "PremierDraft")),
     ], &["set_code", "start_date", "end_date"])));
 
     // EDHREC (2)
@@ -211,14 +234,14 @@ pub fn tool_defs() -> Vec<ToolDef> {
 
     // Moxfield (4)
     v.push(td("moxfield_decklist", "Fetch a full local decklist by deck ID or Moxfield-style URL.", "moxfield", TAGS_BETA, true, schema(vec![
-        ("deck_id", p_str("Deck ID or URL")), ("response_format", p_fmt()),
+        ("deck_id", p_str("Deck ID or URL")),
     ], &["deck_id"])));
     v.push(td("moxfield_deck_info", "Get local deck metadata by deck ID or URL.", "moxfield", TAGS_BETA, true, schema(vec![
         ("deck_id", p_str("Deck ID or URL")),
     ], &["deck_id"])));
     v.push(td("moxfield_search_decks", "Search local public decks by keyword, format or sort order.", "moxfield", TAGS_BETA, true, schema(vec![
         ("query", p_opt_str("Keyword in name or author")), ("format", p_opt_str("Format filter")),
-        ("sort", p_enum("Sort order", &["Updated", "Created", "Views"], "Updated")),
+        ("sort", p_str_def("Sort order: Updated, Created or Views", "Updated")),
         ("page", p_int("Page number", 1)), ("page_size", p_int("Page size", 20)),
     ], &[])));
     v.push(td("moxfield_user_decks", "List a local user's public decks.", "moxfield", TAGS_BETA, true, schema(vec![
@@ -231,7 +254,10 @@ pub fn tool_defs() -> Vec<ToolDef> {
         ("limit", p_int("Maximum tournaments", 10)), ("response_format", p_fmt()),
     ], &["format"])));
     v.push(td("spicerack_tournament_results", "Get full standings for a tournament by ID.", "spicerack", TAGS_CONSTRUCTED, true, schema(vec![
-        ("tournament_id", p_str("Tournament ID")), ("top_n", p_int("Top N standings", 8)), ("response_format", p_fmt()),
+        ("tournament_id", p_str("Tournament ID")),
+        ("format", p_opt_str("Optional format filter")),
+        ("num_days", p_int("Look-back window in days", 30)),
+        ("top_n", p_int("Top N standings", 8)), ("response_format", p_fmt()),
     ], &["tournament_id"])));
     v.push(td("spicerack_format_decklists", "Get top-finishing decklists across recent tournaments for a format.", "spicerack", TAGS_CONSTRUCTED, true, schema(vec![
         ("format", p_str("Format, e.g. Modern")), ("num_days", p_int("Look-back window in days", 14)),
@@ -278,7 +304,7 @@ pub fn tool_defs() -> Vec<ToolDef> {
         ("decklist", arr_schema("Decklist entries", "string")), ("commander_name", p_str("Commander name")), ("response_format", p_fmt()),
     ], &["decklist", "commander_name"])));
     v.push(td("set_overview", "Draft format overview: top commons/uncommons and trap rares.", "workflows", TAGS_LIMITED, true, schema(vec![
-        ("set_code", p_str("Set code")), ("event_type", p_str("Event type")), ("response_format", p_fmt()),
+        ("set_code", p_str("Set code")), ("event_type", p_str_def("Event type", "PremierDraft")), ("response_format", p_fmt()),
     ], &["set_code"])));
     v.push(td("theme_search", "Search cards matching a mechanical, tribal or abstract theme.", "workflows", TAGS_SEARCH, true, schema(vec![
         ("theme", p_str("Theme, e.g. sacrifice, tokens, discard")), ("color_identity", p_opt_str("Colour identity filter")),
@@ -298,14 +324,15 @@ pub fn tool_defs() -> Vec<ToolDef> {
     ], &["commanders"])));
     v.push(td("tribal_staples", "Best cards for a creature type within an optional colour identity.", "workflows", TAGS_BUILD, true, schema(vec![
         ("tribe", p_str("Creature type")), ("color_identity", p_opt_str("Colour identity")),
-        ("format", p_opt_str("Format")), ("response_format", p_fmt()),
+        ("format", p_opt_str("Format")), ("limit", p_int("Maximum results", 20)), ("response_format", p_fmt()),
     ], &["tribe"])));
     v.push(td("precon_upgrade", "Analyze a precon decklist and suggest weakest-to-strongest swap pairs.", "workflows", TAGS_COMMANDER, true, schema(vec![
         ("decklist", arr_schema("Precon decklist entries", "string")), ("commander", p_str("Commander name")),
-        ("budget", p_num("Total upgrade budget in USD")), ("num_upgrades", p_int("Number of swaps", 10)), ("response_format", p_fmt()),
+        ("budget", p_num_def("Total upgrade budget in USD", 50.0)), ("num_upgrades", p_int("Number of swaps", 10)), ("response_format", p_fmt()),
     ], &["decklist", "commander"])));
     v.push(td("color_identity_staples", "Top-played cards across all commanders in a colour identity.", "workflows", TAGS_COMMANDER, true, schema(vec![
-        ("color_identity", p_str("Colour identity")), ("category", p_opt_str("Card category")), ("response_format", p_fmt()),
+        ("color_identity", p_str("Colour identity")), ("category", p_opt_str("Card category")),
+        ("limit", p_int("Maximum results", 20)), ("response_format", p_fmt()),
     ], &["color_identity"])));
     v.push(td("sealed_pool_build", "Suggest the best 40-card sealed builds from a card pool.", "workflows", TAGS_LIMITED, true, schema(vec![
         ("pool", arr_schema("Card names in the pool", "string")), ("set_code", p_str("Set code")), ("response_format", p_fmt()),
@@ -360,8 +387,10 @@ pub fn tool_defs() -> Vec<ToolDef> {
 
     // Rules (5)
     v.push(td("rules_lookup", "Look up a rule by number or keyword.", "rules", TAGS_RULES, true, schema(vec![
-        ("number", p_str("Rule number or keyword")), ("response_format", p_fmt()),
-    ], &["number"])));
+        ("query", p_str("Rule number (e.g. 704.5k) or keyword to search for")),
+        ("section", p_opt_str("Narrow search to a section, e.g. combat, stack, lands, state-based")),
+        ("response_format", p_fmt()),
+    ], &["query"])));
     v.push(td("keyword_explain", "Explain a keyword with rules and example local cards.", "rules", TAGS_RULES, true, schema(vec![
         ("keyword", p_str("Keyword name")), ("response_format", p_fmt()),
     ], &["keyword"])));
@@ -420,28 +449,34 @@ fn rd(uri_template: &'static str, name: &'static str, description: &'static str)
     ResourceDef { uri_template, name, description }
 }
 
+/// Static resources exposed via resources/list (matched to upstream FastMCP static resources).
+pub fn static_resources() -> Vec<(&'static str, &'static str, &'static str)> {
+    vec![
+        ("list_keywords", "mtg://rules/keywords", "All keywords with brief definitions."),
+        ("list_sections", "mtg://rules/sections", "Section index for the Comprehensive Rules."),
+    ]
+}
+
 pub fn resource_defs() -> Vec<ResourceDef> {
     vec![
-        rd("mtg://card/{name}", "card", "Card data as JSON by exact name"),
-        rd("mtg://card/{name}/rulings", "card-rulings", "Card rulings as JSON by card name"),
-        rd("mtg://set/{code}", "set", "Set metadata as JSON by set code"),
-        rd("mtg://combo/{combo_id}", "combo", "Combo details as JSON by combo ID"),
-        rd("mtg://draft/{set_code}/ratings", "draft-ratings", "Card ratings for a draft set as JSON"),
-        rd("mtg://commander/{name}/staples", "commander-staples", "Commander staples data as JSON"),
-        rd("mtg://moxfield/{deck_id}", "moxfield-deck", "Moxfield-shaped deck data as JSON by deck ID"),
-        rd("mtg://tournament/{event_format}/recent", "recent-tournaments", "Recent tournaments for a format as JSON"),
-        rd("mtg://metagame/{format}", "metagame", "Metagame breakdown for a format as JSON"),
-        rd("mtg://card-data/{name}", "card-data", "Card data from the local bulk fixture as JSON"),
-        rd("mtg://format/{format}/legal-cards", "format-legal-cards", "Legal cards in a format as JSON"),
-        rd("mtg://format/{format}/banned", "format-banned", "Banned and restricted cards in a format as JSON"),
-        rd("mtg://card/{name}/formats", "card-formats", "Format legality for a card as JSON"),
-        rd("mtg://card/{name}/similar", "card-similar", "Similar cards by type, keywords and mana value"),
-        rd("mtg://rules/{number}", "rule", "Rule text by number as JSON"),
-        rd("mtg://rules/glossary/{term}", "glossary", "Glossary definition for a term"),
-        rd("mtg://rules/keywords", "keywords", "List of all keywords with rule references"),
-        rd("mtg://rules/sections", "rule-sections", "List of all rule sections"),
-        rd("mtg://theme/{theme}", "theme", "Cards matching a theme"),
-        rd("mtg://tribe/{tribe}/staples", "tribe-staples", "Staple cards for a creature type"),
-        rd("mtg://draft/{set_code}/signals", "draft-signals", "Draft colour openness signals for a set"),
+        rd("mtg://scryfall/set/{code}", "set_resource", "Set metadata as JSON."),
+        rd("mtg://scryfall/card/{name}", "card_resource", "Get card data as JSON by exact name."),
+        rd("mtg://scryfall/card/{name}/rulings", "card_rulings_resource", "Get card rulings as JSON by card name."),
+        rd("mtg://spellbook/combo/{combo_id}", "combo_resource", "Get combo details as JSON by Spellbook ID."),
+        rd("mtg://draft/draft/{set_code}/ratings", "draft_ratings_resource", "Get card ratings for a set as JSON."),
+        rd("mtg://edhrec/commander/{name}/staples", "commander_staples_resource", "Get commander staples data as JSON."),
+        rd("mtg://moxfield/moxfield/{deck_id}", "moxfield_deck_resource", "Get Moxfield deck data as JSON."),
+        rd("mtg://bulk/format/{format}/legal-cards", "format_legal_cards_resource", "Legal cards in a format as JSON."),
+        rd("mtg://bulk/format/{format}/banned", "format_banned_resource", "Banned card list for a format as JSON."),
+        rd("mtg://bulk/card/{name}/formats", "card_formats_resource", "Card legality map as JSON."),
+        rd("mtg://bulk/card/{name}/similar", "card_similar_resource", "Similar cards as JSON (top 10 by similarity score)."),
+        rd("mtg://bulk/card-data/{name}", "card_data_resource", "Get card data from the local bulk fixture as JSON."),
+        rd("mtg://spicerack/tournament/{event_format}/recent", "get_recent_tournaments", "Recent tournament data as JSON for a format."),
+        rd("mtg://goldfish/metagame/{format}", "metagame_resource", "Metagame data as JSON for a format."),
+        rd("mtg://rules/{number}", "get_rule", "Rule text by number (e.g. mtg://rules/704.5k)."),
+        rd("mtg://rules/glossary/{term}", "get_glossary_term", "Glossary definition by term."),
+        rd("mtg://theme/{theme}", "get_theme_mappings", "Theme keyword mappings — oracle text patterns that define a theme."),
+        rd("mtg://tribe/{tribe}/staples", "get_tribe_staples", "Top cards for a creature type."),
+        rd("mtg://draft/{set_code}/signals", "get_draft_signals", "Colour openness heuristics for a draft set."),
     ]
 }

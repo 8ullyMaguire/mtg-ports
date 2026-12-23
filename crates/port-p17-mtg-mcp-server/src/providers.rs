@@ -219,6 +219,12 @@ pub fn scryfall_set_info(app: &App, args: &Value) -> Result<ToolOutcome> {
 
 pub fn scryfall_whats_new(app: &App, args: &Value) -> Result<ToolOutcome> {
     let days = arg_i64(args, "days", 30)?.max(0);
+    let set_code = arg_opt_str(args, "set_code")?.map(|s| s.to_lowercase());
+    let fmt = match arg_opt_str(args, "format")? {
+        Some(f) => Some(normalize_format(&f)?),
+        None => None,
+    };
+    let limit = arg_usize(args, "limit", 30)?;
     let concise = arg_fmt(args)? == "concise";
     let cards = with_conn(app, store::load_cards)?;
     let latest = cards
@@ -234,8 +240,13 @@ pub fn scryfall_whats_new(app: &App, args: &Value) -> Result<ToolOutcome> {
                 .map(|d| d <= latest_days && d >= cutoff)
                 .unwrap_or(false)
         })
+        .filter(|c| set_code.as_ref().map(|sc| c.set_code().eq_ignore_ascii_case(sc)).unwrap_or(true))
+        .filter(|c| fmt.map(|f| c.legal_in(f)).unwrap_or(true))
         .collect();
     recent.sort_by(|a, b| b.released_at().cmp(a.released_at()).then_with(|| a.name().cmp(b.name())));
+    if limit > 0 && recent.len() > limit {
+        recent.truncate(limit);
+    }
     let data: Vec<Value> = recent
         .iter()
         .map(|c| {
@@ -357,35 +368,66 @@ pub fn bulk_card_search(app: &App, args: &Value) -> Result<ToolOutcome> {
 }
 
 pub fn bulk_format_legality(app: &App, args: &Value) -> Result<ToolOutcome> {
-    let card_name = arg_str(args, "card_name")?;
+    let names = arg_string_array(args, "cards")?;
     let fmt = normalize_format(&arg_str(args, "format")?)?;
-    let card = find_bulk_card(app, &card_name)?;
-    let legality = card.legality(fmt);
-    let legal = matches!(legality.as_str(), "legal" | "restricted");
-    let text = format!(
-        "{} is {} in {} (legal: {})",
-        card.name(),
-        legality,
-        fmt,
-        if legal { "yes" } else { "no" }
-    );
+    let mut results = Vec::with_capacity(names.len());
+    let mut lines = Vec::with_capacity(names.len());
+    for name in &names {
+        match find_bulk_card(app, name) {
+            Ok(card) => {
+                let legality = card.legality(fmt);
+                let legal = matches!(legality.as_str(), "legal" | "restricted");
+                lines.push(format!(
+                    "{} is {} in {} (legal: {})",
+                    card.name(),
+                    legality,
+                    fmt,
+                    if legal { "yes" } else { "no" }
+                ));
+                results.push(json!({
+                    "card_name": card.name(),
+                    "format": fmt,
+                    "found": true,
+                    "legality": legality,
+                    "legal": legal,
+                    "restricted": legality == "restricted",
+                    "banned": legality == "banned",
+                }));
+            }
+            Err(_) => {
+                lines.push(format!("{name} not found in the local bulk fixture"));
+                results.push(json!({
+                    "card_name": name,
+                    "format": fmt,
+                    "found": false,
+                    "legality": "not_found",
+                    "legal": false,
+                    "restricted": false,
+                    "banned": false,
+                }));
+            }
+        }
+    }
     Ok(tool_ok(
         "bulk",
         json!({
-            "card_name": card.name(),
             "format": fmt,
-            "legality": legality,
-            "legal": legal,
-            "restricted": legality == "restricted",
-            "banned": legality == "banned",
+            "total_cards": results.len(),
+            "results": results,
         }),
-        text,
+        lines.join("\n"),
     ))
 }
 
 pub fn bulk_format_search(app: &App, args: &Value) -> Result<ToolOutcome> {
     let fmt = normalize_format(&arg_str(args, "format")?)?;
     let query = arg_str(args, "query")?.to_lowercase();
+    let identity = match arg_opt_str(args, "color_identity")? {
+        Some(v) => Some(parse_color_identity(&v)?),
+        None => None,
+    };
+    let max_price = arg_opt_f64(args, "max_price")?;
+    let rarity = arg_opt_str(args, "rarity")?.map(|r| r.to_lowercase());
     let limit = arg_usize(args, "limit", 20)?;
     let concise = arg_fmt(args)? == "concise";
     let cards = with_conn(app, store::load_cards)?;
@@ -396,6 +438,9 @@ pub fn bulk_format_search(app: &App, args: &Value) -> Result<ToolOutcome> {
                 && (c.name().to_lowercase().contains(&query)
                     || c.type_line().to_lowercase().contains(&query)
                     || c.oracle_text().to_lowercase().contains(&query))
+                && identity.as_ref().map(|set| identity_from_strings(&c.color_identity()).is_subset(set)).unwrap_or(true)
+                && max_price.map(|m| c.price_usd().map(|p| p <= m).unwrap_or(false)).unwrap_or(true)
+                && rarity.as_ref().map(|r| c.rarity().eq_ignore_ascii_case(r)).unwrap_or(true)
         })
         .collect();
     matched.sort_by(|a, b| a.name().cmp(b.name()));
@@ -620,6 +665,11 @@ pub fn bulk_random_card(app: &App, args: &Value) -> Result<ToolOutcome> {
         None => None,
     };
     let card_type = arg_opt_str(args, "card_type")?;
+    let identity = match arg_opt_str(args, "color_identity")? {
+        Some(v) => Some(parse_color_identity(&v)?),
+        None => None,
+    };
+    let rarity = arg_opt_str(args, "rarity")?.map(|r| r.to_lowercase());
     let cards = with_conn(app, store::load_cards)?;
     let candidates: Vec<Card> = cards
         .into_iter()
@@ -628,6 +678,8 @@ pub fn bulk_random_card(app: &App, args: &Value) -> Result<ToolOutcome> {
             Some(t) => c.type_line().to_lowercase().contains(&t.to_lowercase()),
             None => true,
         })
+        .filter(|c| identity.as_ref().map(|set| identity_from_strings(&c.color_identity()).is_subset(set)).unwrap_or(true))
+        .filter(|c| rarity.as_ref().map(|r| c.rarity().eq_ignore_ascii_case(r)).unwrap_or(true))
         .collect();
     if candidates.is_empty() {
         return Err(anyhow!("no cards matched the random filter"));
@@ -653,6 +705,11 @@ pub fn bulk_random_card(app: &App, args: &Value) -> Result<ToolOutcome> {
 
 pub fn bulk_similar_cards(app: &App, args: &Value) -> Result<ToolOutcome> {
     let card_name = arg_str(args, "card_name")?;
+    let fmt = match arg_opt_str(args, "format")? {
+        Some(f) => Some(normalize_format(&f)?),
+        None => None,
+    };
+    let max_price = arg_opt_f64(args, "max_price")?;
     let limit = arg_usize(args, "limit", 10)?;
     let concise = arg_fmt(args)? == "concise";
     let cards = with_conn(app, store::load_cards)?;
@@ -672,6 +729,8 @@ pub fn bulk_similar_cards(app: &App, args: &Value) -> Result<ToolOutcome> {
     let mut scored: Vec<(f64, Vec<String>, Vec<String>, Card)> = cards
         .iter()
         .filter(|c| c.name() != seed.name())
+        .filter(|c| fmt.map(|f| c.legal_in(f)).unwrap_or(true))
+        .filter(|c| max_price.map(|m| c.price_usd().map(|p| p <= m).unwrap_or(false)).unwrap_or(true))
         .map(|c| {
             let types = type_words(c);
             let shared_types: Vec<String> = seed_types.intersection(&types).cloned().collect();
@@ -893,10 +952,8 @@ pub fn draft_card_ratings(app: &App, args: &Value) -> Result<ToolOutcome> {
     let set_code = arg_str(args, "set_code")?.to_lowercase();
     let event_type = arg_opt_str(args, "event_type")?.unwrap_or_else(|| "PremierDraft".to_string());
     let limit = arg_usize(args, "limit", 50)?;
-    let sort_by = arg_opt_str(args, "sort_by")?.unwrap_or_else(|| "gih_wr".to_string());
-    if !["gih_wr", "alsa", "iwd", "name"].contains(&sort_by.as_str()) {
-        return Err(anyhow!("invalid sort_by '{sort_by}'"));
-    }
+    let raw_sort = arg_opt_str(args, "sort_by")?.unwrap_or_else(|| "gih_wr".to_string());
+    let sort_by = if ["gih_wr", "alsa", "iwd", "name"].contains(&raw_sort.as_str()) { raw_sort } else { "gih_wr".to_string() };
     let concise = arg_fmt(args)? == "concise";
     let mut ratings = with_conn(app, |conn| store::load_draft_ratings(conn, &set_code))?;
     if ratings.is_empty() {
@@ -1214,10 +1271,8 @@ pub fn moxfield_search_decks(app: &App, args: &Value) -> Result<ToolOutcome> {
     let query = arg_opt_str(args, "query")?.map(|s| s.to_lowercase());
     let format = arg_opt_str(args, "format")?.map(|s| s.to_lowercase());
     let sort = arg_opt_str(args, "sort")?.unwrap_or_else(|| "Updated".to_string());
-    let sort_norm = sort.to_lowercase();
-    if !["updated", "created", "views"].contains(&sort_norm.as_str()) {
-        return Err(anyhow!("invalid sort '{sort}': expected Updated, Created or Views"));
-    }
+    let raw_sort = sort.to_lowercase();
+    let sort_norm = if ["updated", "created", "views"].contains(&raw_sort.as_str()) { raw_sort } else { "updated".to_string() };
     let page = arg_i64(args, "page", 1)?.max(1) as usize;
     let page_size = arg_i64(args, "page_size", 20)?.max(1) as usize;
     let mut decks = with_conn(app, store::load_moxfield_decks)?;
@@ -1366,6 +1421,8 @@ pub fn spicerack_recent_tournaments(app: &App, args: &Value) -> Result<ToolOutco
 
 pub fn spicerack_tournament_results(app: &App, args: &Value) -> Result<ToolOutcome> {
     let tournament_id = arg_str(args, "tournament_id")?;
+    let format_filter = arg_opt_str(args, "format")?;
+    let num_days = arg_i64(args, "num_days", 30)?;
     let top_n = arg_usize(args, "top_n", 8)?;
     let concise = arg_fmt(args)? == "concise";
     let (tournaments, standings) = with_conn(app, |conn| {
@@ -1399,6 +1456,8 @@ pub fn spicerack_tournament_results(app: &App, args: &Value) -> Result<ToolOutco
             "tournament": tournament,
             "standings": standings,
             "total_standings": total,
+            "format": format_filter,
+            "num_days": num_days,
             "concise": concise,
         }),
         lines.join("\n"),
