@@ -1,0 +1,174 @@
+{
+  "agent": 19,
+  "port": "P38",
+  "crate": "port-p38-wordpress-mtg-tooltips",
+  "branch": "parity/p38-wordpress-mtg-tooltips",
+  "commit": "588bcb570b6e6534770773f5d5b05a50e4932da9",
+  "original_method": "Black-box observation only: live deckbox.org rendered UI walked with browser_exec headless Chromium session swarm-p38 at 1280x900 and 390x844 (home, /decks/mtg, deck /sets/3929055, card search, hover tooltip image preview). WordPress plugin zip on downloads.wordpress.org returned 404 and Docker had no WordPress image, so deckbox.org's rendered tooltip path was the only available original surface. Desktop computer_use was unavailable because X11 is not reachable, recorded as the required tooling constraint. No upstream source, plugin PHP, CSS, JS, card data or fixtures were read, grepped, fetched or copied.",
+  "original_url": "https://deckbox.org/ (home, /decks/mtg, /sets/3929055, /games/mtg/cards?q=Lightning+Bolt)",
+  "build_launch": "CARGO_TARGET_DIR=$PWD/target cargo build --release -p port-p38-wordpress-mtg-tooltips; ./target/release/port-p38-wordpress-mtg-tooltips --headless --data-dir <mktemp> serve --addr 127.0.0.1:38438; /healthz 200 status=ok port=p38-wordpress-mtg-tooltips cards=40 sets=8 ui_assets=7 runtime=rust-single-binary version=0.1.0; server stopped after verification.",
+  "surfaces_walked": [
+    "original: https://deckbox.org/ home desktop+mobile (light grey page, white nav with search and links, navy rounded hero with orange accent/green CTA, marketing sections); /decks/mtg and /sets/3929055 deck page desktop+mobile (card links with data-tt and hover card-image preview tooltip div.deckbox_i_tooltip.image); /games/mtg/cards?q=Lightning+Bolt search (40614 total results); mobile deck page sw=575 cw=390 observed on the original itself",
+    "local before: / Playground, /cards, /docs, /settings at 1280x900 and 390x844; dark near-black developer playground (#0d1117), cramped inline nav, empty preview boxes; 9 examples; hover/click tooltip on Abrupt Decay; rendered card/deck examples; settings form",
+    "local after: /, /cards?q=Abrupt, /docs, /settings, /admin/settings POST save+restore, /no-such-page 404 at 1280x900 and 390x844; hero stats 40 cards/8 sets/11 images/9 examples; card_arena and deck_title_escape examples; embedded card image swap; deferred tooltip image load + viewport placement; tooltip cleanup on re-render; responsive deck table; settings banner and restore; a11y/contrast probe across 5 routes x 2 viewports"
+  ],
+  "gaps": [
+    {
+      "id": "P38-G1",
+      "severity": "P1",
+      "type": "visual",
+      "evidence": "Before local UI was a dark developer playground (body ~#0d1117, #161b22 panels, muted blue accent, cramped inline nav with no active state). Original deckbox.org renders a light page: rgb(240,240,240)-ish background, white/navy header with orange accent, light content cards and dark navy hero. Screenshots P38-before-local-home-desktop.png vs P38-before-orig-home-desktop.png.",
+      "files": "crates/port-p38-wordpress-mtg-tooltips/assets/app.css, assets/index.html, src/main.rs (page_shell + page renderers)",
+      "fix": "Restyled clean-room to the observed light look: light grey page, navy header with orange bottom accent and brand block, white panels/tables/forms, navy rounded hero with 2x2 fixture stats (40/8/11/9), styled cards table, docs panels, settings form table, footer statement; active nav link has aria-current and pill treatment. Kept all local routes/ids and clean-room assets embedded in the Rust binary.",
+      "status": "fixed"
+    },
+    {
+      "id": "P38-G2",
+      "severity": "P1",
+      "type": "visual/functional",
+      "evidence": "Before tooltip was a 320px parchment-colored text card (#f7f3e9, #1c1a17, 1px #6d6455, shadow) with name/type/oracle rendered before the image. Original hover preview is an image-led panel on a light surface (screenshot P38-before-orig-tooltip-desktop.png / deck hover).",
+      "files": "crates/port-p38-wordpress-mtg-tooltips/assets/wp_deckbox_mtg.css, assets/tooltip.js, src/lib.rs (tooltip_html)",
+      "fix": "Changed tooltip to image-first in both JS (renderTip) and HTML partial (App::tooltip_html), with light #f7f7f7 panel, 1px #ccc border, 10px padding, 280px width (260px <=720px), max image height 250px (170px mobile), z-index 1000; updated unit test to assert image-before-name order and missing-card Deckbox link; kept local metadata (name/type/oracle/link) after the image as the local fixture surface.",
+      "status": "fixed"
+    },
+    {
+      "id": "P38-G3",
+      "severity": "P1",
+      "type": "functional/UX",
+      "evidence": "Browser after first restyle: tooltip height grew after the async card image loaded, so a tooltip measured at 156px overflowed the 900px viewport to bottom 925px (anchor bottom 460px, viewport 900). Switching examples also left the open Abrupt Decay tooltip lingering over the new deck render (stale anchor removed by innerHTML replacement); screenshot evidence P38-after-local-deck-desktop.png before fix showed tooltip over deck table.",
+      "files": "crates/port-p38-wordpress-mtg-tooltips/assets/tooltip.js, assets/app.js, src/main.rs (hero markup only unrelated), scripts/gate-port-p38-wordpress-mtg-tooltips.sh",
+      "fix": "Added load/error settle listener to re-run positionTip after the image reaches final size; added anchor.isConnected guard; app.js dispatches deckbox:rendered and tooltip.js hides when the anchor is gone or repositions if it survives. Verified tooltip 280x396.7 at top 468.7 below anchor bottom 460.7 within 900px, mobile 260x316.7 within 390x844, and display none after switching example; gate asserts isConnected + deckbox:rendered.",
+      "status": "fixed"
+    },
+    {
+      "id": "P38-G4",
+      "severity": "P1",
+      "type": "visual/functional",
+      "evidence": "Mobile 390px before/after first pass: embedded deck table squeezed text columns to ~45px with mid-word breaks (Crea/ture/s, Lig/htn/ng Bolt) because the 250px card image consumed the row; /cards table overflowed the document. Original deck page itself overflows at 390px (sw=575 cw=390), but the port should not normalize that overflow at the cost of unreadable text.",
+      "files": "crates/port-p38-wordpress-mtg-tooltips/assets/wp_deckbox_mtg.css, assets/app.css, src/main.rs (cards table-wrap)",
+      "fix": "At <=720px: deck table width 100%, overflow-wrap: break-word, tighter td padding, card_box fixed 104px and image 104x150 max; cards table wrapped in focusable .table-wrap region with role=region/aria-label so overflow is contained. Verified 390x844 home/cards/docs/settings sw==cw==390; deck table 310.8px with td widths 100.7/98.1/112px and 104x144.8 loaded card image; readable vision pass.",
+      "status": "fixed"
+    },
+    {
+      "id": "P38-G5",
+      "severity": "P2",
+      "type": "functional/UX",
+      "evidence": "Before/initial pass: settings save rendered an unstyled message; cards table lacked scoped headers/region; custom 404 was a bare HTML document without the app shell or back link; docs/cards/settings bodies used plain section/card classes inconsistent with the new shell.",
+      "files": "crates/port-p38-wordpress-mtg-tooltips/src/main.rs, assets/app.css, scripts/gate-port-p38-wordpress-mtg-tooltips.sh",
+      "fix": "Settings POST renders styled updated banner and form-table/row headers; cards table has scope=col, table-wrap region and fixture image link; 404 uses shared page_shell with back link; docs uses panel/doc-list sections. Verified form save style=2/600/90/120 -> banner 'settings saved', effective embedded, restore 1/510/100/140 -> effective tooltip.",
+      "status": "fixed"
+    },
+    {
+      "id": "P38-G6",
+      "severity": "P2",
+      "type": "a11y",
+      "evidence": "Local before a11y.js was already 0 issues on home, but the redesigned shell needed explicit skip link, active nav semantics, focus visibility, contrast and multi-page checks for cards/docs/settings/404 at both viewports.",
+      "files": "crates/port-p38-wordpress-mtg-tooltips/assets/app.css, assets/index.html, src/main.rs",
+      "fix": "Added skip link to #main, one visible h1 brand, aria-current on active nav link, 3px focus-visible outline (a11y.js key tab stops show outlineStyle solid outlineWidth 3), labelled controls and scope=col headers; multi-page probe of 5 routes x 2 viewports: 0 heading/label/alt/duplicate-id/aria-ref/contrast issues (66+ checked text nodes per viewport on home; gradient-backed hero text skipped by probe and visually high contrast).",
+      "status": "fixed"
+    },
+    {
+      "id": "P38-G7",
+      "severity": "P2",
+      "type": "visual",
+      "evidence": "Observed original deckbox tooltip is essentially an image-only card preview; local tooltip leads with the image but also shows name, type/mana, oracle text and a Deckbox page link as the local clean-room metadata surface.",
+      "files": "crates/port-p38-wordpress-mtg-tooltips/assets/tooltip.js, src/lib.rs (tooltip_html)",
+      "fix": "Not removed: kept image-first ordering and light panel to match the observed preview, with local text metadata below retained for the port's fixture tooltip/API contract and tests; documented as a local metadata extension.",
+      "status": "left-accepted (local metadata surface below image)"
+    },
+    {
+      "id": "P38-G8",
+      "severity": "P2",
+      "type": "availability/parity",
+      "evidence": "No installed WordPress plugin admin page was obtainable as original: downloads.wordpress.org plugin zip returned 404, Docker only had mariadb:10.11 (no WordPress image), and upstream GitHub was not downloaded to respect the black-box rule. Original surface was live deckbox.org's own rendered tooltip path.",
+      "files": "none",
+      "fix": "Documented limitation; port retains WordPress-like admin settings form and shortcode HTML parity from the clean-room inventory, validated against committed fixtures and rendered deckbox.org observations.",
+      "status": "blocked (original plugin runtime unavailable)"
+    }
+  ],
+  "screenshots": {
+    "before": [
+      "docs/visual-pass/parity-close-2026-12-23/P38-before-local-home-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P38-before-local-home-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P38-before-local-cards-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P38-before-local-cards-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P38-before-local-docs-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P38-before-local-docs-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P38-before-local-rendered-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P38-before-local-settings-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P38-before-local-settings-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P38-before-local-tooltip-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P38-before-orig-home-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P38-before-orig-home-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P38-before-orig-deck-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P38-before-orig-deck-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P38-before-orig-search-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P38-before-orig-card-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P38-before-orig-tooltip-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P38-before-orig-tooltip-mobile.png"
+    ],
+    "after": [
+      "docs/visual-pass/parity-close-2026-12-23/P38-after-local-home-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P38-after-local-home-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P38-after-local-cards-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P38-after-local-cards-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P38-after-local-docs-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P38-after-local-docs-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P38-after-local-settings-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P38-after-local-settings-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P38-after-local-rendered-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P38-after-local-rendered-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P38-after-local-tooltip-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P38-after-local-tooltip-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P38-after-local-deck-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P38-after-local-deck-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P38-after-local-card-embedded-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P38-after-local-404-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P38-after-orig-home-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P38-after-orig-deck-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P38-after-orig-deck-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/p38-a11y-after/latest.json",
+      "docs/visual-pass/parity-close-2026-12-23/p38-audit-after/metrics.json"
+    ],
+    "workspace_shots": [
+      "shots/P38-before-orig-home-desktop.png",
+      "shots/P38-before-orig-home-mobile.png",
+      "shots/P38-before-orig-deck-desktop.png",
+      "shots/P38-before-orig-deck-mobile.png",
+      "shots/P38-before-orig-search-desktop.png",
+      "shots/P38-before-orig-card-desktop.png",
+      "shots/P38-before-orig-tooltip-desktop.png",
+      "shots/P38-before-orig-tooltip-mobile.png",
+      "shots/P38-before-local-home-desktop.png",
+      "shots/P38-before-local-home-mobile.png",
+      "shots/P38-after-local-home-desktop.png",
+      "shots/P38-after-local-home-mobile.png",
+      "shots/P38-after-local-tooltip-desktop.png",
+      "shots/P38-after-local-tooltip-mobile.png",
+      "shots/P38-after-local-deck-desktop.png",
+      "shots/P38-after-local-deck-mobile.png",
+      "shots/P38-after-local-cards-desktop.png",
+      "shots/P38-after-local-cards-mobile.png",
+      "shots/P38-after-local-docs-desktop.png",
+      "shots/P38-after-orig-home-desktop.png",
+      "shots/P38-after-orig-deck-desktop.png",
+      "shots/P38-after-orig-deck-mobile.png"
+    ]
+  },
+  "scores": {
+    "visual": 0.86,
+    "functional": 0.93,
+    "a11y": 1.0,
+    "notes": "Local UI now follows the observed deckbox.org light/navy/orange direction and readable mobile deck table; it is a clean-room approximation rather than pixel-identical brand marketing hero, and local tooltip keeps metadata text below the image. Shortcode/deck byte parity and settings behavior preserved and gate-tested; tooltip placement/lifecycle now fits both viewports and cleans up on re-render."
+  },
+  "parity_rows_added_or_changed": "P38-01 evidence refreshed with new tooltip.js/wp_deckbox_mtg.css sha256 and tooltip lifecycle note; added P38-13 (light shell + active nav + stats), P38-14 (image-first tooltip + async reposition + deckbox:rendered cleanup + HTML partial), P38-15 (mobile 390px deck table/cards wrap), P38-16 (settings banner, table semantics, 404 shell). scripts/gate-port-p38-wordpress-mtg-tooltips.sh expected rows updated 12 -> 16 (pass=14, blocked=0, out-of-scope=2).",
+  "gates": {
+    "gate": "PASS (bash scripts/gate-port-p38-wordpress-mtg-tooltips.sh; parity rows 16 pass=14 blocked=0 out=2; 7 tests passed; CLI walk PASS; HTTP walk PASS; restart persistence PASS; smoke walk PASS; mutation battery 6/6 killed; P38 gate: PASS)",
+    "mutation": "6/6 kills standalone (bash scripts/mutate-p38-wordpress-mtg-tooltips.sh) and 6/6 in gate: card set/number suffix parsing disabled, [c] alias removed, deck column break before Lands disabled, settings font-size empty fallback wrong, missing tooltip reports found=true, deck title html escaping disabled; restored source sha256 3dd7d85b55268b0c97b9ad59f12b23f999071f7c2d2057a67fbf4fd75d201c75",
+    "a11y": "PASS port-p38-wordpress-mtg-tooltips issues=0; AUDITED 1 passed=1 failed=0 (docs/visual-pass/parity-close-2026-12-23/p38-a11y-after/latest.json); multi-page probe 5 routes x desktop/mobile 0 issues",
+    "visual": "PASS port-p38-wordpress-mtg-tooltips; AUDITED 1 passed=1 failed=0; desktop sw=1280 cw=1280, mobile sw=390 cw=390, bg rgb(238,241,245), sheets=2, bad=[] (docs/visual-pass/parity-close-2026-12-23/p38-audit-after/metrics.json); all five routes at 390x844 sw==cw",
+    "check_parity": "parity ok: 46 files, 820 rows, pass=682 blocked=2 out-of-scope=136"
+  },
+  "blocked": "Desktop computer_use unavailable because X11 is unreachable; browser_exec headless Chromium session swarm-p38 used at 1280x900 and 390x844 for both sides. WordPress plugin/admin runtime unavailable (plugin zip 404, no WordPress Docker image), so live deckbox.org rendered UI/tooltip path was the only original surface. Live deckbox.org deck page itself overflows at 390px (sw=575 cw=390).",
+  "escalation": "none"
+}

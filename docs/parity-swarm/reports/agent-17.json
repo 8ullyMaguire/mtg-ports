@@ -1,0 +1,196 @@
+{
+  "agent": 17,
+  "port": "P10",
+  "crate": "port-p10-gatherling",
+  "branch": "parity/p10-gatherling",
+  "commit": "3eff64adec9062ef0f481d56207103ae6d7498b2",
+  "status": "done",
+  "original_method": "Live original https://gatherling.com/ observed strictly as a BLACK BOX through rendered UI only in browser_exec headless Chromium session swarm-p10 at 1280x900 and 390x844. X11 desktop computer_use unavailable (no reachable X11 display; recorded tooling constraint). Walked index.php/home, series.php, eventreport.php (+ event=Penny Dreadful Mondays 44.04 and event=Pre-FIRE League 7.04), profile.php?player=JhowRod1991, ratings.php, decksearch.php, deck.php?mode=view&event=..., register.php, login.php, player.php; never signed in, never read/grepped/copied upstream source, PHP, CSS, art or fixtures.",
+  "original_url": "https://gatherling.com/ (index.php, series.php, eventreport.php[?event=], profile.php?player=, ratings.php, decksearch.php, deck.php?mode=view&event=, register.php, login.php, player.php)",
+  "original_method/url": "live https://gatherling.com/ rendered UI only (headless Chromium swarm-p10, 1280x900 + 390x844); X11 computer_use unavailable",
+  "build": "CARGO_TARGET_DIR=$PWD/target cargo build --release -p port-p10-gatherling -> Finished `release` profile [optimized]; 9 unit tests pass (2 new: p10_site_stats_and_ratings_leaderboard, p10_metagame_deck_mana_matchups_and_search)",
+  "launch": "./target/release/port-p10-gatherling --data-dir <tmp> --headless serve --addr 127.0.0.1:<port> ; /healthz -> status ok, port p10-gatherling, version 0.1.0, runtime rust-single-binary, cards 11, formats 11, players 6, events 3, decks 6, ui_assets 2",
+  "surfaces_walked": [
+    "orig home desktop/mobile: flame banner + Gatherling wordmark, two nav rows (Home/Discord/Events/Ratings/Known Bugs; Profile/Player CP/Metagame/Deck Search/Login), Active Events, Upcoming Events, Gatherling Statistics, Login to Gatherling (username/password/Discord/register/forgot), Recent Winners",
+    "orig series.php: Series Events H2 cards with Hosted by, Format, Regular Time, Rules, Most Recent Event, Next Event",
+    "orig eventreport.php: Event List with Filters (Format/Series/Season) + Event|Format|No. Players|Host(s) table; event=Penny Dreadful Mondays 44.04: date, format/players/decks, rounds Swiss, Top 4 playoff, TOP 4, Metagame Stats/Breakdown, Current Standings (OMW/PGW/OGW), Tiebreakers Explained; active event=Pre-FIRE League 7.04: Registered Players privacy note",
+    "orig profile.php?player=JhowRod1991: Player Lookup + Player Profile (Rating, Matches Played, Record, Favorite Format/Series, Last Active, Email Admin Viewable Only, Time Zone, Edit Player Information, MEDAL WINNING DECKS)",
+    "orig ratings.php: format select (Composite + formats), ratings-as-of note, Rank/Player/Rating/Record table",
+    "orig decksearch.php: Player Name/Card Name/Format/Archetype/Series/Medals filters + Most Played Decks table (Played/Player Name/Deck Name/Archetype/Format/Created)",
+    "orig deck.php?mode=view&event=...: Deck Database, Download deck as .txt, maindeck/sideboard counts, MAINDECK by type, SIDEBOARD, MATCHUPS R1..T2 Win/Loss, MANA SYMBOLS Total, CASTING COSTS + Avg CMC, THIS DECK ALSO PLAYED AS, COMMENTS",
+    "orig register.php/login.php/player.php: Register copy (>=8 char password, MTGO username hint, timezone select); Login form",
+    "local before: home desktop+mobile, event.php, eventreport.php, deck.php, player.php, series.php (minimal JSON/form-dump shells; screenshots P10-before-local-*)",
+    "local after: home desktop+mobile, eventreport list/event/active, deck.php desktop+mobile, profile.php, series.php directory+detail, ratings.php, decksearch.php, register.php, login.php + full /api/stats /api/decks /api/ratings checks in gate"
+  ],
+  "gaps": [
+    {
+      "id": "P10-G1",
+      "severity": "P1",
+      "type": "visual/UX",
+      "evidence": "Before local / (P10-before-local-home-desktop.png / -mobile.png) was a 215-line dark form/JSON-dump page (inline #14151a/#a33b2a theme, 'P10 Gatherling local port' banner + button tabs) with none of the original's chrome. Original gatherling.com (P10-before-orig-home-desktop.png / -mobile.png) renders a flame emblem + wordmark banner, two rows of dark rounded orange-text nav (Home/Discord/Events/Ratings/Known Bugs; Profile/Player CP/Metagame/Deck Search/Login), centred dark panels (#1a1a1a bg / #2b2b2b panels, orange links) and a two-column home panel layout.",
+      "files": [
+        "crates/port-p10-gatherling/assets/index.html",
+        "crates/port-p10-gatherling/assets/site.css"
+      ],
+      "fix": "Rewrote embedded UI clean-room: authored flame SVG emblem, 'Gatherling' wordmark + 'P10 Gatherling local port' subtitle, two-row .site-nav with aria-current, dark charcoal + orange token stylesheet (site.css served via embedded /assets), centred ~960px wrap, accessible :focus-visible ring. After: P10-after-local-home-desktop.png / -mobile.png show the matching banner/nav/panel structure; a11y home PASS 0 issues; metrics sw=cw 1280 desktop / 390 mobile.",
+      "status": "fixed"
+    },
+    {
+      "id": "P10-G2",
+      "severity": "P1",
+      "type": "functional/visual",
+      "evidence": "Before local home had no Active/Upcoming Events, statistics, login panel or recent winners, and no /api/stats endpoint; original home renders Active Events (event, series, Round N), Upcoming Events, 'Gatherling Statistics' (unique decks / matches / events / active players), Login to Gatherling form and Recent Winners (event, player, deck).",
+      "files": [
+        "crates/port-p10-gatherling/src/core.rs",
+        "crates/port-p10-gatherling/src/http.rs",
+        "crates/port-p10-gatherling/assets/index.html"
+      ],
+      "fix": "Added core::site_stats (decks/unique_decks/matches/events/players/verified/series/formats) + GET /api/stats; home panels hydrate from /api/events and /api/stats: Active/Upcoming events, statistics list, local API-key login form (whoami via /api.php), and recent winners with deck links. Test p10_site_stats_and_ratings_leaderboard asserts counters including verified=1 after verifying alice; gate asserts /api/stats, home markers and whoami query auth. After screenshot P10-after-local-home-desktop.png shows 'Gatherling Statistics', 'There are 4 unique decks / 6 matches from 3 events', 'Login to Gatherling', 'Recent Winners'.",
+      "status": "fixed"
+    },
+    {
+      "id": "P10-G3",
+      "severity": "P1",
+      "type": "functional/visual",
+      "evidence": "Before local legacy pages were minimal shells/JSON (P10-before-local-eventreport-desktop.png, P10-before-local-event-desktop.png, P10-before-local-player-desktop.png, P10-before-local-series-desktop.png) with no original-style event report, deck database, profile, series/ratings/decksearch/register surfaces. Original pages observed black-box: eventreport.php Event Report (TOP 4, Metagame Stats/Breakdown, Registered Players privacy note, Current Standings OMW/PGW/OGW, Tiebreakers Explained), deck.php Deck Database (Maindeck/Sideboard/Matchups/Mana Symbols/Casting Costs/This deck also played as/Comments), profile.php Player Profile fields + Medal Winning Decks, ratings.php selector + ranked table, decksearch.php filters + Most Played Decks, register/login pages.",
+      "files": [
+        "crates/port-p10-gatherling/src/http.rs",
+        "crates/port-p10-gatherling/src/core.rs"
+      ],
+      "fix": "Implemented server-rendered legacy routes matching the observed structure/copy: /eventreport.php (filters table + event report), /event.php & /standings (report body), /deck.php, /player.php, /profile.php (Player Lookup + Profile + email privacy + Edit Player Information + Medal Winning Decks + Events + Ratings), /series.php directory+detail, /ratings.php, /decksearch.php, /register.php, /login.php, /forgot.php, /report.php. Added core::event_metagame, deck_mana_stats, deck_matchups, deck_other_plays, player_summary, ratings_leaderboard, deck_search. After screenshots: P10-after-local-eventreport-*.png, -deck-*.png, -profile-desktop.png, -series-*.png, -ratings-desktop.png, -decksearch-desktop.png, -register-desktop.png, -login-desktop.png.",
+      "status": "fixed"
+    },
+    {
+      "id": "P10-G4",
+      "severity": "P1",
+      "type": "functional",
+      "evidence": "Before local event pages exposed raw facts only: no metagame archetype percentages or breakdown grouped by archetype, no finalists TOP N / registered-player privacy split by finalization, no 3-decimal OMW/PGW/OGW standings table, no Tiebreakers Explained. Original eventreport.php renders all of these (P10-before-orig-eventreport-event-desktop.png; active event P10-before-orig-eventreport-active-desktop.png shows 'Deck lists are not shown for privacy until event is finalized.').",
+      "files": [
+        "crates/port-p10-gatherling/src/core.rs",
+        "crates/port-p10-gatherling/src/http.rs",
+        "crates/port-p10-gatherling/src/main.rs",
+        "scripts/gate-port-p10-gatherling.sh"
+      ],
+      "fix": "event_page_body renders summary (date, format, players, decks, rounds Swiss, playoff line, host, status), TOP N finalist list when finalists exist else Registered Players with the observed privacy note, Metagame Stats percentages, Metagame Breakdown groups with records/deck links (hidden until finalized), Current Standings (Rank/Player/Match Points/OMW %/PGW %/OGW %/Matches Played/Byes formatted 3 decimals), Tiebreakers Explained, Pairings/Matches and Entries/Decks tables. Tests assert 2-of-4 = 50% archetype; gate asserts page markers and active-event privacy note.",
+      "status": "fixed"
+    },
+    {
+      "id": "P10-G5",
+      "severity": "P2",
+      "type": "functional/visual",
+      "evidence": "Before cards table had no mana_cost/cmc columns and the deck surface had no grouped maindeck, matchups, mana-symbol totals, casting-cost curve, Avg CMC, other decklists or comments; original deck.php shows 'MAINDECK' grouped by type, 'SIDEBOARD', 'MATCHUPS' (R1/T2 Win/Loss), 'MANA SYMBOLS' (Total), 'CASTING COSTS' + Avg CMC, 'THIS DECK ALSO PLAYED AS', 'COMMENTS' (P10-before-orig-deck-desktop.png).",
+      "files": [
+        "crates/port-p10-gatherling/migrations/0002_cards_mana.sql",
+        "crates/port-p10-gatherling/src/core.rs",
+        "crates/port-p10-gatherling/src/http.rs",
+        "crates/port-p10-gatherling/src/main.rs"
+      ],
+      "fix": "Added additive migration 0002_cards_mana.sql (ALTER TABLE cards ADD mana_cost TEXT DEFAULT '', cmc REAL DEFAULT 0), seeded/imported from existing fixture fields (no new data); core::deck_mana_stats parses {WUBRG} symbols and CMC from the deck contents/card rows; deck_page_body groups maindeck Creatures/Spells/Lands with counts, sideboard, matchups with Win/Loss/Pending outcomes and opponent decks, mana symbol chips + Total, curve rows + Avg CMC, other plays by name, comments panel. Test asserts U=15 W=8 B=4 G=4 total 31, spell_count 15, curve 3/4/8, avg_cmc 2.33; gate asserts 'Avg CMC: 2.33' and 'Total: 31' on the smoke deck.",
+      "status": "fixed"
+    },
+    {
+      "id": "P10-G6",
+      "severity": "P2",
+      "type": "functional/visual",
+      "evidence": "Before local had no home statistics leaderboard, series directory, ratings page, deck search page or register/login pages; during re-drive decksearch duplicated 'Deck alice'/'Deck bob' rows for same name+player across two events, series 'Most Recent Event' picked the unstarted future event PDM 1.03 and Regular Time rendered '0:00:00', and series detail lacked Most Recent Event/Next Event rows.",
+      "files": [
+        "crates/port-p10-gatherling/src/core.rs",
+        "crates/port-p10-gatherling/src/http.rs",
+        "crates/port-p10-gatherling/assets/index.html"
+      ],
+      "fix": "ratings_leaderboard returns latest per-player rating ordered DESC with ranks; deck_search aggregates same name+player (played count 2 for alice/bob), supports player/card/format/archetype/series/medal filters and powers /api/decks + /decksearch.php; series directory shows Hosted by/Format/Regular Time (format_time -> '12:00am')/Rules/Most Recent Event/Next Event; series detail adds those rows; series repr most_recent_event prefers active/finalized; register/login/forgot pages wired (register posts /api/players with >=8 pw + timezone + privacy; login authenticates API key via whoami; forgot documents local no-email + player-api-key). Verified /api/decks -> 4 rows (alice 2, bob 2, carol 1, dave 1); series detail Most Recent Event PDM 1.02, Next Event PDM 1.03 (4 January 2027).",
+      "status": "fixed"
+    },
+    {
+      "id": "P10-G7",
+      "severity": "P2",
+      "type": "a11y/mobile",
+      "evidence": "Re-drive visual/a11y checks: home audit PASS with issues=0; targeted a11y across 15 legacy routes (home, eventreport list/event/active, deck, profile, player, series dir/detail, ratings, decksearch, register, login, forgot, report) PASS issues=0 each; audit.js metrics desktop sw=1280 cw=1280 bad=[], mobile sw=390 cw=390 bad=[]; browser walk shows no horizontal overflow at 1280x900 or 390x844; every page has one h1, viewport meta and <main> (gate asserts single h1 on home/event).",
+      "files": [
+        "crates/port-p10-gatherling/assets/site.css",
+        "crates/port-p10-gatherling/assets/index.html",
+        "docs/visual-pass/parity-close-2026-12-23/P10-a11y-after.json",
+        "docs/visual-pass/parity-close-2026-12-23/P10-visual-after-metrics.json"
+      ],
+      "fix": "Clean-room CSS provides labelled fields, focus-visible outlines, table wrap for mobile overflow, labelled selects/inputs and semantic headings; pages share page_shell with viewport meta, main landmark, single h1 and aria-current nav. Evidence stored as P10-a11y-after.json and P10-visual-after-metrics.json.",
+      "status": "fixed"
+    },
+    {
+      "id": "P10-G8",
+      "severity": "P3",
+      "type": "visual/policy",
+      "evidence": "Original banner artwork (character art), exact wordmark font/art, Discord OAuth login, password-reset email and 'highest rating ever' / '20+ matches' historical aggregates depend on upstream art, external OAuth/SMTP or a much larger historical dataset not present in the local fixtures; original series logos are also not reproducible clean-room.",
+      "files": [
+        "crates/port-p10-gatherling/assets/index.html",
+        "crates/port-p10-gatherling/NOTICE.md"
+      ],
+      "fix": "Authored a clean-room orange flame SVG emblem instead of copying original art; local login uses player API keys; forgot.php states email delivery is unavailable locally (matches existing SMTP out-of-scope row P10-11); stats/ratings computed from local data. No original art/fonts/CSS/markup copied. Remaining limitation accepted and documented rather than faked.",
+      "status": "open (accepted clean-room limits)"
+    }
+  ],
+  "screenshots": {
+    "before": [
+      "P10-before-local-home-desktop.png",
+      "P10-before-local-home-mobile.png",
+      "P10-before-local-event-desktop.png",
+      "P10-before-local-eventreport-desktop.png",
+      "P10-before-local-deck-desktop.png",
+      "P10-before-local-player-desktop.png",
+      "P10-before-local-series-desktop.png",
+      "P10-before-local-events-desktop.png",
+      "P10-before-orig-home-desktop.png",
+      "P10-before-orig-home-mobile.png",
+      "P10-before-orig-series-desktop.png",
+      "P10-before-orig-eventreport-desktop.png",
+      "P10-before-orig-eventreport-event-desktop.png",
+      "P10-before-orig-eventreport-active-desktop.png",
+      "P10-before-orig-profile-desktop.png",
+      "P10-before-orig-decksearch-desktop.png",
+      "P10-before-orig-deck-desktop.png",
+      "P10-before-orig-register-desktop.png"
+    ],
+    "after": [
+      "P10-after-local-home-desktop.png",
+      "P10-after-local-home-mobile.png",
+      "P10-after-local-eventreport-list-desktop.png",
+      "P10-after-local-eventreport-desktop.png",
+      "P10-after-local-eventreport-active-desktop.png",
+      "P10-after-local-deck-desktop.png",
+      "P10-after-local-deck-mobile.png",
+      "P10-after-local-profile-desktop.png",
+      "P10-after-local-series-desktop.png",
+      "P10-after-local-series-detail-desktop.png",
+      "P10-after-local-ratings-desktop.png",
+      "P10-after-local-decksearch-desktop.png",
+      "P10-after-local-register-desktop.png",
+      "P10-after-local-login-desktop.png",
+      "P10-a11y-after.json",
+      "P10-visual-after-metrics.json"
+    ]
+  },
+  "scores": {
+    "visual": "8/10 - after local UI mirrors observed original layout and chrome: flame banner + wordmark, two-row dark/orange nav, centred charcoal panels, home two-column stats/login/recent-winners, event report sections, deck database grouped columns, ratings/decksearch/series lists; proportions and mobile stack are clean (no overflow at 390). Deductions for clean-room emblem/wordmark art and no series logos.",
+    "functional": "8/10 - every observed page route and core section now renders from live local data: home stats/events/winners, event report (finalists vs registered privacy, metagame %, standings tiebreaks), deck page (grouped maindeck, matchups, mana symbols, Avg CMC, other plays), series directory/detail (most recent/next), ratings leaderboard, deck search filters, register/login/forgot, report form; existing CLI/HTTP workflow and exports unchanged. Remaining limits: no Discord OAuth/SMTP reset, ratings min-20-matches/highest-ever history not applicable to small local data.",
+    "a11y": "9/10 - visual-audit a11y.js PASS issues=0 on home, and targeted legacy-page runs PASS issues=0 on all 15 routes; single h1 + viewport + main + labelled controls + 3px focus rings; audit.js metrics desktop sw=cw=1280, mobile sw=cw=390, bad []. No automated mobile-nav/tab keyboard walk beyond existing ARIA tabs from the embedded UI rewrite.",
+    "notes": "Original observed live 2026-12-23 (gatherling.com v6.0.4, 6f61c8c) strictly black-box; X11 computer_use unavailable so all original/local captures via browser_exec headless Chromium."
+  },
+  "parity_rows_added_or_changed": [
+    "P10-19 home portal + /api/stats (added)",
+    "P10-20 event report page/metagame/privacy (added)",
+    "P10-21 deck database page: groups, matchups, mana stats (added)",
+    "P10-22 series directory + detail (added)",
+    "P10-23 ratings leaderboard page (added)",
+    "P10-24 deck search + most played (added)",
+    "P10-25 register/login/forgot local auth pages (added)",
+    "P10-16..P10-18 existing rows: quoting normalized by CSV rewrite, content unchanged; 18 -> 25 rows"
+  ],
+  "gates": {
+    "gate": "bash scripts/gate-port-p10-gatherling.sh -> parity rows: 25; pass=24 blocked=0 out=1; fixture hashes cards.jsonl 6dd378540dacb92f95b7bc1fac74589a2ac3c7a05f1a5d9df075a99ccd0c5fcf, formats.json fcba7d4280100ad912198881effed5870c5d53bc8bc1fa3c49ea36538419a477, index.html 98aefc96a588f06ded88ad4f6b983e459df73c13243cb6df56b74de7de2ba8f9, site.css b93540cc96f65c46c480971f3f7f081f8c85dc83e35a56074277755f2ccbe513; running 9 tests ... 9 passed; CLI walk PASS; HTTP walk PASS; restart persistence PASS; smoke walk PASS; mutation battery: 9/9 killed; P10 gate: PASS (EXIT=0)",
+    "mutation": "bash scripts/mutate-p10-gatherling.sh -> 9/9 killed (tiebreak 0.33 floor, bye 3->2, report agreement inverted, four-of 4->5, match winner flip, verified statistic inverted, ratings leaderboard sort flipped, metagame denominator +1, Avg CMC divisor +1)",
+    "a11y": "SERVERS=p10-work/servers-home.json node scripts/visual-audit/a11y.js -> PASS port-p10-gatherling issues=0; AUDITED 1 passed=1 failed=0; targeted legacy-page run (a11y.js copy with per-page path) -> 15 passed=15 failed=0 (home + 14 legacy routes); delivered P10-a11y-after.json",
+    "visual": "node scripts/visual-audit/audit.js -> PASS port-p10-gatherling; AUDITED 1 passed=1 failed=0; desktop sw=1280 cw=1280 bad=[]; mobile sw=390 cw=390 bad=[]; delivered P10-visual-after-metrics.json + paired before/after screenshots in docs/visual-pass/parity-close-2026-12-23/",
+    "check_parity": "bash scripts/check-parity.sh -> parity ok: 46 files, 823 rows, pass=685 blocked=2 out-of-scope=136"
+  },
+  "blocked": [],
+  "escalation": []
+}

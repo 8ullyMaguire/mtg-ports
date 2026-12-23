@@ -1,0 +1,159 @@
+{
+  "agent": "agent-16",
+  "port": "P09",
+  "crate": "port-p09-penny-dreadful",
+  "branch": "parity/p09-penny-dreadful",
+  "commit": "f454da7abd0bd0c53723f56eea4846cdde069ec9",
+  "original_method/url": "Live original https://pennydreadfulmagic.com/ observed strictly black-box in headless Chromium via browser_exec session swarm-p09 at 1280x900 and 390x844. Desktop computer_use unavailable because X11 is not reachable. No upstream source/checkout inspected; no sign-in or payment; no art/CSS/markup copied.",
+  "original_url": "https://pennydreadfulmagic.com/",
+  "build": "CARGO_TARGET_DIR=$PWD/target cargo build --release -p port-p09-penny-dreadful -> Finished `release` profile; 16 unit tests pass; binary target/release/port-p09-penny-dreadful",
+  "launch": "./target/release/port-p09-penny-dreadful --data-dir <mktemp> serve --addr 127.0.0.1:<free port>; GET /healthz HTTP 200 status=ok port=p09-penny-dreadful runtime=rust-single-binary ui_assets=1 shared_ui_assets=1",
+  "surfaces_walked": [
+    "Original (live, black-box): home first-visit intro panel (FAQ, Learn more, Don't show me this again), icon sidebar (Home/Metagame/League/Competitions/Resources/About/Dark mode), dark fantasy banner with search, Home tables (Recent Top League Decks, Latest Tournament Top 8, Latest Decks, Metagame, Top Cards, Tournaments, News, Season 44, Community Stats), footer; Metagame archetype card grid; Decks table; Past Seasons; League; mobile hamburger drawer (nav 120px wide, scrim). Desktop 1280x900 and mobile 390x844, sw==cw on all observed pages.",
+    "Local before: /, /metagame, /decks, /seasons, /league, /leaderboard, /rotation, /person/JakeAlmighty, /search?q=bolt, /submit, /matchups at 1280x900 and 390x844; bare hero stats card + grouped text nav + duplicate search form; metagame flat table; no intro card, dark mode, mobile hamburger or home sections.",
+    "Local after: all 27 primary UI routes checked in browser at 390x844 for single visible h1, main landmark, labeled inputs and document scrollWidth==clientWidth (all pass); home dashboard sections; intro card dismiss + reload persistence; dark mode toggle + persistence across navigation; mobile drawer open/close via button, scrim and Escape; metagame archetype grid; deck submit form creates /deck/10 with red-burn classification; vote 0->1; comment posted and listed; search finds Lightning Bolt; bot run returns legal JSON; admin inputs labeled."
+  ],
+  "gaps": [
+    {
+      "id": "P09-G1",
+      "severity": "P1",
+      "type": "visual/structural",
+      "evidence": "Before local was a generic cream portal with a boxed hero card, grouped text links in a 210px card and a duplicate inline search (P09-before-local-home-{desktop,mobile}.png); original renders a 120px icon-above-label rail, dark art banner with uppercase site title and search, light gray content and a multi-column footer (P09-before-orig-home-{desktop,mobile}.png).",
+      "files": ["crates/port-p09-penny-dreadful/assets/app.css", "crates/port-p09-penny-dreadful/assets/app.js", "crates/port-p09-penny-dreadful/src/lib.rs"],
+      "fix": "Clean-room shell: 120px icon rail with inline SVG icons and hover/focus submenus, utility bar, dark maroon gradient banner with clean-room card-fan motif and Search input, utility/footer columns, light warm palette and Georgia headings; removed duplicate page search form on home.",
+      "status": "fixed"
+    },
+    {
+      "id": "P09-G2",
+      "severity": "P1",
+      "type": "visual/functional",
+      "evidence": "Before home showed only one stats card plus quick links (6 seasons, 9 decks, 14 matches) with no original-style tables; original home renders Recent Top League Decks, Latest Tournament Top 8, Latest Decks, Metagame, Top Cards, Tournaments, News, Season 44 and Community Stats.",
+      "files": ["crates/port-p09-penny-dreadful/src/lib.rs", "crates/port-p09-penny-dreadful/assets/app.css"],
+      "fix": "Added render_home() driven only by existing local methods: Recent Top League Decks (trophy 5-0 entry), Latest Tournament Top 8 (competition entries sorted by points/wins), Latest Decks (8 rows), Metagame table with colour bars, Top Cards derived from deck card lists and match results, League & Tournaments, Recent Activity, Season 44 summary and Community Stats; empty states honest.",
+      "status": "fixed"
+    },
+    {
+      "id": "P09-G3",
+      "severity": "P2",
+      "type": "visual",
+      "evidence": "Before /metagame was a plain four-column table; original /metagame renders a grid of bordered archetype cards with uppercase title, meta share, colour bar, deck count and key cards (P09-before-orig-metagame-desktop.png vs P09-before-local-metagame-desktop.png).",
+      "files": ["crates/port-p09-penny-dreadful/src/lib.rs", "crates/port-p09-penny-dreadful/assets/app.css"],
+      "fix": "Replaced metagame table with clean-room archetype-grid cards showing name h2, meta share, mana_bar() segmented colour chips with sr-only colour text, deck count, description and key cards linking to /archetype/{id}; after screenshot P09-after-local-metagame-desktop.png.",
+      "status": "fixed"
+    },
+    {
+      "id": "P09-G4",
+      "severity": "P2",
+      "type": "ux/functional",
+      "evidence": "Before had no first-visit intro panel, no dark-mode control, no mobile hamburger and no collapsed subnavigation; original exposes a dismissible intro card with FAQ/don't-show link, a Dark Mode moon toggle in the rail and a mobile hamburger drawer with scrim (P09-before-orig-nav-mobile.png).",
+      "files": ["crates/port-p09-penny-dreadful/assets/app.js", "crates/port-p09-penny-dreadful/assets/app.css", "crates/port-p09-penny-dreadful/src/lib.rs"],
+      "fix": "Added clean-room intro card with FAQ links and persistent dismissal (localStorage pd-intro-dismissed), dark-mode toggle with localStorage pd-theme and aria-pressed, and off-canvas mobile drawer with scrim, close button, Escape handling and aria-expanded/aria-controls; all preferences persist across navigation.",
+      "status": "fixed"
+    },
+    {
+      "id": "P09-G5",
+      "severity": "P2",
+      "type": "a11y/visual",
+      "evidence": "Before mobile nav was 15 wrapped pill links and several tables were not in scroll containers; after rework the a11y script reports zero issues and visual audit reports no bad/overflow at either size. Browser checks found all 27 primary routes single-h1, main landmark, labeled inputs, sw==cw=390.",
+      "files": ["crates/port-p09-penny-dreadful/assets/app.css", "crates/port-p09-penny-dreadful/src/lib.rs", "crates/port-p09-penny-dreadful/assets/app.js"],
+      "fix": "Added table-wrap overflow containers and mobile min-width table scrolling, scrollable archetype cards, labeled theme/nav/close buttons, focus-visible outlines; verified with scripts/visual-audit a11y.js/audit.js and browser per-route checks.",
+      "status": "fixed"
+    },
+    {
+      "id": "P09-G6",
+      "severity": "P3",
+      "type": "ux",
+      "evidence": "Before detail routes such as /deck/1, /person/..., /archetype/... and /logs/1 rendered the fallback h1 title 'Penny Dreadful' (observed in browser while re-driving deck submit to /deck/10).",
+      "files": ["crates/port-p09-penny-dreadful/src/lib.rs"],
+      "fix": "Extended path_title() to return Deck, Season, Rotation changes, Competition, Archetype, Person, MTGO log match and Format titles for detail paths.",
+      "status": "fixed"
+    },
+    {
+      "id": "P09-G7",
+      "severity": "P3",
+      "type": "scope",
+      "evidence": "Original is a live community site with card artwork, live card/schedule feeds, dozens of seasons and hundreds of decks; local port intentionally ships 6 pinned seasons, 9 decks, 14 matches, 1 MTGO log match and committed fixtures only. No art, CSS, markup or card data copied.",
+      "files": ["crates/port-p09-penny-dreadful/src/lib.rs", "docs/visual-pass/parity-close-2026-12-23/P09-README.md"],
+      "fix": "Kept honest local-fixture limitation explicit in footer/README; used clean-room CSS gradient/card motif instead of upstream art; did not add runtime scraping or fabricated live data. Existing scope rows remain documented; no new blocked row needed because the port's documented local-first scope is unchanged.",
+      "status": "left-out-of-scope"
+    }
+  ],
+  "screenshots": {
+    "before": [
+      "docs/visual-pass/parity-close-2026-12-23/P09-before-local-home-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P09-before-local-home-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P09-before-local-metagame-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P09-before-local-metagame-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P09-before-local-decks-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P09-before-local-decks-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P09-before-local-seasons-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P09-before-local-seasons-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P09-before-local-league-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P09-before-local-league-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P09-before-orig-home-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P09-before-orig-home-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P09-before-orig-metagame-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P09-before-orig-metagame-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P09-before-orig-decks-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P09-before-orig-decks-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P09-before-orig-seasons-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P09-before-orig-seasons-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P09-before-orig-league-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P09-before-orig-league-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P09-before-orig-nav-mobile.png"
+    ],
+    "after": [
+      "docs/visual-pass/parity-close-2026-12-23/P09-after-local-home-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P09-after-local-home-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P09-after-local-home-dismissed-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P09-after-local-nav-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P09-after-local-dark-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P09-after-local-metagame-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P09-after-local-metagame-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P09-after-local-decks-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P09-after-local-decks-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P09-after-local-seasons-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P09-after-local-seasons-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P09-after-local-league-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P09-after-local-league-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P09-after-local-submit-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P09-after-local-submit-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P09-after-local-matchups-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P09-after-local-matchups-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P09-after-orig-home-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P09-after-orig-home-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P09-after-orig-nav-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P09-after-orig-metagame-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P09-after-orig-metagame-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P09-after-orig-decks-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P09-after-orig-decks-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P09-after-orig-seasons-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P09-after-orig-seasons-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P09-after-orig-league-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P09-after-orig-league-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/a11y-p09/latest.json",
+      "docs/visual-pass/parity-close-2026-12-23/audit-p09/metrics.json"
+    ],
+    "workspace_shots": "/home/alvaro/.hermes/profiles/coding/cache/scratch/parity-close-2026-12-23/shots/P09-*.png (60 PNGs) plus shots/P09-a11y/{latest.json,metrics.json}"
+  },
+  "scores": {
+    "visual": 0.86,
+    "functional": 0.9,
+    "a11y": 1.0,
+    "notes": "Clean-room shell now matches the original's observable structure: icon rail with submenus and active pill, dark banner with search, utility bar, dismissible intro card, multi-section home dashboard from real local fixture data, archetype card grid with mana colour chips, footer and mobile hamburger drawer. Visual difference remains due to no upstream card artwork and much smaller fixture corpus (explicitly out of scope). Functional parity verified by gate CLI/HTTP smoke and browser re-drive of deck submission/vote/comment/search/bot; a11y gate 0 issues and visual audit 0 bad/overflow at 1280x900 and 390x844."
+  },
+  "parity_rows_added_or_changed": {
+    "added": ["P09-20 (PDT shell and home dashboard: intro card, icon rail/submenus, dark mode, mobile drawer, home sections, footer) — pass"],
+    "changed": [],
+    "counts": "P09-penny-dreadful-tools.csv now 20 rows (gate expected count updated). Overall check-parity: 46 files, 817 rows, pass=679 blocked=2 out-of-scope=136"
+  },
+  "gates": {
+    "gate": "CARGO_TARGET_DIR=$PWD/target bash scripts/gate-port-p09-penny-dreadful-tools.sh -> exit 0. Observed output (p09-gate-final.log): parity rows: 20; pass=20 blocked=0 out=0 | running 16 tests | test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s | Finished `release` profile [optimized] target(s) in 0.06s | CLI smoke: status/seasons/legal/history/rotation/leaderboard/trophies/metagame/matchups/person/achievements/logs/bot/search/formats/export/import/admin/deck/vote/comment PASS | HTTP smoke: health/seasons/legal/rotation/leagues/leaderboard/metagame/matchups/people/person/achievements/decks/vote/comments/admin/logs/bot/search/formats/import-export/UI/assets/404 PASS | mutation kills: 6/6 | P09 gate: PASS",
+    "mutation": "scripts/mutate-p09-penny-dreadful-tools.sh run inside gate -> mutation kills: 6/6 (run_mutation cases: negate season ban precedence; negate addition legality; wrong trophy threshold; flip matchup winner comparison; break MTGO cast parser; raise archetype key-card threshold)",
+    "a11y": "OUT_DIR=docs/visual-pass/parity-close-2026-12-23/a11y-p09 node scripts/visual-audit/a11y.js -> PASS port-p09-penny-dreadful issues=0; AUDITED 1 passed=1 failed=0; counts headings=15 focusables=128",
+    "visual": "OUT_DIR=docs/visual-pass/parity-close-2026-12-23/audit-p09 node scripts/visual-audit/audit.js -> PASS port-p09-penny-dreadful; AUDITED 1 passed=1 failed=0; desktop sw/cw=1280/1280 bad=[]; mobile sw/cw=390/390 bad=[]; h1='Penny Dreadful Magic'",
+    "check_parity": "bash scripts/check-parity.sh -> parity ok: 46 files, 817 rows, pass=679 blocked=2 out-of-scope=136"
+  },
+  "blocked": "X11 desktop computer_use is unavailable in this environment; both original and local were observed/driven with headless Chromium via browser_exec (session swarm-p09). Live original was reachable; no surface was blocked. Full upstream card artwork/live feeds are not cloned by clean-room design and remain out of scope (P09-G7).",
+  "escalation": "None. Work committed on branch parity/p09-penny-dreadful (f454da7abd0bd0c53723f56eea4846cdde069ec9); not merged or pushed; local server stopped."
+}

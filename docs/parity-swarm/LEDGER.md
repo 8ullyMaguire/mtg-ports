@@ -4,7 +4,7 @@ State list for the /goal swarm. Read this file first each turn. Reach rank is th
 
 Rules: 1 port per isolated git worktree; originals observed strictly as black boxes via rendered UI/user workflows (never inspect/copy upstream source); build, launch, drive both UIs via browser/CDP (desktop computer_use unavailable: X11 not reachable), paired screenshots, diff matrix, plan/fix, gate + mutation + a11y/visual, merge passing branches; record blocked with exact evidence.
 
-## Open (16/46 closed)
+## Open (20/46 closed)
 
 | Rank | Port | Crate | Worktree status | Gate | Matrix |
 |---:|---|---|---|---|---|
@@ -44,19 +44,23 @@ Rules: 1 port per isolated git worktree; originals observed strictly as black bo
 | 34 | P32 | `port-p32-mtg-mazz3rr` | OPEN | `scripts/gate-port-p32-mtg-mazz3rr.sh` | parity/P32-*.csv |
 | 35 | P18 | `port-p18-deckscraper` | OPEN | `scripts/gate-port-p18-deckscraper.sh` | parity/P18-*.csv |
 | 36 | P28 | `port-p28-mtgrecommender` | OPEN | `scripts/gate-port-p28-mtgrecommender.sh` | parity/P28-*.csv |
-| 37 | P38 | `port-p38-wordpress-mtg-tooltips` | OPEN | `scripts/gate-port-p38-wordpress-mtg-tooltips.sh` | parity/P38-*.csv |
+| 37 | P38 | `port-p38-wordpress-mtg-tooltips` | CLOSED (merge 04289ca; gate PASS 7 tests, 6/6 mutations, a11y/visual PASS; +4 rows) | `scripts/gate-port-p38-wordpress-mtg-tooltips.sh` | parity/P38-*.csv |
 | 38 | P34 | `port-p34-magic-preconstructed-decks` | OPEN | `scripts/gate-port-p34-magic-preconstructed-decks.sh` | parity/P34-*.csv |
 | 39 | P42 | `port-p42-mtg-card-analyzer` | OPEN | `scripts/gate-port-p42-mtg-card-analyzer.sh` | parity/P42-*.csv |
 | 40 | P46 | `port-p46-mtg-to-xmage` | OPEN | `scripts/gate-port-p46-mtg-to-xmage.sh` | parity/P46-*.csv |
-| 41 | P09 | `port-p09-penny-dreadful` | OPEN | `scripts/gate-port-p09-penny-dreadful-tools.sh` | parity/P09-*.csv |
-| 42 | P10 | `port-p10-gatherling` | OPEN | `scripts/gate-port-p10-gatherling.sh` | parity/P10-*.csv |
+| 41 | P09 | `port-p09-penny-dreadful` | CLOSED (merge 8435bbc; gate PASS 16 tests, 6/6 mutations, a11y/visual PASS; +1 row P09-20) | `scripts/gate-port-p09-penny-dreadful-tools.sh` | parity/P09-*.csv |
+| 42 | P10 | `port-p10-gatherling` | CLOSED (merge e6b91b8; gate PASS 9 tests, 9/9 mutations, a11y/visual PASS; +7 rows P10-19..25) | `scripts/gate-port-p10-gatherling.sh` | parity/P10-*.csv |
 | 43 | P11 | `port-p11-legality-checker` | OPEN | `scripts/gate-port-p11-legality-checker.sh` | parity/P11-*.csv |
 | 44 | P12 | `port-p12-heirloom` | OPEN | `scripts/gate-port-p12-heirloom.sh` | parity/P12-*.csv |
 | 45 | P14 | `port-p14-deck-migration-tool` | OPEN | `scripts/gate-port-p14-deck-migration-tool.sh` | parity/P14-*.csv |
-| 46 | P16 | `port-p16-validator-badaro` | OPEN | `scripts/gate-port-p16-validator-badaro.sh` | parity/P16-*.csv |
+| 46 | P16 | `port-p16-validator-badaro` | CLOSED (merge 7fc681b; gate PASS 7 tests, 7/7 mutations, a11y/visual PASS; +1 row P16-10) | `scripts/gate-port-p16-validator-badaro.sh` | parity/P16-*.csv |
 
 ## Done
 
+- P09 Penny Dreadful — closed 2026-12-23 (agent-16 f454da7, merge 8435bbc); live pennydreadfulmagic.com; shell/rail/dashboard/metagame/dark mode/mobile drawer; reports/agent-16.*
+- P10 Gatherling — closed 2026-12-23 (agent-17 3eff64a, merge e6b91b8); live gatherling.com; portal/event reports/deck/series/ratings/search/register pages, new migration; reports/agent-17.*
+- P16 Validator Badaro — closed 2026-12-23 (agent-18 f174cb2, merge 7fc681b); live badaro.github.io/validator; Bootstrap light UI, card-list validation endpoint/exact messages; reports/agent-18.*
+- P38 WordPress MTG Tooltips — closed 2026-12-23 (agent-19 588bcb5, merge 04289ca); deckbox live tooltip black-box; light shell, image-first tooltip, responsive deck table; reports/agent-19.*
 - P33 What's in Standard — closed 2026-12-23 (agent-15 e9d92b2, merge a77a54b); live whatsinstandard.com; timeline/sidebar/changelog/bans, exact rotation dates; reports/agent-15.*
 - P04 Draftmancer — closed 2026-12-23 (agent-12 700283e, merge ff67b94); live draftmancer.com; clean-room draft client (room/pack/pick/deck/logs/settings), WS refresh; reports/agent-12.*
 - P26 Landlord — closed 2026-12-23 (agent-13 b61c27c, merge 49a88ad); Wayback 20241106054515 black-box (live parked); Bulma shell, visible chart bars, hidden-panel fix, a11y; reports/agent-13.*
@@ -76,10 +80,6 @@ Rules: 1 port per isolated git worktree; originals observed strictly as black bo
 
 ## In flight (isolated worktrees, background subagents; report in scratch parity-close-2026-12-23/reports/)
 
-- P09 Penny Dreadful — agent-16 (parity/p09-penny-dreadful; live pennydreadfulmagic.com)
-- P10 Gatherling — agent-17 (parity/p10-gatherling; live gatherling.com)
-- P16 Validator Badaro — agent-18 (parity/p16-validator-badaro; live badaro.github.io/validator)
-- P38 WordPress MTG Tooltips — agent-19 (parity/p38-wordpress-mtg-tooltips; deckbox/live plugin black-box)
 - P20 MTG Arena Tool — agent-20 (parity/p20-mtgap; packaged desktop original best effort)
 - P25 RyanSaxe mtg — agent-21 (parity/p25-mtg-ryansaxe; black-box packaged/CLI best effort)
 - P40 MTG Card Detector — agent-22 (parity/p40-mtg-card-detector; black-box packaged/Docker best effort)
@@ -97,3 +97,5 @@ Rules: 1 port per isolated git worktree; originals observed strictly as black bo
 - Turn 4: wave 2 verified independently (P37/P08/P03/P19 gates rerun PASS) and merged: P37 79c20af, P08 239e755 (README conflict resolved combining P44+P08 notes), P03 639701f, P19 fc67ac7; parity 816 rows, pass=678 blocked=2 out=136; reports agent-8..11 committed.
 
 - Turn 5: wave 3 verified independently (P04/P26/P29/P33 gates rerun PASS) and merged: P04 ff67b94, P26 49a88ad, P29 9570515, P33 a77a54b; parity 820 rows, pass=682 blocked=2 out=136; reports agent-12..15 committed.
+
+- Turn 6: wave 4 verified independently (P09/P10/P16/P38 gates rerun PASS) and merged: P09 8435bbc, P10 e6b91b8, P16 7fc681b, P38 04289ca; parity 833 rows, pass=695 blocked=2 out=136; reports agent-16..19 committed.

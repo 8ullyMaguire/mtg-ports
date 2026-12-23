@@ -1,0 +1,141 @@
+{
+  "agent": 18,
+  "port": "P16",
+  "crate": "port-p16-validator-badaro",
+  "branch": "parity/p16-validator-badaro",
+  "commit": "f174cb223261300a660c54efbe6cee536459e48a",
+  "original_method": "Live original observed strictly black-box with browser_exec headless Chromium session swarm-p16 at 1280x900 and 390x844: rendered text, controls, element boxes/computed styles, validation output and state transitions. Desktop computer_use unavailable because X11 is not reachable. No upstream source, CSS, JS, JSON, card data or fixtures were read, grepped, fetched or copied.",
+  "original_url": "https://badaro.github.io/validator/",
+  "build_launch": "CARGO_TARGET_DIR=$PWD/target cargo build --release -p port-p16-validator-badaro; ./target/release/port-p16-validator-badaro --data-dir <tmp> serve --addr 127.0.0.1:18116; /healthz 200 status=ok port=p16-validator-badaro formats=2 cards=50 provenance_records=2 ui_assets=3 shared_ui_assets=1 runtime=rust-single-binary version=0.1.0",
+  "surfaces_walked": [
+    "original: / at 1280x900 and 390x844; navbar/heading/title, Format select (2015 Modern, Pre FIRE Modern, Premodern, Classic Legacy), Card List textarea, readonly Result textarea, Validate button; probes across all four formats for valid, banned, not-in-format, unknown, empty/comment-only, case variation, count prefixes (4 / 4x / 04), bare names, malformed lines, duplicate lines, parenthetical annotations (4ED / XYZ / ICE / unmatched), sideboard/deck headers and suffix counts; no console errors",
+    "local before: / at 1280x900 and 390x844; decklist validate flow (structured table + raw JSON), card check form, format import form, loaded formats table, links/endpoints; captured result state",
+    "local after: / at 1280x900 and 390x844; primary card-list validation matrix matching original wording (empty, valid, mixed banned+unknown+duplicate, malformed lines, case, parenthetical, oldschool), collapsible detailed local validation, card check form, format import form, loaded formats table, mobile overflow and focus/labels/a11y"
+  ],
+  "gaps": [
+    {
+      "id": "P16-G1",
+      "severity": "P1",
+      "type": "visual",
+      "evidence": "Before local used a dark theme (#14151a body, dark panels, monospace textarea, pill badge) while original renders a light page: body rgb(255,255,255), text rgb(73,80,87), full-width blue gradient navbar rgb(80,179,235) -> rgb(47,164,231) 60% -> rgb(44,154,217), 20px blue section headings, white 1px #ced4da controls, #e9ecef readonly result. Screenshots P16-before-local-main-desktop.png vs P16-before-orig-main-desktop.png.",
+      "files": "crates/port-p16-validator-badaro/assets/app.css, assets/index.html",
+      "fix": "Restyled clean-room to the observed light layout: blue gradient navbar, white body, #495057 text, blue 20px Format:/Card List:/Result: labels, #ced4da rounded 38px controls, 15-row textareas (374px), #e9ecef readonly result box, full-width white Validate button; kept local tools in a secondary section. Used accessible blues (#0d6ea8 labels, #2a8fc9 -> #1c7fb8 gradient) instead of the original low-contrast #2fa4e7/#50b3eb.",
+      "status": "fixed"
+    },
+    {
+      "id": "P16-G2",
+      "severity": "P1",
+      "type": "functional/UX",
+      "evidence": "Before local Validate rendered an HTML status/table/Raw JSON panel into #validationOut (e.g. 'Deck is invalid ... deck_too_small ... Brainstorm illegal banned ... Mystery Card unknown_card'). Original Result is a read-only textarea showing plain line messages such as 'Brainstorm is banned in this format', 'Mystery Card is not part of this format', 'No errors found in this card list', 'Card list is empty'.",
+      "files": "crates/port-p16-validator-badaro/assets/index.html, assets/app.js, src/http.rs, src/core.rs, src/main.rs",
+      "fix": "Added a read-only #resultOutput textarea in original position and populated it from the new POST /api/validate/cardlist endpoint (original-style messages only). Moved the port's richer structured verdict table into a collapsed 'Detailed deck validation (local rules)' section."
+    ,
+      "status": "fixed"
+    },
+    {
+      "id": "P16-G3",
+      "severity": "P1",
+      "type": "functional",
+      "evidence": "Before local UI used POST /api/validate, which rejects malformed card lines with bad_decklist ('oops', 'garbage line'), enforces copy limits ('5 Lightning Bolt' -> too_many_copies), deck minimums and sideboard limits; original ignores quantities/deck size/sideboard, treats bare/malformed lines and suffix counts as card names ('garbage line is not part of this format', 'Lightning Bolt 4 is not part of this format'), accepts 4/4x/04 prefixes, strips any parenthetical note, skips # comments, preserves input case in messages, keeps duplicate messages in line order, and ignores the quantity in 5 Lightning Bolt.",
+      "files": "crates/port-p16-validator-badaro/src/core.rs, src/http.rs, assets/app.js, src/main.rs, scripts/gate-port-p16-validator-badaro.sh, scripts/mutate-p16-validator-badaro.sh, parity/P16-validator-badaro.csv",
+      "fix": "Added clean-room core::validate_cardlist + POST /api/validate/cardlist implementing the observed line parser and banned/membership messages, wired the primary UI to it, added exact-message unit tests, smoke assertions, two mutation cases (banned precedence, unknown-as-legal) and parity row P16-10. Kept /api/validate and CLI deck validation unchanged for port extensions.",
+      "status": "fixed"
+    },
+    {
+      "id": "P16-G4",
+      "severity": "P1",
+      "type": "visual/UX",
+      "evidence": "Before local title was '🐴 Badaro Validator — P16', heading 'Badaro Validator' with badge/subtitle, controls ordered format/decklist/Validate then info; original title and 28px white navbar h3 are '🐴 MTG Deck Validator', controls ordered Format: (y114), Card List: (textarea y208 h374), Result: (textarea y638 h374), Validate button (y1036, full width). Original offers no card-check/import/format-table panels.",
+      "files": "crates/port-p16-validator-badaro/assets/index.html, assets/app.css, assets/app.js",
+      "fix": "Set exact title and navbar brand, moved Result textarea and Validate button to the observed order, matched 1140px container, 24px vertical rhythm, control widths/heights and mobile 390px layout; local tools (card check, import, loaded formats, API links) kept below the primary surface in a clearly separated 'Local port tools' section. After geometry matches original desktop coordinates exactly (navbar 58px, select y114 h38, deck textarea y208 h374, result y638 h374, button y1036 h38) and mobile within 1px.",
+      "status": "fixed"
+    },
+    {
+      "id": "P16-G5",
+      "severity": "P2",
+      "type": "a11y",
+      "evidence": "Original accent #2fa4e7 on white is ~2.77:1 contrast and navbar #50b3eb/#2fa4e7 with white text is ~2.34-2.77:1, below WCAG AA; original textareas/button have no labels or aria-labels. Local after uses #0d6ea8 on white (~5.5:1) and a darker blue gradient (#2a8fc9 -> #1c7fb8, >=3.4:1 for 28px white heading), plus explicit labels for all visible controls, readonly Result label, aria-label on hidden-panel buttons, aria-live on outputs and 2px focus-visible outlines.",
+      "files": "crates/port-p16-validator-badaro/assets/app.css, assets/index.html",
+      "fix": "Clean-room accessible palette and focus/labels while preserving the original light/blue look; Playwright a11y.js reports issues=0 including contrast, labels and keyboard focus on the first tab stops.",
+      "status": "fixed"
+    },
+    {
+      "id": "P16-G6",
+      "severity": "P2",
+      "type": "functional/data",
+      "evidence": "Original select renders four formats (2015 Modern, Pre FIRE Modern, Premodern, Classic Legacy) backed by a complete card catalogue; local embedded fixtures intentionally ship only Old School (93/94) and Premodern and a 50-row sample card catalogue, so unsupported format names and cards outside the sample report not-in-format.",
+      "files": "crates/port-p16-validator-badaro/fixtures/formats.json, fixtures/cards.jsonl",
+      "fix": "Not closed: adding the other format definitions and complete card data would require copying upstream JSON/card data, which is prohibited by the clean-room brief. Format coverage and data remain documented fixture limitations (P16-09 stays out-of-scope/blocked for exact upstream data).",
+      "status": "left-accepted (clean-room data constraint)"
+    },
+    {
+      "id": "P16-G7",
+      "severity": "P3",
+      "type": "visual",
+      "evidence": "Original page is a single card-list form with no extra panels; the port also needs its documented card-check, format-import, loaded-format table and JSON/provenance/health surfaces for its gate/API features.",
+      "files": "crates/port-p16-validator-badaro/assets/index.html, assets/app.css",
+      "fix": "Retained below the parity surface in a bordered 'Local port tools' section with collapsible panels, so the above-fold desktop/mobile page matches the original while preserving port functionality and gate-required ids/forms.",
+      "status": "left-accepted (local extension, visually separated)"
+    }
+  ],
+  "screenshots": {
+    "before": [
+      "docs/visual-pass/parity-close-2026-12-23/P16-before-local-main-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P16-before-local-main-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P16-before-local-result-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P16-before-orig-main-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P16-before-orig-main-mobile.png"
+    ],
+    "after": [
+      "docs/visual-pass/parity-close-2026-12-23/P16-after-local-main-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P16-after-local-main-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P16-after-local-result-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P16-after-local-result-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P16-after-local-result-view-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P16-after-local-mixed-view-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P16-after-local-mixed-view-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P16-after-orig-main-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P16-after-orig-main-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P16-after-orig-result-view-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/a11y-p16/latest.json",
+      "docs/visual-pass/parity-close-2026-12-23/audit-p16/metrics.json",
+      "docs/visual-pass/parity-close-2026-12-23/audit-p16/port-p16-validator-badaro-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/audit-p16/port-p16-validator-badaro-mobile.png"
+    ],
+    "workspace_shots": [
+      "shots/P16-before-orig-main-desktop.png",
+      "shots/P16-before-orig-main-mobile.png",
+      "shots/P16-before-orig-bottom-desktop.png",
+      "shots/P16-before-local-main-desktop.png",
+      "shots/P16-before-local-main-mobile.png",
+      "shots/P16-before-local-result-desktop.png",
+      "shots/P16-after-orig-main-desktop.png",
+      "shots/P16-after-orig-main-mobile.png",
+      "shots/P16-after-orig-result-view-desktop.png",
+      "shots/P16-after-local-main-desktop.png",
+      "shots/P16-after-local-main-mobile.png",
+      "shots/P16-after-local-result-desktop.png",
+      "shots/P16-after-local-result-mobile.png",
+      "shots/P16-after-local-result-view-desktop.png",
+      "shots/P16-after-local-mixed-view-desktop.png",
+      "shots/P16-after-local-mixed-view-mobile.png"
+    ]
+  },
+  "scores": {
+    "visual": 0.9,
+    "functional": 0.88,
+    "a11y": 1.0,
+    "notes": "Primary page now matches the original light Bootstrap-style layout and observed geometry at 1280x900 and 390x844; palette is intentionally slightly darker for WCAG contrast. Card-list message workflow matches original exact wording for all probed cases, using the port's clean-room fixture; original 4-format/full-card-DB coverage is not available without prohibited data copying. Local extensions remain below the fold."
+  },
+  "parity_rows_added_or_changed": "P16-06 behavior/evidence updated for the original-style light UI; P16-10 added for HTTP+UI original card-list membership/banned messages; scripts/gate-port-p16-validator-badaro.sh expected row count updated 9 -> 10 (now 10 rows: pass=9, out-of-scope=1).",
+  "gates": {
+    "gate": "PASS (bash scripts/gate-port-p16-validator-badaro.sh)",
+    "gate_output_tail": "parity rows: 10; pass=9 blocked=0 out-of-scope=1\nrunning 7 tests\n.......\ntest result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out\nCLI version ok: port-p16-validator-badaro 0.1.0\nCLI walk PASS (formats, fixture byte/sha check, parser shapes, valid/invalid verdicts, card checks, imports, export, provenance, error exits)\nHTTP /healthz PASS: {\"api\": \"/api\", \"cards\": 51, \"formats\": 3, \"port\": \"p16-validator-badaro\", \"provenance_records\": 4, \"runtime\": \"rust-single-binary\", \"shared_ui_assets\": 1, \"status\": \"ok\", \"ui_assets\": 3, \"version\": \"0.1.0\", \"version_banner\": \"0.1.0\"}\nHTTP walk PASS (healthz, formats, fixture equality, validate parity, card legality, cards filter, imports, export, provenance, UI/assets, 400/404 envelopes)\nrestart persistence PASS (imported formats/cards and provenance survive under --data-dir)\nsmoke walk: p16-validator-badaro CLI + HTTP + /healthz + UI + provenance + restart PASS\nmutation kills: 7/7\nP16 gate: PASS",
+    "mutation": "7/7 kills (scripts/mutate-p16-validator-badaro.sh); added skip card-list banned precedence and treat card-list unknown as legal mutations",
+    "a11y": "PASS port-p16-validator-badaro issues=0; AUDITED 1 passed=1 failed=0 (docs/visual-pass/parity-close-2026-12-23/a11y-p16/latest.json)",
+    "visual": "PASS port-p16-validator-badaro; desktop sw=1280 cw=1280, mobile sw=390 cw=390, bad=[]; AUDITED 1 passed=1 failed=0 (docs/visual-pass/parity-close-2026-12-23/audit-p16/metrics.json)",
+    "check_parity": "parity ok: 46 files, 817 rows, pass=679 blocked=2 out-of-scope=136"
+  },
+  "blocked": "none for the assigned parity-close work; live original was reachable and walked black-box. Desktop computer_use was unavailable (X11 unreachable), so browser_exec headless Chromium was used for both sides.",
+  "escalation": "none"
+}
