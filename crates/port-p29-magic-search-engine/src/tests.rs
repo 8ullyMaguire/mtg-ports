@@ -429,6 +429,46 @@ fn expected_fixture_bytes_match_upstream_shapes() {
 }
 
 #[test]
+fn query_descriptions_artist_slugs_and_decklist_parser() {
+    let q = parse_query("lightning bolt").unwrap();
+    assert_eq!(
+        describe_query(&q.expr),
+        "the name includes \"lightning\" and the name includes \"bolt\""
+    );
+    let q = parse_query("t:creature -mv>=2").unwrap();
+    assert_eq!(
+        describe_query(&q.expr),
+        "the card types include \"creature\" and it is not the case that the mana value is at least 2"
+    );
+    let q = parse_query("f:modern r>=rare").unwrap();
+    assert_eq!(
+        describe_query(&q.expr),
+        "the card is legal or restricted in Modern and the rarity is at least rare"
+    );
+    let q = parse_query("t:goblin OR t:elf").unwrap();
+    assert_eq!(
+        describe_query(&q.expr),
+        "the card types include \"goblin\" or the card types include \"elf\""
+    );
+    let q = parse_query("c=wu").unwrap();
+    assert_eq!(describe_query(&q.expr), "the colors are exactly WU");
+    assert_eq!(describe_query(&parse_query("mv<=2").unwrap().expr), "the mana value is at most 2");
+    assert!(describe_query(&parse_query("").unwrap().expr).is_empty());
+    assert_eq!(artist_slug("3°C"), "3_c");
+    assert_eq!(artist_slug("Fixture Artist A"), "fixture_artist_a");
+    assert_eq!(artist_slug("A. M. Sartor"), "a_m_sartor");
+    let lines = parse_decklist("4 Lightning Bolt\n2x Forest (DOM) 277\nSideboard\n1 Lightning Bolt [M10]\n// comment\n");
+    assert_eq!(
+        lines,
+        vec![
+            DeckLine { quantity: 4, name: "Lightning Bolt".into(), set: None, number: None, sideboard: false },
+            DeckLine { quantity: 2, name: "Forest".into(), set: Some("dom".into()), number: Some("277".into()), sideboard: false },
+            DeckLine { quantity: 1, name: "Lightning Bolt".into(), set: Some("m10".into()), number: None, sideboard: true },
+        ]
+    );
+}
+
+#[test]
 fn query_text_edge_cases_and_provenance_hash() {
     let (conn, _dir, _path) = setup();
     assert_eq!(names(&conn, "name:\"Lightning Bolt\""), vec!["Lightning Bolt"]);

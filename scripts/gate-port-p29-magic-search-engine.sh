@@ -148,12 +148,12 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 no_redirect = urllib.request.build_opener(NoRedirect)
 
-def req(path, code=200, method="GET", body=None, follow=True):
+def req(path, code=200, method="GET", body=None, follow=True, content_type="application/json"):
     data = None
     headers = {}
     if body is not None:
         data = body if isinstance(body, bytes) else json.dumps(body).encode()
-        headers["Content-Type"] = "application/json"
+        headers["Content-Type"] = content_type
     r = urllib.request.Request(base + path, data=data, method=method, headers=headers)
     opener = urllib.request.urlopen if follow else no_redirect.open
     try:
@@ -173,7 +173,7 @@ def jreq(path, code=200):
 health = jreq("/healthz")
 assert health["status"] == "ok" and health["port"] == "p29-magic-search-engine"
 assert health["cards"] == 24 and health["printings"] == 28 and health["sets"] == 20
-assert health["formats"] == 7 and health["fts_rows"] == 24 and health["routes"] == 34
+assert health["formats"] == 7 and health["fts_rows"] == 24 and health["routes"] == 44
 assert health["runtime"] == "rust-single-binary"
 
 # Byte-for-byte fixture equality for the upstream-shaped JSON API.
@@ -231,11 +231,12 @@ assert err["error"] == "not_found"
 
 # HTML/UI surface
 _, root = req("/")
-assert b"Magic card search" in root and b"/static/app.js" in root
+assert b'class="site-logo"' in root and b"/static/app.js" in root and b"Syntax Help" in root
+assert b'class="site-head"' in root and b'class="footer-nav"' in root
 _, js = req("/static/app.js")
-assert b"/api/autocomplete" in js
+assert b"/api/autocomplete" in js and b"deck-export-format" in js
 _, css = req("/static/style.css")
-assert b"site-header" in css
+assert b"site-head" in css and b"footer-nav" in css and b".btn-outline" in css and b"@media" in css
 _, shared = req("/assets/README.txt")
 assert b"port-ui" in shared or len(shared) > 0
 _, card_html = req("/card/m10/146")
@@ -244,7 +245,10 @@ for needle in [b"Lightning Bolt", b"Prices", b"0.50", b"Printings", b"2xm", b"Le
 _, card_named = req("/card/m10/146/lightning-bolt")
 assert b"Lightning Bolt" in card_named
 _, search_html = req("/card?q=t%3Acreature+-mv%3E%3D2")
-assert b"Goblin Guide" in search_html and b"4 card(s)" in search_html
+assert b"Goblin Guide" in search_html and b"4 cards found where" in search_html
+assert b"results-summary" in search_html and b"the card types include" in search_html
+_, bolt_search = req("/card?q=lightning+bolt")
+assert b"1 card found where" in bolt_search and b"the name includes" in bolt_search
 _, bad_html = req("/card?q=t%3Agoblin+OR", 400)
 assert b"bad_query" in bad_html
 _, sets_html = req("/set")
@@ -265,6 +269,27 @@ _, rules_html = req("/help/rules")
 assert b"Comprehensive Rules" in rules_html
 assert b"clean-room" in req("/help/contact")[1].lower()
 assert b"single-binary" in req("/about")[1].lower()
+
+# New parity-close surfaces: artists, settings, deck visualizer, placeholder nav targets.
+_, artists_html = req("/artist")
+assert b"Fixture Artist A" in artists_html and b"/artist/fixture_artist_a" in artists_html
+_, artist_html = req("/artist/fixture_artist_a")
+assert b"Fixture Artist A drew" in artist_html and b"Lightning Bolt" in artist_html
+req("/artist/nope", 404)
+_, settings_html = req("/settings")
+assert b'name="default_view"' in settings_html and b'name="default_deck_export"' in settings_html
+assert b"Card Details (view:default)" in settings_html and b"Checklist (view:checklist)" in settings_html
+resp, _ = req("/settings", code=303, method="POST", body=b"default_view=checklist&default_deck_export=arena", follow=False, content_type="application/x-www-form-urlencoded")
+cookies = "; ".join(resp.headers.get_all("Set-Cookie") or [])
+assert "p29_view=checklist" in cookies and "p29_deck_export=arena" in cookies, cookies
+_, deck_get = req("/deck/visualize")
+assert b"Deck visualizer" in deck_get and b"Paste or upload a deck" in deck_get
+_, deck_post = req("/deck/visualize", method="POST", body=b"deck=4+Lightning+Bolt%0A2+Forest%0ASideboard%0A1+Goblin+Guide", content_type="application/x-www-form-urlencoded")
+for needle in [b"Deck visualizer", b"Instant (4)", b"Land (2)", b"Sideboard", b"Goblin Guide", b"Export deck", b"deck-export-output", b"deck-copy", b"deck-download"]:
+    assert needle in deck_post, needle
+for path in ["/deck", "/sealed", "/pack", "/product", "/limited_format"]:
+    _, html = req(path)
+    assert b"clean-room" in html.lower(), path
 
 # Import/export over HTTP replaces the catalogue and persists across restart.
 exported = jreq("/api/export")

@@ -1,0 +1,43 @@
+== parity matrix ==
+parity: 15/17 pass, 0 blocked, 2 out-of-scope (17 inventory rows)
+== unit tests ==
+
+running 15 tests
+...............
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+== release build ==
+port-p29-magic-search-engine 0.1.0
+== fixture hashes ==
+9f33ea80285b7bf7101c663bb2d62ad026b3a9dde5235a4b9fe4f73b60752d13  crates/port-p29-magic-search-engine/fixtures/cards.json
+21aa67e41bac66380e1bee4ceb82fc98a8c05914e1e798a83f4a53726f108d41  crates/port-p29-magic-search-engine/fixtures/expected-search.json
+9cef8863a1f0144b1804f66d7f7fb86e9fab31d264220b8343a4536281caff6b  crates/port-p29-magic-search-engine/fixtures/expected-card.json
+bd0160251bf6bc2070806a3b84c26043d0b3479daa15028397e43041a67af517  crates/port-p29-magic-search-engine/migrations/0001_init.sql
+== CLI smoke (real binary, temp data dir) ==
+imported /home/alvaro/.hermes/profiles/coding/cache/scratch/p29-smoke.osi41p/state.json
+exported state to /home/alvaro/.hermes/profiles/coding/cache/scratch/p29-smoke.osi41p/state2.json
+CLI SQLite/FTS/permissions smoke PASS
+CLI smoke PASS
+== HTTP smoke (actual release binary) ==
+HTTP smoke PASS (byte fixtures, API, HTML/UI, errors, import/export, permissions)
+HTTP restart persistence PASS
+== mutation battery ==
+mutation killed: color equality relaxed to superset
+mutation killed: type exact equality relaxed to superset
+mutation killed: mana equality always true
+mutation killed: banned check confused with restricted
+mutation killed: oracle self-reference tilde ignored
+mutation killed: unary negation inverted to always true
+restored source sha256: f1dcadcdef2a2c4b47ffdb4d1a67691192788693d3588da37116e3ce34fb983b
+mutation battery: 6/6 killed
+P29 gate: PASS
