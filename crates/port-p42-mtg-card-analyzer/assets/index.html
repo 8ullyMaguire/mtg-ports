@@ -7,9 +7,13 @@
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <header>
-    <h1>MTG Card Analyzer</h1>
-    <p class="sub">Clean-room local-first card image analysis, card text/mana/color/curve/synergy reports and collection tracking.</p>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="brand">
+      <p class="eyebrow">LOCAL-FIRST · RUST SINGLE BINARY</p>
+      <h1>MTG Card Analyzer</h1>
+      <p class="sub">Clean-room local-first card image analysis, card text/mana/color/curve/synergy reports and collection tracking.</p>
+    </div>
     <nav aria-label="Primary">
       <a href="#scan">Scan</a>
       <a href="#analyze">Analyze</a>
@@ -19,56 +23,112 @@
     </nav>
   </header>
 
-  <main>
+  <main id="main">
     <section id="scan" aria-labelledby="scan-heading">
-      <h2 id="scan-heading">Scan card image</h2>
+      <div class="section-head">
+        <span class="section-no" aria-hidden="true">01 / SCAN</span>
+        <h2 id="scan-heading">Scan card image</h2>
+        <p class="section-note">Identify a card from a BMP, JPEG, PNG or GIF image. Scans are dry runs unless both collection opt-ins below are enabled.</p>
+      </div>
       <form id="scan-form">
-        <label for="scan-file">Choose a BMP/JPEG/PNG/GIF card image</label>
-        <input id="scan-file" name="file" type="file" accept=".bmp,.png,.jpg,.jpeg,.gif,image/*" required>
+        <div class="field field-file">
+          <label for="scan-file">Card image</label>
+          <input id="scan-file" name="file" type="file" accept=".bmp,.png,.jpg,.jpeg,.gif" required>
+        </div>
+        <fieldset class="options">
+          <legend>Scan options</legend>
+          <label class="check"><input id="scan-query" type="checkbox"> Allow persistence writes (query)</label>
+          <label class="check"><input id="scan-collection" type="checkbox"> Enable collection tracking</label>
+          <label class="check"><input id="scan-debug" type="checkbox"> Capture debug detail in log</label>
+        </fieldset>
         <button type="submit">Analyze image</button>
       </form>
-      <p id="scan-status" role="status" aria-live="polite"></p>
-      <pre id="scan-result" aria-label="Scan result JSON"></pre>
+      <p id="scan-status" class="status" role="status" aria-live="polite"></p>
+      <div id="scan-summary" class="result-panel" aria-label="Scan result summary" hidden></div>
+      <details id="scan-raw-wrap" class="raw-wrap" hidden>
+        <summary>Raw scan report (JSON)</summary>
+        <pre id="scan-result" aria-label="Scan result JSON"></pre>
+      </details>
     </section>
 
     <section id="analyze" aria-labelledby="analyze-heading">
-      <h2 id="analyze-heading">Analyze a card</h2>
+      <div class="section-head">
+        <span class="section-no" aria-hidden="true">02 / ANALYZE</span>
+        <h2 id="analyze-heading">Analyze a card</h2>
+        <p class="section-note">Inspect mana cost, color identity, curve bucket, text themes and known printings from the local catalog.</p>
+      </div>
       <form id="analyze-form">
-        <label for="card-name">Card name</label>
-        <input id="card-name" name="name" type="text" list="card-names" placeholder="Pacifism" required>
-        <datalist id="card-names"></datalist>
+        <div class="field">
+          <label for="card-name">Card name</label>
+          <input id="card-name" name="name" type="text" list="card-names" placeholder="Pacifism" autocomplete="off" required>
+          <datalist id="card-names"></datalist>
+        </div>
         <button type="submit">Analyze card</button>
       </form>
-      <p id="analyze-status" role="status" aria-live="polite"></p>
-      <pre id="analyze-result" aria-label="Card analysis JSON"></pre>
+      <p id="analyze-status" class="status" role="status" aria-live="polite"></p>
+      <div id="analyze-summary" class="result-panel" aria-label="Card analysis summary" hidden></div>
+      <details id="analyze-raw-wrap" class="raw-wrap" hidden>
+        <summary>Raw card analysis (JSON)</summary>
+        <pre id="analyze-result" aria-label="Card analysis JSON"></pre>
+      </details>
     </section>
 
     <section id="collection" aria-labelledby="collection-heading">
-      <h2 id="collection-heading">Collection</h2>
-      <button id="refresh-collection" type="button">Refresh</button>
-      <div id="collection-list" aria-live="polite"></div>
+      <div class="section-head">
+        <span class="section-no" aria-hidden="true">03 / COLLECTION</span>
+        <h2 id="collection-heading">Collection</h2>
+        <p class="section-note">Confirmed scans and manual corrections. Update overwrites quantity; Remove deletes an entry.</p>
+      </div>
+      <div class="toolbar">
+        <button id="refresh-collection" class="button-secondary" type="button">Refresh</button>
+      </div>
+      <div id="collection-list" class="list" aria-live="polite"></div>
       <form id="collection-form">
-        <label for="col-name">Card name</label>
-        <input id="col-name" type="text" required>
-        <label for="col-set">Set code</label>
-        <input id="col-set" type="text" required>
-        <label for="col-qty">Quantity</label>
-        <input id="col-qty" type="number" min="0" value="1" required>
+        <div class="field">
+          <label for="col-name">Card name</label>
+          <input id="col-name" type="text" required>
+        </div>
+        <div class="field">
+          <label for="col-set">Set code</label>
+          <input id="col-set" type="text" required>
+        </div>
+        <div class="field field-qty">
+          <label for="col-qty">Quantity</label>
+          <input id="col-qty" type="number" min="0" value="1" required>
+        </div>
         <button type="submit">Update quantity</button>
       </form>
-      <p id="collection-status" role="status" aria-live="polite"></p>
+      <p id="collection-status" class="status" role="status" aria-live="polite"></p>
     </section>
 
     <section id="log" aria-labelledby="log-heading">
-      <h2 id="log-heading">Scan log</h2>
-      <button id="refresh-log" type="button">Refresh</button>
-      <div id="log-list" aria-live="polite"></div>
+      <div class="section-head">
+        <span class="section-no" aria-hidden="true">04 / LOG</span>
+        <h2 id="log-heading">Scan log</h2>
+        <p class="section-note">Most recent operations first, including errors and decisions.</p>
+      </div>
+      <div class="toolbar">
+        <button id="refresh-log" class="button-secondary" type="button">Refresh</button>
+      </div>
+      <p id="log-stats" class="stats-line" aria-live="polite"></p>
+      <div id="log-list" class="list" aria-live="polite"></div>
     </section>
 
     <section id="diagnostics" aria-labelledby="diag-heading">
-      <h2 id="diag-heading">Diagnostics &amp; provenance</h2>
-      <button id="refresh-diag" type="button">Refresh</button>
-      <pre id="diag-result" aria-label="Diagnostics JSON"></pre>
+      <div class="section-head">
+        <span class="section-no" aria-hidden="true">05 / DIAGNOSTICS</span>
+        <h2 id="diag-heading">Diagnostics &amp; provenance</h2>
+        <p class="section-note">Runtime, environment checks, embedded fixture hashes and recent operations.</p>
+      </div>
+      <div class="toolbar">
+        <button id="refresh-diag" class="button-secondary" type="button">Refresh</button>
+      </div>
+      <div id="diag-summary" class="summary-grid"></div>
+      <div id="prov-summary"></div>
+      <details class="raw-wrap">
+        <summary>Raw diagnostics (JSON)</summary>
+        <pre id="diag-result" aria-label="Diagnostics JSON"></pre>
+      </details>
     </section>
   </main>
 

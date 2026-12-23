@@ -527,3 +527,34 @@ fn base64_decoder_roundtrip_and_errors() {
     assert!(decode_base64("!!!!").is_err());
     assert!(decode_base64("A===").is_err());
 }
+
+#[test]
+fn embedded_ui_surfaces_are_accessible_and_safe() {
+    let html = include_str!("../assets/index.html");
+    let js = include_str!("../assets/app.js");
+    let css = include_str!("../assets/style.css");
+    // Landmarks, skip link and labelled controls.
+    assert!(html.contains("<main id=\"main\">"));
+    assert!(html.contains("class=\"skip-link\""));
+    assert!(html.contains("aria-live") && html.contains("role=\"status\""));
+    assert!(html.contains("accept=\".bmp,.png,.jpg,.jpeg,.gif\""));
+    assert!(!html.contains("image/*"));
+    // Structured result surfaces and collection/scan opt-in controls.
+    assert!(html.contains("id=\"scan-summary\"") && html.contains("id=\"analyze-summary\""));
+    assert!(html.contains("id=\"scan-raw-wrap\"") && html.contains("id=\"analyze-raw-wrap\""));
+    assert!(html.contains("id=\"scan-query\"") && html.contains("id=\"scan-collection\""));
+    assert!(html.contains("id=\"log-stats\"") && html.contains("id=\"prov-summary\""));
+    // Rendering uses DOM APIs (no HTML string interpolation of user data).
+    assert!(!js.contains("innerHTML"));
+    assert!(js.contains("textContent"));
+    assert!(js.contains("query: $(\"scan-query\").checked"));
+    assert!(js.contains("enable_collection: $(\"scan-collection\").checked"));
+    assert!(js.contains("btn-danger") && js.contains("Remove ${entry.card_name}"));
+    assert!(js.contains("/api/log/stats") && js.contains("/api/provenance"));
+    // Self-contained assets and dark-mode contrast tokens.
+    for asset in [html, js, css] {
+        assert!(!asset.contains("http://") && !asset.contains("https://"));
+    }
+    assert!(css.contains("prefers-color-scheme: dark") && css.contains("--accent-strong"));
+    assert!(css.contains("720px") && css.contains("prefers-reduced-motion") && css.contains("focus-visible"));
+}
