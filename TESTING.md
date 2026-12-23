@@ -936,7 +936,7 @@ Open **http://127.0.0.1:18111/** . The terminal stays open while you test.
 
 **Program:** `port-p12-heirloom`
 
-**Compare with:** No public live site (original is a private project in 8ullyMaguire/mtg). Compare with the checklist, crates/port-p12-heirloom/NOTICE.md, and reference screenshots P12-* under docs/visual-pass/parity-close-2026-12-23/.
+**Compare with:** No public live site (http://heirloom.heliohost.org/ does not resolve and the author's GitHub is 404; a local copy of the v2 Flask app was run black-box). Compare with the checklist, crates/port-p12-heirloom/NOTICE.md, and reference screenshots starting P12- in docs/visual-pass/parity-close-2026-12-23/.
 
 **Start it:**
 
@@ -954,7 +954,9 @@ Open **http://127.0.0.1:18112/** . The terminal stays open while you test.
 - **P12a-08** — Decklist parser supports count Name, 2x Name, comments, Deck/Sideboard/Commander headers and printing annotations; v1/v2/both checks per-card and reports errors; UI form /check an…
 - **P12a-12** — v1 checker page exposes cardSearch input, color[] checkboxes W/U/B/R/G/C, format select Heirloom/Penny Dreadful/Standard/Modern/Legacy, rarity[] C/U/R, showOnlyNames, results card…
 - **P12b-10** — v2 routes /, /index, /search, /user/<name> and 404 page are server-rendered; search form select Heirloom/Standard/Modern/Legacy filters Heirloom legality, table shows NAME/COST/US…
-**Reference screenshots:** see `docs/visual-pass/audit-2026-12-23/` and `docs/visual-pass/audit-2026-12-22/`.
+**Reference screenshots:** 73 files starting `P12-` in `docs/visual-pass/parity-close-2026-12-23/`, e.g. `P12-after-local-404-desktop.png, P12-after-local-404-mobile.png, P12-after-local-admin-desktop.png, P12-after-local-admin-mobile.png` (and 69 more).
+
+**Detailed work report:** `docs/parity-swarm/reports/agent-44.md`.
 
 **Complete checklist — tick every row you test (24 pass rows):**
 
@@ -1062,7 +1064,7 @@ Open **http://127.0.0.1:18113/** . The terminal stays open while you test.
 
 **Program:** `port-p14-deck-migration-tool`
 
-**Compare with:** No public live site (original is a private project in 8ullyMaguire/mtg). Compare against the checklist, crates/port-p14-deck-migration-tool/NOTICE.md and reference screenshots P14-*.
+**Compare with:** No public live site (the author's GitHub is 404). The original is a CLI-only tool; a packaged CLI run on clean-room fixtures produced byte-identical .dck outputs. Compare with the checklist, crates/port-p14-deck-migration-tool/NOTICE.md and reference screenshots starting P14-.
 
 **Start it:**
 
@@ -1080,17 +1082,19 @@ Open **http://127.0.0.1:18114/** . The terminal stays open while you test.
 - **P14-05** — commander list field validated, stored, exported in JSON and indexed per-deck/board; .dck output keeps observed upstream layout without a commander section; commander counts expos…
 - **P14-09** — Browse and search local precon decks by q (name/formatted name/set name/set code), type, set, format, category with limit/offset pagination and total counts; HTML browse UI with l…
 - **P14-04** — JSON deck export preserves fields name, type, category, format, set_code, set_name, release_date, cards, sideboard, commander; full export array round-trips through import with ex…
-**Reference screenshots:** see `docs/visual-pass/audit-2026-12-23/` and `docs/visual-pass/audit-2026-12-22/`.
+**Reference screenshots:** 43 files starting `P14-` in `docs/visual-pass/parity-close-2026-12-23/`, e.g. `P14-after-local-commander-desktop.png, P14-after-local-commander-mobile.png, P14-after-local-detail-desktop.png, P14-after-local-detail-mobile.png` (and 39 more).
+
+**Detailed work report:** `docs/parity-swarm/reports/agent-45.md`.
 
 **Complete checklist — tick every row you test (10 pass rows):**
 
 - [ ] **P14-02** `[API]` **Embedded fixtures seed + CLI list/show + HTTP /api/decks** — Seed committed M21 fixture precon subset (4 real Standard precons: Hare Raising, Blue-Black, Red-White, Pirates) into SQLite only when empty; metadata, counts and source retained
-- [ ] **P14-03** `[API]` **CLI dck/export/export-all --format dck + HTTP /api/decks/{id}/dck + migrate output tree** — Exact upstream .dck layout: formatted deck name header, Set: name (SET) uppercase, Release Date, blank line, count [card_set:number] Name lines, blank line, SB: and sideboard lines; path Preconstructed Decks/<type>/<SET>/<slug>.dck; format_deck_name lowercase/space-hyphen underscore/[a-z0-9_]
+- [ ] **P14-03** `[API]` **CLI dck/export/export-all --format dck + HTTP /api/decks/{id}/dck + migrate output tree** — Exact upstream .dck layout: formatted deck name header, Set: name (SET) uppercase, Release Date, blank line, count [card_set:number] Name lines, blank line, SB: and sideboard lines; path Preconstructed Decks/<type>/<SET>/<slug>.dck; format_deck_name lowercase + drops chars outside [a-z0-9 -] (including pre-existing underscores) + maps space/hyphen to _
 - [ ] **P14-04** `[API]` **CLI export --format json / export-all --format json + HTTP /api/decks/{id}/json + /api/export?format=json** — JSON deck export preserves fields name, type, category, format, set_code, set_name, release_date, cards, sideboard, commander; full export array round-trips through import with exact JSON equality
 - [ ] **P14-05** `[API]` **Deck records/JSON import-export + precon pool board=commander + HTTP /api/pool?board=commander** — commander list field validated, stored, exported in JSON and indexed per-deck/board; .dck output keeps observed upstream layout without a commander section; commander counts exposed in detail/pool
 - [ ] **P14-06** `[API]` **SQLite deck metadata columns + CLI show/list filters + HTTP /api/decks?set= + dck path/header** — Preserve lowercase set_code and set_name/release_date/category/format; uppercase set code in .dck Set header and output directory; browse filter by set code case-insensitively
 - [ ] **P14-07** `[CLI]` **Deck cards vs sideboard fields + SQLite deck_cards board + CLI/HTTP detail + .dck SB: section** — Main deck and sideboard split preserved and counted separately (entry counts and card counts); .dck writes main cards before blank line and SB: then sideboard cards; sideboard-only field indexed in precon pool
-- [ ] **P14-08** `[API]` **CLI pool + HTTP /api/pool + UI /pool** — Precon-only card pool indexed from main/sideboard/commander rows of local precon decks with q name substring, deck selector and board filters, limit/total counts; no out-of-dataset cards added
+- [ ] **P14-08** `[API]` **CLI pool + HTTP /api/pool + UI /pool** — Precon-only card pool indexed from main/sideboard/commander rows of local precon decks with q name substring, deck selector and board filters, limit/offset pagination with total counts; no out-of-dataset cards added
 - [ ] **P14-09** `[API]` **CLI list/search + HTTP /api/decks + embedded UI / and /decks** — Browse and search local precon decks by q (name/formatted name/set name/set code), type, set, format, category with limit/offset pagination and total counts; HTML browse UI with labeled search form, table and deck links
 - [ ] **P14-10** `[API]` **CLI migrate/migrate --no-import/import/dck/export/parse-dck + HTTP POST /api/migrate + POST /api/parse-dck** — Convert upstream-shape JSON array (or {decks:[...]}) to .dck tree under out dir; missing required fields/malformed cards collected into error_decks.json array; optional DB import/provenance; --no-import only notes migration; .dck parse mapping back to JSON fields
 - [ ] **P14-12** `[CLI]` **cargo build --release -p port-p14-deck-migration-tool + CLI --version/--data-dir/--headless + serve /healthz** — Single Rust binary with embedded migrations/assets/fixtures, bundled SQLite under --data-dir (WAL, 0600/0700), default ~/.local/share/mtg-ports/p14-deck-migration-tool, --headless CLI, serve HTTP, /healthz; no JVM/Node/Python/PHP/Ruby at runtime
