@@ -29,9 +29,9 @@ No card prices, images, URLs or scraped records are included.
 | `fixtures/expected-regular.txt` | `0f90d4ced0c9f48b098b699e1028b0d2d292a7d7a1ccc133f728e86504b4329b` |
 | `fixtures/sources.json` | `e3f91bfc66a61391c8203122544af7d37c4ca5f446fad97819b25d234307ef4f` |
 | `migrations/0001_init.sql` | `fae94f66f24ed7fa7758e11a06eac426ac3ab6d8e9933fa58abb30ed26b1e674` |
-| `assets/app.js` | `1f69af7b5c70523f7df8471f28eea68e29fb29beddb253e876e7965b97c68c25` |
-| `assets/index.html` | `a037d51bb6697211013e1b9fca6504e0502fbd8f0831e6dff602eb3f6a76d5f1` |
-| `assets/style.css` | `2e27b12c9ee7c9a142865c961bc4f76f02c6ad964a152869f172ba8c9ce3c9de` |
+| `assets/app.js` | `2c5c5bb19786b50bf595cec16be906308ea44ed33c8af5c083f3f7b172a65b7f` |
+| `assets/index.html` | `e799e3ffa8702d97d7d47e2bfca6ab26c524f3269fb1151a8f7c086032db28ed` |
+| `assets/style.css` | `636f64eda713e783217d80295631c87eff70e0085dba09f5c23c5ced7259ae44` |
 
 The same fixture hashes are reported by `status` / `/healthz` (`fixture_hashes`) and
 written to `<data-dir>/provenance.jsonl` on first seed and on every accepted import.
@@ -51,6 +51,10 @@ digits rendered in 8-4-4-4-12 UUID form, matching upstream `getid` behavior.
   validation/insertion), normalisation/stats (colors, color identity, type/rarity/set
   counts, average CMC excluding zero-cost cards, archetype/theme heuristics, warnings),
   content-hash dedupe, and exports (arena regular/extended, JSON, Forge, XMage).
+- The Forge and XMage export/import file shapes were additionally verified black-box
+  against official packaged release data dumps published on the upstream repository's
+  releases page (file structure only; no upstream source, code or deck data copied).
+  Generated export filenames use the same `format_date__author_title.ext` convention.
 
 ## Deliberate exclusions / blocked rows
 

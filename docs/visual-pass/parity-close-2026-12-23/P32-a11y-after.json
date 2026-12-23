@@ -1,0 +1,70 @@
+[
+ {
+  "name": "p32-after",
+  "port": 18633,
+  "issues": [],
+  "counts": {
+   "headings": 4,
+   "focusables": 18
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "Import",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Cards",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Decks",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Sources",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Provenance",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "textarea",
+    "name": "decklist",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "select",
+    "name": "user-supplied\npermitted-fixture\npermitte",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "name",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ }
+]

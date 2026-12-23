@@ -140,6 +140,9 @@ enum Command {
         format: String,
         #[arg(long)]
         out: Option<PathBuf>,
+        /// Write the export into this directory using its descriptive generated filename.
+        #[arg(long)]
+        out_dir: Option<PathBuf>,
     },
     Provenance,
     Export {
@@ -285,22 +288,52 @@ fn run() -> Result<()> {
             archetype.as_deref(),
         )?),
         Command::Deck { key } => print_json(&app.deck_detail(&key)?),
-        Command::ExportDeck { key, format, out } => {
+        Command::ExportDeck {
+            key,
+            format,
+            out,
+            out_dir,
+        } => {
             let value = app.deck_export(&key, &format)?;
             let text = value["text"].as_str().unwrap_or("");
-            match out {
-                Some(path) => {
-                    write_text(&path, text)?;
-                    print_json(&json!({
-                        "exported": true,
-                        "file": path.display().to_string(),
-                        "key": key,
-                        "format": value["format"],
-                        "sha256": value["sha256"],
-                        "bytes": value["bytes"],
-                    }));
+            if let Some(dir) = out_dir {
+                if out.is_some() {
+                    return Err(anyhow!("bad_query: use either --out or --out-dir, not both"));
                 }
-                None => print!("{text}"),
+                fs::create_dir_all(&dir)
+                    .with_context(|| format!("create {}", dir.display()))?;
+                let filename = value["filename"]
+                    .as_str()
+                    .unwrap_or("deck.txt")
+                    .to_string();
+                let path = dir.join(&filename);
+                write_text(&path, text)?;
+                print_json(&json!({
+                    "exported": true,
+                    "file": path.display().to_string(),
+                    "out_dir": dir.display().to_string(),
+                    "filename": filename,
+                    "key": key,
+                    "format": value["format"],
+                    "sha256": value["sha256"],
+                    "bytes": value["bytes"],
+                }));
+            } else {
+                match out {
+                    Some(path) => {
+                        write_text(&path, text)?;
+                        print_json(&json!({
+                            "exported": true,
+                            "file": path.display().to_string(),
+                            "filename": value["filename"],
+                            "key": key,
+                            "format": value["format"],
+                            "sha256": value["sha256"],
+                            "bytes": value["bytes"],
+                        }));
+                    }
+                    None => print!("{text}"),
+                }
             }
         }
         Command::Provenance => print_json(&app.provenance()?),
@@ -590,10 +623,14 @@ async fn api_deck_export(
         .get("format")
         .cloned()
         .unwrap_or_else(|| "arena".to_string());
-    let raw = matches!(
-        query.get("raw").map(|s| s.as_str()),
-        Some("1") | Some("true") | Some("yes")
-    );
+    let flag = |name: &str| {
+        matches!(
+            query.get(name).map(|s| s.as_str()),
+            Some("1") | Some("true") | Some("yes")
+        )
+    };
+    let download = flag("download");
+    let raw = flag("raw") || download;
     let result = lock_app(&state).and_then(|app| app.deck_export(&key, &format));
     match result {
         Ok(value) => {
@@ -604,7 +641,23 @@ async fn api_deck_export(
                 } else {
                     "text/plain; charset=utf-8"
                 };
-                (StatusCode::OK, [(axum::http::header::CONTENT_TYPE, mime)], text).into_response()
+                let mut headers = axum::http::HeaderMap::new();
+                headers.insert(
+                    axum::http::header::CONTENT_TYPE,
+                    axum::http::HeaderValue::from_static(mime),
+                );
+                if download {
+                    let filename = value["filename"]
+                        .as_str()
+                        .unwrap_or("deck.txt")
+                        .replace('"', "");
+                    if let Ok(value) = axum::http::HeaderValue::from_str(&format!(
+                        "attachment; filename=\"{filename}\""
+                    )) {
+                        headers.insert(axum::http::header::CONTENT_DISPOSITION, value);
+                    }
+                }
+                (StatusCode::OK, headers, text).into_response()
             } else {
                 (StatusCode::OK, Json(value)).into_response()
             }

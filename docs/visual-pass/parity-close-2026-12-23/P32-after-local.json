@@ -1,0 +1,762 @@
+{
+ "home": {
+  "desktop": {
+   "title": "\ud83d\udc34 P32 mtg-mazz3rr",
+   "sw": 1265,
+   "cw": 1265,
+   "sh": 1880,
+   "innerW": 1280,
+   "h1": "P32 mtg-mazz3rr",
+   "h2": [
+    "Parse, normalise and import decks",
+    "Scryfall-shaped bulk card data",
+    "Current store"
+   ],
+   "navCurrent": [
+    "/"
+   ],
+   "skip": true,
+   "forms": [
+    "deck-form",
+    "card-form"
+   ],
+   "focusables": 17,
+   "labels": [
+    {
+     "id": "decklist",
+     "hasLabel": true
+    },
+    {
+     "id": "source",
+     "hasLabel": true
+    },
+    {
+     "id": "deck-name",
+     "hasLabel": true
+    },
+    {
+     "id": "deck-author",
+     "hasLabel": true
+    },
+    {
+     "id": "deck-format",
+     "hasLabel": true
+    },
+    {
+     "id": "cards-json",
+     "hasLabel": true
+    },
+    {
+     "id": "cards-version",
+     "hasLabel": true
+    }
+   ],
+   "pre": [
+    {
+     "sw": 0,
+     "cw": 0,
+     "w": 0
+    },
+    {
+     "sw": 0,
+     "cw": 0,
+     "w": 0
+    }
+   ],
+   "tables": [],
+   "wraps": 0,
+   "bad": []
+  },
+  "mobile": {
+   "title": "\ud83d\udc34 P32 mtg-mazz3rr",
+   "sw": 390,
+   "cw": 390,
+   "sh": 2769,
+   "innerW": 390,
+   "h1": "P32 mtg-mazz3rr",
+   "h2": [
+    "Parse, normalise and import decks",
+    "Scryfall-shaped bulk card data",
+    "Current store"
+   ],
+   "navCurrent": [
+    "/"
+   ],
+   "skip": true,
+   "forms": [
+    "deck-form",
+    "card-form"
+   ],
+   "focusables": 17,
+   "labels": [
+    {
+     "id": "decklist",
+     "hasLabel": true
+    },
+    {
+     "id": "source",
+     "hasLabel": true
+    },
+    {
+     "id": "deck-name",
+     "hasLabel": true
+    },
+    {
+     "id": "deck-author",
+     "hasLabel": true
+    },
+    {
+     "id": "deck-format",
+     "hasLabel": true
+    },
+    {
+     "id": "cards-json",
+     "hasLabel": true
+    },
+    {
+     "id": "cards-version",
+     "hasLabel": true
+    }
+   ],
+   "pre": [
+    {
+     "sw": 0,
+     "cw": 0,
+     "w": 0
+    },
+    {
+     "sw": 0,
+     "cw": 0,
+     "w": 0
+    }
+   ],
+   "tables": [],
+   "wraps": 0,
+   "bad": []
+  }
+ },
+ "import": {
+  "desktop": {
+   "title": "\ud83d\udc34 P32 mtg-mazz3rr",
+   "sw": 1265,
+   "cw": 1265,
+   "sh": 1880,
+   "innerW": 1280,
+   "h1": "P32 mtg-mazz3rr",
+   "h2": [
+    "Import deck data",
+    "Scryfall-shaped bulk card data",
+    "Current store"
+   ],
+   "navCurrent": [
+    "/"
+   ],
+   "skip": true,
+   "forms": [
+    "deck-form",
+    "card-form"
+   ],
+   "focusables": 17,
+   "labels": [
+    {
+     "id": "decklist",
+     "hasLabel": true
+    },
+    {
+     "id": "source",
+     "hasLabel": true
+    },
+    {
+     "id": "deck-name",
+     "hasLabel": true
+    },
+    {
+     "id": "deck-author",
+     "hasLabel": true
+    },
+    {
+     "id": "deck-format",
+     "hasLabel": true
+    },
+    {
+     "id": "cards-json",
+     "hasLabel": true
+    },
+    {
+     "id": "cards-version",
+     "hasLabel": true
+    }
+   ],
+   "pre": [
+    {
+     "sw": 0,
+     "cw": 0,
+     "w": 0
+    },
+    {
+     "sw": 0,
+     "cw": 0,
+     "w": 0
+    }
+   ],
+   "tables": [],
+   "wraps": 0,
+   "bad": []
+  },
+  "mobile": {
+   "title": "\ud83d\udc34 P32 mtg-mazz3rr",
+   "sw": 390,
+   "cw": 390,
+   "sh": 2738,
+   "innerW": 390,
+   "h1": "P32 mtg-mazz3rr",
+   "h2": [
+    "Import deck data",
+    "Scryfall-shaped bulk card data",
+    "Current store"
+   ],
+   "navCurrent": [
+    "/"
+   ],
+   "skip": true,
+   "forms": [
+    "deck-form",
+    "card-form"
+   ],
+   "focusables": 17,
+   "labels": [
+    {
+     "id": "decklist",
+     "hasLabel": true
+    },
+    {
+     "id": "source",
+     "hasLabel": true
+    },
+    {
+     "id": "deck-name",
+     "hasLabel": true
+    },
+    {
+     "id": "deck-author",
+     "hasLabel": true
+    },
+    {
+     "id": "deck-format",
+     "hasLabel": true
+    },
+    {
+     "id": "cards-json",
+     "hasLabel": true
+    },
+    {
+     "id": "cards-version",
+     "hasLabel": true
+    }
+   ],
+   "pre": [
+    {
+     "sw": 0,
+     "cw": 0,
+     "w": 0
+    },
+    {
+     "sw": 0,
+     "cw": 0,
+     "w": 0
+    }
+   ],
+   "tables": [],
+   "wraps": 0,
+   "bad": []
+  }
+ },
+ "decks": {
+  "desktop": {
+   "title": "\ud83d\udc34 Decks \u2014 P32 mtg-mazz3rr",
+   "sw": 1280,
+   "cw": 1280,
+   "sh": 900,
+   "innerW": 1280,
+   "h1": "P32 mtg-mazz3rr",
+   "h2": [
+    "Decks"
+   ],
+   "navCurrent": [
+    "/decks"
+   ],
+   "skip": true,
+   "forms": [
+    ""
+   ],
+   "focusables": 13,
+   "labels": [
+    {
+     "id": "format",
+     "hasLabel": true
+    },
+    {
+     "id": "archetype",
+     "hasLabel": true
+    }
+   ],
+   "pre": [],
+   "tables": [
+    {
+     "w": 1039,
+     "sw": 1039,
+     "cw": 1039
+    }
+   ],
+   "wraps": 1,
+   "bad": []
+  },
+  "mobile": {
+   "title": "\ud83d\udc34 Decks \u2014 P32 mtg-mazz3rr",
+   "sw": 390,
+   "cw": 390,
+   "sh": 928,
+   "innerW": 390,
+   "h1": "P32 mtg-mazz3rr",
+   "h2": [
+    "Decks"
+   ],
+   "navCurrent": [
+    "/decks"
+   ],
+   "skip": true,
+   "forms": [
+    ""
+   ],
+   "focusables": 13,
+   "labels": [
+    {
+     "id": "format",
+     "hasLabel": true
+    },
+    {
+     "id": "archetype",
+     "hasLabel": true
+    }
+   ],
+   "pre": [],
+   "tables": [
+    {
+     "w": 440,
+     "sw": 440,
+     "cw": 440
+    }
+   ],
+   "wraps": 1,
+   "bad": []
+  }
+ },
+ "deck": {
+  "desktop": {
+   "title": "\ud83d\udc34 P32 Cleanroom Mono-Red \u2014 P32 mtg-mazz3rr",
+   "sw": 1265,
+   "cw": 1265,
+   "sh": 1623,
+   "innerW": 1280,
+   "h1": "P32 mtg-mazz3rr",
+   "h2": [
+    "P32 Cleanroom Mono-Red"
+   ],
+   "navCurrent": [
+    "/decks"
+   ],
+   "skip": true,
+   "forms": [],
+   "focusables": 14,
+   "labels": [],
+   "pre": [
+    {
+     "sw": 1039,
+     "cw": 1039,
+     "w": 1041
+    }
+   ],
+   "tables": [
+    {
+     "w": 1039,
+     "sw": 1039,
+     "cw": 1039
+    },
+    {
+     "w": 1039,
+     "sw": 1039,
+     "cw": 1039
+    }
+   ],
+   "wraps": 2,
+   "bad": []
+  },
+  "mobile": {
+   "title": "\ud83d\udc34 P32 Cleanroom Mono-Red \u2014 P32 mtg-mazz3rr",
+   "sw": 390,
+   "cw": 390,
+   "sh": 2323,
+   "innerW": 390,
+   "h1": "P32 mtg-mazz3rr",
+   "h2": [
+    "P32 Cleanroom Mono-Red"
+   ],
+   "navCurrent": [
+    "/decks"
+   ],
+   "skip": true,
+   "forms": [],
+   "focusables": 14,
+   "labels": [],
+   "pre": [
+    {
+     "sw": 335,
+     "cw": 335,
+     "w": 337
+    }
+   ],
+   "tables": [
+    {
+     "w": 370,
+     "sw": 370,
+     "cw": 370
+    },
+    {
+     "w": 343,
+     "sw": 343,
+     "cw": 343
+    }
+   ],
+   "wraps": 2,
+   "bad": []
+  }
+ },
+ "cards": {
+  "desktop": {
+   "title": "\ud83d\udc34 Cards \u2014 P32 mtg-mazz3rr",
+   "sw": 1265,
+   "cw": 1265,
+   "sh": 1786,
+   "innerW": 1280,
+   "h1": "P32 mtg-mazz3rr",
+   "h2": [
+    "Cards"
+   ],
+   "navCurrent": [
+    "/cards"
+   ],
+   "skip": true,
+   "forms": [
+    ""
+   ],
+   "focusables": 40,
+   "labels": [
+    {
+     "id": "q",
+     "hasLabel": true
+    }
+   ],
+   "pre": [],
+   "tables": [
+    {
+     "w": 1039,
+     "sw": 1039,
+     "cw": 1039
+    }
+   ],
+   "wraps": 1,
+   "bad": []
+  },
+  "mobile": {
+   "title": "\ud83d\udc34 Cards \u2014 P32 mtg-mazz3rr",
+   "sw": 390,
+   "cw": 390,
+   "sh": 2289,
+   "innerW": 390,
+   "h1": "P32 mtg-mazz3rr",
+   "h2": [
+    "Cards"
+   ],
+   "navCurrent": [
+    "/cards"
+   ],
+   "skip": true,
+   "forms": [
+    ""
+   ],
+   "focusables": 40,
+   "labels": [
+    {
+     "id": "q",
+     "hasLabel": true
+    }
+   ],
+   "pre": [],
+   "tables": [
+    {
+     "w": 482,
+     "sw": 482,
+     "cw": 482
+    }
+   ],
+   "wraps": 1,
+   "bad": []
+  }
+ },
+ "cards-q": {
+  "desktop": {
+   "title": "\ud83d\udc34 Cards \u2014 P32 mtg-mazz3rr",
+   "sw": 1280,
+   "cw": 1280,
+   "sh": 900,
+   "innerW": 1280,
+   "h1": "P32 mtg-mazz3rr",
+   "h2": [
+    "Cards"
+   ],
+   "navCurrent": [
+    "/cards"
+   ],
+   "skip": true,
+   "forms": [
+    ""
+   ],
+   "focusables": 12,
+   "labels": [
+    {
+     "id": "q",
+     "hasLabel": true
+    }
+   ],
+   "pre": [],
+   "tables": [
+    {
+     "w": 1039,
+     "sw": 1039,
+     "cw": 1039
+    }
+   ],
+   "wraps": 1,
+   "bad": []
+  },
+  "mobile": {
+   "title": "\ud83d\udc34 Cards \u2014 P32 mtg-mazz3rr",
+   "sw": 390,
+   "cw": 390,
+   "sh": 844,
+   "innerW": 390,
+   "h1": "P32 mtg-mazz3rr",
+   "h2": [
+    "Cards"
+   ],
+   "navCurrent": [
+    "/cards"
+   ],
+   "skip": true,
+   "forms": [
+    ""
+   ],
+   "focusables": 12,
+   "labels": [
+    {
+     "id": "q",
+     "hasLabel": true
+    }
+   ],
+   "pre": [],
+   "tables": [
+    {
+     "w": 399,
+     "sw": 399,
+     "cw": 399
+    }
+   ],
+   "wraps": 1,
+   "bad": []
+  }
+ },
+ "card": {
+  "desktop": {
+   "title": "\ud83d\udc34 Lightning Bolt \u2014 P32 mtg-mazz3rr",
+   "sw": 1280,
+   "cw": 1280,
+   "sh": 900,
+   "innerW": 1280,
+   "h1": "P32 mtg-mazz3rr",
+   "h2": [
+    "Lightning Bolt"
+   ],
+   "navCurrent": [
+    "/cards"
+   ],
+   "skip": true,
+   "forms": [],
+   "focusables": 7,
+   "labels": [],
+   "pre": [
+    {
+     "sw": 1039,
+     "cw": 1039,
+     "w": 1041
+    }
+   ],
+   "tables": [],
+   "wraps": 0,
+   "bad": []
+  },
+  "mobile": {
+   "title": "\ud83d\udc34 Lightning Bolt \u2014 P32 mtg-mazz3rr",
+   "sw": 390,
+   "cw": 390,
+   "sh": 1086,
+   "innerW": 390,
+   "h1": "P32 mtg-mazz3rr",
+   "h2": [
+    "Lightning Bolt"
+   ],
+   "navCurrent": [
+    "/cards"
+   ],
+   "skip": true,
+   "forms": [],
+   "focusables": 7,
+   "labels": [],
+   "pre": [
+    {
+     "sw": 335,
+     "cw": 335,
+     "w": 337
+    }
+   ],
+   "tables": [],
+   "wraps": 0,
+   "bad": []
+  }
+ },
+ "sources": {
+  "desktop": {
+   "title": "\ud83d\udc34 Sources \u2014 P32 mtg-mazz3rr",
+   "sw": 1265,
+   "cw": 1265,
+   "sh": 2682,
+   "innerW": 1280,
+   "h1": "P32 mtg-mazz3rr",
+   "h2": [
+    "Sources"
+   ],
+   "navCurrent": [
+    "/sources"
+   ],
+   "skip": true,
+   "forms": [],
+   "focusables": 8,
+   "labels": [],
+   "pre": [],
+   "tables": [
+    {
+     "w": 1039,
+     "sw": 1039,
+     "cw": 1039
+    },
+    {
+     "w": 1039,
+     "sw": 1039,
+     "cw": 1039
+    }
+   ],
+   "wraps": 2,
+   "bad": []
+  },
+  "mobile": {
+   "title": "\ud83d\udc34 Sources \u2014 P32 mtg-mazz3rr",
+   "sw": 390,
+   "cw": 390,
+   "sh": 4682,
+   "innerW": 390,
+   "h1": "P32 mtg-mazz3rr",
+   "h2": [
+    "Sources"
+   ],
+   "navCurrent": [
+    "/sources"
+   ],
+   "skip": true,
+   "forms": [],
+   "focusables": 8,
+   "labels": [],
+   "pre": [],
+   "tables": [
+    {
+     "w": 335,
+     "sw": 335,
+     "cw": 335
+    },
+    {
+     "w": 335,
+     "sw": 335,
+     "cw": 335
+    }
+   ],
+   "wraps": 2,
+   "bad": []
+  }
+ },
+ "provenance": {
+  "desktop": {
+   "title": "\ud83d\udc34 Provenance \u2014 P32 mtg-mazz3rr",
+   "sw": 1280,
+   "cw": 1280,
+   "sh": 900,
+   "innerW": 1280,
+   "h1": "P32 mtg-mazz3rr",
+   "h2": [
+    "Provenance"
+   ],
+   "navCurrent": [
+    "/provenance"
+   ],
+   "skip": true,
+   "forms": [],
+   "focusables": 7,
+   "labels": [],
+   "pre": [],
+   "tables": [
+    {
+     "w": 1039,
+     "sw": 1039,
+     "cw": 1039
+    }
+   ],
+   "wraps": 1,
+   "bad": []
+  },
+  "mobile": {
+   "title": "\ud83d\udc34 Provenance \u2014 P32 mtg-mazz3rr",
+   "sw": 390,
+   "cw": 390,
+   "sh": 971,
+   "innerW": 390,
+   "h1": "P32 mtg-mazz3rr",
+   "h2": [
+    "Provenance"
+   ],
+   "navCurrent": [
+    "/provenance"
+   ],
+   "skip": true,
+   "forms": [],
+   "focusables": 7,
+   "labels": [],
+   "pre": [],
+   "tables": [
+    {
+     "w": 335,
+     "sw": 335,
+     "cw": 335
+    }
+   ],
+   "wraps": 1,
+   "bad": []
+  }
+ }
+}

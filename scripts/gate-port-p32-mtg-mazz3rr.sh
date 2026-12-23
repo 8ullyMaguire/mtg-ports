@@ -40,9 +40,9 @@ expected = {
     'fixtures/expected-regular.txt': '0f90d4ced0c9f48b098b699e1028b0d2d292a7d7a1ccc133f728e86504b4329b',
     'fixtures/sources.json': 'e3f91bfc66a61391c8203122544af7d37c4ca5f446fad97819b25d234307ef4f',
     'migrations/0001_init.sql': 'fae94f66f24ed7fa7758e11a06eac426ac3ab6d8e9933fa58abb30ed26b1e674',
-    'assets/app.js': '1f69af7b5c70523f7df8471f28eea68e29fb29beddb253e876e7965b97c68c25',
-    'assets/index.html': 'a037d51bb6697211013e1b9fca6504e0502fbd8f0831e6dff602eb3f6a76d5f1',
-    'assets/style.css': '2e27b12c9ee7c9a142865c961bc4f76f02c6ad964a152869f172ba8c9ce3c9de',
+    'assets/app.js': '2c5c5bb19786b50bf595cec16be906308ea44ed33c8af5c083f3f7b172a65b7f',
+    'assets/index.html': 'e799e3ffa8702d97d7d47e2bfca6ab26c524f3269fb1151a8f7c086032db28ed',
+    'assets/style.css': '636f64eda713e783217d80295631c87eff70e0085dba09f5c23c5ced7259ae44',
 }
 print('fixture hashes:')
 for rel, want in expected.items():
@@ -118,6 +118,11 @@ cmp "$SMOKE_DIR/export-extended.txt" "$CRATE/fixtures/expected-extended.txt"
 "$BIN" --headless --data-dir "$DATA" export-deck p32-cleanroom-mono-red --format forge > "$SMOKE_DIR/export-forge.txt"
 "$BIN" --headless --data-dir "$DATA" export-deck p32-cleanroom-mono-red --format xmage > "$SMOKE_DIR/export-xmage.txt"
 "$BIN" --headless --data-dir "$DATA" export-deck p32-cleanroom-mono-red --format json > "$SMOKE_DIR/export-json.json"
+# Export round-trip: Forge and XMage exports must import back through the parser.
+"$BIN" --headless --data-dir "$DATA" parse-decklist "$SMOKE_DIR/export-forge.txt" > "$SMOKE_DIR/rt-forge.json"
+"$BIN" --headless --data-dir "$DATA" parse-decklist "$SMOKE_DIR/export-xmage.txt" > "$SMOKE_DIR/rt-xmage.json"
+# Descriptive output filename via --out-dir.
+"$BIN" --headless --data-dir "$DATA" export-deck p32-cleanroom-mono-red --format forge --out-dir "$SMOKE_DIR/auto" > "$SMOKE_DIR/export-forge-dir.json"
 "$BIN" --headless --data-dir "$DATA" export-cards --out "$SMOKE_DIR/cards-export.json" > "$SMOKE_DIR/export-cards.json"
 cmp "$SMOKE_DIR/cards-export.json" "$CRATE/fixtures/cards.json"
 
@@ -242,6 +247,26 @@ exp_json = load('export-json.json')
 assert exp_json['metadata']['format'] == 'modern'
 assert exp_json['decklist'] == expected_extended
 assert exp_json['decklist_id'] == norm['decklist_id']
+rt_forge = load('rt-forge.json')
+assert rt_forge['count'] == 1
+rf = rt_forge['decks'][0]
+assert rf['metadata']['name'] == 'P32 Cleanroom Mono-Red' and rf['metadata']['format'] == 'modern'
+assert rf['metadata']['author'] == 'cleanroom-fixture'
+assert rf['counts'] == {'mainboard': 60, 'sideboard': 15, 'commander': 0, 'companion': 0, 'total': 75}
+assert next(e for e in rf['mainboard'] if e['name'] == 'Lightning Bolt')['set_code'] == 'm10'
+assert next(e for e in rf['sideboard'] if e['name'] == 'Smash to Smithereens')['quantity'] == 4
+rt_xmage = load('rt-xmage.json')
+assert rt_xmage['count'] == 1
+rx = rt_xmage['decks'][0]
+assert rx['metadata']['name'] == 'P32 Cleanroom Mono-Red' and rx['metadata']['format'] == 'modern'
+assert rx['counts'] == {'mainboard': 60, 'sideboard': 15, 'commander': 0, 'companion': 0, 'total': 75}
+xb = next(e for e in rx['mainboard'] if e['name'] == 'Lightning Bolt')
+assert xb['quantity'] == 4 and xb['set_code'] == 'm10' and xb['collector_number'] == '146'
+xs = next(e for e in rx['sideboard'] if e['name'] == 'Smash to Smithereens')
+assert xs['set_code'] == 'm13' and xs['collector_number'] == '148'
+auto = load('export-forge-dir.json')
+assert auto['exported'] is True and auto['filename'] == 'forge__cleanroom-fixture_P32_Cleanroom_Mono-Red.dck'
+assert auto['file'].endswith('/' + auto['filename']) and pathlib.Path(auto['file']).read_text() == forge
 ec = load('export-cards.json')
 assert ec['exported'] is True and ec['sha256'] == cards_sha
 
@@ -386,8 +411,15 @@ assert exp["sha256"] == hashlib.sha256(expected_regular.encode()).hexdigest()
 assert request("/api/decks/p32-cleanroom-mono-red/export?format=arena&raw=1").decode() == expected_regular
 exp_ext = jget("/api/decks/p32-cleanroom-mono-red/export?format=arena-extended")
 assert exp_ext["text"] == expected_extended
-assert "4 Lightning Bolt|M10" in jget("/api/decks/p32-cleanroom-mono-red/export?format=forge")["text"]
+forge_exp = jget("/api/decks/p32-cleanroom-mono-red/export?format=forge")
+assert "4 Lightning Bolt|M10" in forge_exp["text"]
+assert forge_exp["filename"] == "forge__cleanroom-fixture_P32_Cleanroom_Mono-Red.dck"
 assert "SB: 4 [M13:148] Smash to Smithereens" in jget("/api/decks/p32-cleanroom-mono-red/export?format=xmage")["text"]
+dl = urllib.request.urlopen(base + "/api/decks/p32-cleanroom-mono-red/export?format=forge&download=1", timeout=8)
+assert dl.read().decode().startswith("[metadata]\nName=P32 Cleanroom Mono-Red")
+assert 'attachment; filename="forge__cleanroom-fixture_P32_Cleanroom_Mono-Red.dck"' in dl.headers.get("Content-Disposition", "")
+rt_http = jget("/api/parse-decklist", method="POST", body=forge_exp["text"])
+assert rt_http["decks"][0]["counts"]["mainboard"] == 60 and rt_http["decks"][0]["counts"]["sideboard"] == 15
 assert json.loads(jget("/api/decks/p32-cleanroom-mono-red/export?format=json")["text"])["decklist"] == expected_extended
 assert jget("/api/decks/p32-cleanroom-mono-red/export?format=nope", code=400)["error"] == "bad_query"
 
@@ -443,8 +475,12 @@ for path in [
     assert "<html" in html and "/static/style.css" in html and "/static/app.js" in html, f"bad UI page {path}"
 home = request("/").decode()
 assert "<form id=\"deck-form\"" in home and "user-supplied" in home and "mtg-mazz3rr" in home and "youtube" in home
+assert "id=\"card-form\"" in home and "id=\"cards-json\"" in home and "id=\"load-sample\"" in home
+assert "class=\"skip-link\"" in home and "aria-current=\"page\"" in home and "id=\"deck-author\"" in home
 deck_page = request("/decks/p32-cleanroom-mono-red").decode()
 assert "Mainboard" in deck_page and "Sideboard" in deck_page and "Lightning Bolt" in deck_page
+assert "class=\"table-wrap\"" in deck_page and "raw=1&amp;download=1" in deck_page
+assert "download=\"forge__cleanroom-fixture_P32_Cleanroom_Mono-Red.dck\"" in deck_page
 cards_page = request("/cards?q=bolt").decode()
 assert "Lightning Bolt" in cards_page and "Rift Bolt" in cards_page
 sources_page = request("/sources").decode()
@@ -456,8 +492,11 @@ assert "embedded:fixtures/cards.json" in prov_page
 card_page = request("/cards/Lightning%20Bolt").decode()
 assert "Lightning Bolt" in card_page
 css = request("/static/style.css").decode()
-assert "color-scheme" in css
-assert "/api/normalize" in request("/static/app.js").decode()
+assert "color-scheme" in css and ":focus-visible" in css and ".table-wrap" in css
+assert "@media (max-width: 640px)" in css and "prefers-color-scheme" in css
+app_js = request("/static/app.js").decode()
+assert "/api/normalize" in app_js and "/api/import-cards" in app_js and "load-sample" in app_js
+assert "deck-author" in app_js and "cards-version" in app_js
 assert "rust-embed" in request("/assets/README.txt").decode()
 assert jget("/api/nope", code=404)["error"] == "not_found"
 assert jget("/nope", code=404)["error"] == "not_found"
