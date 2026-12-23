@@ -1133,17 +1133,26 @@ pub fn html_escape(text: &str) -> String {
         .replace('\'', "&#39;")
 }
 
-fn layout(title: &str, body: &str) -> String {
+fn display_format_name(id: &str) -> String {
+    id.split(|c| c == '_' || c == '-')
+        .filter(|part| !part.is_empty())
+        .map(capitalize)
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+fn layout(_title: &str, body: &str) -> String {
     format!(
-        "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n\
-         <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n\
-         <title>{title} — MTG Legality Checker</title>\n\
-         <link rel=\"stylesheet\" href=\"/static/app.css\">\n</head>\n<body>\n\
-         <header><h1><a href=\"/\">MTG Legality Checker</a></h1>\
-         <nav><a href=\"/search\">Search</a><a href=\"/validator\">Validator</a>\
-         <a href=\"/formats\">Formats</a></nav></header>\n<main>\n{body}\n</main>\n</body>\n</html>\n",
-        title = html_escape(title),
-        body = body
+        "<!DOCTYPE html>\n<html lang=\"en\">\n\n<head>\n  <meta charset=\"utf-8\">\n\
+         \n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n\
+         \n  <title>🐴 MTG Tool</title>\n  <style>\n\
+         \x20   textarea {{\n      width: 400px;\n      max-width: 100%;\n      height: 200px;\n    }}\n\n\
+         \x20   select,\n    input {{\n      margin-bottom: 10px;\n    }}\n\n\
+         \x20   .error {{\n      color: #c00000;\n    }}\n\n\
+         \x20   .ok {{\n      color: #008000;\n    }}\n\n\
+         \x20   nav a {{\n      margin-right: 15px;\n    }}\n\n\
+         \x20   code {{\n      overflow-wrap: anywhere;\n    }}\n  </style>\n</head>\n\n\
+         <body>\n  <nav>\n    <a href=\"/search\">Card Search</a>\n    <a href=\"/validator\">Deck Validator</a>\n  </nav>\n  <hr>\n  <main>\n{body}\n  </main>\n</body>\n\n</html>\n"
     )
 }
 
@@ -2425,10 +2434,10 @@ impl App {
         for fmt in formats {
             let sel = if fmt.id == selected { " selected" } else { "" };
             out.push_str(&format!(
-                "<option value=\"{}\"{}>{}</option>",
+                "\n    <option value=\"{}.json\"{}>\n      {}\n    </option>\n",
                 html_escape(&fmt.id),
                 sel,
-                html_escape(&fmt.name)
+                html_escape(&display_format_name(&fmt.id))
             ));
         }
         Ok(out)
@@ -2445,43 +2454,35 @@ impl App {
                 let results = if q.trim().is_empty() {
                     Vec::new()
                 } else {
-                    self.search(&q, "name", "asc", Some(50))?
+                    self.search(&q, "name", "asc", Some(50)).unwrap_or_default()
                 };
                 let mut rows = String::new();
                 for card in &results {
                     rows.push_str(&format!(
-                        "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
+                        "  <li>\n    <strong>{}</strong> - {} - {}\n  </li>\n",
                         html_escape(&card.name),
-                        html_escape(&card.set),
-                        html_escape(&card.rarity),
                         html_escape(&card.type_line),
-                        html_escape(&moxfield_price(&card.prices.usd))
+                        html_escape(card.mana_cost.as_deref().unwrap_or(""))
                     ));
                 }
-                let result_block = if q.trim().is_empty() {
-                    "<p class=\"muted\">Enter a Scryfall-style query such as <code>c:r t:instant o:\"deals 3 damage\"</code>.</p>".to_string()
-                } else if results.is_empty() {
-                    "<p class=\"muted\">No cards matched this query.</p>".to_string()
-                } else {
-                    format!(
-                        "<table><thead><tr><th>Name</th><th>Set</th><th>Rarity</th><th>Type</th><th>USD</th></tr></thead><tbody>{rows}</tbody></table>"
-                    )
-                };
                 let body = format!(
-                    "<section class=\"card\"><h2>Search cards</h2>\
-                     <form method=\"get\" action=\"/search\">\
-                     <label for=\"q\">Scryfall-style query</label>\
-                     <input id=\"q\" name=\"q\" type=\"text\" value=\"{}\" placeholder=\"c:r t:instant\">\
-                     <p><button type=\"submit\">Search</button></p></form>{}</section>",
+                    "<h1>MTG Card Search</h1>\n\
+                     <form method=\"GET\">\n  \
+                     <input type=\"text\" name=\"q\" placeholder=\"Enter Scryfall query...\" value=\"{}\" aria-label=\"Scryfall query\">\n  \
+                     <button type=\"submit\">Search</button>\n\
+                     </form>\n\n\n\
+                     <h2>Results ({})</h2>\n\
+                     <ul>\n{}\n</ul>\n",
                     html_escape(&q),
-                    result_block
+                    results.len(),
+                    rows
                 );
-                Ok(Some(layout("Search", &body)))
+                Ok(Some(layout("Card Search", &body)))
             }
             "/validator" => {
                 let selected = query
                     .get("format")
-                    .cloned()
+                    .map(|s| normalize_format_id(s).unwrap_or_else(|_| s.clone()))
                     .unwrap_or_else(|| "standard".to_string());
                 let deck = query.get("decklist").cloned().unwrap_or_default();
                 Ok(Some(self.render_validator_page(&selected, &deck, None)?))
@@ -2500,9 +2501,9 @@ impl App {
                     ));
                 }
                 let body = format!(
-                    "<section class=\"card\"><h2>Formats</h2>\
+                    "<h1>Formats</h1>\n\
                      <table><thead><tr><th>Format</th><th>Sets</th><th>Cards</th><th>Banned</th></tr></thead>\
-                     <tbody>{rows}</tbody></table></section>"
+                     <tbody>{rows}</tbody></table>"
                 );
                 Ok(Some(layout("Formats", &body)))
             }
@@ -2513,28 +2514,28 @@ impl App {
                         let mut cards = String::new();
                         for name in &record.cards {
                             cards.push_str(&format!(
-                                "<li>{}</li>",
+                                "<li>{}</li>\n",
                                 html_escape(name)
                             ));
                         }
                         let banned = if record.banned.is_empty() {
-                            "<p class=\"muted\">No banned cards.</p>".to_string()
+                            "<p>No banned cards.</p>".to_string()
                         } else {
                             format!(
                                 "<ul>{}</ul>",
                                 record
                                     .banned
                                     .iter()
-                                    .map(|b| format!("<li>{}</li>", html_escape(b)))
+                                    .map(|b| format!("<li>{}</li>\n", html_escape(b)))
                                     .collect::<String>()
                             )
                         };
                         let body = format!(
-                            "<section class=\"card\"><h2>{}</h2>\
-                             <p class=\"muted\">hash <code>{}</code> · source <code>{}</code></p>\
-                             <p><a href=\"/api/formats/{}/csv\">Download Moxfield CSV</a></p>\
-                             <h3>Legal cards ({})</h3><ul>{cards}</ul>\
-                             <h3>Banned ({})</h3>{banned}</section>",
+                            "<h1>{}</h1>\n\
+                             <p>hash <code>{}</code> · source <code>{}</code></p>\n\
+                             <p><a href=\"/api/formats/{}/csv\">Download Moxfield CSV</a></p>\n\
+                             <h2>Legal cards ({})</h2><ul>{cards}</ul>\n\
+                             <h2>Banned ({})</h2>{banned}",
                             html_escape(&record.name),
                             html_escape(&record.hash),
                             html_escape(&record.source),
@@ -2561,51 +2562,74 @@ impl App {
         let options = self.format_options(selected_format)?;
         let output_block = match result {
             None => String::new(),
-            Some(res) if res.legal => format!(
-                "<section class=\"card\"><h2>Result</h2>\
-                 <p class=\"good\">Deck is legal in {}.</p>\
-                 <p class=\"muted\">cards checked: {} · deck SHA-256 <code>{}</code></p></section>",
-                html_escape(&res.format),
-                res.cards_checked,
-                html_escape(&res.deck_hash)
-            ),
             Some(res) => {
+                let issues: HashMap<String, String> = res
+                    .issues
+                    .iter()
+                    .map(|i| (i.card.to_lowercase(), i.status.clone()))
+                    .collect();
                 let mut items = String::new();
-                for issue in &res.issues {
-                    items.push_str(&format!(
-                        "<li><span class=\"bad\">{}</span> — {}</li>",
-                        html_escape(&issue.status),
-                        html_escape(&issue.card)
-                    ));
+                for line in deck_text.lines() {
+                    let Some(card) = normalize_card_line(line) else { continue };
+                    let key = card.to_lowercase();
+                    if let Some(status) = issues.get(&key) {
+                        items.push_str(&format!(
+                            "\n  <li class=\"error\">{} - {}</li>\n",
+                            html_escape(&card),
+                            html_escape(status)
+                        ));
+                    } else {
+                        items.push_str("\n  <li class=\"ok\"></li>\n");
+                    }
                 }
+                for issue in &res.issues {
+                    if issue.card.eq_ignore_ascii_case("deck") {
+                        items.push_str(&format!(
+                            "\n  <li class=\"error\">{} - {}</li>\n",
+                            html_escape(&issue.card),
+                            html_escape(&issue.status)
+                        ));
+                    }
+                }
+                let list_block = if items.is_empty() {
+                    String::new()
+                } else {
+                    format!("\n<ul>\n{}</ul>\n", items)
+                };
+                let (class, message) = if res.legal {
+                    ("ok", "✅ Your deck is valid.")
+                } else {
+                    ("error", "❌ Your deck is invalid.")
+                };
                 format!(
-                    "<section class=\"card\"><h2>Result</h2>\
-                     <p class=\"bad\">Found {} issue(s) in {}.</p>\
-                     <ul class=\"issues\">{items}</ul>\
-                     <p class=\"muted\">deck SHA-256 <code>{}</code></p></section>",
-                    res.issues.len(),
-                    html_escape(&res.format),
-                    html_escape(&res.deck_hash)
+                    "\n\n<h2>Validation Results:</h2>\n{} \n<p class=\"{}\">{}</p>\n",
+                    list_block, class, message
                 )
             }
         };
         let body = format!(
-            "<section class=\"card\"><h2>Deck validator</h2>\
-             <form method=\"post\" action=\"/validator\">\
-             <label for=\"format\">Format</label>\
-             <select id=\"format\" name=\"format\">{options}</select>\
-             <label for=\"decklist\">Decklist</label>\
-             <textarea id=\"decklist\" name=\"decklist\" placeholder=\"4 Lightning Bolt\n2x Opt\n# comments welcome\">{}</textarea>\
-             <p><button type=\"submit\">Validate</button></p></form></section>{}",
+            "<h1>Deck Validator</h1>\n\
+             <form method=\"POST\">\n  \
+             <label for=\"format\">Select format:</label>\n  \
+             <select name=\"format\" id=\"format\">{options}\n  </select>\n  \
+             <a id=\"view-cards-link\" href=\"/format_cards/{}.json\" target=\"_blank\">\n    \
+             View allowed cards\n  </a>\n\n  \
+             <script>\n    \
+             const select = document.getElementById(\"format\");\n    \
+             const link = document.getElementById(\"view-cards-link\");\n    \
+             select.addEventListener(\"change\", () => {{\n      \
+             link.href = \"/format_cards/\" + select.value;\n    }});\n  \
+             </script>\n\n  \
+             <br>\n  \
+             <textarea name=\"decklist\" aria-label=\"Decklist\">{}</textarea><br>\n  \
+             <button type=\"submit\">Validate</button>\n\
+             </form>\n{}",
+            html_escape(selected_format),
             html_escape(deck_text),
             output_block
         );
-        Ok(layout("Validator", &body))
+        Ok(layout("Deck Validator", &body))
     }
-}
-
-fn moxfield_price(value: &Option<Value>) -> String {
-    price_value_to_string(value.as_ref())
 }
 
 fn format_file_from_value(v: &Value) -> Result<FormatFile> {
@@ -3591,19 +3615,44 @@ mod tests {
         let dir = tempdir().unwrap();
         let mut app = App::open(dir.path()).unwrap();
         let mut q = HashMap::new();
-        assert!(app.render_page("/", &q).unwrap().unwrap().contains("<form"));
+        let home = app.render_page("/", &q).unwrap().unwrap();
+        assert!(home.contains("<form"));
+        assert!(home.contains("<title>🐴 MTG Tool</title>"));
+        assert!(home.contains("<meta name=\"viewport\""));
+        assert!(home.contains("<nav>"));
+        assert!(home.contains("Card Search"));
+        assert!(home.contains("Deck Validator"));
+        assert!(home.contains("MTG Card Search"));
+        assert!(home.contains("Enter Scryfall query..."));
+        assert!(home.contains("aria-label=\"Scryfall query\""));
+        assert!(!home.contains("Formats</a>"));
+        assert!(home.contains("<main>"));
         q.insert("q".to_string(), "bolt".to_string());
         let search = app.render_page("/search", &q).unwrap().unwrap();
-        assert!(search.contains("Lightning Bolt"));
-        assert!(search.contains("/static/app.css"));
+        assert!(search.contains("<strong>Lightning Bolt</strong> - Instant - {R}"));
+        assert!(search.contains("Results (1)"));
         assert!(search.contains("<html"));
+        q.insert("q".to_string(), "o:\"unterminated".to_string());
+        let bad_search = app.render_page("/search", &q).unwrap().unwrap();
+        assert!(bad_search.contains("Results (0)"));
 
         q.clear();
         let validator = app.render_page("/validator", &q).unwrap().unwrap();
         assert!(validator.contains("<select"));
-        assert!(validator.contains("premodern"));
-        assert!(validator.contains("Decklist"));
+        assert!(validator.contains("Select format:"));
+        assert!(validator.contains("value=\"premodern.json\""));
+        assert!(validator.contains("value=\"standard.json\" selected"));
+        assert!(validator.contains("View allowed cards"));
+        assert!(validator.contains("/format_cards/standard.json"));
+        assert!(validator.contains("target=\"_blank\""));
+        assert!(validator.contains("aria-label=\"Decklist\""));
+        assert!(validator.contains("<textarea"));
+        q.insert("format".to_string(), "premodern.json".to_string());
+        let validator_pre = app.render_page("/validator", &q).unwrap().unwrap();
+        assert!(validator_pre.contains("value=\"premodern.json\" selected"));
+        assert!(validator_pre.contains("/format_cards/premodern.json"));
 
+        q.clear();
         let formats = app.render_page("/formats", &q).unwrap().unwrap();
         assert!(formats.contains("Premodern"));
         let detail = app.render_page("/format/premodern", &q).unwrap().unwrap();
@@ -3617,17 +3666,26 @@ mod tests {
         let rendered = app
             .render_validator_page("premodern", deck, Some(&result))
             .unwrap();
-        assert!(rendered.contains("banned"));
-        assert!(rendered.contains("Black Lotus"));
-        assert!(rendered.contains("illegal"));
-        assert!(rendered.contains("Shock"));
+        assert!(rendered.contains("Validation Results:"));
+        assert!(rendered.contains("<li class=\"error\">Black Lotus - banned</li>"));
+        assert!(rendered.contains("<li class=\"error\">Shock - illegal</li>"));
+        assert!(rendered.contains("<p class=\"error\">❌ Your deck is invalid.</p>"));
 
         let good_deck = "4 Lightning Bolt\n";
         let good = app.validate("premodern", good_deck, None, None).unwrap();
         let rendered_ok = app
             .render_validator_page("premodern", good_deck, Some(&good))
             .unwrap();
-        assert!(rendered_ok.contains("Deck is legal"));
+        assert!(rendered_ok.contains("<li class=\"ok\"></li>"));
+        assert!(rendered_ok.contains("<p class=\"ok\">✅ Your deck is valid.</p>"));
+        assert!(!rendered_ok.contains("Deck is legal"));
+
+        let empty = app.validate("premodern", "", None, None).unwrap();
+        let rendered_empty = app
+            .render_validator_page("premodern", "", Some(&empty))
+            .unwrap();
+        assert!(rendered_empty.contains("<p class=\"ok\">✅ Your deck is valid.</p>"));
+        assert!(!rendered_empty.contains("Validation Results:</h2>\n<ul>"));
 
         assert_eq!(html_escape(r#"<a href="x">&'"#), "&lt;a href=&quot;x&quot;&gt;&amp;&#39;");
     }

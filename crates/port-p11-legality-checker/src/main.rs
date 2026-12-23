@@ -1105,7 +1105,7 @@ async fn ui_validator_post(State(state): State<Shared>, body: String) -> Respons
     let form = parse_form(&body);
     let selected = form
         .get("format")
-        .cloned()
+        .map(|s| normalize_format_id(s).unwrap_or_else(|_| s.clone()))
         .unwrap_or_else(|| DEFAULT_FORMAT.trim_end_matches(".json").to_string());
     let decklist = form.get("decklist").cloned().unwrap_or_default();
     match lock_app(&state).and_then(|mut app| {

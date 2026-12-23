@@ -341,16 +341,32 @@ assert form_created["id"] == "apifmt" and form_created["cards"] == ["Lightning B
 for path in ["/", "/search?q=bolt", "/validator", "/formats", "/format/premodern"]:
     code, _, html = fetch(path)
     body = html.decode()
-    assert code == 200 and "<html" in body and "/static/app.css" in body, f"bad UI page {path}: {code}"
+    assert code == 200 and "<html" in body and "<title>🐴 MTG Tool</title>" in body and "<style>" in body, f"bad UI page {path}: {code}"
 home = fetch("/")[2].decode()
-assert "<form" in home and "MTG Legality Checker" in home
+assert "<form" in home and "MTG Card Search" in home and "Card Search" in home and "Deck Validator" in home, home[:400]
+assert "Enter Scryfall query..." in home and "Results (0)" in home and "Formats</a>" not in home
+search_page = fetch("/search?q=bolt")[2].decode()
+assert "<strong>Lightning Bolt</strong> - Instant - {R}" in search_page and "Results (1)" in search_page, search_page[:400]
+bad_query_page = fetch("/search?q=o:%22unterminated")[2].decode()
+assert "Results (0)" in bad_query_page
 validator = fetch("/validator")[2].decode()
-assert "<select" in validator and "textarea" in validator and "premodern" in validator
-form_body = urllib.parse.urlencode({"format": "premodern", "decklist": "4 Lightning Bolt\n1 Black Lotus\n1 Shock"})
+assert "Deck Validator" in validator and "Select format:" in validator and '<select name="format" id="format">' in validator, validator[:400]
+assert 'value="premodern.json"' in validator and 'value="standard.json" selected' in validator
+assert "/format_cards/standard.json" in validator and "View allowed cards" in validator and 'target="_blank"' in validator
+assert "textarea" in validator and 'aria-label="Decklist"' in validator
+form_body = urllib.parse.urlencode({"format": "premodern.json", "decklist": "4 Lightning Bolt\n1 Black Lotus\n1 Shock"})
 code, headers, html = fetch("/validator", method="POST", body=form_body,
                             headers={"content-type": "application/x-www-form-urlencoded"})
 text = html.decode()
-assert code == 200 and "Black Lotus" in text and "banned" in text and "illegal" in text and "Shock" in text, text[:400]
+assert code == 200 and "Validation Results:" in text, text[:400]
+assert "Black Lotus - banned" in text and "Shock - illegal" in text, text[:400]
+assert '<p class="error">❌ Your deck is invalid.</p>' in text, text[:400]
+assert 'value="premodern.json" selected' in text and "/format_cards/premodern.json" in text
+form_ok = urllib.parse.urlencode({"format": "premodern.json", "decklist": "4 Lightning Bolt\n2x Counterspell"})
+code, headers, html = fetch("/validator", method="POST", body=form_ok,
+                            headers={"content-type": "application/x-www-form-urlencoded"})
+ok_text = html.decode()
+assert code == 200 and '<li class="ok"></li>' in ok_text and '<p class="ok">✅ Your deck is valid.</p>' in ok_text, ok_text[:400]
 css = fetch("/static/app.css")[2].decode()
 assert "color-scheme" in css
 shared_asset = fetch("/assets/README.txt")[2].decode()

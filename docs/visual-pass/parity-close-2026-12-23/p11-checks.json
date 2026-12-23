@@ -1,0 +1,300 @@
+[
+ {
+  "name": "home",
+  "route": "/",
+  "dev": "desktop",
+  "issues": [],
+  "status": 200,
+  "title": "🐴 MTG Tool",
+  "docW": 1280,
+  "innerW": 1280,
+  "lang": "en",
+  "vp": "width=device-width, initial-scale=1",
+  "h1": "MTG Card Search",
+  "navLinks": [
+   "Card Search",
+   "Deck Validator"
+  ],
+  "controls": [
+   "input:q",
+   "button:"
+  ],
+  "ok": true
+ },
+ {
+  "name": "home",
+  "route": "/",
+  "dev": "mobile",
+  "issues": [],
+  "status": 200,
+  "title": "🐴 MTG Tool",
+  "docW": 390,
+  "innerW": 390,
+  "lang": "en",
+  "vp": "width=device-width, initial-scale=1",
+  "h1": "MTG Card Search",
+  "navLinks": [
+   "Card Search",
+   "Deck Validator"
+  ],
+  "controls": [
+   "input:q",
+   "button:"
+  ],
+  "ok": true
+ },
+ {
+  "name": "search",
+  "route": "/search?q=bolt",
+  "dev": "desktop",
+  "issues": [],
+  "status": 200,
+  "title": "🐴 MTG Tool",
+  "docW": 1280,
+  "innerW": 1280,
+  "lang": "en",
+  "vp": "width=device-width, initial-scale=1",
+  "h1": "MTG Card Search",
+  "navLinks": [
+   "Card Search",
+   "Deck Validator"
+  ],
+  "controls": [
+   "input:q",
+   "button:"
+  ],
+  "ok": true
+ },
+ {
+  "name": "search",
+  "route": "/search?q=bolt",
+  "dev": "mobile",
+  "issues": [],
+  "status": 200,
+  "title": "🐴 MTG Tool",
+  "docW": 390,
+  "innerW": 390,
+  "lang": "en",
+  "vp": "width=device-width, initial-scale=1",
+  "h1": "MTG Card Search",
+  "navLinks": [
+   "Card Search",
+   "Deck Validator"
+  ],
+  "controls": [
+   "input:q",
+   "button:"
+  ],
+  "ok": true
+ },
+ {
+  "name": "search-empty",
+  "route": "/search",
+  "dev": "desktop",
+  "issues": [],
+  "status": 200,
+  "title": "🐴 MTG Tool",
+  "docW": 1280,
+  "innerW": 1280,
+  "lang": "en",
+  "vp": "width=device-width, initial-scale=1",
+  "h1": "MTG Card Search",
+  "navLinks": [
+   "Card Search",
+   "Deck Validator"
+  ],
+  "controls": [
+   "input:q",
+   "button:"
+  ],
+  "ok": true
+ },
+ {
+  "name": "search-empty",
+  "route": "/search",
+  "dev": "mobile",
+  "issues": [],
+  "status": 200,
+  "title": "🐴 MTG Tool",
+  "docW": 390,
+  "innerW": 390,
+  "lang": "en",
+  "vp": "width=device-width, initial-scale=1",
+  "h1": "MTG Card Search",
+  "navLinks": [
+   "Card Search",
+   "Deck Validator"
+  ],
+  "controls": [
+   "input:q",
+   "button:"
+  ],
+  "ok": true
+ },
+ {
+  "name": "search-bad",
+  "route": "/search?q=o:%22unterminated",
+  "dev": "desktop",
+  "issues": [],
+  "status": 200,
+  "title": "🐴 MTG Tool",
+  "docW": 1280,
+  "innerW": 1280,
+  "lang": "en",
+  "vp": "width=device-width, initial-scale=1",
+  "h1": "MTG Card Search",
+  "navLinks": [
+   "Card Search",
+   "Deck Validator"
+  ],
+  "controls": [
+   "input:q",
+   "button:"
+  ],
+  "ok": true
+ },
+ {
+  "name": "search-bad",
+  "route": "/search?q=o:%22unterminated",
+  "dev": "mobile",
+  "issues": [],
+  "status": 200,
+  "title": "🐴 MTG Tool",
+  "docW": 390,
+  "innerW": 390,
+  "lang": "en",
+  "vp": "width=device-width, initial-scale=1",
+  "h1": "MTG Card Search",
+  "navLinks": [
+   "Card Search",
+   "Deck Validator"
+  ],
+  "controls": [
+   "input:q",
+   "button:"
+  ],
+  "ok": true
+ },
+ {
+  "name": "validator",
+  "route": "/validator",
+  "dev": "desktop",
+  "issues": [],
+  "status": 200,
+  "title": "🐴 MTG Tool",
+  "docW": 1280,
+  "innerW": 1280,
+  "lang": "en",
+  "vp": "width=device-width, initial-scale=1",
+  "h1": "Deck Validator",
+  "navLinks": [
+   "Card Search",
+   "Deck Validator"
+  ],
+  "controls": [
+   "select:format",
+   "textarea:decklist",
+   "button:"
+  ],
+  "ok": true
+ },
+ {
+  "name": "validator",
+  "route": "/validator",
+  "dev": "mobile",
+  "issues": [],
+  "status": 200,
+  "title": "🐴 MTG Tool",
+  "docW": 390,
+  "innerW": 390,
+  "lang": "en",
+  "vp": "width=device-width, initial-scale=1",
+  "h1": "Deck Validator",
+  "navLinks": [
+   "Card Search",
+   "Deck Validator"
+  ],
+  "controls": [
+   "select:format",
+   "textarea:decklist",
+   "button:"
+  ],
+  "ok": true
+ },
+ {
+  "name": "formats",
+  "route": "/formats",
+  "dev": "desktop",
+  "issues": [],
+  "status": 200,
+  "title": "🐴 MTG Tool",
+  "docW": 1280,
+  "innerW": 1280,
+  "lang": "en",
+  "vp": "width=device-width, initial-scale=1",
+  "h1": "Formats",
+  "navLinks": [
+   "Card Search",
+   "Deck Validator"
+  ],
+  "controls": [],
+  "ok": true
+ },
+ {
+  "name": "formats",
+  "route": "/formats",
+  "dev": "mobile",
+  "issues": [],
+  "status": 200,
+  "title": "🐴 MTG Tool",
+  "docW": 390,
+  "innerW": 390,
+  "lang": "en",
+  "vp": "width=device-width, initial-scale=1",
+  "h1": "Formats",
+  "navLinks": [
+   "Card Search",
+   "Deck Validator"
+  ],
+  "controls": [],
+  "ok": true
+ },
+ {
+  "name": "format-detail",
+  "route": "/format/premodern",
+  "dev": "desktop",
+  "issues": [],
+  "status": 200,
+  "title": "🐴 MTG Tool",
+  "docW": 1280,
+  "innerW": 1280,
+  "lang": "en",
+  "vp": "width=device-width, initial-scale=1",
+  "h1": "Premodern",
+  "navLinks": [
+   "Card Search",
+   "Deck Validator"
+  ],
+  "controls": [],
+  "ok": true
+ },
+ {
+  "name": "format-detail",
+  "route": "/format/premodern",
+  "dev": "mobile",
+  "issues": [],
+  "status": 200,
+  "title": "🐴 MTG Tool",
+  "docW": 390,
+  "innerW": 390,
+  "lang": "en",
+  "vp": "width=device-width, initial-scale=1",
+  "h1": "Premodern",
+  "navLinks": [
+   "Card Search",
+   "Deck Validator"
+  ],
+  "controls": [],
+  "ok": true
+ }
+]
