@@ -1,0 +1,63 @@
+# Parity swarm ledger — 46-port look-and-feel/functional closure
+
+State list for the /goal swarm. Read this file first each turn. Reach rank is the announcement order (high-reach sites first, then open-source by stars); 1 = highest reach.
+
+Rules: 1 port per isolated git worktree; originals observed strictly as black boxes via rendered UI/user workflows (never inspect/copy upstream source); build, launch, drive both UIs via browser/CDP (desktop computer_use unavailable: X11 not reachable), paired screenshots, diff matrix, plan/fix, gate + mutation + a11y/visual, merge passing branches; record blocked with exact evidence.
+
+## Open (0/46 closed)
+
+| Rank | Port | Crate | Worktree status | Gate | Matrix |
+|---:|---|---|---|---|---|
+| 1 | P01 | `port-p01-scryfall` | OPEN | `scripts/gate-port-p01-scryfall.sh` | parity/P01-*.csv |
+| 2 | P05 | `port-p05-edhrec` | OPEN | `scripts/gate-port-p05-edhrec.sh` | parity/P05-*.csv |
+| 3 | P02 | `port-p02-archidekt` | OPEN | `scripts/gate-port-p02-archidekt.sh` | parity/P02-*.csv |
+| 4 | P15 | `port-p15-goldfishscrape` | OPEN | `scripts/gate-port-p15-goldfishscrape.sh` | parity/P15-*.csv |
+| 5 | P36 | `port-p36-cardconjurer` | OPEN | `scripts/gate-port-p36-cardconjurer.sh` | parity/P36-*.csv |
+| 6 | P07 | `port-p07-forge` | OPEN | `scripts/gate-port-p07-forge.sh` | parity/P07-*.csv |
+| 7 | P44 | `port-p44-mage-xmage` | OPEN | `scripts/gate-port-p44-mage-xmage.sh` | parity/P44-*.csv |
+| 8 | P06 | `port-p06-cockatrice` | OPEN | `scripts/gate-port-p06-cockatrice.sh` | parity/P06-*.csv |
+| 9 | P37 | `port-p37-mana-suite` | OPEN | `scripts/gate-port-p37-mana-suite.sh` | parity/P37-*.csv |
+| 10 | P08 | `port-p08-phase` | OPEN | `scripts/gate-port-p08-phase.sh` | parity/P08-*.csv |
+| 11 | P03 | `port-p03-cubecobra` | OPEN | `scripts/gate-port-p03-cubecobra.sh` | parity/P03-*.csv |
+| 12 | P19 | `port-p19-mtgdesktopcompanion` | OPEN | `scripts/gate-port-p19-mtgdesktopcompanion.sh` | parity/P19-*.csv |
+| 13 | P20 | `port-p20-mtgap` | OPEN | `scripts/gate-port-p20-mtgap.sh` | parity/P20-*.csv |
+| 14 | P25 | `port-p25-mtg-ryansaxe` | OPEN | `scripts/gate-port-p25-mtg-ryansaxe.sh` | parity/P25-*.csv |
+| 15 | P40 | `port-p40-mtg-card-detector` | OPEN | `scripts/gate-port-p40-mtg-card-detector.sh` | parity/P40-*.csv |
+| 16 | P33 | `port-p33-whatsinstandard` | OPEN | `scripts/gate-port-p33-whatsinstandard.sh` | parity/P33-*.csv |
+| 17 | P04 | `port-p04-draftmancer` | OPEN | `scripts/gate-port-p04-draftmancer.sh` | parity/P04-*.csv |
+| 18 | P26 | `port-p26-landlord` | OPEN | `scripts/gate-port-p26-landlord.sh` | parity/P26-*.csv |
+| 19 | P31 | `port-p31-magictcgpriceapi` | OPEN | `scripts/gate-port-p31-magictcgpriceapi.sh` | parity/P31-*.csv |
+| 20 | P21 | `port-p21-mtgtools` | OPEN | `scripts/gate-port-p21-mtgtools.sh` | parity/P21-*.csv |
+| 21 | P35 | `port-p35-mtg-printable-labels` | OPEN | `scripts/gate-port-p35-mtg-printable-labels.sh` | parity/P35-*.csv |
+| 22 | P29 | `port-p29-magic-search-engine` | OPEN | `scripts/gate-port-p29-magic-search-engine.sh` | parity/P29-*.csv |
+| 23 | P41 | `port-p41-mtg-card-reader` | OPEN | `scripts/gate-port-p41-mtg-card-reader.sh` | parity/P41-*.csv |
+| 24 | P30 | `port-p30-mtg-hunter` | OPEN | `scripts/gate-port-p30-mtg-hunter.sh` | parity/P30-*.csv |
+| 25 | P17 | `port-p17-mtg-mcp-server` | OPEN | `scripts/gate-port-p17-mtg-mcp-server.sh` | parity/P17-*.csv |
+| 26 | P22 | `port-p22-mtg-ssm` | OPEN | `scripts/gate-port-p22-mtg-ssm.sh` | parity/P22-*.csv |
+| 27 | P23 | `port-p23-macaco` | OPEN | `scripts/gate-port-p23-macaco.sh` | parity/P23-*.csv |
+| 28 | P27 | `port-p27-manabase` | OPEN | `scripts/gate-port-p27-manabase.sh` | parity/P27-*.csv |
+| 29 | P39 | `port-p39-decker` | OPEN | `scripts/gate-port-p39-decker.sh` | parity/P39-*.csv |
+| 30 | P24 | `port-p24-mtg-analysis-suite` | OPEN | `scripts/gate-port-p24-mtg-analysis-suite.sh` | parity/P24-*.csv |
+| 31 | P43 | `port-p43-mtg-scanner` | OPEN | `scripts/gate-port-p43-mtg-scanner.sh` | parity/P43-*.csv |
+| 32 | P13 | `port-p13-best-mtg-deck` | OPEN | `scripts/gate-port-p13-best-mtg-deck.sh` | parity/P13-*.csv |
+| 33 | P45 | `port-p45-ironsmith` | OPEN | `scripts/gate-port-p45-ironsmith.sh` | parity/P45-*.csv |
+| 34 | P32 | `port-p32-mtg-mazz3rr` | OPEN | `scripts/gate-port-p32-mtg-mazz3rr.sh` | parity/P32-*.csv |
+| 35 | P18 | `port-p18-deckscraper` | OPEN | `scripts/gate-port-p18-deckscraper.sh` | parity/P18-*.csv |
+| 36 | P28 | `port-p28-mtgrecommender` | OPEN | `scripts/gate-port-p28-mtgrecommender.sh` | parity/P28-*.csv |
+| 37 | P38 | `port-p38-wordpress-mtg-tooltips` | OPEN | `scripts/gate-port-p38-wordpress-mtg-tooltips.sh` | parity/P38-*.csv |
+| 38 | P34 | `port-p34-magic-preconstructed-decks` | OPEN | `scripts/gate-port-p34-magic-preconstructed-decks.sh` | parity/P34-*.csv |
+| 39 | P42 | `port-p42-mtg-card-analyzer` | OPEN | `scripts/gate-port-p42-mtg-card-analyzer.sh` | parity/P42-*.csv |
+| 40 | P46 | `port-p46-mtg-to-xmage` | OPEN | `scripts/gate-port-p46-mtg-to-xmage.sh` | parity/P46-*.csv |
+| 41 | P09 | `port-p09-penny-dreadful` | OPEN | `scripts/gate-port-p09-penny-dreadful-tools.sh` | parity/P09-*.csv |
+| 42 | P10 | `port-p10-gatherling` | OPEN | `scripts/gate-port-p10-gatherling.sh` | parity/P10-*.csv |
+| 43 | P11 | `port-p11-legality-checker` | OPEN | `scripts/gate-port-p11-legality-checker.sh` | parity/P11-*.csv |
+| 44 | P12 | `port-p12-heirloom` | OPEN | `scripts/gate-port-p12-heirloom.sh` | parity/P12-*.csv |
+| 45 | P14 | `port-p14-deck-migration-tool` | OPEN | `scripts/gate-port-p14-deck-migration-tool.sh` | parity/P14-*.csv |
+| 46 | P16 | `port-p16-validator-badaro` | OPEN | `scripts/gate-port-p16-validator-badaro.sh` | parity/P16-*.csv |
+
+## Done
+
+*(none — 46 open)*
+
+## Turn log (append one line per turn with commit/gate; do not rewrite history)
+
