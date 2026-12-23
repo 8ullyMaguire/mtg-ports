@@ -1,0 +1,146 @@
+{
+  "agent": 11,
+  "port": "P19",
+  "crate": "port-p19-mtgdesktopcompanion",
+  "branch": "parity/p19-mtgdesktopcompanion",
+  "commit": "1a5737915ad63de64308b46506b54fce4525a631",
+  "status": "done",
+  "original_method": "Packaged original release nicho92/MtgDesktopCompanion 2.62 (mtg-desktop-companion-2.62.zip, 272407870 bytes) run headless as a BLACK BOX (no upstream source read/grepped/copied). X11 desktop computer_use was unavailable, so the Swing desktop app was observed only through the vendor's public site screenshots (www.mtgcompanion.org portfolio image 1, v2.22) and the original's own bundled web UI server (bin/web-ui.sh, Jetty 12.1.10) plus JSON HTTP server were driven in browser_exec headless Chromium session swarm-p19 at 1280x900 and 390x844. Java 21 could not load class version 69; ran with JAVA_HOME=/usr/lib/jvm/java-27-openjdk. Original default port 80 was unbindable as non-root, so its generated conf was pointed at 18080 (web UI) and 8080 (JSON API). Never signed in or paid.",
+  "original_url": "http://127.0.0.1:18080/ (original packaged Web UI Server; pages/collections.html, sets.html, dashboard.html, decks.html, stocks.html, alerts.html, admin.html, sealeds.html, deckImport.html, transactions.html) + http://127.0.0.1:8080/ JSON route index (123 routes). Public marketing site https://www.mtgcompanion.org/ and vendor screenshots used for desktop-app look.",
+  "original_method/url": "packaged release 2.62 run headless as black box -> original Web UI Server http://127.0.0.1:18080 + JSON API http://127.0.0.1:8080 observed in headless Chromium swarm-p19 (1280x900 + 390x844); desktop-app appearance from vendor public screenshots; X11 computer_use unavailable",
+  "build": "CARGO_TARGET_DIR=$PWD/target cargo build --release -p port-p19-mtgdesktopcompanion -> Finished `release` profile [optimized] target(s); 11 unit tests pass (was 10, added p19_ui_page_shell_navigation_and_stat_cards)",
+  "launch": "./target/release/port-p19-mtgdesktopcompanion --headless --data-dir <scratch>/p19-work/data serve --addr 127.0.0.1:18119 ; /healthz -> status ok, routes 47, cards 33, collection_rows 6 (+1 added during UI test), decks 1, prices 101, providers 7, runtime rust-single-binary, scraping disabled, network disabled",
+  "surfaces_walked": [
+    "orig pages/collections.html desktop/mobile: title '🐴 MTG Web Companion'; fixed 250px sidenav with grouped nav (Collection, Sets, Customs, Alerts, Wizard, Dashboard, Announces, Webcam, Wallpaper; STOCKS: Cards/Sealed/Mass modification; DECKS: Decks/Decks Import; WEBSHOP: Transactions/Product Import/Transactions Import/Stocks Sync; ADMINISTRATION: Administration); sticky topbar with breadcrumb 'Pages / Collection' and 'Search card...' autocomplete input; four stat cards (Collection 4, Cards 0 cards / 0 total, Progression NaN %, Complete Sets 0/0); white 12px-radius cards with coloured header bars; DataTables with Show N entries / Filter / 'Showing X to Y of Z entries' / Previous-Next; trademark footer ('© 2026 MTGCompanion. Wizards of the Coast ... not affiliated with Wizards of the Coast LLC') + MTGWebCompanion UI Configurator drawer",
+    "orig pages/sets.html: 'All Sets' table (Set | Name | Cards | Type | Block | Release Date | Online) populated from MTGJSON",
+    "orig pages/dashboard.html: 'Sets Variations' and 'Format Variations' tables (Name | Edition | Foil | $ | +/- | % | Variant)",
+    "orig pages/decks.html: Decks table (Name | Colors | Commander | Date | Tags)",
+    "orig pages/stocks.html: three KPI cards (0 / 0 / 0.00), Collections/Conditions/Values buttons, table Card | Edition | Collection | Qty | Language | Condition | Foil | Signed | Altered | Price",
+    "orig pages/alerts.html: Sets/Foils/Types buttons, table Card | Set | Type | Qty | Foil | Bid, 'Change Bid' modal",
+    "orig pages/admin.html: version 2.62, RELOAD INDEX / CLEAR CACHE / CALCULATE buttons, plugin/DAO/indexer tables Name | Enable | Version | Status",
+    "orig pages/deckImport.html: 'Select Deck Provider' select (TappedOut, MTGoldFish, LotusNoir, DeckStats, TCGPlayer ...), SEARCH button, results Name | Author | Description | Color",
+    "orig pages/transactions.html: From select (MagicCardMarket, MTG Companion, WooCommerce, CardTrader, Shopify, CS Cart), LOAD button, History/Status/Amount cards, table ID | Date | Contact | Products | Total | Shipping | Status",
+    "orig pages/sealeds.html: Cards/Foil/Prices KPI cards, Collections/Conditions/Values tabs, table Edit | Item | Edition | Collection | Qty | Language | Condition | Price",
+    "local before: single long document served for all 10 routes; sections search, collection, wishlist, stock, decks, prices, sealed, trades, admin; flat 10-link nav; cream #f4f1ea background + purple #6b2e8a accent; page height 7672px at 390; bare tables; no stat cards/sidebar/topbar search/trademark footer",
+    "local after: server-rendered shell per route (/, /collection, /search, /wishlist, /stock, /decks, /prices, /trades, /shop, /admin) with dark 250px sidebar + grouped nav (STOCKS/DECKS/WEBSHOP/ADMINISTRATION), active nav link (data-active + aria-current), sticky topbar with breadcrumb and global 'Search card...' box, mobile hamburger drawer (scrim + Escape close), KPI stat cards on collection (4) and stock (3), pink-gradient card headers on white 12px-radius cards, self-hosted DataTables-style controls (Show 10/25/50/100 entries, Filter, Showing X to Y of Z entries, Previous/Next), collection/stock tables above their manage forms, trademark footer, AA-safe palette",
+    "local interactions verified in browser: collection filter 'Lightning' -> 'Showing 1 to 1 of 1 entries' row Lightning Bolt; clearing filter restores 6; length change to 25 accepted; global search 'type:creature cmc<=3' navigates to /search?q=type%3Acreature%20cmc%3C%3D3 and pre-fills/runs -> '8 catalogue matches'; add Opt ELD 59 qty 2 via form -> status 'Collection refreshed.' stats rows 6 copies 21; drawer opens (visibility visible, transform 0, aria-expanded true, scrim block, sw=390) and closes via scrim and Escape; keyboard g then p navigates to /prices; /prices auto-loads dashboard + prices; /trades auto-loads accounts/trades/store/orders + 4 tables; /admin auto-loads providers + stats; /decks shows decks + sealed cards generator with table outputs",
+    "local mobile 390x844: all 9 pages sw=cw (390); table scrolls inside .dt container; screenshots P19-after-local-{collection,stock,decks,prices,search}-mobile.png and collection-mobile-nav.png"
+  ],
+  "gaps": [
+    {
+      "id": "P19-G1",
+      "severity": "P1",
+      "type": "visual/UX",
+      "evidence": "Before: every local route served the same single long document (~13 H2 sections, 76 inputs, 5 tables) with a flat 10-link nav row, cream #f4f1ea background and purple #6b2e8a accent, page height 7672px at 390px (P19-before-local-home-{desktop,mobile}.png). Original is a Material-dashboard shell: grey #f0f2f5 page, fixed 250px sidenav with grouped nav (STOCKS/DECKS/WEBSHOP/ADMINISTRATION), sticky topbar with 'Pages / <title>' breadcrumb and 'Search card...' input, white 12px-radius cards with coloured header bars, trademark footer (P19-before-orig-collection-{desktop,mobile}.png, -stock/-stocks, -decks, -dashboard, -alerts, -admin, -sealeds, -deckImport, -transactions).",
+      "files": ["crates/port-p19-mtgdesktopcompanion/assets/index.html", "crates/port-p19-mtgdesktopcompanion/assets/style.css", "crates/port-p19-mtgdesktopcompanion/src/main.rs", "crates/port-p19-mtgdesktopcompanion/src/tests.rs"],
+      "fix": "Rewrote embedded UI clean-room as a sidebar-shell app: <body data-page> + %PAGE_TITLE% server-rendered per route (UI_PAGES/UI_NAV_KEYS + render_ui_page in main.rs), fixed dark sidebar with grouped nav and aria-current active link, sticky topbar with breadcrumb and global search, pink-gradient card heads, white 12px-radius cards on #f0f2f5, AA-safe palette (#c2185b/#8e0f47 accents, white text 5.87:1+, #344767 ink on #f0f2f5 8.35:1), trademark footer, light-only color-scheme, page-visibility CSS so only the requested route's sections render. New test p19_ui_page_shell_navigation_and_stat_cards asserts every route's page key/title/active nav, single h1, skip link, no external URLs and section coverage.",
+      "status": "fixed"
+    },
+    {
+      "id": "P19-G2",
+      "severity": "P2",
+      "type": "functional/visual",
+      "evidence": "Before: local tables were bare <table> elements with no row filter, no rows-per-page control and no entry count; original pages use DataTables with 'Show [10/25/50/100] entries', 'Filter' box, 'Showing X to Y of Z entries' and Previous/Next (observed on collections, sets, dashboard, decks, stocks, alerts, admin).",
+      "files": ["crates/port-p19-mtgdesktopcompanion/assets/app.js", "crates/port-p19-mtgdesktopcompanion/assets/style.css", "crates/port-p19-mtgdesktopcompanion/src/tests.rs"],
+      "fix": "Self-hosted table() now registers row state (headers/rows/length/page/filter) and renders .dt controls + caption + paginated tbody + .dt-footer with Showing X to Y of Z entries and Previous/Next; delegated input/change/click handlers re-render without losing filter focus. Verified in browser: filter 'Lightning' -> 1 of 1 entries; clear -> 6 entries; length select 25 accepted; all 9 pages visual audit passes with tables scrollable inside .dt on mobile.",
+      "status": "fixed"
+    },
+    {
+      "id": "P19-G3",
+      "severity": "P2",
+      "type": "UX/functional",
+      "evidence": "Before: no topbar search and /search was not deep-linkable; the only catalogue search was a form mid-page, while the original topbar carries a persistent 'Search card...' box on every page.",
+      "files": ["crates/port-p19-mtgdesktopcompanion/assets/index.html", "crates/port-p19-mtgdesktopcompanion/assets/app.js", "crates/port-p19-mtgdesktopcompanion/src/tests.rs"],
+      "fix": "Added sticky topbar search form (label sr-only for a11y, input id global-search, submit button); submitting on /search fills #search-input and runs searchCards(), elsewhere navigates to /search?q=<encoded>; DOMContentLoaded reads ?q= and auto-runs the search. Verified: 'type:creature cmc<=3' -> /search?q=type%3Acreature%20cmc%3C%3D3, 8 catalogue matches rendered with table controls. Keyboard '/' focuses the global search; g+key shortcuts, n, Escape preserved and re-verified (g then p -> /prices).",
+      "status": "fixed"
+    },
+    {
+      "id": "P19-G4",
+      "severity": "P2",
+      "type": "visual/functional",
+      "evidence": "Before: no KPI summary cards; original collection page has four stat cards and stocks page three KPI cards (P19-before-orig-collection-desktop.png, P19-before-orig-stocks-desktop.png).",
+      "files": ["crates/port-p19-mtgdesktopcompanion/assets/index.html", "crates/port-p19-mtgdesktopcompanion/assets/style.css", "crates/port-p19-mtgdesktopcompanion/assets/app.js"],
+      "fix": "Added collection stat row (Collection rows, Copies, Foil + etched copies, TCGPlayer valuation from /api/dashboard) and stock stat row (Stock rows, Foil + etched copies, Ask value); JS updates them on refresh/add. Verified after: rows 6, copies 21, foil+etched 1, valuation $32.00. Collection and stock tables moved into their own card directly under the KPI row with the forms in separate 'Add and import cards' / 'Add stock item' cards, so results are visible without scrolling past forms.",
+      "status": "fixed"
+    },
+    {
+      "id": "P19-G5",
+      "severity": "P2",
+      "type": "a11y/mobile",
+      "evidence": "Before: at 390px the local nav was a long wrapped link row and there was no drawer; original uses a compact collapsible sidebar on mobile. First CSS attempt with transition: visibility/transform left the drawer visibly stuck at translateX(-260px) in headless Chromium (computed visibility hidden, animations 'running') even with body.nav-open.",
+      "files": ["crates/port-p19-mtgdesktopcompanion/assets/index.html", "crates/port-p19-mtgdesktopcompanion/assets/style.css", "crates/port-p19-mtgdesktopcompanion/assets/app.js"],
+      "fix": "Added hamburger button (aria-controls=sidenav, aria-expanded), off-canvas side nav under 991px with scrim, click toggle and Escape close; removed the transition that stalled state in headless. Verified at 390x844: open -> body.nav-open, visibility visible, transform matrix(1,0,0,1,0,0), aria-expanded true, scrim display block, scrollWidth 390; scrim click and Escape both close. Screenshot P19-after-local-collection-mobile-nav.png.",
+      "status": "fixed"
+    },
+    {
+      "id": "P19-G6",
+      "severity": "P3",
+      "type": "visual/policy-limitation",
+      "evidence": "Original loads Roboto (Google Fonts), Material Icons, keyrune/mana-font, Font Awesome, Bootstrap 5, DataTables 1.11.5, Chart.js, jQuery and perfect-scrollbar from public CDNs. Gate row P19-07 and the gate script assert no external URLs in port assets, and clean-room policy forbids copying original fonts/CSS/markup/art.",
+      "files": ["crates/port-p19-mtgdesktopcompanion/assets/style.css", "crates/port-p19-mtgdesktopcompanion/assets/index.html"],
+      "fix": "Clean-room substitutes only: system Roboto/Helvetica/Arial font stack, Unicode glyph icons in .nav-ico/.stat-icon, self-hosted table controls. No CDN, no bundled original fonts. Accepted limitation — typography/icons are close but not glyph-identical to original.",
+      "status": "open"
+    },
+    {
+      "id": "P19-G7",
+      "severity": "P2",
+      "type": "functional/scope",
+      "evidence": "Original renders additional surfaces the port does not implement: Sets browser (sets.html, 'All Sets'), Announces (announces.html), Webcam (webcam.html), Wallpaper (wallpaper.html), Custom sets (custom-sets.html), Wizard (wizard-shop.html), Mass modification (masses.html), Product Import, Transactions Import and Stocks Sync. Local port has 47 routes (healthz) and parity CSV pins exactly 17 rows (P19-01..P19-17, 16 pass + 1 out-of-scope P19-17 for external network plugins) which the gate validates with len(body)==17 and an exact id list; sealed products/transactions exist locally only as sealed generator, trades/accounts/store sections and /api routes rather than separate pages.",
+      "files": ["parity/P19-mtgdesktopcompanion.csv", "crates/port-p19-mtgdesktopcompanion/src/main.rs"],
+      "fix": "Not implemented in this look/feel pass: adding these surfaces needs new routes/storage/tests and would contradict the gate's fixed 17-row assertion unless the gate and CSV are extended together. Recorded as deferred scope; no invented data or routes added.",
+      "status": "open"
+    }
+  ],
+  "screenshots": {
+    "before": [
+      "P19-before-local-home-desktop.png",
+      "P19-before-local-home-mobile.png",
+      "P19-before-orig-collection-desktop.png",
+      "P19-before-orig-collection-mobile.png",
+      "P19-before-orig-stocks-desktop.png",
+      "P19-before-orig-stock-desktop.png",
+      "P19-before-orig-decks-desktop.png",
+      "P19-before-orig-dashboard-desktop.png",
+      "P19-before-orig-alerts-desktop.png",
+      "P19-before-orig-admin-desktop.png",
+      "P19-before-orig-sealeds-desktop.png",
+      "P19-before-orig-deckImport-desktop.png",
+      "P19-before-orig-transactions-desktop.png",
+      "P19-before-orig-sets-desktop.png"
+    ],
+    "after": [
+      "P19-after-local-collection-desktop.png",
+      "P19-after-local-collection-mobile.png",
+      "P19-after-local-collection-mobile-nav.png",
+      "P19-after-local-stock-desktop.png",
+      "P19-after-local-stock-mobile.png",
+      "P19-after-local-decks-desktop.png",
+      "P19-after-local-decks-mobile.png",
+      "P19-after-local-prices-desktop.png",
+      "P19-after-local-prices-mobile.png",
+      "P19-after-local-search-desktop.png",
+      "P19-after-local-search-mobile.png",
+      "P19-after-orig-collection-desktop.png",
+      "P19-after-orig-collection-mobile.png"
+    ],
+    "workspace_shots": "/home/alvaro/.hermes/profiles/coding/cache/scratch/parity-close-2026-12-23/shots/ (26 P19-* files copied)"
+  },
+  "scores": {
+    "visual": "7/10 — after: Material-dashboard shell (dark fixed sidebar with grouped nav, sticky topbar breadcrumb + search, pink-gradient card headers, white 12px-radius cards on #f0f2f5, KPI stat cards, DataTables-style controls, trademark footer) at both 1280x900 and 390x844, no overflow on any of 9 pages. Not 9+: original glyph/icon font set and chart widgets (Chart.js variation charts) are not replicated, and original desktop Swing app look came only from vendor screenshots.",
+    "functional": "8/10 — all previously-passing port workflows remain green (gate CLI + HTTP smoke, 11 tests, 10/10 mutation kills); UI now drives collection/wishlist/stock/decks/sealed/prices/alerts/trades/accounts/store/admin with auto-load on page entry, filter/paging, deep-linked search and keyboard shortcuts. Deferred: original's Sets browser, Announces, Webcam, Wallpaper, Customs, Wizard, Mass modification, Product/Transactions Import, Stocks Sync (P19-G7).",
+    "a11y": "10/10 — scripts/visual-audit/a11y.js PASS port-p19-mtgdesktopcompanion issues=0; multi-page runs (a11y.js adapted to walk all 9 paths) PASS 9/9 at 1280x900 and 9/9 at 390x844 with 0 issues; visual audit.js PASS 9/9 pages with sw=cw at both viewports (390 and 1280). Saved as P19-a11y-final.json, P19-a11y-pages-desktop.json, P19-a11y-pages-mobile.json, P19-visual-final.json, P19-visual-pages.json.",
+    "notes": "X11 desktop computer_use unavailable (recorded tooling constraint); headless Chromium session swarm-p19 used for original and local at 1280x900 and 390x844. Original was a packaged release run headless; fully read-only observation of its own UI and API, no destructive actions, no sign-in, no payment. No upstream source/assets/CSS/markup copied; all UI markup/CSS/JS/tests written clean-room in the worktree."
+  },
+  "parity_rows_added_or_changed": [],
+  "gates": {
+    "gate": "CARGO_TARGET_DIR=$PWD/target cargo build --release -p port-p19-mtgdesktopcompanion -> Finished `release` profile [optimized]; bash scripts/gate-port-p19-mtgdesktopcompanion.sh -> '== release build ... == CLI smoke walk (fresh --data-dir) CLI smoke assertions: PASS; == HTTP smoke walk + restart persistence: GET /healthz: ok (routes=47 cards=33 collection_rows=7 decks=2); GET / + /app.js + /style.css + 9 section pages: ok (no external URLs); HTTP deck import/stats/legality/export/add/remove: ok; HTTP alerts below-threshold crossing + price set: ok; HTTP stock/store/accounts/trades/wishlist/providers/errors: ok; HTTP smoke assertions: PASS; restart persistence assertions: PASS; mutation battery: 10/10 killed; restored source sha256: 5727219dd0e58f79ffb183b349538ae05b14e3a355fde0a9543f7ded5a780a90; parity: parity/P19-mtgdesktopcompanion.csv (17 rows: 16 pass, 1 blocked P19-17); P19 gate: PASS'",
+    "mutation": "bash scripts/mutate-p19-mtgdesktopcompanion.sh -> 10/10 killed (condition LP collapsed into MP; set filter parsed as name filter; finish ignored when looking up vendor prices; average cmc denominator off by one; curve bucket counts lines instead of copies; basic lands penalised by copy limit; price alert refires on every evaluation while above; collection csv foil flag dropped; mtga import drops set code from printing; sealed booster rare slot duplicated); restored source sha256 5727219dd0e58f79ffb183b349538ae05b14e3a355fde0a9543f7ded5a780a90",
+    "a11y": "NODE_PATH=node_modules_tmp/node_modules OUT_DIR=p19-a11y SERVERS=p19-servers.json node scripts/visual-audit/a11y.js -> 'PASS port-p19-mtgdesktopcompanion issues=0 / AUDITED 1 passed=1 failed=0'. Adapted same script to all 9 routes at 1280x900 -> 'AUDITED 9 passed=9 failed=0', and at 390x844 -> 'AUDITED 9 passed=9 failed=0'. Evidence in docs/visual-pass/parity-close-2026-12-23/P19-a11y-*.json",
+    "visual": "NODE_PATH=node_modules_tmp/node_modules OUT_DIR=p19-audit SERVERS=p19-servers.json node scripts/visual-audit/audit.js -> 'PASS port-p19-mtgdesktopcompanion / AUDITED 1 passed=1 failed=0'. Adapted to all 9 routes (both 1280x900 and 390x844 per server) -> 'AUDITED 9 passed=9 failed=0' (no horizontal overflow, viewport meta present, 1 stylesheet, tables scroll inside .dt). Evidence in docs/visual-pass/parity-close-2026-12-23/P19-visual-*.json",
+    "check_parity": "bash scripts/check-parity.sh -> 'parity ok: 46 files, 814 rows, pass=676 blocked=2 out-of-scope=136' (no parity CSV edits; P19 has 17 rows unchanged: 16 pass, 1 out-of-scope P19-17)"
+  },
+  "blocked": [],
+  "escalation": [
+    "P19-G7: original Web UI renders Sets, Announces, Webcam, Wallpaper, Customs, Wizard, Mass modification, Product Import, Transactions Import and Stocks Sync pages that the port does not implement. Closing them needs new routes/tables/tests and a coordinated update of scripts/gate-port-p19-mtgdesktopcompanion.sh + parity/P19-mtgdesktopcompanion.csv (gate hard-asserts exactly 17 rows P19-01..P19-17)."
+  ]
+}

@@ -1,0 +1,134 @@
+{
+  "agent": "agent-9",
+  "port": "P08",
+  "crate": "port-p08-phase",
+  "branch": "parity/p08-phase",
+  "commit": "bbf83a0ba61311f0d626560346b251f50b519c50",
+  "original_method/url": "Live original https://phase-rs.dev/ (phase.rs v0.148.0) observed strictly black-box in headless Chromium via browser_exec session swarm-p08; desktop computer_use unavailable because X11 is not reachable. No upstream source or checkout inspected; no sign-in/payment.",
+  "original_url": "https://phase-rs.dev/",
+  "build": "CARGO_TARGET_DIR=$PWD/target cargo build --release -p port-p08-phase (finished release, 19 unit tests pass; target/release/port-p08-phase)",
+  "launch": "./target/release/port-p08-phase --headless --data-dir <mktemp> serve --addr 127.0.0.1:<free port>; /healthz status=ok, port=p08-phase, fixtures=16, protocol=159",
+  "surfaces_walked": [
+    "Original: Home (hero, Play vs AI / Play Online / Draft cards, Active Deck, Card Coverage Dashboard, Load Game State, Early Alpha banner), Play (match setup, deck cards, right config panel), Online (open tables, join/host, player name), Draft (six draft modes), Decks (My Decks, filters, deck rows), What's New modal (search, paginated entries), desktop 1280x900 and mobile 390x844",
+    "Local before: single form-dump page with Lobby / Game table / Cards and probes / State codec / Replay and fixtures sections, desktop and mobile",
+    "Local after: Home, Play (match setup + fixture deck + table state/actions + codec), Online (host/join, open tables, replays), Draft (draft contract fixture + 16 fixture browser), Decks (card library/search/import, deck check, probe matrix), What's New / Settings / Load state dialogs, mobile bottom nav",
+    "Functional walk driven in browser: create game seed 77, viewer state (rev 0), PassPriority action (accepted), codec delta, join as seat 1, replay share/open, draft contract fixture fetch, Ajani probe, invalid deck check, card import (3 cards), load-state import error path, changelog search, reduce-motion toggle; zero page errors"
+  ],
+  "gaps": [
+    {
+      "id": "P08-G1",
+      "severity": "P1",
+      "type": "visual/ux",
+      "evidence": "Before local served only a bare stacked form page (P08-before-local-home-{desktop,mobile}.png) with no navigation, brand shell, hero, feature cards, coverage dashboard or mobile bottom bar; original has a desktop rail, starfield dark theme, serif hero/cards and fixed mobile bottom nav (P08-before-orig-*).",
+      "files": ["crates/port-p08-phase/assets/index.html"],
+      "fix": "Clean-room app shell: desktop rail + mobile bottom nav for Home/Play/Online/Draft/Decks/What's New/Settings, dark starfield theme, orange phase.rs wordmark, hero, three feature cards, Active Deck panel, coverage dashboard, Early Alpha banner, provenance footer; hash-routed view switching.",
+      "status": "fixed"
+    },
+    {
+      "id": "P08-G2",
+      "severity": "P1",
+      "type": "functional",
+      "evidence": "Decks was not a user surface: deck-check existed only as a CLI file-based verb; no HTTP endpoint or UI to validate main deck/sideboard/format against the embedded card export.",
+      "files": ["crates/port-p08-phase/src/main.rs", "crates/port-p08-phase/assets/index.html", "scripts/gate-port-p08-phase.sh"],
+      "fix": "Extracted deck_check_requests() shared by CLI and new POST /api/deck-check (accepts export JSON + requests array), added Decks view with card library/search, deck-check form, card import form and probe tools; gate asserts valid/invalid deck checks and bad export 400; unit test added.",
+      "status": "fixed"
+    },
+    {
+      "id": "P08-G3",
+      "severity": "P2",
+      "type": "functional",
+      "evidence": "Coverage report was CLI-only; Home had no dashboard and the original renders a Card Coverage Dashboard panel fed by API data.",
+      "files": ["crates/port-p08-phase/src/main.rs", "crates/port-p08-phase/assets/index.html", "scripts/gate-port-p08-phase.sh"],
+      "fix": "Added GET /api/coverage/report exposing existing coverage_report_json(); Home dashboard renders 24 probe / 23 supported / 1 gap and pinned corpus metadata (36409 cards, 82.9%) with explicit full_corpus_claim=false and P08-02/P08-13 blockers; gate asserts partial/full_corpus_claim and probe summary.",
+      "status": "fixed"
+    },
+    {
+      "id": "P08-G4",
+      "severity": "P2",
+      "type": "ux/functional",
+      "evidence": "Original exposes What's New modal (search/pagination), Settings, Load Game State and per-view headings; local had none of these workflows.",
+      "files": ["crates/port-p08-phase/assets/index.html"],
+      "fix": "Added What's New dialog with filterable honest port changelog, Settings dialog with working reduce-motion preference and live /info+/healthz data, Load game state dialog posting /api/games/{code}/import; all views gained original-style eyebrow + serif h1 headings.",
+      "status": "fixed"
+    },
+    {
+      "id": "P08-G5",
+      "severity": "P2",
+      "type": "a11y",
+      "evidence": "First a11y run failed with [aria] duplicate id \"replayOut\" (2) across Draft and Online views (FAIL port-p08-phase issues=1). Custom mobile audit also found two topbar buttons with empty accessible names once their .label text was display:none at 390px.",
+      "files": ["crates/port-p08-phase/assets/index.html"],
+      "fix": "Renamed Draft output to #draftOut and pointed fixture handlers at it; added aria-label to the What's New and Load state topbar buttons. Re-run: PASS port-p08-phase issues=0 (headings 6, focusables 91); mobile per-view audit issues=[] for all 5 views and open dialog.",
+      "status": "fixed"
+    },
+    {
+      "id": "P08-G6",
+      "severity": "P3",
+      "type": "visual",
+      "evidence": "Visual audit failed on mobile (AUDIT_RC=1) because decorative 130px watermark SVGs extended to right=393 beyond the 390px viewport (w=130 left=263 right=393); screenshot also showed What's New bottom-nav label wrapping.",
+      "files": ["crates/port-p08-phase/assets/index.html"],
+      "fix": "Hide decorative card watermarks below 760px and set mobile bottom-nav items to nowrap at .56rem. Re-run: PASS port-p08-phase, desktop sw/cw 1280/1280, mobile 390/390, bad=[]; browser per-view sw==cw at 390 for home/play/online/draft/decks.",
+      "status": "fixed"
+    },
+    {
+      "id": "P08-G7",
+      "severity": "P3",
+      "type": "scope",
+      "evidence": "Original is a full game client with live card-data feeds, 26 draft modes/starter-deck feeds and paginated 23-page changelog/Discord links; P08 clean-room port intentionally ships only 16 pinned fixtures, 3-card export and 24-card probe.",
+      "files": ["parity/P08-phase.csv", "crates/port-p08-phase/NOTICE.md"],
+      "fix": "Surfaced honest out-of-scope/blocked wording in UI (P04 owns draft rooms; P08-02/P08-13 snapshots not embedded) rather than fabricating card/coverage data; rows P08-02/P08-13 remain blocked/out-of-scope as recorded.",
+      "status": "left-out-of-scope"
+    }
+  ],
+  "screenshots": {
+    "before": [
+      "docs/visual-pass/parity-close-2026-12-23/P08-before-local-home-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P08-before-local-home-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P08-before-orig-home-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P08-before-orig-home-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P08-before-orig-play-{desktop,mobile}.png",
+      "docs/visual-pass/parity-close-2026-12-23/P08-before-orig-online-{desktop,mobile}.png",
+      "docs/visual-pass/parity-close-2026-12-23/P08-before-orig-draft-{desktop,mobile}.png",
+      "docs/visual-pass/parity-close-2026-12-23/P08-before-orig-decks-{desktop,mobile}.png",
+      "docs/visual-pass/parity-close-2026-12-23/P08-before-orig-whats-new-{desktop,mobile}.png"
+    ],
+    "after": [
+      "docs/visual-pass/parity-close-2026-12-23/P08-after-local-home-{desktop,mobile}.png",
+      "docs/visual-pass/parity-close-2026-12-23/P08-after-local-play-{desktop,mobile}.png",
+      "docs/visual-pass/parity-close-2026-12-23/P08-after-local-play-table-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P08-after-local-online-{desktop,mobile}.png",
+      "docs/visual-pass/parity-close-2026-12-23/P08-after-local-draft-{desktop,mobile}.png",
+      "docs/visual-pass/parity-close-2026-12-23/P08-after-local-decks-{desktop,mobile}.png",
+      "docs/visual-pass/parity-close-2026-12-23/P08-after-local-whats-new-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P08-after-local-settings-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P08-after-orig-home-{desktop,mobile}.png",
+      "docs/visual-pass/parity-close-2026-12-23/a11y/latest.json",
+      "docs/visual-pass/parity-close-2026-12-23/audit/metrics.json"
+    ],
+    "workspace_shots": "/home/alvaro/.hermes/profiles/coding/cache/scratch/parity-close-2026-12-23/shots/P08-*.png (29 P08 PNGs copied)"
+  },
+  "scores": {
+    "visual": 0.88,
+    "functional": 0.9,
+    "a11y": 1.0,
+    "notes": "Shell, surface structure, theme and responsive layout closely mirror the original's observable design (rail + bottom nav, hero, cards, coverage dashboard, modal dialogs, serif headings, orange/teal accents) using clean-room CSS/SVG and system fonts. Functional parity covers local fixture workflows plus new HTTP deck-check/coverage endpoints; original's full engine/card data, draft pods and deck feeds remain outside this clean-room facade by documented scope (P08-02/P08-06/P08-13). A11y gate 0 issues and visual audit 0 bad/overflow at 1280x900 and 390x844."
+  },
+  "parity_rows_added_or_changed": {
+    "added": ["P08-19 (client shell/navigation Home/Play/Online/Draft/Decks/What's New, pass)"],
+    "changed": ["P08-09 behavior and evidence updated to include shell markers, deck-check/import and view panels"],
+    "counts": "P08-phase.csv now 19 rows; check-parity overall 46 files, 815 rows, pass=677 blocked=2 out-of-scope=136"
+  },
+  "gates": {
+    "gate": "PASS: `bash scripts/gate-port-p08-phase.sh` -> parity rows: 19; pass=10 blocked=0 out-of-scope=9; 19 tests passed; release build; smoke walk (CLI + HTTP + WS + /healthz + UI + codec + replay + restart restore) PASS; mutations 5/5; 'P08 gate: PASS'",
+    "mutation": "5/5 killed: viewer filter inversion; lightning bolt damage 3->2; delta base-hash verification inverted; wire compression threshold 256->0; card export schema check disabled",
+    "a11y": "PASS port-p08-phase issues=0 (AUDITED 1 passed=1 failed=0; headings=6, focusables=91); mobile per-view custom audit 0 issues for home/play/online/draft/decks and open dialog",
+    "visual": "PASS port-p08-phase (AUDITED 1 passed=1 failed=0; desktop sw/cw 1280/1280, mobile 390/390, bad=[]); browser checks sw==cw at 390 on all five views",
+    "check_parity": "parity ok: 46 files, 815 rows, pass=677 blocked=2 out-of-scope=136"
+  },
+  "blocked": [
+    "P08-02 pinned card-data-12cfd6b9ff07182c.json (101,934,633 bytes) still not embedded; port serves 3-card fixture + user import",
+    "P08-13 full coverage-data.json (69,219,182 bytes) still not embedded; only 24-card probe extraction with full_corpus_claim=false",
+    "X11 desktop computer_use unavailable (recorded tooling constraint); headless Chromium CDP used for both sides",
+    "Original's live card/deck feeds, draft pods and 23-page changelog/Discord content were not cloned (no invented data; P04/P07 ownership and P08 scope rows preserved)"
+  ],
+  "escalation": "None required; all claimed fixes verified by before/after screenshots, browser functional walk, gate, mutation 5/5, a11y 0 issues and visual audit PASS. Full card corpus/coverage remains a documented input-blocked gap rather than fabricated data."
+}

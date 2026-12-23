@@ -1,0 +1,148 @@
+{
+  "agent": 10,
+  "port": "P03",
+  "crate": "port-p03-cubecobra",
+  "branch": "parity/p03-cubecobra",
+  "commit": "e8f964d98dbb74d92e7c11ad47052748d1024936",
+  "status": "done",
+  "original_method": "Live original https://cubecobra.com/ observed strictly as a BLACK BOX through rendered UI only in browser_exec headless Chromium session swarm-p03 at 1280x900 and 390x844 (X11 desktop computer_use unavailable: no reachable X11 display; recorded tooling constraint). Walked landing, /search?order=pop, /cube/list/HIAZ, /tool/p1p1/daily; dismissed the IAB consent modal via Accept to view the landing hero and featured cubes; never logged in, never read/grepped/copied upstream source, assets, CSS or fixtures.",
+  "original_url": "https://cubecobra.com/ (plus /search?order=pop, /cube/list/HIAZ, /tool/p1p1/daily)",
+  "original_method/url": "live https://cubecobra.com/ rendered UI only (headless Chromium session swarm-p03, 1280x900 + 390x844); X11 computer_use unavailable",
+  "build": "CARGO_TARGET_DIR=$PWD/target cargo build --release -p port-p03-cubecobra -> Finished `release` profile [optimized] target(s); 12 unit tests pass",
+  "launch": "./target/release/port-p03-cubecobra --data-dir <tmp> --headless serve --addr 127.0.0.1:35807 ; /healthz -> status ok, port p03-cubecobra, version 0.1.0, runtime rust-single-binary, storage sqlite, ui embedded, ui_assets 1, catalogue_cards 11",
+  "surfaces_walked": [
+    "orig landing desktop/mobile: dark brand nav (Home/Explore/Resources/Wiki/Help/Login/Register), cobra hero art + wordmark, search pill toggles Cubes/Cards/Packages, Try chips, FEATURED CUBES card carousel with tags, likes/card counts and authors",
+    "orig /search?order=pop desktop/mobile: Cube Search title, search input + Search button, sort selects (Popularity/Alphabetical/Card Count/Last Updated, Ascending/Descending), cube rows with tags, likes, card count and author",
+    "orig /cube/list/HIAZ desktop/mobile: left sidebar menu (List/About/Playtest/Records/Analysis), green cube banner with title, 'N Card Cube • by owner' and action row, view toggle + Filter + Display row, color-tinted card columns (White/Blue/Black/Red/Green/Colorless/multicolor)",
+    "orig /tool/p1p1/daily desktop/mobile: cube banner, Pack 1 Pick 1 panel with card-image grid, Share/Get image buttons and 'Log in to vote on your pick!' notice",
+    "local before: / desktop 1280x900 + 390x844 (single 12-section form dump, dark theme; measured 3077px desktop / 8251px mobile), search cubes, show cube, browse pills, analytics, filter, category tree",
+    "local after: / desktop 1280x900 + 390x844 (hero search, featured cube cards, collapsible tool accordions, sticky result), cube view with board tabs + color columns, edit-card fill, filtered cards, category tree, analytics stat tiles/curve bars, legality rows, daily pack grid + tile select + vote, tags directory, changelog timeline, compare tiles, mobile toast -> result jump, a11y and visual audit scripts"
+  ],
+  "gaps": [
+    {
+      "id": "P03-G1",
+      "severity": "P1",
+      "type": "visual/UX",
+      "evidence": "Before: local '/' was a single dark 12-section form dump with no landing hero, no featured cube cards and no visual hierarchy; measured DOM page height 3077px desktop / 8251px mobile, first viewport only showed 'Browse and search cubes' form. Original landing renders a dark brand nav, hero search with Cubes/Cards/Packages toggles + Try chips and a FEATURED CUBES card row with tags, likes/card counts and authors (P03-before-orig-landing-desktop.png / -mobile.png).",
+      "files": ["crates/port-p03-cubecobra/assets/index.html", "scripts/gate-port-p03-cubecobra.sh"],
+      "fix": "Rewrote embedded UI clean-room with dark brand nav + hero search (Query/Owner inputs, green Search cubes button, Try chips), featured cube cards rendered from /api/cubes (name, visibility badge, tag chips, description, like/card counts, author, View cube/Use id), and accessible collapsible tool sections. After: 1280x900 page height 1584px; 390x844 initial height 2253px with sw=cw=390; gate asserts hero/cube-list/cube-view/pack/analytics/tags/history/aria-expanded/sticky/toast markers.",
+      "status": "fixed"
+    },
+    {
+      "id": "P03-G2",
+      "severity": "P1",
+      "type": "functional/UX",
+      "evidence": "Before: every form action wrote only to #out in the last section at page bottom; measured after clicking Browse search #out top=2679px at viewport 900 (Show cube/analytics/filter top=2656px), so users saw no response after submitting. Original pages surface results/state in view (search rows, cube banner, pack panel).",
+      "files": ["crates/port-p03-cubecobra/assets/index.html"],
+      "fix": "Result panel is a sticky right sidebar on desktop and a fixed bottom toast on <=1024px that jumps to #result-panel; hero #status (role=status aria-live=polite) announces 'Response updated — open Result for details' or the error text. Verified mobile toast display flex after Add card and toast click puts result-panel top=385 inside 844px viewport; desktop result panel sticky beside tools and out JSON updated.",
+      "status": "fixed"
+    },
+    {
+      "id": "P03-G3",
+      "severity": "P2",
+      "type": "visual/functional",
+      "evidence": "Before: browse rendered only pill links ('Fixture Cube (cube-1, public)') and Show cube rendered raw JSON; no cube banner, board tabs or cards. Original /cube/list/HIAZ shows a green cube banner (name, owner, card count, tags), board tabs and color-grouped card columns with counts and card rows.",
+      "files": ["crates/port-p03-cubecobra/assets/index.html"],
+      "fix": "Cube cards now show tags/likes/card_count/author/description with View cube and Use id; Show cube and View cube render #cube-view: green banner (title, N Card Cube • by owner • vN • visibility, tags, description), Board tabs Mainboard/Maybeboard/Considering with counts and ARIA tab semantics + arrow keys, and color-category tinted columns (White/Blue/Black/Red/Green/Multicolored/Colorless/Lands) with clickable card rows that load the Edit card form. Verified DOM: cols White(1), Multicolored(1), Lands(1), cards Mesa Enchantress/Abrupt Decay/Swarmyard; Maybeboard tab -> Green(1); card click filled edit-card cube=fixture-cube row_id=2.",
+      "status": "fixed"
+    },
+    {
+      "id": "P03-G4",
+      "severity": "P2",
+      "type": "visual/functional",
+      "evidence": "Before: Analytics/Legality/Pick stats returned raw JSON only. Original analysis surfaces summarize cube composition in scannable panels.",
+      "files": ["crates/port-p03-cubecobra/assets/index.html"],
+      "fix": "Added #analytics-view with stat tiles (Total cards, Creatures, Lands, Other, Custom, Tokens), scaled mana-curve bars with count labels, color category chips, legality rows per format, and numeric pick-stat tiles. Verified after Analytics: 3 Total cards / 1 Creatures / 1 Lands / 0 Custom and 3 curve bars; Legality renders 12 format rows (Modern 3 legal, Pauper 0 legal / 3 not legal).",
+      "status": "fixed"
+    },
+    {
+      "id": "P03-G5",
+      "severity": "P2",
+      "type": "functional/visual",
+      "evidence": "Before: Sample pack/Daily P1P1 returned raw JSON only; voting with the optional blank Voter input failed with 'Error: user is required' (live UI test), though Like/Follow default to local. Original P1P1 page presents the pack as a card grid with pick interaction.",
+      "files": ["crates/port-p03-cubecobra/assets/index.html"],
+      "fix": "Added #pack-view card grid (name, mana cost/CMC/rarity, type line, category/set), aria-pressed selectable tiles that fill the Vote card input, and a live pack-status; Vote P1P1 defaults blank voter to 'local', validates blank card, and updates the pack vote count from the response. Verified after Daily P1P1: 3 tiles Swarmyard/Mesa Enchantress/Abrupt Decay; tile click aria-pressed=true and vote card=Swarmyard; vote returned HTTP 200 and pack meta changed 0 vote(s) -> 1 vote(s) with total_votes 1.",
+      "status": "fixed"
+    },
+    {
+      "id": "P03-G6",
+      "severity": "P2",
+      "type": "a11y/mobile",
+      "evidence": "During re-drive of the rewrite: a11y gate failed with 40 unnamed <button> elements when collapsible sections used closed <details> (script counted hidden buttons as visible); mobile 390x844 hero form measured 483px tall with Query label 260px and Owner 140px because desktop flex-basis 260px/140px leaked into column layout.",
+      "files": ["crates/port-p03-cubecobra/assets/index.html"],
+      "fix": "Replaced details with accessible section accordions (<h2><button aria-expanded aria-controls>) plus hidden .tool-body; added mobile override .hero form label.q/.o { flex:0 0 auto; width:100% }. After: a11y PASS issues=0 (14 headings, 155 focusables, focus rings 3px on first 8 tab stops); mobile hero form height 194px with 35px inputs, sw=cw=390.",
+      "status": "fixed"
+    },
+    {
+      "id": "P03-G7",
+      "severity": "P3",
+      "type": "visual/UX",
+      "evidence": "Before: Filter cards, Category tree, Tags, Changelog, Compare and Diff returned only JSON in the Result panel. Original surfaces human-readable tag pages, cube list views and changelog views.",
+      "files": ["crates/port-p03-cubecobra/assets/index.html"],
+      "fix": "Added rendered views: filtered card list (#cards-view), category tree list (6 paths verified), tag directory pill cards (8 tags verified) and tag page cubes/cards, changelog timeline with Copy text (after a card add: 1 entry, 'Version 2 • local Mainboard: Added: Abrupt Decay'), compare stat tiles (5 counts verified). Raw JSON still available in Result.",
+      "status": "fixed"
+    },
+    {
+      "id": "P03-G8",
+      "severity": "P3",
+      "type": "visual/policy-limitation",
+      "evidence": "Original landing depends on licensed fantasy illustration hero art and a brand cobra emblem; original mobile nav is a compact menu affordance. Clean-room policy forbids copying original art/logos/CSS/markup, and no original assets were copied; local hero is a typographic dark-green gradient and mobile nav wraps across two rows.",
+      "files": ["crates/port-p03-cubecobra/assets/index.html"],
+      "fix": "Clean-room substitutes only (stylized green/charcoal gradient hero, 'C' circular badge, wrapped nav). Accepted visual polish limitation; not copied by policy.",
+      "status": "open"
+    }
+  ],
+  "screenshots": {
+    "before": [
+      "P03-before-local-home-desktop.png",
+      "P03-before-local-home-mobile.png",
+      "P03-before-orig-landing-desktop.png",
+      "P03-before-orig-landing-mobile.png",
+      "P03-before-orig-search-desktop.png",
+      "P03-before-orig-search-mobile.png",
+      "P03-before-orig-cubelist-desktop.png",
+      "P03-before-orig-cubelist-mobile.png",
+      "P03-before-orig-p1p1-desktop.png",
+      "P03-before-orig-p1p1-mobile.png"
+    ],
+    "after": [
+      "P03-after-local-home-desktop.png",
+      "P03-after-local-home-mobile.png",
+      "P03-after-local-featured-desktop.png",
+      "P03-after-local-featured-mobile.png",
+      "P03-after-local-cubeview-desktop.png",
+      "P03-after-local-cubeview-mobile.png",
+      "P03-after-local-cardform-desktop.png",
+      "P03-after-local-cards-desktop.png",
+      "P03-after-local-cards-mobile.png",
+      "P03-after-local-cubeform-mobile.png",
+      "P03-after-local-analytics-desktop.png",
+      "P03-after-local-playtest-desktop.png",
+      "P03-after-local-tags-desktop.png",
+      "P03-after-local-result-mobile.png",
+      "P03-after-orig-landing-desktop.png",
+      "P03-after-orig-landing-mobile.png",
+      "P03-after-orig-search-desktop.png",
+      "P03-after-orig-cubelist-desktop.png",
+      "P03-after-orig-cubelist-mobile.png",
+      "P03-after-orig-p1p1-desktop.png"
+    ],
+    "workspace_shots": "/home/alvaro/.hermes/profiles/coding/cache/scratch/parity-close-2026-12-23/shots/ (32 P03-* files copied)"
+  },
+  "scores": {
+    "visual": "8/10 — landing hero + featured cube cards, green cube banner, board tabs, color-tinted card columns, pack card grid, analytics tiles/curve, tag chips and light workspace now mirror the original's observed structure and green/charcoal palette; clean-room limits remain on original illustration art and mobile menu.",
+    "functional": "9/10 — all observed local workflows re-driven: browse, view cube, board switch, card-to-edit fill, filter, category tree, analytics, legality, daily pack selection + vote (fixed blank-voter error), tags, compare, changelog, add card; output remains available as JSON; original login/account creation is outside the single-binary local scope.",
+    "a11y": "10/10 — Playwright a11y gate PASS port-p03-cubecobra issues=0 (14 headings, 155 focusables, 0 duplicate ids/aria refs/contrast/label failures); first 8 tab stops all show 3px outline; captions and headings verified in live DOM; P03-a11y-final.json saved.",
+    "notes": "X11 desktop computer_use unavailable; browser_exec headless Chromium session swarm-p03 used for both original and local at 1280x900 and 390x844. Original is live and reachable; consent overlay dismissed once per navigation. No upstream source or assets inspected or copied; no data invented."
+  },
+  "parity_rows_added_or_changed": [],
+  "gates": {
+    "gate": "bash scripts/gate-port-p03-cubecobra.sh -> parity rows: 28; pass=21 blocked=0 out=7; fixtures sha256 recorded; 12 tests passed (0 failed); port-p03-cubecobra 0.1.0; smoke: CLI walk PASS; smoke: HTTP walk PASS; mutation kills: 5/5; P03 gate: PASS (EXIT=0)",
+    "mutation": "bash scripts/mutate-p03-cubecobra.sh -> mutation kills: 5/5 (non-owner private view, CSV formula neutralization, And->Or filter, changelog version increment, seeded pack shuffle)",
+    "a11y": "SERVERS=p03-servers.json OUT_DIR=p03-final-a11y node scripts/visual-audit/a11y.js -> PASS port-p03-cubecobra issues=0; AUDITED 1 passed=1 failed=0; saved docs/visual-pass/parity-close-2026-12-23/P03-a11y-final.json",
+    "visual": "SERVERS=p03-servers.json OUT_DIR=p03-final-audit node scripts/visual-audit/audit.js -> PASS port-p03-cubecobra; AUDITED 1 passed=1 failed=0; desktop sw=1280 cw=1280 bad=0, mobile sw=390 cw=390 bad=0, styles=1, viewport meta present, inputs=140; saved docs/visual-pass/parity-close-2026-12-23/P03-visual-final.json",
+    "check_parity": "bash scripts/check-parity.sh -> parity ok: 46 files, 814 rows, pass=676 blocked=2 out-of-scope=136 (no parity/*.csv edits; P03 28 rows unchanged)"
+  },
+  "blocked": [],
+  "escalation": []
+}
