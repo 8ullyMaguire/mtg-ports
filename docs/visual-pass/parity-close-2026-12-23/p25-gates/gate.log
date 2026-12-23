@@ -1,0 +1,48 @@
+== parity matrix ==
+parity rows: 12; pass=10 blocked=0 out=2
+  out-of-scope: P25-05 -> Deliberately out of scope: live Arena application UI requires live Arena/17Lands interaction and network posting forbidd
+  out-of-scope: P25-11 -> Blocked for exact upstream-model parity: upstream repo contains no pretrained weights and 17Lands data is not redistribu
+== fixture hashes ==
+c7b39d1fc91cd0193fa55afde05a930be38de066dd123293e7071b28b97c126e  crates/port-p25-mtg-ryansaxe/fixtures/expansion.json
+1936485cff9a9589aca30d92685270d020345c94493f7087525268ee927012da  crates/port-p25-mtg-ryansaxe/fixtures/draft-data.csv
+8eb0ad69bb8cbe084363a59c878df8a473f954276b07cd8653a42a7d923459af  crates/port-p25-mtg-ryansaxe/fixtures/game-data.csv
+7fcc6989cfd583346aaa4104152cba54e43a8a1f4d051f92fb64922c937c982e  crates/port-p25-mtg-ryansaxe/fixtures/ratings.csv
+b7ec2a292a57757464c53913edac01b79cbb3fcd8277e27bdd8d7845e8ca5bee  crates/port-p25-mtg-ryansaxe/migrations/0001_init.sql
+== unit tests ==
+
+running 21 tests
+.....................
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+== release build ==
+    Finished `release` profile [optimized] target(s) in 0.11s
+== CLI smoke (actual release binary) ==
+CLI features PASS (JSON dim=45 x 32 rows; CSV header+32 rows)
+CLI explore PASS (json + text, 92 picks, 5 colors)
+CLI viz PASS (svg/ascii/json file 0600)
+CLI recommend/draft-sim PASS (deterministic, 336 picks, 8 pools)
+CLI build-deck PASS (draft-id/pool/pool-file, 40 cards: 23 spells + 17 basics)
+CLI training/eval PASS (deterministic models, sha256 equal, 0600 artifacts, --model reload)
+CLI preprocess PASS (JSON artifact, score artifact provenance)
+CLI sources/models/provenance PASS (4 embedded fixture hashes + notice)
+CLI import/export PASS (ratings user import, global --import/--export, provenance, stats)
+CLI exit codes PASS (0 success; 1 validation/refusal; 2 usage)
+CLI sqlite persistence PASS
+== HTTP smoke (actual release binary, UI/assets/API/restart) ==
+HTTP UI/assets PASS (embedded HTML/CSS/JS, labels/forms, no external URLs)
+HTTP data/explore/viz/sample PASS (byte-identical fixtures, structured 400s)
+HTTP POST PASS (recommend/draft-sim/build-deck/eval/train/preprocess)
+HTTP import/refusal/errors PASS
+HTTP restart persistence PASS (same data dir, import/provenance retained)
+== mutation battery ==
+mutation killed: card names no longer canonicalized to lowercase
+mutation killed: empty expansion accepted instead of rejected
+mutation killed: draft import kind misdetected as game
+mutation killed: 17Lands refused source re-enabled
+mutation killed: empty pack accepted by recommendation
+mutation killed: basic allocation drops remainder loop
+mutation killed: deck builder targets 22 spells instead of 23
+mutation killed: deck builder fills to 39 cards instead of 40
+restored source sha256: 9fe7af0f77c9942a1040e8ecc64e5e2b13bf97c7768030b7d1d45dff1ddc8541
+mutation battery: 8/8 killed
+== P25 gate PASS ==

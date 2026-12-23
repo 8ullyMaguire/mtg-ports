@@ -1,0 +1,10 @@
+mutation killed: card names no longer canonicalized to lowercase
+mutation killed: empty expansion accepted instead of rejected
+mutation killed: draft import kind misdetected as game
+mutation killed: 17Lands refused source re-enabled
+mutation killed: empty pack accepted by recommendation
+mutation killed: basic allocation drops remainder loop
+mutation killed: deck builder targets 22 spells instead of 23
+mutation killed: deck builder fills to 39 cards instead of 40
+restored source sha256: 9fe7af0f77c9942a1040e8ecc64e5e2b13bf97c7768030b7d1d45dff1ddc8541
+mutation battery: 8/8 killed

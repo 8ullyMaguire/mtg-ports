@@ -1,0 +1,18 @@
+{
+ "ok": true,
+ "totalIssueGroups": 0,
+ "keyboard": {
+  "afterRight": {
+   "active": "tab-deck",
+   "selected": "tab-deck",
+   "visiblePanel": "panel-deck"
+  },
+  "afterEnd": {
+   "active": "tab-tools",
+   "selected": "tab-tools",
+   "visiblePanel": "panel-tools"
+  }
+ },
+ "pageErrors": [],
+ "groups": []
+}
