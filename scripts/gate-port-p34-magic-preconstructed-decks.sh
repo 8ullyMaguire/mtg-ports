@@ -401,22 +401,47 @@ try:
     ui = http('GET', '/').decode()
     assert 'P34 magic-preconstructed-decks local port' in ui and '<form' in ui and 'label for="q"' in ui, ui[:500]
     assert 'Hare Raising' in ui and f'/decks/{hare_id}' in ui and 'importJson' in ui and 'importBtn' in ui
+    assert 'class="skip-link"' in ui and 'aria-current="page"' in ui and 'id="main"' in ui, 'shell landmarks'
+    assert 'class="set-group"' in ui and '<h3 id="set-blb">' in ui and 'Bloomburrow' in ui, 'set-grouped browse'
+    assert ui.count('class="set-group"') == 5, 'expected 5 set groups on home'
+    assert 'data-label="Cards"' in ui and '60 cards' in ui and '100 cards' in ui, 'deck card counts'
+    assert 'data-label="Category"' in ui and 'Clear filters' in ui and 'importFile' in ui, 'browse controls'
+    assert 'class="site-footer"' in ui and 'class="tagline"' in ui, 'shell footer/tagline'
     filtered = http('GET', '/?q=Hare').decode()
     assert 'Hare Raising' in filtered and 'Blue-Black' not in filtered
+    assert filtered.count('class="set-group"') == 1, 'filter narrows set groups'
+    empty_html = http('GET', '/?q=zzzz').decode()
+    assert 'No decks match these filters' in empty_html and 'class="set-group"' not in empty_html
     detail_html = http('GET', f'/decks/{call_id}').decode()
     assert 'Call of the Kor - Advanced Deck' in detail_html and 'Main deck' in detail_html and 'Sideboard' in detail_html
     assert 'Download decklist .txt' in detail_html and 'Stronghold' in detail_html
+    assert 'class="meta-grid"' in detail_html and 'class="deck-headline"' in detail_html, 'detail metadata grid'
+    assert 'Stronghold — Advanced Deck — Standard deck — 1998-03-02' in detail_html, 'detail headline'
+    assert 'cross-set' in detail_html and 'data-label="Card"' in detail_html, 'cross-set card badge'
+    assert 'No commander entries' not in detail_html and 'No sideboard entries' not in detail_html, 'empty sections omitted'
+    assert 'card pool entries for this deck' in detail_html and f'/pool?deck={call_id}' in detail_html
     cmd_html = http('GET', f'/decks/{ench_id}').decode()
     assert 'Commander' in cmd_html and 'Rubinia Soulsinger' in cmd_html and 'MTGO Commander Deck' in cmd_html
+    assert 'No commander entries' not in cmd_html and 'No sideboard entries' not in cmd_html
     pool_html = http('GET', '/pool').decode()
     assert 'Precon-only card pool' in pool_html and 'label for="board"' in pool_html and 'label for="q"' in pool_html
+    assert 'list="deckList"' in pool_html and '<datalist id="deckList">' in pool_html and 'Hare Raising' in pool_html
+    assert 'data-label="Annotated"' in pool_html and 'badge cross-set' in pool_html, 'pool badges'
     sets_html = http('GET', '/sets').decode()
     assert 'Sets &amp; card annotations' in sets_html and 'Bloomburrow' in sets_html and 'not provided upstream' in sets_html
-    assert b'P34 magic-preconstructed-decks local port' in http('GET', '/assets/index.html')
-    assert b'<form' in http('GET', '/assets/index.html')
+    assert 'href="/?set=blb"' in sets_html and 'href="/api/sets/blb"' in sets_html, 'set links browse + API'
+    assert 'Cross-set annotations' in sets_html and 'cross-set card annotations' in sets_html.lower(), 'annotations table'
+    assert 'data-label="Flags"' in sets_html and 'class="stack"' in sets_html, 'annotations table rows'
+    static_html = http('GET', '/assets/index.html')
+    assert b'P34 magic-preconstructed-decks local port' in static_html
+    assert b'<form' in static_html
+    assert b'id="deckGroups"' in static_html and b'importFile' in static_html and b'class="skip-link"' in static_html
     p34css = http('GET', '/assets/app.css')
     assert b':root' in p34css and b'@media' in p34css and b'overflow-wrap' in p34css
-    assert b'fetch("/api/decks' in http('GET', '/assets/app.js')
+    assert b'.stack' in p34css and b'data-label' in p34css and b':focus-visible' in p34css
+    app_js = http('GET', '/assets/app.js')
+    assert b'fetch("/api/decks' in app_js
+    assert b'deckGroups' in app_js and b'importFile' in app_js and b'data-label' in app_js
     assert b'Static assets for mtg-ports are embedded' in http('GET', '/assets/README.txt')
     notfound = http('GET', '/no-such-page', expect=404)
     assert b'404 not found' in notfound

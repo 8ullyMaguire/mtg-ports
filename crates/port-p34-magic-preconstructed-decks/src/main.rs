@@ -829,15 +829,69 @@ fn escape_html(input: &str) -> String {
         .replace('\'', "&#39;")
 }
 
-fn page_shell(title: &str, body: &str) -> String {
+fn page_shell(title: &str, active: &str, body: &str) -> String {
+    let nav_link = |href: &str, label: &str, key: &str| -> String {
+        let current = if active == key {
+            " aria-current=\"page\""
+        } else {
+            ""
+        };
+        format!("<a href=\"{href}\"{current}>{label}</a>")
+    };
     format!(
         "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">\
 <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\
-<title>{title}</title><link rel=\"stylesheet\" href=\"/assets/app.css\"></head>\
-<body><header><h1>P34 magic-preconstructed-decks local port</h1>\
-<nav><a href=\"/\">Browse precons</a> <a href=\"/pool\">Precon card pool</a> \
-<a href=\"/sets\">Sets &amp; annotations</a> <a href=\"/api/status\">Status API</a></nav></header>\
-<main>{body}</main><script src=\"/assets/app.js\"></script></body></html>"
+<title>{title}</title><link rel=\"icon\" href=\"data:,\">\
+<link rel=\"stylesheet\" href=\"/assets/app.css\"></head>\
+<body><a class=\"skip-link\" href=\"#main\">Skip to main content</a>\
+<header class=\"site-header\"><div class=\"brand\"><h1><a href=\"/\">P34 magic-preconstructed-decks local port</a></h1>\
+<p class=\"tagline\">Offline precon decklist dataset browser &mdash; clean-room fixtures and user imports.</p></div>\
+<nav aria-label=\"Primary\">{}{}{}{}</nav></header>\
+<main id=\"main\" tabindex=\"-1\">{body}</main>\
+<footer class=\"site-footer\"><p>Single-binary local port &middot; SQLite state under <code>--data-dir</code> &middot; imports hashed into <code>provenance.jsonl</code> &middot; <a href=\"/api/status\">status JSON</a></p></footer>\
+<script src=\"/assets/app.js\"></script></body></html>",
+        nav_link("/", "Browse precons", "browse"),
+        nav_link("/pool", "Precon card pool", "pool"),
+        nav_link("/sets", "Sets &amp; annotations", "sets"),
+        nav_link("/api/status", "Status API", "status"),
+    )
+}
+
+fn card_badges(card: &Value, deck_set: &str) -> String {
+    let mut out = String::new();
+    if card["foil"].as_bool().unwrap_or(false) {
+        out.push_str(" <span class=\"badge\">foil</span>");
+    }
+    if card["etched"].as_bool().unwrap_or(false) {
+        out.push_str(" <span class=\"badge\">etched</span>");
+    }
+    if card["token"].as_bool().unwrap_or(false) {
+        out.push_str(" <span class=\"badge\">token</span>");
+    }
+    let card_set = card["set_code"].as_str().unwrap_or("");
+    if !card_set.is_empty() && !deck_set.is_empty() && !card_set.eq_ignore_ascii_case(deck_set) {
+        out.push_str(" <span class=\"badge cross-set\">cross-set</span>");
+    }
+    out
+}
+
+fn card_table(cards: &[Value], deck_set: &str, caption: &str) -> String {
+    let mut rows = String::new();
+    for card in cards {
+        rows.push_str(&format!(
+            "<tr><td data-label=\"Count\">{}</td><td data-label=\"Card\">{} {}</td>\
+<td data-label=\"Set\">{}</td><td data-label=\"Number\">{}</td></tr>",
+            card["count"],
+            escape_html(card["name"].as_str().unwrap_or("")),
+            card_badges(card, deck_set),
+            escape_html(card["set_code"].as_str().unwrap_or("")),
+            escape_html(card["number"].as_str().unwrap_or("")),
+        ));
+    }
+    format!(
+        "<table class=\"stack\"><caption class=\"sr-only\">{caption}</caption>\
+<thead><tr><th scope=\"col\">Count</th><th scope=\"col\">Card</th><th scope=\"col\">Set</th><th scope=\"col\">Number</th></tr></thead>\
+<tbody>{rows}</tbody></table>"
     )
 }
 
@@ -862,46 +916,82 @@ async fn ui_index(
         let set_val = escape_html(query.get("set").map(String::as_str).unwrap_or(""));
         let fmt_val = escape_html(query.get("format").map(String::as_str).unwrap_or(""));
         let cat_val = escape_html(query.get("category").map(String::as_str).unwrap_or(""));
-        let mut rows = String::new();
-        for deck in list["decks"].as_array().cloned().unwrap_or_default() {
-            let id = deck["id"].as_i64().unwrap_or(0);
-            rows.push_str(&format!(
-                "<tr><td>{id}</td><td><a href=\"/decks/{id}\">{}</a></td><td>{}</td>\
-<td>{} ({})</td><td>{}</td><td>{}</td><td>{}/{}/{}</td>\
-<td><a href=\"/api/decks/{id}/txt\">decklist .txt</a> · <a href=\"/api/decks/{id}/json\">JSON</a></td></tr>",
-                escape_html(deck["name"].as_str().unwrap_or("")),
-                escape_html(deck["type"].as_str().unwrap_or("")),
-                escape_html(deck["set_name"].as_str().unwrap_or("")),
-                escape_html(deck["set_code_upper"].as_str().unwrap_or("")),
-                escape_html(deck["format"].as_str().unwrap_or("—")),
-                escape_html(deck["category"].as_str().unwrap_or("—")),
-                deck["main_count"],
-                deck["sideboard_count"],
-                deck["commander_count"],
+        let decks = list["decks"].as_array().cloned().unwrap_or_default();
+        let mut groups: Vec<(String, String, Vec<Value>)> = Vec::new();
+        for deck in decks {
+            let code = deck["set_code_upper"].as_str().unwrap_or("").to_string();
+            let name = deck["set_name"].as_str().unwrap_or("").to_string();
+            match groups.iter_mut().find(|g| g.0 == code) {
+                Some(group) => group.2.push(deck),
+                None => groups.push((code, name, vec![deck])),
+            }
+        }
+        let mut groups_html = String::new();
+        for (code, name, set_decks) in &groups {
+            let slug = code.to_ascii_lowercase();
+            let mut rows = String::new();
+            for deck in set_decks {
+                let id = deck["id"].as_i64().unwrap_or(0);
+                let total = deck["main_count"].as_i64().unwrap_or(0)
+                    + deck["sideboard_count"].as_i64().unwrap_or(0)
+                    + deck["commander_count"].as_i64().unwrap_or(0);
+                rows.push_str(&format!(
+                    "<tr><td data-label=\"ID\">{id}</td><td data-label=\"Name\"><a href=\"/decks/{id}\">{}</a></td>\
+<td data-label=\"Type\">{}</td><td data-label=\"Format\">{}</td><td data-label=\"Category\">{}</td>\
+<td data-label=\"Main/SB/Cmd\">{}/{}/{}</td><td data-label=\"Cards\">{total} cards</td>\
+<td data-label=\"Export\"><a href=\"/api/decks/{id}/txt\">decklist .txt</a> · <a href=\"/api/decks/{id}/json\">JSON</a></td></tr>",
+                    escape_html(deck["name"].as_str().unwrap_or("")),
+                    escape_html(deck["type"].as_str().unwrap_or("")),
+                    escape_html(deck["format"].as_str().unwrap_or("—")),
+                    escape_html(deck["category"].as_str().unwrap_or("—")),
+                    deck["main_count"],
+                    deck["sideboard_count"],
+                    deck["commander_count"],
+                ));
+            }
+            let n = set_decks.len();
+            groups_html.push_str(&format!(
+                "<section class=\"set-group\" aria-labelledby=\"set-{slug}\">\
+<h3 id=\"set-{slug}\">{} <span class=\"badge\">{}</span> <span class=\"muted\">{n} {}</span></h3>\
+<table class=\"stack\"><caption class=\"sr-only\">Decks in {} ({})</caption>\
+<thead><tr><th scope=\"col\">ID</th><th scope=\"col\">Name</th><th scope=\"col\">Type</th><th scope=\"col\">Format</th>\
+<th scope=\"col\">Category</th><th scope=\"col\">Main/SB/Cmd</th><th scope=\"col\">Cards</th><th scope=\"col\">Export</th></tr></thead>\
+<tbody>{rows}</tbody></table></section>",
+                escape_html(name),
+                escape_html(code),
+                if n == 1 { "deck" } else { "decks" },
+                escape_html(name),
+                escape_html(code),
             ));
+        }
+        if groups_html.is_empty() {
+            groups_html = "<p class=\"empty\">No decks match these filters. <a href=\"/\">Clear all filters</a></p>".to_string();
         }
         let body = format!(
             "<h2>Preconstructed decks</h2>\
+<p class=\"muted\">Showing {} of {} precon decks across {} sets (committed clean-room fixtures + user imports only).</p>\
 <form method=\"get\" action=\"/\" class=\"filters\">\
 <div><label for=\"q\">Search</label><input id=\"q\" name=\"q\" value=\"{q_val}\" placeholder=\"name or set\"></div>\
 <div><label for=\"type\">Type</label><input id=\"type\" name=\"type\" value=\"{type_val}\" placeholder=\"Starter Kit\"></div>\
 <div><label for=\"set\">Set</label><input id=\"set\" name=\"set\" value=\"{set_val}\" placeholder=\"blb\"></div>\
 <div><label for=\"format\">Format</label><input id=\"format\" name=\"format\" value=\"{fmt_val}\" placeholder=\"standard\"></div>\
 <div><label for=\"category\">Category</label><input id=\"category\" name=\"category\" value=\"{cat_val}\" placeholder=\"deck\"></div>\
-<button type=\"submit\">Search</button></form>\
-<p class=\"muted\">Showing {} of {} precon decks (committed clean-room fixtures + user imports only).</p>\
-<table><thead><tr><th>ID</th><th>Name</th><th>Type</th><th>Set</th><th>Format</th><th>Category</th><th>Main/SB/Cmd</th><th>Export</th></tr></thead><tbody>{rows}</tbody></table>\
+<button type=\"submit\">Search</button><a class=\"clear-link\" href=\"/\">Clear filters</a></form>\
+{groups_html}\
 <section class=\"card\"><h2>Import decks JSON</h2>\
-<p class=\"muted\">Paste a JSON array of precon decks (name, type, category, format, set_code, set_name, release_date, cards, sideboard, commander; cards may also be the upstream section map). Imports are hashed into provenance.jsonl.</p>\
+<p class=\"muted\">Paste or load a JSON array of precon decks (name, type, category, format, set_code, set_name, release_date, cards, sideboard, commander; cards may also be the upstream section map). Imports are hashed into provenance.jsonl.</p>\
+<div class=\"field\"><label for=\"importFile\">Load JSON file into the box below</label><input type=\"file\" id=\"importFile\" accept=\".json,application/json\"></div>\
 <label for=\"importJson\">Deck JSON payload</label>\
 <textarea id=\"importJson\" rows=\"8\" cols=\"80\" placeholder=\"[{{&quot;name&quot;: ...}}]\"></textarea>\
 <button type=\"button\" id=\"importBtn\">Import into local DB</button>\
 <pre id=\"opResult\" aria-live=\"polite\"></pre></section>",
             list["count"].as_i64().unwrap_or(0),
             list["total"].as_i64().unwrap_or(0),
+            groups.len(),
         );
         Ok(page_shell(
             "P34 magic-preconstructed-decks local port — precons",
+            "browse",
             &body,
         ))
     })();
@@ -918,81 +1008,125 @@ async fn ui_deck(
     let result = (|| -> Result<String> {
         let app = lock_app(&state)?;
         let deck = app.find_deck(&selector)?;
-        let mut main_rows = String::new();
-        for card in &deck.cards {
-            main_rows.push_str(&format!(
-                "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
-                card["count"],
-                escape_html(card["name"].as_str().unwrap_or("")),
-                escape_html(card["set_code"].as_str().unwrap_or("")),
-                escape_html(card["number"].as_str().unwrap_or("")),
-            ));
-        }
-        let mut side_rows = String::new();
-        for card in &deck.sideboard {
-            side_rows.push_str(&format!(
-                "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
-                card["count"],
-                escape_html(card["name"].as_str().unwrap_or("")),
-                escape_html(card["set_code"].as_str().unwrap_or("")),
-                escape_html(card["number"].as_str().unwrap_or("")),
-            ));
-        }
-        let mut cmd_rows = String::new();
-        for card in &deck.commander {
-            cmd_rows.push_str(&format!(
-                "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
-                card["count"],
-                escape_html(card["name"].as_str().unwrap_or("")),
-                escape_html(card["set_code"].as_str().unwrap_or("")),
-                escape_html(card["number"].as_str().unwrap_or("")),
-            ));
-        }
-        let table = |rows: &str| {
-            format!(
-                "<table><thead><tr><th>Count</th><th>Card</th><th>Set</th><th>Number</th></tr></thead><tbody>{rows}</tbody></table>"
-            )
-        };
-        let sideboard = if side_rows.is_empty() {
-            "<p class=\"muted\">No sideboard entries.</p>".to_string()
-        } else {
-            table(&side_rows)
-        };
-        let commander = if cmd_rows.is_empty() {
-            "<p class=\"muted\">No commander entries.</p>".to_string()
-        } else {
-            table(&cmd_rows)
-        };
-        let body = format!(
-            "<p><a href=\"/\">← Back to precon decks</a></p>\
-<h2>{}</h2><p class=\"meta\">Type: <strong>{}</strong> · Set: <strong>{} ({})</strong> · Release: <strong>{}</strong> · Format: <strong>{}</strong> · Category: <strong>{}</strong></p>\
-<p class=\"muted\">Decklist path: <code>{}</code> · Origin: {}</p>\
-<p><a href=\"/api/decks/{}/txt\">Download decklist .txt</a> · <a href=\"/api/decks/{}/json\">Download JSON</a> · <a href=\"/api/decks/{}\">API detail</a></p>\
-<h3>Main deck ({} cards, {} entries)</h3>{}<h3>Sideboard ({} cards, {} entries)</h3>{}\
-<h3>Commander ({})</h3>{}",
-            escape_html(&deck.name),
-            escape_html(&deck.type_),
-            escape_html(&deck.set_name),
-            escape_html(&deck.set_code_upper),
-            escape_html(&deck.release_date),
-            escape_html(deck.format.as_deref().unwrap_or("—")),
-            escape_html(deck.category.as_deref().unwrap_or("—")),
-            escape_html(&deck.txt_path()),
-            escape_html(&deck.origin),
-            deck.id,
-            deck.id,
-            deck.id,
+        let total = deck.main_count + deck.sideboard_count + deck.commander_count;
+        let main_section = format!(
+            "<h3>Main deck <span class=\"muted\">({} cards, {} entries)</span></h3>{}",
             deck.main_count,
             deck.cards.len(),
-            table(&main_rows),
-            deck.sideboard_count,
-            deck.sideboard.len(),
-            sideboard,
-            deck.commander_count,
-            commander,
+            card_table(&deck.cards, &deck.set_code, "Main deck cards")
+        );
+        let sideboard_section = if deck.sideboard.is_empty() {
+            String::new()
+        } else {
+            format!(
+                "<h3>Sideboard <span class=\"muted\">({} cards, {} entries)</span></h3>{}",
+                deck.sideboard_count,
+                deck.sideboard.len(),
+                card_table(&deck.sideboard, &deck.set_code, "Sideboard cards")
+            )
+        };
+        let commander_section = if deck.commander.is_empty() {
+            String::new()
+        } else {
+            format!(
+                "<h3>Commander <span class=\"muted\">({} cards, {} entries)</span></h3>{}",
+                deck.commander_count,
+                deck.commander.len(),
+                card_table(&deck.commander, &deck.set_code, "Commander cards")
+            )
+        };
+        let mut extra_section = String::new();
+        for (section_name, cards) in &deck.extra_sections {
+            if cards.is_empty() {
+                continue;
+            }
+            let copies: i64 = cards
+                .iter()
+                .map(|c| c["count"].as_i64().unwrap_or(0))
+                .sum();
+            extra_section.push_str(&format!(
+                "<h3>{} <span class=\"muted\">({} cards, {} entries)</span></h3>{}",
+                escape_html(section_name),
+                copies,
+                cards.len(),
+                card_table(cards, &deck.set_code, &format!("{section_name} cards"))
+            ));
+        }
+        let mut meta_rows = String::new();
+        let mut push_meta = |label: &str, value: String| {
+            meta_rows.push_str(&format!("<div><dt>{label}</dt><dd>{value}</dd></div>"));
+        };
+        push_meta("Type", escape_html(&deck.type_));
+        push_meta(
+            "Set",
+            format!(
+                "<a href=\"/?set={}\">{} ({})</a>",
+                escape_html(&deck.set_code),
+                escape_html(&deck.set_name),
+                escape_html(&deck.set_code_upper)
+            ),
+        );
+        push_meta("Release", escape_html(&deck.release_date));
+        push_meta(
+            "Format",
+            escape_html(deck.format.as_deref().unwrap_or("—")),
+        );
+        push_meta(
+            "Category",
+            escape_html(deck.category.as_deref().unwrap_or("—")),
+        );
+        push_meta(
+            "Cards",
+            format!(
+                "{total} total ({} main, {} sideboard, {} commander)",
+                deck.main_count, deck.sideboard_count, deck.commander_count
+            ),
+        );
+        push_meta(
+            "Decklist path",
+            format!("<code>{}</code>", escape_html(&deck.txt_path())),
+        );
+        push_meta("Origin", escape_html(&deck.origin));
+        if let Some(src) = deck.source_url.as_deref().filter(|s| !s.trim().is_empty()) {
+            push_meta("Source", format!("<code>{}</code>", escape_html(src)));
+        }
+        let body = format!(
+            "<p class=\"breadcrumb\"><a href=\"/\">← Back to precon decks</a></p>\
+<div class=\"deck-head\"><div><h2>{}</h2>\
+<p class=\"deck-headline\">{} — {} — {} deck — {}</p></div>\
+<div class=\"actions\"><a class=\"button\" href=\"/api/decks/{}/txt\">Download decklist .txt</a>\
+<a class=\"button secondary\" href=\"/api/decks/{}/json\">Download JSON</a></div></div>\
+<dl class=\"meta-grid\">{meta_rows}</dl>\
+<p class=\"muted\">API: <a href=\"/api/decks/{}\">detail JSON</a> · <a href=\"/pool?deck={}\">card pool entries for this deck</a></p>\
+{main_section}{sideboard_section}{commander_section}{extra_section}",
+            escape_html(&deck.name),
+            escape_html(&deck.set_name),
+            escape_html(&deck.type_),
+            escape_html(
+                deck.format
+                    .as_deref()
+                    .map(|f| {
+                        let mut chars = f.chars();
+                        match chars.next() {
+                            Some(first) => first.to_uppercase().collect::<String>() + chars.as_str(),
+                            None => String::new(),
+                        }
+                    })
+                    .unwrap_or_else(|| "—".to_string())
+                    .as_str()
+            ),
+            escape_html(&deck.release_date),
+            deck.id,
+            deck.id,
+            deck.id,
+            deck.id,
         );
         Ok(page_shell(
-            &format!("{} — P34 magic-preconstructed-decks local port", deck.name),
+            &format!(
+                "{} — P34 magic-preconstructed-decks local port",
+                escape_html(&deck.name)
+            ),
+            "browse",
             &body,
         ))
     })();
@@ -1032,18 +1166,48 @@ async fn ui_pool(
             )
         })
         .collect::<String>();
+        let deck_index = app.list_decks(&ListQuery {
+            q: None,
+            type_: None,
+            set: None,
+            format: None,
+            category: None,
+            limit: Some(500),
+            offset: Some(0),
+        })?;
+        let deck_options = deck_index["decks"]
+            .as_array()
+            .cloned()
+            .unwrap_or_default()
+            .iter()
+            .map(|d| {
+                format!(
+                    "<option value=\"{}\"></option>",
+                    escape_html(d["name"].as_str().unwrap_or(""))
+                )
+            })
+            .collect::<String>();
         let mut rows = String::new();
         for card in pool["cards"].as_array().cloned().unwrap_or_default() {
             let deck_id = card["deck_id"].as_i64().unwrap_or(0);
+            let badges = if card["annotated"].as_bool().unwrap_or(false) {
+                "<span class=\"badge cross-set\">annotated</span>"
+            } else {
+                ""
+            };
             rows.push_str(&format!(
-                "<tr><td><a href=\"/decks/{deck_id}\">{}</a></td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
+                "<tr><td data-label=\"Deck\"><a href=\"/decks/{deck_id}\">{}</a></td>\
+<td data-label=\"Board\">{}</td><td data-label=\"Count\">{}</td>\
+<td data-label=\"Card\">{} {}</td><td data-label=\"Set\">{}</td>\
+<td data-label=\"Number\">{}</td><td data-label=\"Annotated\">{}</td></tr>",
                 escape_html(card["deck_name"].as_str().unwrap_or("")),
                 escape_html(card["board"].as_str().unwrap_or("")),
                 card["count"],
                 escape_html(card["name"].as_str().unwrap_or("")),
+                badges,
                 escape_html(card["set_code"].as_str().unwrap_or("")),
                 escape_html(card["number"].as_str().unwrap_or("")),
-                if card["annotated"].as_bool().unwrap_or(false) { "yes" } else { "" },
+                if card["annotated"].as_bool().unwrap_or(false) { "yes" } else { "no" },
             ));
         }
         let body = format!(
@@ -1051,15 +1215,20 @@ async fn ui_pool(
 <p class=\"muted\">Only cards present in this local precon dataset are indexed; no external/network cards are added. Showing {} of {} entries.</p>\
 <form method=\"get\" action=\"/pool\" class=\"filters\">\
 <div><label for=\"q\">Card name</label><input id=\"q\" name=\"q\" value=\"{q_val}\" placeholder=\"Plains\"></div>\
-<div><label for=\"deck\">Deck</label><input id=\"deck\" name=\"deck\" value=\"{deck_val}\" placeholder=\"Hare Raising\"></div>\
+<div><label for=\"deck\">Deck</label><input id=\"deck\" name=\"deck\" value=\"{deck_val}\" placeholder=\"Hare Raising\" list=\"deckList\"></div>\
+<datalist id=\"deckList\">{deck_options}</datalist>\
 <div><label for=\"board\">Board</label><select id=\"board\" name=\"board\">{opts}</select></div>\
-<button type=\"submit\">Filter pool</button></form>\
-<table><thead><tr><th>Deck</th><th>Board</th><th>Count</th><th>Card</th><th>Set</th><th>Number</th><th>Annotated</th></tr></thead><tbody>{rows}</tbody></table>",
+<button type=\"submit\">Filter pool</button><a class=\"clear-link\" href=\"/pool\">Clear filters</a></form>\
+<table class=\"stack\"><caption class=\"sr-only\">Precon card pool entries</caption>\
+<thead><tr><th scope=\"col\">Deck</th><th scope=\"col\">Board</th><th scope=\"col\">Count</th><th scope=\"col\">Card</th>\
+<th scope=\"col\">Set</th><th scope=\"col\">Number</th><th scope=\"col\">Annotated</th></tr></thead>\
+<tbody>{rows}</tbody></table>",
             pool["count"].as_i64().unwrap_or(0),
             pool["total"].as_i64().unwrap_or(0),
         );
         Ok(page_shell(
             "Precon card pool — P34 magic-preconstructed-decks local port",
+            "pool",
             &body,
         ))
     })();
@@ -1077,7 +1246,10 @@ async fn ui_sets(State(state): State<Shared>) -> Response {
         for set in sets["sets"].as_array().cloned().unwrap_or_default() {
             let code = set["code"].as_str().unwrap_or("");
             rows.push_str(&format!(
-                "<tr><td><a href=\"/api/sets/{}\">{}</a></td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
+                "<tr><td data-label=\"Code\"><a href=\"/?set={}\">{}</a> <span class=\"api-link\"><a href=\"/api/sets/{}\">API</a></span></td>\
+<td data-label=\"Name\">{}</td><td data-label=\"Card entries\">{}</td><td data-label=\"Card copies\">{}</td>\
+<td data-label=\"Cross-set annotations\">{}</td><td data-label=\"Symbol asset\">{}</td></tr>",
+                escape_html(code),
                 escape_html(code),
                 escape_html(code),
                 escape_html(set["name"].as_str().unwrap_or("")),
@@ -1087,15 +1259,53 @@ async fn ui_sets(State(state): State<Shared>) -> Response {
                 if set["symbol"]["available"].as_bool().unwrap_or(false) { "yes" } else { "no (not provided upstream)" },
             ));
         }
+        let ann = app.annotations(None)?;
+        let mut ann_rows = String::new();
+        for a in ann["annotations"].as_array().cloned().unwrap_or_default() {
+            let deck_id = a["deck_id"].as_i64().unwrap_or(0);
+            let mut flags = Vec::new();
+            if a["foil"].as_bool().unwrap_or(false) {
+                flags.push("foil");
+            }
+            if a["etched"].as_bool().unwrap_or(false) {
+                flags.push("etched");
+            }
+            if a["token"].as_bool().unwrap_or(false) {
+                flags.push("token");
+            }
+            ann_rows.push_str(&format!(
+                "<tr><td data-label=\"Card\">{}</td><td data-label=\"Set\">{}</td><td data-label=\"Number\">{}</td>\
+<td data-label=\"Count\">{}</td><td data-label=\"Board\">{}</td>\
+<td data-label=\"Deck\"><a href=\"/decks/{deck_id}\">{}</a></td><td data-label=\"Flags\">{}</td></tr>",
+                escape_html(a["name"].as_str().unwrap_or("")),
+                escape_html(a["set_code"].as_str().unwrap_or("")),
+                escape_html(a["number"].as_str().unwrap_or("")),
+                a["count"],
+                escape_html(a["board"].as_str().unwrap_or("")),
+                escape_html(a["deck_name"].as_str().unwrap_or("")),
+                if flags.is_empty() { "—".to_string() } else { flags.join(", ") },
+            ));
+        }
         let note = sets["symbol_source"]["note"].as_str().unwrap_or("");
         let body = format!(
             "<h2>Sets &amp; card annotations</h2>\
 <p class=\"muted\">{}</p>\
-<table><thead><tr><th>Code</th><th>Name</th><th>Card entries</th><th>Card copies</th><th>Cross-set annotations</th><th>Symbol asset</th></tr></thead><tbody>{rows}</tbody></table>",
-            escape_html(note)
+<table class=\"stack\"><caption class=\"sr-only\">Set catalog and annotation counts</caption>\
+<thead><tr><th scope=\"col\">Code</th><th scope=\"col\">Name</th><th scope=\"col\">Card entries</th>\
+<th scope=\"col\">Card copies</th><th scope=\"col\">Cross-set annotations</th><th scope=\"col\">Symbol asset</th></tr></thead>\
+<tbody>{rows}</tbody></table>\
+<h3>Cross-set annotations <span class=\"muted\">({} entries)</span></h3>\
+<p class=\"muted\">Cards printed in a set other than the deck's own set, indexed from explicit decklist annotations.</p>\
+<table class=\"stack\"><caption class=\"sr-only\">Cross-set card annotations</caption>\
+<thead><tr><th scope=\"col\">Card</th><th scope=\"col\">Set</th><th scope=\"col\">Number</th><th scope=\"col\">Count</th>\
+<th scope=\"col\">Board</th><th scope=\"col\">Deck</th><th scope=\"col\">Flags</th></tr></thead>\
+<tbody>{ann_rows}</tbody></table>",
+            escape_html(note),
+            ann["total"].as_i64().unwrap_or(0),
         );
         Ok(page_shell(
             "Sets & annotations — P34 magic-preconstructed-decks local port",
+            "sets",
             &body,
         ))
     })();
@@ -1114,13 +1324,13 @@ async fn fallback(uri: Uri) -> Response {
         )
             .into_response()
     } else {
+        let body = format!(
+            "<h2>Page not found</h2><p>No route for <code>{}</code>.</p><p><a href=\"/\">Back to precon decks</a></p>",
+            escape_html(path)
+        );
         (
             StatusCode::NOT_FOUND,
-            Html(format!(
-                "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>404 not found</title></head>\
-<body><h1>404 not found</h1><p>No route for {}</p><p><a href=\"/\">Back to precon decks</a></p></body></html>",
-                escape_html(path)
-            )),
+            Html(page_shell("404 not found — P34 magic-preconstructed-decks local port", "", &body)),
         )
             .into_response()
     }

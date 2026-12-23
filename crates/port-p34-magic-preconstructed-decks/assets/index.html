@@ -3,42 +3,49 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>P34 magic-preconstructed-decks local port</title>
+  <title>P34 magic-preconstructed-decks local port — static shell</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/assets/app.css">
 </head>
 <body>
-  <header>
-    <h1>P34 magic-preconstructed-decks local port</h1>
-    <nav>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="brand">
+      <h1><a href="/">P34 magic-preconstructed-decks local port</a></h1>
+      <p class="tagline">Static shell — the server-rendered browse view is available at <a href="/">/</a>.</p>
+    </div>
+    <nav aria-label="Primary">
       <a href="/">Browse precons</a>
       <a href="/pool">Precon card pool</a>
       <a href="/sets">Sets &amp; annotations</a>
       <a href="/api/status">Status API</a>
     </nav>
   </header>
-  <main>
+  <main id="main" tabindex="-1">
     <h2>Preconstructed decks</h2>
-    <form id="searchForm" method="get" action="/" class="filters">
+    <form method="get" action="/" class="filters">
       <div><label for="q">Search</label><input id="q" name="q" placeholder="name or set"></div>
       <div><label for="type">Type</label><input id="type" name="type" placeholder="Starter Kit"></div>
       <div><label for="set">Set</label><input id="set" name="set" placeholder="blb"></div>
       <div><label for="format">Format</label><input id="format" name="format" placeholder="standard"></div>
       <div><label for="category">Category</label><input id="category" name="category" placeholder="deck"></div>
       <button type="submit">Search</button>
+      <a class="clear-link" href="/">Clear filters</a>
     </form>
-    <p class="muted" id="deckSummary">Loading local precon decks…</p>
-    <table>
-      <thead><tr><th>ID</th><th>Name</th><th>Type</th><th>Set</th><th>Format</th><th>Main/SB/Cmd</th><th>Export</th></tr></thead>
-      <tbody id="deckRows"></tbody>
-    </table>
+    <div id="deckGroups"><p class="muted">Loading local precon decks…</p></div>
     <section class="card">
       <h2>Import decks JSON</h2>
+      <p class="muted">Paste or load a JSON array of precon decks. Imports are hashed into provenance.jsonl.</p>
+      <div class="field"><label for="importFile">Load JSON file into the box below</label><input type="file" id="importFile" accept=".json,application/json"></div>
       <label for="importJson">Deck JSON payload</label>
       <textarea id="importJson" rows="8" cols="80" placeholder="[{&quot;name&quot;: ...}]"></textarea>
       <button type="button" id="importBtn">Import into local DB</button>
       <pre id="opResult" aria-live="polite"></pre>
     </section>
   </main>
+  <footer class="site-footer">
+    <p>Single-binary local port · SQLite state under <code>--data-dir</code> · imports hashed into <code>provenance.jsonl</code> · <a href="/api/status">status JSON</a></p>
+  </footer>
   <script src="/assets/app.js"></script>
 </body>
 </html>
