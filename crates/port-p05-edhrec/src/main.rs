@@ -353,7 +353,7 @@ fn run() -> Result<()> {
         Command::HighSynergy { commander, limit } => {
             let conn = db.lock().unwrap();
             let corpus = load_corpus(&conn)?;
-            print_json(&api_anyhow(high_synergy_value(&corpus, commander.as_deref(), limit))?);
+            print_json(&api_anyhow(high_synergy_value(&corpus, commander.as_deref(), None, None, None, limit))?);
         }
         Command::Combos { limit } => {
             let conn = db.lock().unwrap();
@@ -363,7 +363,7 @@ fn run() -> Result<()> {
         Command::Decks { commander } => {
             let conn = db.lock().unwrap();
             let corpus = load_corpus(&conn)?;
-            print_json(&api_anyhow(decks_value(&corpus, commander.as_deref()))?);
+            print_json(&api_anyhow(decks_value(&corpus, commander.as_deref(), None, None))?);
         }
         Command::Deck { id } => {
             let conn = db.lock().unwrap();
@@ -1898,16 +1898,23 @@ fn tag_page(corpus: &CorpusData, input: &str) -> ApiResult {
     }))
 }
 
-fn commander_counts_response(corpus: &CorpusData, input: &str, kind: &str) -> ApiResult {
+fn commander_counts_response(
+    corpus: &CorpusData,
+    input: &str,
+    kind: &str,
+    budget: Option<&str>,
+    theme: Option<&str>,
+) -> ApiResult {
     let cmd = resolve_commander(corpus, input)
         .ok_or_else(|| api_err(StatusCode::NOT_FOUND, "not_found", &format!("commander {input} not found")))?;
-    let decks = commander_decks(corpus, &cmd.slug, None, None);
+    let decks = commander_decks(corpus, &cmd.slug, budget, theme);
     let commander = json!({"id": cmd.id, "name": cmd.name, "slug": cmd.slug, "url": format!("/commanders/{}", cmd.slug)});
+    let filters = json!({"budget": budget, "theme": theme});
     Ok(match kind {
-        "tags" => json!({"object": "commander_tags", "commander": commander, "tag_counts": tag_counts_map(corpus, &decks), "themes": themes_sorted(corpus, &decks)}),
-        "budgets" => json!({"object": "commander_budgets", "commander": commander, "budget_counts": budget_counts(&decks), "num_decks": decks.len()}),
-        "brackets" => json!({"object": "commander_brackets", "commander": commander, "bracket_counts": bracket_counts(&decks), "num_decks": decks.len()}),
-        "savedates" => json!({"object": "commander_savedates", "commander": commander, "savedate_counts": savedate_counts(&decks), "num_decks": decks.len()}),
+        "tags" => json!({"object": "commander_tags", "commander": commander, "tag_counts": tag_counts_map(corpus, &decks), "themes": themes_sorted(corpus, &decks), "num_decks": decks.len(), "filters": filters}),
+        "budgets" => json!({"object": "commander_budgets", "commander": commander, "budget_counts": budget_counts(&decks), "num_decks": decks.len(), "filters": filters}),
+        "brackets" => json!({"object": "commander_brackets", "commander": commander, "bracket_counts": bracket_counts(&decks), "num_decks": decks.len(), "filters": filters}),
+        "savedates" => json!({"object": "commander_savedates", "commander": commander, "savedate_counts": savedate_counts(&decks), "num_decks": decks.len(), "filters": filters}),
         _ => unreachable!(),
     })
 }
@@ -1980,7 +1987,12 @@ fn deck_page(corpus: &CorpusData, id: &str) -> ApiResult {
     }))
 }
 
-fn decks_value(corpus: &CorpusData, commander: Option<&str>) -> ApiResult {
+fn decks_value(
+    corpus: &CorpusData,
+    commander: Option<&str>,
+    budget: Option<&str>,
+    theme: Option<&str>,
+) -> ApiResult {
     let commander_slug = if let Some(input) = commander {
         let cmd = resolve_commander(corpus, input)
             .ok_or_else(|| api_err(StatusCode::NOT_FOUND, "not_found", &format!("commander {input} not found")))?;
@@ -1991,7 +2003,7 @@ fn decks_value(corpus: &CorpusData, commander: Option<&str>) -> ApiResult {
     let mut decks: Vec<&Deck> = corpus
         .decks
         .iter()
-        .filter(|d| commander_slug.as_ref().map(|s| &d.commander_slug == s).unwrap_or(true))
+        .filter(|d| commander_slug.as_ref().map(|s| &d.commander_slug == s).unwrap_or(true) && deck_matches(d, corpus, budget, theme))
         .collect();
     decks.sort_by(|a, b| (b.saved_at.as_str(), a.id.as_str()).cmp(&(a.saved_at.as_str(), b.id.as_str())));
     let summaries: Vec<Value> = decks.iter().map(|d| deck_summary_json(corpus, d)).collect();
@@ -2012,6 +2024,7 @@ fn decks_value(corpus: &CorpusData, commander: Option<&str>) -> ApiResult {
             "tag_counts": agg_tags
         },
         "commander": commander_slug,
+        "filters": {"budget": budget, "theme": theme},
         "attribution": ATTRIBUTION
     }))
 }
@@ -2054,7 +2067,14 @@ fn top_cards_value(corpus: &CorpusData, limit: usize) -> ApiResult {
     }))
 }
 
-fn high_synergy_value(corpus: &CorpusData, commander: Option<&str>, limit: usize) -> ApiResult {
+fn high_synergy_value(
+    corpus: &CorpusData,
+    commander: Option<&str>,
+    budget: Option<&str>,
+    theme: Option<&str>,
+    salt_min: Option<i64>,
+    limit: usize,
+) -> ApiResult {
     let mut rows: Vec<(f64, i64, String, Value)> = Vec::new();
     let commanders: Vec<&Commander> = if let Some(input) = commander {
         let cmd = resolve_commander(corpus, input)
@@ -2064,7 +2084,10 @@ fn high_synergy_value(corpus: &CorpusData, commander: Option<&str>, limit: usize
         corpus.commanders.iter().collect()
     };
     for cmd in commanders {
-        let stats = compute_card_stats(corpus, &cmd.slug, None, None);
+        let mut stats = compute_card_stats(corpus, &cmd.slug, budget, theme);
+        if let Some(min) = salt_min {
+            stats.retain(|s| s.salt_score >= min);
+        }
         for stat in stats {
             let mut entry = card_entry_json(&stat);
             if let Some(obj) = entry.as_object_mut() {
@@ -2083,6 +2106,7 @@ fn high_synergy_value(corpus: &CorpusData, commander: Option<&str>, limit: usize
     Ok(json!({
         "object": "high_synergy",
         "commander": commander,
+        "filters": {"budget": budget, "theme": theme, "salt_min": salt_min},
         "total_items": rows.len(),
         "items": rows.into_iter().map(|(_, _, _, v)| v).collect::<Vec<_>>(),
         "attribution": ATTRIBUTION
@@ -2396,7 +2420,10 @@ async fn http_healthz(State(db): State<Db>) -> Json<Value> {
     ))
 }
 
-async fn http_provenance(State(db): State<Db>) -> Response {
+async fn http_provenance(State(db): State<Db>, headers: HeaderMap) -> Response {
+    if wants_html(&headers) {
+        return index_html_response();
+    }
     let result = (|| -> Result<Value> {
         let conn = db.lock().unwrap();
         provenance_value(&conn)
@@ -2467,24 +2494,60 @@ async fn http_commander_cards_type(
     })
 }
 
-async fn http_commander_decks(State(db): State<Db>, AxPath(slug): AxPath<String>, headers: HeaderMap) -> Response {
+async fn http_commander_decks(
+    State(db): State<Db>,
+    AxPath(slug): AxPath<String>,
+    Query(q): Query<HashMap<String, String>>,
+    headers: HeaderMap,
+) -> Response {
     if wants_html(&headers) {
         return index_html_response();
     }
-    corpus_api(&db, |corpus| decks_value(corpus, Some(&slug)))
+    corpus_api(&db, |corpus| {
+        let (budget, theme, _) = parse_query_filters(&q)?;
+        decks_value(corpus, Some(&slug), budget, theme)
+    })
 }
 
-async fn http_commander_tags(State(db): State<Db>, AxPath(slug): AxPath<String>) -> Response {
-    corpus_api(&db, |corpus| commander_counts_response(corpus, &slug, "tags"))
+async fn http_commander_tags(
+    State(db): State<Db>,
+    AxPath(slug): AxPath<String>,
+    Query(q): Query<HashMap<String, String>>,
+) -> Response {
+    corpus_api(&db, |corpus| {
+        let (budget, theme, _) = parse_query_filters(&q)?;
+        commander_counts_response(corpus, &slug, "tags", budget, theme)
+    })
 }
-async fn http_commander_budgets(State(db): State<Db>, AxPath(slug): AxPath<String>) -> Response {
-    corpus_api(&db, |corpus| commander_counts_response(corpus, &slug, "budgets"))
+async fn http_commander_budgets(
+    State(db): State<Db>,
+    AxPath(slug): AxPath<String>,
+    Query(q): Query<HashMap<String, String>>,
+) -> Response {
+    corpus_api(&db, |corpus| {
+        let (budget, theme, _) = parse_query_filters(&q)?;
+        commander_counts_response(corpus, &slug, "budgets", budget, theme)
+    })
 }
-async fn http_commander_brackets(State(db): State<Db>, AxPath(slug): AxPath<String>) -> Response {
-    corpus_api(&db, |corpus| commander_counts_response(corpus, &slug, "brackets"))
+async fn http_commander_brackets(
+    State(db): State<Db>,
+    AxPath(slug): AxPath<String>,
+    Query(q): Query<HashMap<String, String>>,
+) -> Response {
+    corpus_api(&db, |corpus| {
+        let (budget, theme, _) = parse_query_filters(&q)?;
+        commander_counts_response(corpus, &slug, "brackets", budget, theme)
+    })
 }
-async fn http_commander_savedates(State(db): State<Db>, AxPath(slug): AxPath<String>) -> Response {
-    corpus_api(&db, |corpus| commander_counts_response(corpus, &slug, "savedates"))
+async fn http_commander_savedates(
+    State(db): State<Db>,
+    AxPath(slug): AxPath<String>,
+    Query(q): Query<HashMap<String, String>>,
+) -> Response {
+    corpus_api(&db, |corpus| {
+        let (budget, theme, _) = parse_query_filters(&q)?;
+        commander_counts_response(corpus, &slug, "savedates", budget, theme)
+    })
 }
 async fn http_commander_similar(State(db): State<Db>, AxPath(slug): AxPath<String>, Query(q): Query<HashMap<String, String>>) -> Response {
     corpus_api(&db, |corpus| {
@@ -2534,8 +2597,9 @@ async fn http_commander_high_synergy(
     corpus_api(&db, |corpus| {
         let cmd = resolve_commander(corpus, &slug)
             .ok_or_else(|| api_err(StatusCode::NOT_FOUND, "not_found", &format!("commander {slug} not found")))?;
+        let (budget, theme, salt) = parse_query_filters(&q)?;
         let limit = parse_limit(&q, 10)?;
-        high_synergy_value(corpus, Some(&cmd.slug), limit)
+        high_synergy_value(corpus, Some(&cmd.slug), budget, theme, salt, limit)
     })
 }
 
@@ -2585,7 +2649,10 @@ async fn http_decks(State(db): State<Db>, Query(q): Query<HashMap<String, String
         return index_html_response();
     }
     let commander = qget(&q, "commander").map(|s| s.to_string());
-    corpus_api(&db, move |corpus| decks_value(corpus, commander.as_deref()))
+    corpus_api(&db, move |corpus| {
+        let (budget, theme, _) = parse_query_filters(&q)?;
+        decks_value(corpus, commander.as_deref(), budget, theme)
+    })
 }
 
 async fn http_deck(State(db): State<Db>, AxPath(id): AxPath<String>, headers: HeaderMap) -> Response {
@@ -2603,7 +2670,10 @@ async fn http_tags(State(db): State<Db>, Query(q): Query<HashMap<String, String>
     corpus_api(&db, move |corpus| tag_list(corpus, commander.as_deref()))
 }
 
-async fn http_tag(State(db): State<Db>, AxPath(tag): AxPath<String>) -> Response {
+async fn http_tag(State(db): State<Db>, AxPath(tag): AxPath<String>, headers: HeaderMap) -> Response {
+    if wants_html(&headers) {
+        return index_html_response();
+    }
     corpus_api(&db, |corpus| tag_page(corpus, &tag))
 }
 
@@ -2642,8 +2712,9 @@ async fn http_high_synergy(State(db): State<Db>, Query(q): Query<HashMap<String,
     }
     let commander = qget(&q, "commander").map(|s| s.to_string());
     corpus_api(&db, move |corpus| {
+        let (budget, theme, salt) = parse_query_filters(&q)?;
         let limit = parse_limit(&q, 10)?;
-        high_synergy_value(corpus, commander.as_deref(), limit)
+        high_synergy_value(corpus, commander.as_deref(), budget, theme, salt, limit)
     })
 }
 
@@ -2657,7 +2728,14 @@ async fn http_combos(State(db): State<Db>, Query(q): Query<HashMap<String, Strin
     })
 }
 
-async fn http_search(State(db): State<Db>, Query(q): Query<HashMap<String, String>>) -> Response {
+async fn http_search(
+    State(db): State<Db>,
+    Query(q): Query<HashMap<String, String>>,
+    headers: HeaderMap,
+) -> Response {
+    if wants_html(&headers) {
+        return index_html_response();
+    }
     let Some(query) = q.get("q") else {
         return json_status(StatusCode::BAD_REQUEST, error_json(400, "bad_query", "q is required"));
     };
@@ -2677,7 +2755,15 @@ async fn http_ui() -> Response {
     ui_response("/")
 }
 
-async fn http_ui_asset(AxPath(path): AxPath<String>) -> Response {
+async fn http_ui_asset(AxPath(path): AxPath<String>, headers: HeaderMap) -> Response {
+    let normalized = path.trim_start_matches('/');
+    let normalized = if normalized.is_empty() { "index.html" } else { normalized };
+    if port_ui::get(&path).is_some() || CrateAssets::get(normalized).is_some() {
+        return ui_response(&path);
+    }
+    if wants_html(&headers) {
+        return index_html_response();
+    }
     ui_response(&path)
 }
 
@@ -2866,12 +2952,24 @@ mod tests {
             assert!(list["total_tags"].as_u64().unwrap() >= 8);
             let first_decks = list["tags"][0]["num_decks"].as_i64().unwrap();
             assert!(list["tags"].as_array().unwrap().iter().all(|t| t["num_decks"].as_i64().unwrap() <= first_decks));
-            let budgets = commander_counts_response(corpus, "atraxa-praetors-voice", "budgets").unwrap();
+            let budgets = commander_counts_response(corpus, "atraxa-praetors-voice", "budgets", None, None).unwrap();
             assert_eq!(budgets["budget_counts"]["expensive"], 2);
-            let brackets = commander_counts_response(corpus, "atraxa-praetors-voice", "brackets").unwrap();
+            let brackets = commander_counts_response(corpus, "atraxa-praetors-voice", "brackets", None, None).unwrap();
             assert_eq!(brackets["bracket_counts"]["5"], 1);
-            let savedates = commander_counts_response(corpus, "atraxa-praetors-voice", "savedates").unwrap();
+            let savedates = commander_counts_response(corpus, "atraxa-praetors-voice", "savedates", None, None).unwrap();
             assert_eq!(savedates["savedate_counts"]["2023-01"], 1);
+            let filtered_budgets = commander_counts_response(corpus, "atraxa-praetors-voice", "budgets", Some("expensive"), None).unwrap();
+            assert_eq!(filtered_budgets["num_decks"], 2);
+            assert_eq!(filtered_budgets["budget_counts"]["expensive"], 2);
+            assert_eq!(filtered_budgets["budget_counts"]["budget"], 0);
+            assert_eq!(filtered_budgets["budget_counts"]["middle"], 0);
+            let filtered_brackets = commander_counts_response(corpus, "atraxa-praetors-voice", "brackets", Some("expensive"), None).unwrap();
+            assert_eq!(filtered_brackets["bracket_counts"]["4"], 1);
+            assert_eq!(filtered_brackets["bracket_counts"]["5"], 1);
+            assert_eq!(filtered_brackets["bracket_counts"]["1"], 0);
+            let filtered_tags = commander_counts_response(corpus, "atraxa-praetors-voice", "tags", None, Some("infect")).unwrap();
+            assert_eq!(filtered_tags["tag_counts"]["infect"], 1);
+            assert_eq!(filtered_tags["num_decks"], 1);
         });
     }
 
@@ -2939,11 +3037,18 @@ mod tests {
             let missing = deck_page(corpus, "d-missing").unwrap_err();
             assert_eq!(missing.0, StatusCode::NOT_FOUND);
             assert_eq!(missing.1 .0["code"], "not_found");
-            let decks = decks_value(corpus, Some("krenko-mob-boss")).unwrap();
+            let decks = decks_value(corpus, Some("krenko-mob-boss"), None, None).unwrap();
             assert_eq!(decks["total_decks"], 4);
             assert_eq!(decks["aggregate"]["by_commander"]["krenko-mob-boss"], 4);
-            let all = decks_value(corpus, None).unwrap();
+            let all = decks_value(corpus, None, None, None).unwrap();
             assert_eq!(all["total_decks"], 16);
+            let expensive = decks_value(corpus, Some("atraxa-praetors-voice"), Some("expensive"), None).unwrap();
+            assert_eq!(expensive["total_decks"], 2);
+            assert!(expensive["decks"].as_array().unwrap().iter().all(|d| d["budget_band"] == "expensive"));
+            let all_expensive = decks_value(corpus, None, Some("expensive"), None).unwrap();
+            assert_eq!(all_expensive["total_decks"], 4);
+            let infect = decks_value(corpus, None, None, Some("infect")).unwrap();
+            assert_eq!(infect["total_decks"], 4);
         });
     }
 
@@ -3008,13 +3113,21 @@ mod tests {
             assert_eq!(cards[0]["num_decks"], 16);
             assert!(cards.iter().any(|c| c["name"] == "Sol Ring"));
             assert_eq!(cards[0]["potential_decks"], 16);
-            let hs = high_synergy_value(corpus, Some("atraxa-praetors-voice"), 10).unwrap();
+            let hs = high_synergy_value(corpus, Some("atraxa-praetors-voice"), None, None, None, 10).unwrap();
             let items = hs["items"].as_array().unwrap();
             assert!(!items.is_empty());
             for w in items.windows(2) {
                 assert!(w[0]["synergy"].as_f64().unwrap() >= w[1]["synergy"].as_f64().unwrap());
             }
             assert!(items.iter().all(|i| i["commander"]["slug"] == "atraxa-praetors-voice"));
+            let hs_mid = high_synergy_value(corpus, Some("atraxa-praetors-voice"), Some("middle"), None, None, 10).unwrap();
+            let mid_items = hs_mid["items"].as_array().unwrap();
+            assert!(!mid_items.is_empty());
+            assert!(mid_items.iter().all(|i| i["potential_decks"] == 1), "filtered high synergy should use 1 middle deck");
+            let hs_salt = high_synergy_value(corpus, Some("atraxa-praetors-voice"), None, None, Some(1), 10).unwrap();
+            assert!(hs_salt["items"].as_array().unwrap().iter().all(|i| i["salt_score"].as_i64().unwrap() >= 1));
+            let hs_global = high_synergy_value(corpus, None, None, None, None, 5).unwrap();
+            assert_eq!(hs_global["items"].as_array().unwrap().len(), 5);
             let combos = combos_value(corpus, 20).unwrap();
             let citems = combos["items"].as_array().unwrap();
             assert!(!citems.is_empty());
@@ -3136,9 +3249,30 @@ mod tests {
             assert!(html.contains("EDHREC"));
             assert!(html.contains("Never scrapes or ingests EDHREC"));
             assert!(!html.contains("http://") && !html.contains("https://"));
+            assert!(html.contains("id=\"commander-panel\""));
+            assert!(html.contains("role=\"tabpanel\""));
+            assert!(html.contains("id=\"route-section\""));
+            assert!(html.contains("id=\"top-commanders\""));
+            assert!(html.contains("id=\"nav-toggle\""));
+            assert!(html.contains("href=\"/tags\""));
+            assert!(html.contains("href=\"/provenance\""));
             let js = String::from_utf8(CrateAssets::get("app.js").unwrap().data.to_vec()).unwrap();
             assert!(js.contains("/commanders"));
             assert!(js.contains("average-deck"));
+            assert!(js.contains("/top/cards"));
+            assert!(js.contains("/autocomplete"));
+            assert!(js.contains("/provenance"));
+            assert!(js.contains("aria-selected"));
+            assert!(js.contains("setTitle"));
+            assert!(js.contains("ArrowRight"));
+            assert!(js.contains("renderCardsPanel"));
+            assert!(js.contains("renderDecksPanel"));
+            assert!(!js.contains("JSON.stringify(data, null, 2)"), "panels must not dump raw JSON");
+            let css = String::from_utf8(CrateAssets::get("style.css").unwrap().data.to_vec()).unwrap();
+            assert!(css.contains(".bar-fill"));
+            assert!(css.contains(".card-tile"));
+            assert!(css.contains(".nav-toggle"));
+            assert!(css.contains("[role=\"tabpanel\"]") || css.contains("#commander-panel"));
             assert!(NOTICE_TEXT.contains("never scrapes"));
             assert!(NOTICE_TEXT.contains("clean-room"));
             let page = commander_page(corpus, "atraxa-praetors-voice", None, None, None).unwrap();

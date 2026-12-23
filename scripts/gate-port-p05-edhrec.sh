@@ -21,8 +21,8 @@ for r in rows:
             sys.exit(f'empty {k} in {r.get("id")}')
     if r['status'] not in allowed:
         sys.exit(f'bad status in {r["id"]}: {r["status"]}')
-if len(rows) != 17:
-    sys.exit(f'expected 17 parity rows, got {len(rows)}')
+if len(rows) != 18:
+    sys.exit(f'expected 18 parity rows, got {len(rows)}')
 print(f'parity rows: {len(rows)}; pass={sum(r["status"]=="pass" for r in rows)} blocked={sum(r["status"]=="blocked" for r in rows)} out={sum(r["status"]=="out-of-scope" for r in rows)}')
 PY
 echo "fixture corpus sha256: $(sha256sum crates/port-p05-edhrec/fixtures/corpus.json | awk '{print $1}')"

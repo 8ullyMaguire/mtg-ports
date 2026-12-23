@@ -1,0 +1,70 @@
+[
+ {
+  "name": "port-p05-edhrec",
+  "port": 18905,
+  "issues": [],
+  "counts": {
+   "headings": 6,
+   "focusables": 40
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "Commanders",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Cards",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Decks",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Tags",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Top",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "High synergy",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Combos",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Provenance",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ }
+]

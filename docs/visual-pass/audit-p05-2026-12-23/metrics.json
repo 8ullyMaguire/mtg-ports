@@ -1,0 +1,41 @@
+[
+ {
+  "name": "port-p05-edhrec",
+  "port": 18905,
+  "desktop": {
+   "title": "EDHREC — Local commander statistics",
+   "sw": 1280,
+   "cw": 1280,
+   "bg": "rgb(227, 228, 238)",
+   "color": "rgb(27, 31, 37)",
+   "font": "Roboto, \"Helvetica Neue\", Helvetica, Arial, sans-serif",
+   "sheets": 1,
+   "styles": 0,
+   "links": 1,
+   "vp": "width=device-width, initial-scale=1",
+   "h1": "EDHREC local port",
+   "text": "Skip to content\nEDHREC local port\n\nClean-room commander statistics computed from your local permitted corpus. Never scra",
+   "bad": [],
+   "inputs": 12,
+   "tables": 0
+  },
+  "mobile": {
+   "title": "EDHREC — Local commander statistics",
+   "sw": 390,
+   "cw": 390,
+   "bg": "rgb(227, 228, 238)",
+   "color": "rgb(27, 31, 37)",
+   "font": "Roboto, \"Helvetica Neue\", Helvetica, Arial, sans-serif",
+   "sheets": 1,
+   "styles": 0,
+   "links": 1,
+   "vp": "width=device-width, initial-scale=1",
+   "h1": "EDHREC local port",
+   "text": "Skip to content\nEDHREC local port\nMenu\n\nClean-room commander statistics computed from your local permitted corpus. Never",
+   "bad": [],
+   "inputs": 12,
+   "tables": 0
+  },
+  "ok": true
+ }
+]

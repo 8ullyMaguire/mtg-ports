@@ -3,16 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>P05 EDHREC local port</title>
+<title>EDHREC — Local commander statistics</title>
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 <header>
-  <h1>P05 EDHREC local port</h1>
+  <div class="brand-row">
+    <h1>EDHREC local port</h1>
+    <button type="button" id="nav-toggle" class="nav-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="Menu">Menu</button>
+  </div>
   <p class="attribution">Clean-room commander statistics computed from your local permitted corpus. Never scrapes or ingests EDHREC.</p>
-  <nav aria-label="Primary">
+  <nav id="primary-nav" aria-label="Primary">
     <a href="/commanders">Commanders</a>
-    <a href="/cards/sol-ring">Cards</a>
+    <a href="/cards">Cards</a>
     <a href="/decks">Decks</a>
     <a href="/tags">Tags</a>
     <a href="/top">Top</a>
@@ -21,18 +25,32 @@
     <a href="/provenance">Provenance</a>
   </nav>
 </header>
-<main>
-  <section aria-labelledby="search-heading">
+<main id="main">
+  <section id="search-section" aria-labelledby="search-heading">
     <h2 id="search-heading">Search</h2>
     <form id="search-form">
       <label for="search-q">Card or commander name</label>
-      <input id="search-q" name="q" placeholder="Atraxa or Sol Ring" autocomplete="off">
+      <input id="search-q" name="q" list="search-suggestions" placeholder="Atraxa or Sol Ring" autocomplete="off">
+      <datalist id="search-suggestions"></datalist>
       <button type="submit">Search</button>
-      <a href="#" id="clear-link" role="button" tabindex="0">Clear</a>
+      <a href="/" id="clear-link" role="button" tabindex="0">Clear</a>
     </form>
-    <pre id="search-out" aria-live="polite"></pre>
+    <p id="search-status" class="meta" aria-live="polite"></p>
   </section>
-  <section aria-labelledby="directory-heading">
+  <section id="overview-section" aria-labelledby="overview-heading">
+    <h2 id="overview-heading">Overview</h2>
+    <div class="grid-2">
+      <div class="overview-col">
+        <h3>Top commanders</h3>
+        <ol id="top-commanders" class="ranked"></ol>
+      </div>
+      <div class="overview-col">
+        <h3>Top cards</h3>
+        <ol id="top-cards" class="ranked"></ol>
+      </div>
+    </div>
+  </section>
+  <section id="directory-section" aria-labelledby="directory-heading">
     <h2 id="directory-heading">Commander directory</h2>
     <form id="filter-form">
       <label for="filter-color">Colour</label>
@@ -55,25 +73,52 @@
         <option value="tokens">tokens</option>
         <option value="proliferate">proliferate</option>
         <option value="+1/+1 counters">+1/+1 counters</option>
+        <option value="planeswalkers">planeswalkers</option>
+        <option value="phyrexians">phyrexians</option>
+        <option value="sacrifice">sacrifice</option>
+        <option value="spellslinger">spellslinger</option>
       </select>
       <label for="filter-salt">Salt min</label>
       <input id="filter-salt" name="salt_min" type="number" min="0" max="99" placeholder="0">
       <button type="submit">Apply filters</button>
     </form>
-    <ul id="commander-list" aria-live="polite"></ul>
+    <ul id="commander-list" class="plain-list" aria-live="polite"></ul>
   </section>
-  <section aria-labelledby="commander-heading">
-    <h2 id="commander-heading">Commander page</h2>
-    <div id="commander-tabs" role="tablist" aria-label="Commander panels"></div>
-    <div id="commander-panels" aria-live="polite"></div>
+  <section id="commander-section" aria-labelledby="commander-heading" hidden>
+    <h2 id="commander-heading">Commander</h2>
+    <div id="commander-hero"></div>
+    <form id="commander-filter-form" class="filters" aria-label="Commander filters">
+      <label for="cf-budget">Budget band</label>
+      <select id="cf-budget" name="budget">
+        <option value="">Any</option>
+        <option value="budget">Budget (&lt; 100)</option>
+        <option value="middle">Middle (100-499)</option>
+        <option value="expensive">Expensive (500+)</option>
+      </select>
+      <label for="cf-theme">Theme</label>
+      <select id="cf-theme" name="theme">
+        <option value="">Any</option>
+      </select>
+      <label for="cf-salt">Salt min</label>
+      <input id="cf-salt" name="salt_min" type="number" min="0" max="99" placeholder="0">
+      <button type="submit">Apply filters</button>
+      <a href="/commanders" id="cf-reset" role="button" tabindex="0">Reset</a>
+    </form>
+    <div id="commander-summary" class="summary"></div>
+    <div id="commander-tabs" class="tablist" role="tablist" aria-label="Commander panels"></div>
+    <div id="commander-panel" role="tabpanel" tabindex="0" aria-live="polite"></div>
   </section>
-  <section aria-labelledby="card-heading">
-    <h2 id="card-heading">Card page</h2>
+  <section id="card-section" aria-labelledby="card-heading" hidden>
+    <h2 id="card-heading">Card</h2>
     <div id="card-view" aria-live="polite"></div>
   </section>
-  <section aria-labelledby="deck-heading">
-    <h2 id="deck-heading">Deck page</h2>
+  <section id="deck-section" aria-labelledby="deck-heading" hidden>
+    <h2 id="deck-heading">Deck</h2>
     <div id="deck-view" aria-live="polite"></div>
+  </section>
+  <section id="route-section" aria-labelledby="route-heading" hidden>
+    <h2 id="route-heading">Browse</h2>
+    <div id="route-view" aria-live="polite"></div>
   </section>
 </main>
 <script src="/app.js"></script>
