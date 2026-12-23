@@ -1,0 +1,41 @@
+[
+ {
+  "name": "port-p39-decker",
+  "port": 18139,
+  "desktop": {
+   "title": "P39 decker local port — decks",
+   "sw": 1280,
+   "cw": 1280,
+   "bg": "rgb(20, 22, 26)",
+   "color": "rgb(232, 230, 227)",
+   "font": "system-ui, -apple-system, \"Segoe UI\", sans-serif",
+   "sheets": 1,
+   "styles": 0,
+   "links": 1,
+   "vp": "width=device-width, initial-scale=1",
+   "h1": "P39 decker local port",
+   "text": "Skip to content\nP39 decker local port\nDecks\nStatus API\nExport all deck JSON\nDecks\n\nLocal decker parity port: .deck parse",
+   "bad": [],
+   "inputs": 8,
+   "tables": 1
+  },
+  "mobile": {
+   "title": "P39 decker local port — decks",
+   "sw": 390,
+   "cw": 390,
+   "bg": "rgb(20, 22, 26)",
+   "color": "rgb(232, 230, 227)",
+   "font": "system-ui, -apple-system, \"Segoe UI\", sans-serif",
+   "sheets": 1,
+   "styles": 0,
+   "links": 1,
+   "vp": "width=device-width, initial-scale=1",
+   "h1": "P39 decker local port",
+   "text": "Skip to content\nP39 decker local port\nDecks\nStatus API\nExport all deck JSON\nDecks\n\nLocal decker parity port: .deck parse",
+   "bad": [],
+   "inputs": 8,
+   "tables": 1
+  },
+  "ok": true
+ }
+]

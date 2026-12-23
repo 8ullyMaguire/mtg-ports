@@ -10,9 +10,9 @@ use axum::{Json, Router};
 use clap::{Parser as ClapParser, Subcommand};
 use port_core::{health_payload, resolve_data_dir, sha256_hex};
 use port_p39_decker::{
-    build_face_url, deck_to_json, export_tts, fixture_hashes, identify_header, identify_text,
-    parse_deck_json_payload, parse_deck_text, parse_tts_json, App, Deck, ListQuery, TtsOptions,
-    TtsShape, DEFAULT_FACE_BASE, PORT_ID,
+    build_face_url, deck_to_json, export_tts_with_sheet, fixture_hashes, identify_header,
+    identify_text, parse_deck_json_payload, parse_deck_text, parse_json_tolerant, parse_tts_json,
+    App, Deck, ListQuery, TtsOptions, TtsShape, DEFAULT_FACE_BASE, PORT_ID,
 };
 use rust_embed::RustEmbed;
 use serde_json::{json, Value};
@@ -58,10 +58,13 @@ struct Cli {
     /// Upstream `-g` override the game id for the positional deck export.
     #[arg(short = 'g', long = "game")]
     game: Option<String>,
-    /// Face image URL base for positional export (default http://localhost:20002/).
+    /// Upstream `-d` download one card image (network + card art; blocked offline here).
+    #[arg(short = 'd', long = "download")]
+    download: Option<String>,
+    /// Deck-sheet image URL base for positional export (default http://localhost:20002/).
     #[arg(long)]
     face_base: Option<String>,
-    /// Back image URL for positional export (defaults to each face URL).
+    /// Back image URL for positional export (defaults to empty string, like upstream).
     #[arg(long)]
     back_url: Option<String>,
     /// TTS export shape: save (ObjectStates wrapper, default) or bare (DeckCustom object).
@@ -209,8 +212,7 @@ fn parse_summary(deck: &Deck) -> Value {
 fn validate_payload(raw: &str) -> Result<Value> {
     let trimmed = raw.trim_start();
     if trimmed.starts_with('{') || trimmed.starts_with('[') {
-        let value: Value = serde_json::from_str(trimmed)
-            .map_err(|e| anyhow!("bad_json: payload is not valid JSON: {e}"))?;
+    let value: Value = parse_json_tolerant(trimmed)?;
         let is_tts = value
             .get("ObjectStates")
             .map(Value::is_array)
@@ -250,6 +252,24 @@ fn run() -> Result<()> {
     let _ = cli.headless;
     let data_dir = resolve_data_dir(PORT_ID, cli.data_dir.as_deref())?;
     let app = App::open(&data_dir)?;
+
+    // Upstream `decker -d <card>` downloads a single card image into the
+    // ~/.cache/decker/cards/<game>/ cache over the network. This local-first
+    // port has no network and bundles no card art, so the flag is recognised
+    // and fails clearly instead of silently fetching or inventing art.
+    if let Some(card) = &cli.download {
+        let card = card.trim();
+        if card.is_empty() {
+            bail!("bad_query: -d card name must not be empty");
+        }
+        let game = cli
+            .game
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .unwrap_or("none");
+        bail!("{}", download_blocked_error(card, game));
+    }
 
     if let Some(path) = &cli.import {
         let result = app.import_file(path, None)?;
@@ -304,7 +324,13 @@ fn run() -> Result<()> {
             back_url: cli.back_url.clone(),
             shape: TtsShape::parse(cli.shape.as_deref().unwrap_or("save"))?,
         };
-        let tts = export_tts(&name, &deck, &opts)?;
+        let sheet_file = format!(
+            "{}.jpg",
+            file.file_name()
+                .and_then(|s| s.to_str())
+                .unwrap_or("deck")
+        );
+        let tts = export_tts_with_sheet(&name, &sheet_file, &deck, &opts)?;
         let out = cli
             .output
             .clone()
@@ -608,10 +634,13 @@ fn page_shell(title: &str, body: &str) -> String {
         "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">\
 <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\
 <title>{title}</title><link rel=\"stylesheet\" href=\"/assets/app.css\"></head>\
-<body><header><h1>P39 decker local port</h1>\
-<nav><a href=\"/\">Decks</a> <a href=\"/api/status\">Status API</a> \
+<body><a class=\"skip-link\" href=\"#main\">Skip to content</a>\
+<header><h1>P39 decker local port</h1>\
+<nav aria-label=\"Primary\"><a href=\"/\">Decks</a> <a href=\"/api/status\">Status API</a> \
 <a href=\"/api/export?format=deckjson\">Export all deck JSON</a></nav></header>\
-<main>{body}</main><script src=\"/assets/app.js\"></script></body></html>"
+<main id=\"main\" tabindex=\"-1\">{body}</main>\
+<footer class=\"muted\">Offline clean-room parity port of Splizard/decker 0.9.6 — .deck parser, classic TTS DeckCustom export/load, deck editor. No network or card art.</footer>\
+<script src=\"/assets/app.js\"></script></body></html>"
     )
 }
 
@@ -928,14 +957,14 @@ async fn ui_index(
         }
         let body = format!(
             "<h2>Decks</h2>\
-<p class=\"muted\">Local decker parity port: .deck parser, Tabletop Simulator DeckCustom export/load, deck editor and analysis. {}/{} decks shown; committed fixtures + user imports only, no network or invented data.</p>\
+<p class=\"muted\">Local decker parity port: .deck parser, classic Tabletop Simulator DeckCustom export/load, deck editor and analysis. {}/{} decks shown; committed fixtures + user imports only, no network or invented data.</p>\
 <form id=\"searchForm\" method=\"get\" action=\"/\" class=\"filters\">\
 <div><label for=\"q\">Search</label><input id=\"q\" name=\"q\" value=\"{q_val}\" placeholder=\"deck name or game\"></div>\
 <div><label for=\"game\">Game</label><input id=\"game\" name=\"game\" value=\"{game_val}\" placeholder=\"magic\"></div>\
 <button type=\"submit\">Search</button></form>\
-<p class=\"muted\" id=\"deckSummary\">Loading local decks…</p>\
-<table><thead><tr><th>ID</th><th>Name</th><th>Game</th><th>Cards (distinct)</th><th>Source</th><th>Export</th></tr></thead>\
-<tbody id=\"deckRows\">{rows}</tbody></table>\
+<p class=\"muted\" id=\"deckSummary\" role=\"status\">Loading local decks…</p>\
+<div class=\"table-wrap\"><table><caption>Local deck library</caption><thead><tr><th scope=\"col\">ID</th><th scope=\"col\">Name</th><th scope=\"col\">Game</th><th scope=\"col\">Cards (distinct)</th><th scope=\"col\">Source</th><th scope=\"col\">Export</th></tr></thead>\
+<tbody id=\"deckRows\">{rows}</tbody></table></div>\
 <section class=\"card\"><h2>Create deck</h2>\
 <form id=\"createForm\">\
 <div><label for=\"newName\">Deck name</label><input id=\"newName\" name=\"name\" placeholder=\"My Deck\"></div>\
@@ -968,15 +997,16 @@ async fn ui_deck(
         let app = lock_app(&state)?;
         let row = app.find_deck(&selector)?;
         let stats = App::deck_stats_value(&row);
+        let sheet_url = build_face_url(DEFAULT_FACE_BASE, &format!("{}.jpg", row.name))
+            .unwrap_or_default();
         let mut rows = String::new();
         for card in &row.cards {
             rows.push_str(&format!(
-                "<tr><td>{}</td><td>{}</td><td>{} ({})</td>\
+                "<tr><td>{}</td><td>{}</td><td><code>{}</code></td>\
 <td><button type=\"button\" class=\"removeCardBtn\" data-deck=\"{}\" data-card=\"{}\">Remove</button></td></tr>",
                 card.copies,
                 escape_html(&card.name),
                 escape_html(&card.image_name),
-                escape_html(&build_face_url(DEFAULT_FACE_BASE, &card.image_name).unwrap_or_default()),
                 row.id,
                 escape_html(&card.name),
             ));
@@ -986,9 +1016,10 @@ async fn ui_deck(
 <h2>{}</h2>\
 <p class=\"meta\">Game: <strong>{}</strong> · Header: <strong>{}</strong> · Cards: <strong>{}</strong> in <strong>{}</strong> stacks · Max stack: <strong>{}</strong></p>\
 <p class=\"muted\">Source: <code>{}</code> · Origin: {} · Deck sha256: <code>{}</code></p>\
+<p class=\"muted\">Classic TTS deck-sheet FaceURL: <code>{}</code> (single CustomDeck key <code>1</code>). Upstream renders the 4096×4096 sheet with ImageMagick; this offline port exports the JSON only.</p>\
 <p><a href=\"/api/decks/{}/tts\">Download TTS DeckCustom JSON</a> · <a href=\"/api/decks/{}/json\">Download deck .json</a> · <a href=\"/api/decks/{}\">API detail</a> · <a href=\"/api/decks/{}/stats\">Stats API</a></p>\
 <h3>Cards</h3>\
-<table><thead><tr><th>Copies</th><th>Card</th><th>Face reference</th><th>Editor</th></tr></thead><tbody>{}</tbody></table>\
+<div class=\"table-wrap\"><table><caption>Cards in {}</caption><thead><tr><th scope=\"col\">Copies</th><th scope=\"col\">Card</th><th scope=\"col\">Image name</th><th scope=\"col\">Editor</th></tr></thead><tbody>{}</tbody></table></div>\
 <section class=\"card\"><h3>Add card</h3>\
 <form id=\"addCardForm\" data-deck=\"{}\">\
 <div><label for=\"addCardName\">Card name</label><input id=\"addCardName\" name=\"name\" placeholder=\"Lightning Bolt\"></div>\
@@ -1004,10 +1035,12 @@ async fn ui_deck(
             escape_html(&row.source_name),
             escape_html(&row.origin),
             escape_html(&row.deck_sha256),
+            escape_html(&sheet_url),
             row.id,
             row.id,
             row.id,
             row.id,
+            escape_html(&row.name),
             rows,
             row.id,
         );
@@ -1115,7 +1148,45 @@ fn build_router(state: Shared) -> Router {
         .with_state(state)
 }
 
+/// Error text for upstream `-d` card download, which needs network + card art.
+fn download_blocked_error(card: &str, game: &str) -> String {
+    format!(
+        "blocked: -d download for card `{card}` (game `{game}`) needs network card-art download; this clean-room local port is offline and bundles no card art"
+    )
+}
+
 #[allow(dead_code)]
 fn _fixture_hashes_used() -> usize {
     fixture_hashes().len()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn p39_cli_download_blocked_offline() {
+        let cli = Cli::try_parse_from([
+            "port-p39-decker",
+            "--headless",
+            "--data-dir",
+            "/tmp/unused-p39-test",
+            "-d",
+            "Lightning Bolt",
+            "-g",
+            "magic",
+        ])
+        .unwrap();
+        assert_eq!(cli.download.as_deref(), Some("Lightning Bolt"));
+        assert_eq!(cli.game.as_deref(), Some("magic"));
+        let msg = download_blocked_error("Lightning Bolt", "magic");
+        assert!(msg.contains("blocked: -d download for card `Lightning Bolt`"), "{msg}");
+        assert!(msg.contains("offline") && msg.contains("bundles no card art"), "{msg}");
+        // Upstream default game id when -g is omitted is "none".
+        let msg2 = download_blocked_error("Hello", "none");
+        assert!(msg2.contains("game `none`"), "{msg2}");
+        // `-d` cannot be confused with the `-I` identify flag or subcommands.
+        let id = Cli::try_parse_from(["port-p39-decker", "-I", "sample.deck"]).unwrap();
+        assert!(id.identify && id.download.is_none());
+    }
 }

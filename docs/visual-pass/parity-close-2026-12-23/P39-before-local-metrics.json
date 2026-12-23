@@ -1,0 +1,106 @@
+{
+ "home-desktop": {
+  "url": "http://127.0.0.1:18139/",
+  "shot": "/home/alvaro/code-local/rust/mtg-ports-parity-wt/p39-decker/docs/visual-pass/parity-close-2026-12-23/P39-before-local-home-desktop.png",
+  "info": {
+   "title": "\ud83d\udc34 P39 decker local port \u2014 decks",
+   "scrollWidth": 1265,
+   "clientWidth": 1265,
+   "scrollHeight": 1075,
+   "headings": [
+    "H1 P39 decker local port",
+    "H2 Decks",
+    "H2 Create deck",
+    "H2 Import deck / TTS JSON / .deck text"
+   ],
+   "controls": 14,
+   "tables": 1,
+   "text": "P39 decker local port\nDecks Status API Export all deck JSON\nDecks\n\nLocal decker parity port: .deck parser, Tabletop Simulator DeckCustom export/load, deck editor and analysis. 1/1 decks shown; committed fixtures + user imports only, no network or invented data.\n\nSearch\nGame\nSearch\n\nShowing 1 of 1 local decks (committed fixtures + user imports only).\n\nID\tName\tGame\tCards (distinct)\tSource\tExport\n1\tSample Magic\tmagic\t23 (5)\tfixtures/decks/sample_magic.deck\tTTS JSON \u00b7 deck .json\nCreate deck\nDeck name\nGame header\nCreate deck\nImport deck / TTS JSON / .deck text\nImport payloadImport into local DB"
+  }
+ },
+ "home-mobile": {
+  "url": "http://127.0.0.1:18139/",
+  "shot": "/home/alvaro/code-local/rust/mtg-ports-parity-wt/p39-decker/docs/visual-pass/parity-close-2026-12-23/P39-before-local-home-mobile.png",
+  "info": {
+   "title": "\ud83d\udc34 P39 decker local port \u2014 decks",
+   "scrollWidth": 390,
+   "clientWidth": 390,
+   "scrollHeight": 1302,
+   "headings": [
+    "H1 P39 decker local port",
+    "H2 Decks",
+    "H2 Create deck",
+    "H2 Import deck / TTS JSON / .deck text"
+   ],
+   "controls": 14,
+   "tables": 1,
+   "text": "P39 decker local port\nDecks Status API Export all deck JSON\nDecks\n\nLocal decker parity port: .deck parser, Tabletop Simulator DeckCustom export/load, deck editor and analysis. 1/1 decks shown; committed fixtures + user imports only, no network or invented data.\n\nSearch\nGame\nSearch\n\nShowing 1 of 1 local decks (committed fixtures + user imports only).\n\nID\tName\tGame\tCards (distinct)\tSource\tExport\n1\tSample Magic\tmagic\t23 (5)\tfixtures/decks/sample_magic.deck\tTTS JSON \u00b7 deck .json\nCreate deck\nDeck name\nGame header\nCreate deck\nImport deck / TTS JSON / .deck text\nImport payloadImport into local DB"
+  }
+ },
+ "deck-desktop": {
+  "url": "http://127.0.0.1:18139/decks/1",
+  "shot": "/home/alvaro/code-local/rust/mtg-ports-parity-wt/p39-decker/docs/visual-pass/parity-close-2026-12-23/P39-before-local-deck-desktop.png",
+  "info": {
+   "title": "\ud83d\udc34 Sample Magic \u2014 P39 decker local port",
+   "scrollWidth": 1265,
+   "clientWidth": 1265,
+   "scrollHeight": 978,
+   "headings": [
+    "H1 P39 decker local port",
+    "H2 Sample Magic",
+    "H3 Cards",
+    "H3 Add card"
+   ],
+   "controls": 16,
+   "tables": 1,
+   "text": "P39 decker local port\nDecks Status API Export all deck JSON\n\n\u2190 Back to decks\n\nSample Magic\n\nGame: magic \u00b7 Header: Magic: The Gathering \u00b7 Cards: 23 in 5 stacks \u00b7 Max stack: 13\n\nSource: fixtures/decks/sample_magic.deck \u00b7 Origin: embedded \u00b7 Deck sha256: c32657686dc1f25ed0a84334f02dd89816219b1eea09d18841e0ba756082a51b\n\nDownload TTS DeckCustom JSON \u00b7 Download deck .json \u00b7 API detail \u00b7 Stats API\n\nCards\nCopies\tCard\tFace reference\tEditor\n3\tGoblin Guide\tGoblin Guide (http://localhost:20002/Goblin%20Guide.jpg)\tRemove\n4\tLightning Bolt\tLightning Bolt (http://localhost:20002/Lightning%20Bolt.jpg)\tRemove\n2\tLightning Strike\tLightning Strike (http://localhost:20002/Lightning%20Strike.jpg)\tRemove\n13\tMountain\tMountain (http://localhost:20002/Mountain.jpg)\tRemove\n1\tShivan Dragon\tShivan Dragon (http://localhost:20002/Shivan%20Dragon.jpg)\tRemove\nAdd card\nCard name\nCopies\nAdd card"
+  }
+ },
+ "deck-mobile": {
+  "url": "http://127.0.0.1:18139/decks/1",
+  "shot": "/home/alvaro/code-local/rust/mtg-ports-parity-wt/p39-decker/docs/visual-pass/parity-close-2026-12-23/P39-before-local-deck-mobile.png",
+  "info": {
+   "title": "\ud83d\udc34 Sample Magic \u2014 P39 decker local port",
+   "scrollWidth": 390,
+   "clientWidth": 390,
+   "scrollHeight": 1150,
+   "headings": [
+    "H1 P39 decker local port",
+    "H2 Sample Magic",
+    "H3 Cards",
+    "H3 Add card"
+   ],
+   "controls": 16,
+   "tables": 1,
+   "text": "P39 decker local port\nDecks Status API Export all deck JSON\n\n\u2190 Back to decks\n\nSample Magic\n\nGame: magic \u00b7 Header: Magic: The Gathering \u00b7 Cards: 23 in 5 stacks \u00b7 Max stack: 13\n\nSource: fixtures/decks/sample_magic.deck \u00b7 Origin: embedded \u00b7 Deck sha256: c32657686dc1f25ed0a84334f02dd89816219b1eea09d18841e0ba756082a51b\n\nDownload TTS DeckCustom JSON \u00b7 Download deck .json \u00b7 API detail \u00b7 Stats API\n\nCards\nCopies\tCard\tFace reference\tEditor\n3\tGoblin Guide\tGoblin Guide (http://localhost:20002/Goblin%20Guide.jpg)\tRemove\n4\tLightning Bolt\tLightning Bolt (http://localhost:20002/Lightning%20Bolt.jpg)\tRemove\n2\tLightning Strike\tLightning Strike (http://localhost:20002/Lightning%20Strike.jpg)\tRemove\n13\tMountain\tMountain (http://localhost:20002/Mountain.jpg)\tRemove\n1\tShivan Dragon\tShivan Dragon (http://localhost:20002/Shivan%20Dragon.jpg)\tRemove\nAdd card\nCard name\nCopies\nAdd card"
+  }
+ },
+ "tts-desktop": {
+  "url": "http://127.0.0.1:18139/api/decks/1/tts",
+  "shot": "/home/alvaro/code-local/rust/mtg-ports-parity-wt/p39-decker/docs/visual-pass/parity-close-2026-12-23/P39-before-local-tts-desktop.png",
+  "info": {
+   "title": "\ud83d\udc34",
+   "scrollWidth": 1265,
+   "clientWidth": 1265,
+   "scrollHeight": 1540,
+   "headings": [],
+   "controls": 0,
+   "tables": 0,
+   "text": "{\"Date\":\"\",\"GameMode\":\"\",\"Note\":\"\",\"ObjectStates\":[{\"ColorDiffuse\":{\"b\":1.0,\"g\":1.0,\"r\":1.0},\"ContainedObjects\":[{\"CardID\":101,\"CustomDeck\":{\"1\":{\"BackIsHidden\":true,\"BackURL\":\"http://localhost:20002/Goblin%20Guide.jpg\",\"FaceURL\":\"http://localhost:20002/Goblin%20Guide.jpg\",\"NumHeight\":1,\"NumWidth\":1,\"Type\":0,\"UniqueBack\":false}},\"Description\":\"\",\"Name\":\"Card\",\"Nickname\":\"Goblin Guide\",\"Transform\":{\"posX\":0,\"posY\":0,\"posZ\":0,\"rotX\":0,\"rotY\":0,\"rotZ\":0,\"scaleX\":1.0,\"scaleY\":1.0,\"scaleZ\":1.0}},{\"CardID\":101,\"CustomDeck\":{\"1\":{\"BackIsHidden\":true,\"BackURL\":\"http://localhost:20002/Goblin%20Guide.jpg\",\"FaceURL\":\"http://localhost:20002/Goblin%20Guide.jpg\",\"NumHeight\":1,\"NumWidth\":1,\"Type\":0,\"UniqueBack\":false}},\"Description\":\"\",\"Name\":\"Card\",\"Nickname\":\"Goblin Guide\",\"Transform\":{\"posX\":0,\"posY\":0,\"posZ\":0,\"rotX\":0,\"rotY\":0,\"rotZ\":0,\"scaleX\":1.0,\"scaleY\":1.0,\"scaleZ\":1.0}},{\"CardID\":101,\"CustomDeck\":{\"1\":{\"BackIsHidden\":true,\"BackURL\":\"http://localhost:20002/Goblin%20Guide.jpg\",\"FaceURL\":\"http://localhost:20002/Goblin%20Guide.jpg\",\"NumHeight\":1,\"NumWidth\":1,\"Type\":0,\"UniqueBack\":false}},\"Description\":\"\",\"Name\":\"Card\",\"Nickname\":\"Goblin Guide\",\"Transform\":{\"posX\":0,\"posY\":0,\"posZ\":0,\"rotX\""
+  }
+ },
+ "tts-mobile": {
+  "url": "http://127.0.0.1:18139/api/decks/1/tts",
+  "shot": "/home/alvaro/code-local/rust/mtg-ports-parity-wt/p39-decker/docs/visual-pass/parity-close-2026-12-23/P39-before-local-tts-mobile.png",
+  "info": {
+   "title": "\ud83d\udc34",
+   "scrollWidth": 980,
+   "clientWidth": 980,
+   "scrollHeight": 2121,
+   "headings": [],
+   "controls": 0,
+   "tables": 0,
+   "text": "{\"Date\":\"\",\"GameMode\":\"\",\"Note\":\"\",\"ObjectStates\":[{\"ColorDiffuse\":{\"b\":1.0,\"g\":1.0,\"r\":1.0},\"ContainedObjects\":[{\"CardID\":101,\"CustomDeck\":{\"1\":{\"BackIsHidden\":true,\"BackURL\":\"http://localhost:20002/Goblin%20Guide.jpg\",\"FaceURL\":\"http://localhost:20002/Goblin%20Guide.jpg\",\"NumHeight\":1,\"NumWidth\":1,\"Type\":0,\"UniqueBack\":false}},\"Description\":\"\",\"Name\":\"Card\",\"Nickname\":\"Goblin Guide\",\"Transform\":{\"posX\":0,\"posY\":0,\"posZ\":0,\"rotX\":0,\"rotY\":0,\"rotZ\":0,\"scaleX\":1.0,\"scaleY\":1.0,\"scaleZ\":1.0}},{\"CardID\":101,\"CustomDeck\":{\"1\":{\"BackIsHidden\":true,\"BackURL\":\"http://localhost:20002/Goblin%20Guide.jpg\",\"FaceURL\":\"http://localhost:20002/Goblin%20Guide.jpg\",\"NumHeight\":1,\"NumWidth\":1,\"Type\":0,\"UniqueBack\":false}},\"Description\":\"\",\"Name\":\"Card\",\"Nickname\":\"Goblin Guide\",\"Transform\":{\"posX\":0,\"posY\":0,\"posZ\":0,\"rotX\":0,\"rotY\":0,\"rotZ\":0,\"scaleX\":1.0,\"scaleY\":1.0,\"scaleZ\":1.0}},{\"CardID\":101,\"CustomDeck\":{\"1\":{\"BackIsHidden\":true,\"BackURL\":\"http://localhost:20002/Goblin%20Guide.jpg\",\"FaceURL\":\"http://localhost:20002/Goblin%20Guide.jpg\",\"NumHeight\":1,\"NumWidth\":1,\"Type\":0,\"UniqueBack\":false}},\"Description\":\"\",\"Name\":\"Card\",\"Nickname\":\"Goblin Guide\",\"Transform\":{\"posX\":0,\"posY\":0,\"posZ\":0,\"rotX\""
+  }
+ }
+}
