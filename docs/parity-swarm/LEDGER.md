@@ -80,6 +80,10 @@ Rules: 1 port per isolated git worktree; originals observed strictly as black bo
 - P10 Gatherling — agent-17 (parity/p10-gatherling; live gatherling.com)
 - P16 Validator Badaro — agent-18 (parity/p16-validator-badaro; live badaro.github.io/validator)
 - P38 WordPress MTG Tooltips — agent-19 (parity/p38-wordpress-mtg-tooltips; deckbox/live plugin black-box)
+- P20 MTG Arena Tool — agent-20 (parity/p20-mtgap; packaged desktop original best effort)
+- P25 RyanSaxe mtg — agent-21 (parity/p25-mtg-ryansaxe; black-box packaged/CLI best effort)
+- P40 MTG Card Detector — agent-22 (parity/p40-mtg-card-detector; black-box packaged/Docker best effort)
+- P31 MagicTCGPriceAPI — agent-23 (parity/p31-magictcgpriceapi; black-box service best effort)
 
 ## Turn log (append one line per turn with commit/gate; do not rewrite history)
 
