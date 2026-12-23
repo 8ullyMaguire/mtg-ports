@@ -481,6 +481,26 @@ fn import_and_state_export_import_roundtrip() {
 }
 
 #[test]
+fn legacy_saved_config_pairs_skip_blanks_in_source_order() {
+    let empty = LegacyConfig::default();
+    assert!(legacy_saved_pairs(&empty).is_empty());
+
+    let mut cfg = LegacyConfig::default();
+    cfg.tappedout = " tap_user ".into();
+    cfg.moxfield = "mox_user".into();
+    cfg.mtggoldfish = "   ".into();
+    cfg.archidekt = "arch_user".into();
+    assert_eq!(
+        legacy_saved_pairs(&cfg),
+        vec![
+            ("moxfield", "mox_user".to_string()),
+            ("archidekt", "arch_user".to_string()),
+            ("tappedout", "tap_user".to_string()),
+        ]
+    );
+}
+
+#[test]
 fn import_payload_validation_and_db_errors() {
     let dir = tempfile::tempdir().unwrap();
     let conn = port_core::open_db(dir.path(), &[("0001_init", MIGRATION_SQL)]).unwrap();

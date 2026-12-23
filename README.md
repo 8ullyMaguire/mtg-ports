@@ -181,8 +181,11 @@ curl http://127.0.0.1:18146/healthz
 Decks come only from the embedded authored fixtures (`fixture_mage`) or user-supplied payloads —
 there is no HTTP client and no scraping. `.dck` files are written as `QTY [SET:NR] Name` with
 per-source subfolders and `<format>/` subdirs; commander decks write commanders as `SB:` lines.
-Gate: `bash scripts/gate-port-p46-mtg-to-xmage.sh` (22-row parity: pass=22; 14 unit tests;
-no-network dependency check; release build; CLI + legacy flags + HTTP + UI smoke walk; 8-kill
+No-flag invocation (`port-p46-mtg-to-xmage` / `run` / the installed shortcuts) reuses usernames
+saved in `config.json`; `--help`/`-h` print the legacy argparse help. The embedded UI adds deck
+filtering, a deck detail panel with `.dck` view/copy/download, and import history.
+Gate: `bash scripts/gate-port-p46-mtg-to-xmage.sh` (22-row parity: pass=22; 15 unit tests;
+no-network dependency check; release build; CLI + legacy flags + HTTP + UI smoke walk; 10-kill
 mutation battery). See `crates/port-p46-mtg-to-xmage/NOTICE.md`.
 
 ## P45 — ironsmith port

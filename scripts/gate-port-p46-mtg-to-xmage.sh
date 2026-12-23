@@ -95,6 +95,13 @@ help_text = run(['help-legacy'], parse=False).stdout
 for token in ['-moxfield username', '-mtggoldfish username', '-archidekt username',
               '-tappedout username', '-o path', '-v', 'MTG-To-Xmage']:
     assert token in help_text, f'missing {token!r} in legacy help'
+# Upstream `program.py --help` / `-h` prints the legacy argparse help; subcommand help stays clap.
+for help_arg in (['--help'], ['-h']):
+    hproc = subprocess.run([BIN] + help_arg, capture_output=True, text=True, env=env)
+    assert hproc.returncode == 0 and 'MTG-To-Xmage | Download your online MTG decks' in hproc.stdout, hproc.stdout
+    assert '-moxfield username' in hproc.stdout and 'usage: port-p46-mtg-to-xmage' in hproc.stdout, hproc.stdout
+fetch_help = subprocess.run([BIN, 'fetch', '--help'], capture_output=True, text=True, env=env)
+assert fetch_help.returncode == 0 and 'Usage: port-p46-mtg-to-xmage fetch' in fetch_help.stdout, fetch_help.stdout
 src = run(['sources'])
 assert src['count'] == 4
 for entry in src['sources']:
@@ -157,6 +164,12 @@ tapped = run(['fetch', 'tappedout', 'fixture_mage', '--out', os.path.join(SMOKE,
 assert tapped['count'] == 1 and tapped['decks'][0]['format'] == 'commander'
 assert tapped['decks'][0]['path'] == os.path.join(SMOKE, 'cli_out', 'Tappedout', 'commander', 'Tappedout Dragons.dck')
 
+# modern fetch accepts the legacy short -o flag (and --output alias)
+short_out = os.path.join(SMOKE, 'short_out')
+short_fetch = run(['fetch', 'archidekt', 'fixture_mage', '-o', short_out, '--json'])
+assert short_fetch['out_dir'] == short_out and short_fetch['count'] == 1, short_fetch
+assert os.path.isfile(os.path.join(short_out, 'Archidekt', 'commander', 'Archidekt Control.dck'))
+
 # --- public-only / bad-source errors --------------------------------------
 bad_source = run(['fetch', 'bogus', 'fixture_mage'], expect=1, parse=False)
 assert 'bad_source' in bad_source.stderr and 'moxfield' in bad_source.stderr, bad_source.stderr
@@ -172,14 +185,28 @@ assert leg.returncode == 0, leg.stderr
 assert leg.stdout.startswith('Starting Moxfield | fixture_mage'), leg.stdout
 assert 'saved' in leg.stdout and 'Arcades Aggro.dck' in leg.stdout, leg.stdout
 assert '2 decks converted' in leg.stdout, leg.stdout
+assert '1 card(s) might not have been imported incorrectly, check your deck.' in leg.stdout, leg.stdout
 assert os.path.isfile(os.path.join(legacy_out, 'commander', 'Arcades Aggro.dck'))
 assert os.path.isfile(os.path.join(legacy_out, 'modern', 'Fixture Modern.dck'))
 leg_gf = subprocess.run([BIN, '--data-dir', cli_data, '-mtggoldfish', 'fixture_mage', '-vv', '-o', legacy_out],
                         capture_output=True, text=True, env=env)
 assert leg_gf.returncode == 0 and 'Starting MtgGoldfish | fixture_mage' in leg_gf.stdout, leg_gf.stdout
 assert 'https://www.mtggoldfish.com/deck/1234567' in leg_gf.stdout, leg_gf.stdout
-no_flags = subprocess.run([BIN, '--data-dir', cli_data, 'run'], capture_output=True, text=True, env=env)
-assert no_flags.returncode == 1 and 'bad_request' in no_flags.stderr, no_flags.stderr
+
+# no-flag mode: fresh config prints legacy help; saved config runs every saved source
+no_flags_dir = os.path.join(SMOKE, 'no_flags_data')
+empty_run = subprocess.run([BIN, '--data-dir', no_flags_dir], capture_output=True, text=True, env=env)
+assert empty_run.returncode == 0 and 'usage: port-p46-mtg-to-xmage' in empty_run.stdout, empty_run.stdout
+assert '-tappedout username' in empty_run.stdout, empty_run.stdout
+run(['config', 'set', 'moxfield', 'fixture_mage'], data_dir=no_flags_dir, parse=False)
+run(['config', 'set', 'folder', os.path.join(SMOKE, 'no_flags_out')], data_dir=no_flags_dir, parse=False)
+saved_run = subprocess.run([BIN, '--data-dir', no_flags_dir], capture_output=True, text=True, env=env)
+assert saved_run.returncode == 0, saved_run.stderr
+assert saved_run.stdout.startswith('Starting Moxfield | fixture_mage'), saved_run.stdout
+assert '2 decks converted' in saved_run.stdout, saved_run.stdout
+assert os.path.isfile(os.path.join(SMOKE, 'no_flags_out', 'commander', 'Arcades Aggro.dck'))
+explicit_run = subprocess.run([BIN, '--data-dir', no_flags_dir, 'run'], capture_output=True, text=True, env=env)
+assert explicit_run.returncode == 0 and '2 decks converted' in explicit_run.stdout, explicit_run.stdout
 
 # --- config ----------------------------------------------------------------
 cfg = run(['config', 'list'])
@@ -312,9 +339,13 @@ try:
     assert '<meta name="viewport"' in html and 'MTG-To-XMage' in html
     assert 'aria-live' in html and 'role="status"' in html
     assert 'fetchForm' in html and 'importForm' in html and 'decksTable' in html and 'configForm' in html
+    assert 'deckFilterForm' in html and 'deckDetail' in html and 'importsTable' in html and 'skip-link' in html
+    assert 'scope="col"' in html
     assert '/api/fetch' in js and '/api/import-deck' in js and '/api/config/set' in js
+    assert '/api/imports' in js and 'showDeck' in js and 'downloadDckButton' in js and 'deckFilterForm' in js
     assert 'prefers-reduced-motion' in css and 'focus-visible' in css
     assert 'minmax(0, 1fr)' in css and 'color: #e8eef4' in css and '(max-width: 720px)' in css
+    assert '.skip-link' in css and '.table-wrap' in css and '#deckDetailContent' in css
     for asset in (html, js, css):
         assert 'http://' not in asset and 'https://' not in asset, 'external URL in UI asset'
 
@@ -343,9 +374,14 @@ try:
     }, expect=400)
     http_request('POST', '/api/import-deck', {'source': 'moxfield'}, expect=400)
     http_request('POST', '/api/import-deck', {'source': 'nope', 'username': 'u', 'deck_id': 'd', 'payload': eng_raw}, expect=400)
+    bad_http, _ = http_request('POST', '/api/import-deck', {'source': 'moxfield'}, expect=400)
+    assert bad_http['error'] == 'bad_request', bad_http
+    assert bad_http['detail'] == 'import-deck requires source, username, deck_id and payload', bad_http
 
     decks_http, _ = http_request('GET', '/api/decks')
     assert decks_http['count'] == 6
+    filtered_http, _ = http_request('GET', '/api/decks?source=archidekt&username=fixture_mage')
+    assert filtered_http['count'] == 1 and filtered_http['decks'][0]['deck_id'] == '101', filtered_http
     one_http, _ = http_request('GET', f"/api/decks/{decks_http['decks'][0]['id']}")
     assert 'dck_content' in one_http
     http_request('GET', '/api/decks/99999', expect=404)

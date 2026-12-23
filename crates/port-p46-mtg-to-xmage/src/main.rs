@@ -11,10 +11,11 @@ use port_core::{health_payload, open_db, record_provenance, resolve_data_dir};
 use port_p46_mtg_to_xmage as lib;
 use port_p46_mtg_to_xmage::{
     card_count, convert_deck_to_xmage, db_config, export_state, fixture_decks, fixture_hashes,
-    import_deck_payload, import_state_document, legacy_help_text, legacy_start_message,
-    load_config_file, load_decks, normalize_source, public_only_note, save_config_file,
-    save_db_config, seed_fixture_decks, set_config_key, source_folder, upsert_deck,
-    wrapper_templates, write_dck, LegacyConfig, MIGRATION_SQL, CONFIG_KEYS, SOURCES,
+    import_deck_payload, import_state_document, legacy_help_text, legacy_saved_pairs,
+    legacy_start_message, load_config_file, load_decks, normalize_source, problematic_message,
+    public_only_note, save_config_file, save_db_config, seed_fixture_decks, set_config_key,
+    source_folder, upsert_deck, wrapper_templates, write_dck, LegacyConfig, MIGRATION_SQL,
+    CONFIG_KEYS, SOURCES,
 };
 use rusqlite::Connection;
 use rust_embed::RustEmbed;
@@ -56,7 +57,7 @@ enum Command {
     Fetch {
         source: String,
         username: String,
-        #[arg(short = 'o', long)]
+        #[arg(short = 'o', long, alias = "output")]
         out: Option<PathBuf>,
         #[arg(long)]
         json: bool,
@@ -156,31 +157,42 @@ fn preprocess_args() -> Vec<std::ffi::OsString> {
         "install-wrappers", "provenance", "export", "import", "serve", "help",
     ];
     let args: Vec<std::ffi::OsString> = std::env::args_os().collect();
-    let mut rewritten: Vec<std::ffi::OsString> = vec![args[0].clone()];
+    let bin = args[0].clone();
+    let rest: Vec<String> = args
+        .into_iter()
+        .skip(1)
+        .map(|a| a.to_string_lossy().to_string())
+        .collect();
+    let subcommand = rest.iter().find(|s| known.contains(&s.as_str())).cloned();
+    let has_subcommand = subcommand.is_some();
+    let is_fetch = subcommand.as_deref() == Some("fetch");
+
+    // Upstream `program.py --help` always prints the legacy argparse help.
+    if !has_subcommand && rest.iter().any(|s| s == "-h" || s == "--help") {
+        return vec![bin, "help-legacy".into()];
+    }
+
+    let mut rewritten: Vec<std::ffi::OsString> = vec![bin];
     let mut sees_legacy = false;
-    for arg in args.into_iter().skip(1) {
-        let s = arg.to_string_lossy().to_string();
+    for s in rest {
         if legacy_flags.contains(&s.as_str()) {
             sees_legacy = true;
             rewritten.push(format!("--{}", &s[1..]).into());
         } else if s == "-o" {
             sees_legacy = true;
-            rewritten.push("--output".into());
+            rewritten.push(if is_fetch { "--out".into() } else { "--output".into() });
         } else {
             if s == "-v" || s == "-vv" {
                 sees_legacy = true;
             }
-            rewritten.push(arg);
+            rewritten.push(s.into());
         }
     }
-    let has_subcommand = rewritten
-        .iter()
-        .skip(1)
-        .any(|a| known.contains(&a.to_string_lossy().as_ref()));
     if sees_legacy && !has_subcommand {
         rewritten.insert(1, "run".into());
     } else if !sees_legacy && !has_subcommand {
-        // First bare token (a path or unknown word) implies `fetch`.
+        // First bare token (a path or unknown word) implies `fetch`; with no
+        // bare token the legacy no-flag mode runs the saved config usernames.
         let mut i = 1usize;
         while i < rewritten.len() {
             let s = rewritten[i].to_string_lossy().to_string();
@@ -397,7 +409,14 @@ fn run() -> Result<()> {
         return Ok(());
     }
 
-    match cli.command.unwrap_or(Command::Serve { addr: DEFAULT_HTTP_ADDR.into() }) {
+    match cli.command.unwrap_or(Command::Run {
+        moxfield: None,
+        mtggoldfish: None,
+        archidekt: None,
+        tappedout: None,
+        output: None,
+        verbose: 0,
+    }) {
         Command::Fetch { source, username, out, json: as_json } => {
             let cfg = db_config(&conn)?;
             let out_root = output_dir_for(out.as_deref(), &cfg, &data_dir);
@@ -415,6 +434,11 @@ fn run() -> Result<()> {
                 );
                 for d in result["decks"].as_array().cloned().unwrap_or_default() {
                     println!("  {} [{}] {} cards -> {}", d["name"].as_str().unwrap_or(""), d["format"].as_str().unwrap_or(""), d["cards"], d["path"].as_str().unwrap_or(""));
+                    if let Some(list) = d["problematic"].as_array() {
+                        if !list.is_empty() {
+                            println!("{}", problematic_message(list.len()));
+                        }
+                    }
                 }
             }
         }
@@ -431,7 +455,16 @@ fn run() -> Result<()> {
                 }
             }
             if pairs.is_empty() {
-                bail!("bad_request: no source username given (-moxfield/-mtggoldfish/-archidekt/-tappedout)");
+                // No flags: reuse the usernames saved in config.json, matching
+                // `python program.py` and the .bat/.desktop shortcuts.
+                let saved = db_config(&conn)?;
+                for (src, username) in legacy_saved_pairs(&saved) {
+                    pairs.push((src, username));
+                }
+                if pairs.is_empty() {
+                    print!("{}", legacy_help_text("port-p46-mtg-to-xmage"));
+                    return Ok(());
+                }
             }
             let cfg = db_config(&conn)?;
             let out_root = output_dir_for(output.as_deref(), &cfg, &data_dir);
@@ -439,11 +472,19 @@ fn run() -> Result<()> {
             for (src, username) in pairs {
                 println!("{}", legacy_start_message(src, &username));
                 let result = fetch_into(&conn, &data_dir, &out_root, src, &username)?;
+                let decks = result["decks"].as_array().cloned().unwrap_or_default();
                 if verbose > 0 {
-                    for d in result["decks"].as_array().cloned().unwrap_or_default() {
+                    for d in &decks {
                         println!("  saved {} ({})", d["path"].as_str().unwrap_or(""), d["cards"]);
                         if verbose > 1 {
                             println!("    {}", d["public_url"].as_str().unwrap_or(""));
+                        }
+                    }
+                }
+                for d in &decks {
+                    if let Some(list) = d["problematic"].as_array() {
+                        if !list.is_empty() {
+                            println!("{}", problematic_message(list.len()));
                         }
                     }
                 }
@@ -605,7 +646,12 @@ fn error_response(err: anyhow::Error) -> Response {
     } else {
         ("error".to_string(), StatusCode::INTERNAL_SERVER_ERROR)
     };
-    json_status(status, error_json(status.as_u16(), &code, &msg))
+    let strip = format!("{code}:");
+    let detail = trimmed
+        .strip_prefix(&strip)
+        .map(str::trim)
+        .unwrap_or(trimmed);
+    json_status(status, error_json(status.as_u16(), &code, detail))
 }
 
 fn api_response(result: Result<Value>) -> Response {
