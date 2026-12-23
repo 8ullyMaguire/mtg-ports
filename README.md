@@ -1,18 +1,63 @@
 mtg-ports
 =========
 
-Lightweight single-binary Rust ports of the portable platform inspirations listed in
+[![ci](https://github.com/8ullyMaguire/mtg-ports/actions/workflows/ci.yml/badge.svg)](https://github.com/8ullyMaguire/mtg-ports/actions/workflows/ci.yml)
+[![port-gates](https://github.com/8ullyMaguire/mtg-ports/actions/workflows/port-gates.yml/badge.svg)](https://github.com/8ullyMaguire/mtg-ports/actions/workflows/port-gates.yml)
+[![a11y](https://github.com/8ullyMaguire/mtg-ports/actions/workflows/a11y.yml/badge.svg)](https://github.com/8ullyMaguire/mtg-ports/actions/workflows/a11y.yml)
+[![release](https://github.com/8ullyMaguire/mtg-ports/actions/workflows/release.yml/badge.svg)](https://github.com/8ullyMaguire/mtg-ports/actions/workflows/release.yml)
+
+46 clean-room Rust ports of the portable platform inspirations listed in
 `mtg-platform/docs/REFERENCE-PLATFORMS.md`, built to `mtg-platform/docs/PORT-ROADMAP.md`.
+Every port is one self-contained binary with embedded SQLite/WAL migrations, embedded UI
+assets, an offline fixture/import boundary, a parity CSV, a gate script and a mutation battery.
+No runtime JVM, Node, Python, PHP or Ruby; no live scraping or invented card data.
 
-- Shared crates: `port-core` (data dir, bundled SQLite/WAL/migrations, hashing, provenance,
-  health payload) and `port-ui` (rust-embed assets).
-- Ports live in `crates/port-pXX-*`; each has its own binary, embedded migrations/fixtures,
-  `parity/<port>.csv`, and `scripts/gate-port-<port>.sh`.
-- Storage: SQLite under `--data-dir` (default `~/.local/share/mtg-ports/<port>/`). No runtime
-  JVM/Node/Python/PHP/Ruby. No live scraping; imports are user-supplied files or embedded
-  clean-room fixtures with provenance recorded in `<data-dir>/provenance.jsonl`.
+## Status
 
-## Implemented wave 1 checkpoints
+- **46 ports, P01–P46**, each under `crates/port-pXX-*` with `parity/PXX-*.csv`,
+  `scripts/gate-port-pXX-*.sh`, `scripts/mutate-pXX-*.sh` and a crate-local `NOTICE.md`.
+- **Parity:** `parity ok: 46 files, 812 rows, pass=674 blocked=2 out-of-scope=136`.
+  The two blocked rows are deliberate protocol/security non-goals for this release
+  (P45-25 WebRTC/LAN transport, P45-30 ZKP/mental-poker verified mode); see
+  `docs/BLOCKED-ROWS.md` for the audited boundary and `docs/LICENCE-DECISIONS.md` /
+  `docs/SYNTHETIC-FIXTURES.md` for clean-room fixture decisions.
+- **Gates:** 46/46 port gate scripts pass including mutation batteries; workspace gate builds
+  all release binaries and checks `/healthz` on 46/46; 46/46 visual checks and 46/46
+  accessibility checks pass at 1280×900 and 390×844.
+- **CI:** `.github/workflows/ci.yml` (parity + workspace tests), `port-gates.yml` (46-job
+  matrix), `a11y.yml` (Playwright accessibility gate), `release.yml` (`v*` tags: 46-binary
+  tarball, checksums and `install-port.sh`). Recent runs are linked from the badges above.
+
+## Install and run
+
+From a release (recommended):
+
+```sh
+gh release download --repo 8ullyMaguire/mtg-ports --pattern 'mtg-ports-linux-x86_64-binaries.tar.gz' --pattern 'ARCHIVE-SHA256SUMS' --pattern 'SHA256SUMS' --pattern 'install-port.sh' -D mtg-ports-release
+cd mtg-ports-release
+sha256sum -c ARCHIVE-SHA256SUMS
+mkdir -p bin
+tar xzf mtg-ports-linux-x86_64-binaries.tar.gz -C bin
+bash install-port.sh p01-scryfall --source bin --checksums SHA256SUMS --prefix "$HOME/.local/bin"
+port-p01-scryfall --help
+```
+
+From source:
+
+```sh
+CARGO_TARGET_DIR="$PWD/target" cargo build --release --workspace --bins --locked
+CARGO_TARGET_DIR="$PWD/target" bash scripts/gate-ports-workspace.sh
+./target/release/port-p01-scryfall --data-dir /tmp/p01 serve --addr 127.0.0.1:18101
+curl http://127.0.0.1:18101/healthz
+```
+
+Each port exposes `--data-dir DIR`, `--headless`, `serve --addr HOST:PORT`, `/healthz`,
+`/` embedded UI, and `/api/*` routes (see the per-port sections below and `docs/INDEX.md`).
+Without `--data-dir`, state lives under `~/.local/share/mtg-ports/<port>/`. No runtime
+JVM/Node/Python/PHP/Ruby; no live scraping; imports are user-supplied files or embedded
+clean-room fixtures with provenance in `<data-dir>/provenance.jsonl`.
+
+## Ports
 
 P01 Scryfall, P02 Archidekt, P03 CubeCobra, P04 Draftmancer, P05 EDHREC, P06
 Cockatrice+Servatrice, P07 Forge, P08 phase, P09 Penny Dreadful Tools, P10 Gatherling,
@@ -24,11 +69,12 @@ P27 Manabase, P28 MTG Recommender, P29 magic-search-engine, P30 MTG Hunter,
 P31 MagicTCGPriceAPI, P32 mtg-mazz3rr, P33 whatsinstandard, P34 magic-preconstructed-decks,
 P35 printable labels, P36 CardConjurer, P37 mana/mtg-font/react-mana suite,
 P38 WordPress MTG tooltips, P39 Decker, P40 MTG card detector, P41 card reader
-CLI+web, P42 MTG card analyzer, P43 MTG Scanner, P46 MTG-To-XMage.
-Each has `crates/port-pXX-*`, `parity/PXX-*.csv`, `scripts/gate-port-pXX-*.sh`,
-`scripts/mutate-pXX-*.sh`, and a crate-local `NOTICE.md`. Every checkpoint was
-independently gated in its worktree before merge; `scripts/gate-ports-workspace.sh`
-builds the workspace and validates all parity files.
+CLI+web, P42 MTG card analyzer, P43 MTG Scanner, P44 Mage/XMage reference-oracle harness,
+P45 ironsmith, P46 MTG-To-XMage.
+
+The complete per-port table (crate, binary, rows, pass/blocked/out-of-scope, gate script)
+is in `docs/INDEX.md`; close-out details, visual passes and per-port evidence are in
+`docs/PORT-HANDOFF.md`.
 
 ## P01 — Scryfall API port (pilot)
 
@@ -173,9 +219,11 @@ including `legal`, `action`, `auto-pass`, `layers/{perm}`, `resync`, `clock`, `m
 `/api/lobbies…` including `relay`, `/api/export`, `/api/import`) plus `/`,
 `/app.js`, `/style.css`, `/assets/*`.
 
-Parity: `parity/P45-ironsmith.csv` — 33 rows, pass=30, blocked=3 (no todo; each
-blocked row names its measured reason: no drag/alternative costs, no WebRTC/LAN
-transport, no ZKP/mental-poker Verified mode).
+Parity: `parity/P45-ironsmith.csv` — 33 rows, pass=30, blocked=2, out-of-scope=1.
+The two blocked rows are accepted protocol/security non-goals for this release:
+P45-25 (no WebRTC/LAN transport; local HTTP long-poll relay instead) and
+P45-30 (no ZKP/mental-poker verified mode; only SHA-256 timeout certificates).
+P45-11 is out-of-scope (no drag/alternative-cost/adventure faces on the authored card set).
 Gate: `bash scripts/gate-port-p45-ironsmith.sh` (parity validation, blocked-row
 absence greps, fixture hashes, 28 unit tests, release build, wasm32 build with
 export inspection, CLI + HTTP + UI + wasm + lobby smoke walk, and
@@ -194,12 +242,12 @@ JSON equality plus path diffs, missing/extra case detection) with a
 embedded UI, `/healthz`, provenance and state export/import; bundled SQLite/WAL.
 
 No MTG data is invented or fetched: the only embedded fixture is the contract
-metadata (`fixtures/contracts.json`) that records the two blocked inputs —
+metadata (`fixtures/contracts.json`) that records the two absent inputs —
 the full XMage card-interaction oracle corpus (P44-03) and the full XMage
 rules/card-text corpus (P44-05), both absent from the workspace and not
-licensed for bundling. `P44-01` (user-facing XMage client/server) and `P44-02`
-(rule/corpus comparisons) are out-of-scope per the roadmap; `P44-04` (the
-harness) and `P44-06` (no Java runtime or copied code) pass.
+licensed for bundling. `P44-01` (user-facing XMage client/server), `P44-02`
+(rule/corpus comparisons), `P44-03` and `P44-05` are out-of-scope per the
+roadmap; `P44-04` (the harness) and `P44-06` (no Java runtime or copied code) pass.
 
 ```sh
 cargo run -p port-p44-mage-xmage -- --data-dir /tmp/p44 --headless --help
@@ -207,7 +255,7 @@ cargo run -p port-p44-mage-xmage -- --data-dir /tmp/p44 serve --addr 127.0.0.1:1
 curl http://127.0.0.1:18144/healthz
 ```
 
-Parity: `parity/P44-mage-xmage.csv` — 6 rows, pass=2 blocked=2 out=2.
+Parity: `parity/P44-mage-xmage.csv` — 6 rows, pass=2 blocked=0 out=4.
 Gate: `bash scripts/gate-port-p44-mage-xmage.sh` (7 unit tests, release build,
 CLI + HTTP + UI smoke with synthetic non-MTG harness self-test snapshots,
 5/5 mutations killed). See `crates/port-p44-mage-xmage/NOTICE.md`.
@@ -228,11 +276,13 @@ per-port upstream-reference table is `docs/UPSTREAM-LICENSES.md`.
 
 - `docs/INDEX.md` — all 46 ports: crate, binary, parity counts, gate script.
 - `docs/PORT-HANDOFF.md` — close-out record, visual passes, per-port notes.
-- `docs/BLOCKED-ROWS.md` — the 70 blocked rows triaged by blocker type and action.
+- `docs/BLOCKED-ROWS.md` — parity status audit: 2 blocked protocol/security rows, 136 out-of-scope rows with measured reasons and fixture/licence decisions.
+- `docs/LICENCE-DECISIONS.md`, `docs/SYNTHETIC-FIXTURES.md` — clean-room asset and fixture policies.
 - `docs/UPSTREAM-LICENSES.md` — per-port upstream licence notes and licence files.
-- `docs/visual-pass/` — screenshots of P01/P02/P03/P05/P43–P46 desktop+mobile.
-- CI: `.github/workflows/ci.yml` (parity + workspace tests) and
-  `.github/workflows/port-gates.yml` (per-port gate matrix, path-triggered/manual).
+- `docs/visual-pass/audit-2026-12-23/` — latest 46-port desktop+mobile screenshots; `docs/visual-pass/a11y/latest.json` — accessibility baseline.
+- CI: `.github/workflows/ci.yml` (parity + workspace tests), `port-gates.yml` (46-port gate matrix), `a11y.yml` (Playwright accessibility gate), `release.yml` (`v*` release packaging).
+- `scripts/visual-audit/` — re-runnable Playwright visual and accessibility gates (46/46 pass each).
+- Announcements (EN/ES): [Lemmy EN](https://reddthat.com/post/78819977) · [Lemmy ES](https://reddthat.com/post/78819978) · [Bluesky EN](https://bsky.app/profile/criticalnexus.bsky.social/post/3n5djyypa7f23) · [Bluesky ES](https://bsky.app/profile/criticalnexus.bsky.social/post/3n5djyzbvwe2i) · [Mastodon EN](https://leftist.network/@jorvex609/117835556134691222) · [Mastodon ES](https://leftist.network/@jorvex609/117835556166158927).
 
 Screenshots:
 

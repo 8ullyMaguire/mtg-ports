@@ -1,6 +1,7 @@
 name: release
 
 on:
+  workflow_dispatch:
   push:
     tags:
       - 'v*'
@@ -21,10 +22,11 @@ jobs:
       - name: Write checksums and package release archive
         run: |
           bash scripts/build-release-checksums.sh --no-build "$RUNNER_TEMP/dist"
+          test "$(wc -l < "$RUNNER_TEMP/dist/SHA256SUMS")" -eq 46
           tar -C target/release -czf "$RUNNER_TEMP/mtg-ports-linux-x86_64-binaries.tar.gz" \
             $(awk '{print $2}' "$RUNNER_TEMP/dist/SHA256SUMS")
-          sha256sum "$RUNNER_TEMP/mtg-ports-linux-x86_64-binaries.tar.gz" \
-            > "$RUNNER_TEMP/ARCHIVE-SHA256SUMS"
+          ( cd "$RUNNER_TEMP" && sha256sum mtg-ports-linux-x86_64-binaries.tar.gz > ARCHIVE-SHA256SUMS )
+          test "$(tar -tzf "$RUNNER_TEMP/mtg-ports-linux-x86_64-binaries.tar.gz" | wc -l)" -eq 46
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}

@@ -8,6 +8,18 @@ rows (per-row decisions in `docs/LICENCE-DECISIONS.md`), 13 runtime/platform/
 live-network rows, and 1 deliberately deferred feature row. Rows flipped to
 `pass` in earlier audits: P18-11, P40-05, P26-18, P45-10/07/15/12.
 
+## Release scope decision (2026-12-23)
+
+- P45-25 and P45-30 are **accepted non-goals for the v0.1.0 release**: WebRTC/LAN
+  transport and ZKP/mental-poker verified mode require a separate protocol
+  design, not a parity cleanup. They remain `blocked` in `parity/P45-ironsmith.csv`
+  and keep their absence-grep evidence; do not flip them without a design and
+  fixtures.
+- P44-03 and P44-05 remain `out-of-scope`: no licensed upstream XMage corpus is
+  present. Do not claim corpus parity.
+- The release ships 674 pass, 2 accepted blocked and 136 documented out-of-scope
+  rows; reopening any row requires new evidence or an explicit owner decision.
+
 ## Reclassified out-of-scope — upstream dataset/snapshot/API fixture not supplied (36 rows)
 
 Status: `out-of-scope` (clean-room synthetic fixtures cover local contracts; exact upstream corpus is absent or unlicensed). Do not scrape or invent.
