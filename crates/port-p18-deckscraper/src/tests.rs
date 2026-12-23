@@ -1,4 +1,5 @@
 use super::*;
+use crate::batch::{self, BatchConfig};
 use crate::core;
 use crate::core::{
     compute_hit, empty_collection_summary, PriceBook, ReverseHit, ReverseResult,
@@ -963,4 +964,277 @@ fn p18_cli_flag_parsing_and_payload_shapes() {
     assert_eq!(serialized["max_missing"], Value::Null);
     assert_eq!(serialized["cube_visibility"], "public_owned");
     assert_eq!(serialized["kind"], "all");
+}
+
+// ---------------------------------------------------------------------------
+// Row 19: original input/output batch workflow + application.properties
+// ---------------------------------------------------------------------------
+
+#[test]
+fn p18_original_inventory_error_wording() {
+    let err = parse_collection_csv("not,a,collection\n1,2,3\n", "auto")
+        .unwrap_err()
+        .to_string();
+    assert!(
+        err.contains("Your inventory header values couldn't be parsed."),
+        "{err}"
+    );
+    assert!(err.contains("it has a quantity and card name column"), "{err}");
+    assert!(
+        err.contains("Accepted quantity column names (case insensitive): [count, amount, quantity, qty]"),
+        "{err}"
+    );
+    assert!(
+        err.contains("accepted card name column names (case insensitive): [name, card_name, card]"),
+        "{err}"
+    );
+}
+
+#[test]
+fn p18_batch_properties_parse_and_validation() {
+    let defaults = BatchConfig::default();
+    assert_eq!(defaults.normal_deck_threshold, 80.0);
+    assert_eq!(defaults.months_to_look_back, 1);
+    assert_eq!(defaults.max_lands, 60);
+    assert_eq!(defaults.average_deck_threshold, 80.0);
+    assert_eq!(defaults.cube_threshold, 80.0);
+    assert_eq!(defaults.popular_cube_follower_count, 10);
+    assert_eq!(defaults.min_cube_card_count, 120);
+    assert!(defaults.disable_normal_decks);
+    assert!(!defaults.disable_average_decks);
+    assert!(!defaults.disable_cubes);
+
+    let parsed = batch::parse_properties(
+        "# comment\n\
+         config.normalDeckThreshold=95\n\
+         config.monthsToLookBack=3\n\
+         config.skipNormalDeckLookup=true\n\
+         config.maxLands=40\n\
+         config.averageDeckThreshold=75.5\n\
+         config.searchUnownedCommanders=true\n\
+         config.skipCubeLookup=true\n\
+         config.cubeThreshold=70\n\
+         config.popularCubeFollowerCount=5\n\
+         config.ownAllLands=true\n\
+         config.minCubeCardCount=12\n\
+         config.disableNormalDecks=false\n\
+         config.disableAverageDecks=true\n\
+         config.disableCubes=true\n\
+         unrelated.key=ignored\n",
+    )
+    .unwrap();
+    assert_eq!(parsed.normal_deck_threshold, 95.0);
+    assert_eq!(parsed.months_to_look_back, 3);
+    assert!(parsed.skip_normal_deck_lookup);
+    assert_eq!(parsed.max_lands, 40);
+    assert_eq!(parsed.average_deck_threshold, 75.5);
+    assert!(parsed.search_unowned_commanders);
+    assert!(parsed.skip_cube_lookup);
+    assert_eq!(parsed.cube_threshold, 70.0);
+    assert_eq!(parsed.popular_cube_follower_count, 5);
+    assert!(parsed.own_all_lands);
+    assert_eq!(parsed.min_cube_card_count, 12);
+    assert!(!parsed.disable_normal_decks);
+    assert!(parsed.disable_average_decks);
+    assert!(parsed.disable_cubes);
+
+    assert!(batch::parse_properties("config.disableCubes=maybe").is_err());
+    assert!(batch::parse_properties("config.normalDeckThreshold=abc").is_err());
+    assert!(batch::parse_properties("config.normalDeckThreshold=101").is_err());
+    assert!(batch::parse_properties("config.maxLands=-1").is_err());
+}
+
+#[test]
+fn p18_batch_plan_folder_layout_and_thresholds() {
+    let corpus = fixture_corpus();
+    let collection = fixture_collection();
+    let opts = ReverseOptions {
+        min_owned_pct: 0.0,
+        kind: "all".into(),
+        include_average: true,
+        cube_visibility: "public_owned".into(),
+        ..Default::default()
+    };
+    let result = reverse_search(&corpus, &collection, &opts).unwrap();
+
+    let cfg = BatchConfig {
+        disable_normal_decks: false,
+        normal_deck_threshold: 80.0,
+        average_deck_threshold: 80.0,
+        cube_threshold: 75.0,
+        min_cube_card_count: 1,
+        ..BatchConfig::default()
+    };
+    let planned = batch::plan_batch(&result, &cfg);
+    let decks: Vec<_> = planned.iter().filter(|p| p.kind == "deck").collect();
+    let averages: Vec<_> = planned.iter().filter(|p| p.kind == "average").collect();
+    let cubes: Vec<_> = planned.iter().filter(|p| p.kind == "cube").collect();
+
+    // Inclusive threshold: exactly 80.0 (Krenko Sample Two) is included.
+    assert_eq!(decks.len(), 2, "{:?}", decks.iter().map(|p| &p.relative_path).collect::<Vec<_>>());
+    assert!(decks.iter().any(|p| p.relative_path.starts_with("Atraxa, Praetors' Voice/100.0_")
+        && p.relative_path.ends_with(".txt")));
+    assert!(decks.iter().any(|p| p.relative_path.starts_with("Krenko, Mob Boss/80.0_")
+        && p.relative_path.ends_with(".txt")));
+    let atraxa = decks
+        .iter()
+        .find(|p| p.group == "Atraxa, Praetors' Voice")
+        .unwrap();
+    assert!(atraxa.content.contains("Deck: Atraxa Sample One"));
+    assert!(atraxa.content.contains("Commander: Atraxa, Praetors' Voice"));
+    assert!(atraxa.content.contains("Owned: 100.0% (4/4 required non-basic cards)"));
+    assert!(atraxa.content.contains("Missing cards:\n  (none)"));
+
+    assert_eq!(averages.len(), 1);
+    assert!(averages[0].relative_path.starts_with("_average/80.0_Atraxa, Praetors' Voice_"));
+    assert!(averages[0].content.contains("Average deck: Atraxa, Praetors' Voice"));
+    assert!(averages[0].content.contains("Decks: 2"));
+
+    // Cube threshold inclusive at 75.0; public+owned only (private excluded).
+    assert_eq!(cubes.len(), 2);
+    assert!(cubes.iter().any(|p| p.relative_path == "_cube/75.0_Public Sample Cube_cube-public-1.txt"));
+    assert!(cubes.iter().any(|p| p.relative_path == "_cube/75.0_Owned Sample Cube_cube-owned-1.txt"));
+    assert!(cubes.iter().all(|p| !p.relative_path.contains("Private")));
+
+    // maxLands filter removes decks whose basic land count exceeds the limit.
+    let limited = batch::plan_batch(
+        &result,
+        &BatchConfig {
+            max_lands: 3,
+            ..cfg.clone()
+        },
+    );
+    assert_eq!(limited.iter().filter(|p| p.kind == "deck").count(), 0);
+
+    // minCubeCardCount boundary: Public cube has 5 cards, Owned has 4.
+    let min5 = batch::plan_batch(
+        &result,
+        &BatchConfig {
+            min_cube_card_count: 5,
+            ..cfg.clone()
+        },
+    );
+    let min5_cubes: Vec<_> = min5.iter().filter(|p| p.kind == "cube").collect();
+    assert_eq!(min5_cubes.len(), 1);
+    assert_eq!(min5_cubes[0].group, "Public Sample Cube");
+
+    // Thresholds exclude on the high side; toggles disable output kinds.
+    let high = batch::plan_batch(
+        &result,
+        &BatchConfig {
+            normal_deck_threshold: 80.1,
+            average_deck_threshold: 80.1,
+            cube_threshold: 75.1,
+            ..cfg.clone()
+        },
+    );
+    assert_eq!(high.iter().filter(|p| p.kind == "deck").count(), 1);
+    assert_eq!(high.iter().filter(|p| p.kind == "average").count(), 0);
+    assert_eq!(high.iter().filter(|p| p.kind == "cube").count(), 0);
+
+    let disabled = batch::plan_batch(
+        &result,
+        &BatchConfig {
+            disable_normal_decks: true,
+            disable_average_decks: true,
+            disable_cubes: true,
+            ..cfg
+        },
+    );
+    assert!(disabled.is_empty());
+
+    // Sanitize filesystem separators in names.
+    assert_eq!(batch::sanitize_component("A/B: C"), "A_B_ C");
+    assert_eq!(batch::sanitize_component("  ..  "), "unnamed");
+}
+
+#[test]
+fn p18_batch_cli_writes_folder_tree_and_provenance() {
+    let (_tmp, conn, dir) = temp_store();
+    seed_if_empty(&conn, &dir).unwrap();
+    let work = tempfile::tempdir().unwrap();
+    let input = work.path().join("input");
+    let output = work.path().join("output");
+    fs::create_dir_all(&input).unwrap();
+    let fixture_csv = fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/fixtures/collection-sample.csv"
+    ))
+    .unwrap();
+    fs::write(input.join("collection.csv"), &fixture_csv).unwrap();
+    let config_path = work.path().join("application.properties");
+    fs::write(
+        &config_path,
+        "config.disableNormalDecks=false\n\
+         config.normalDeckThreshold=80\n\
+         config.averageDeckThreshold=80\n\
+         config.cubeThreshold=75\n\
+         config.minCubeCardCount=1\n\
+         config.maxLands=60\n",
+    )
+    .unwrap();
+
+    let summary = run_batch(&conn, &dir, &input, &output, Some(&config_path)).unwrap();
+    assert_eq!(summary["object"], "batch");
+    assert_eq!(summary["counts"]["decks"], 2);
+    assert_eq!(summary["counts"]["average"], 1);
+    assert_eq!(summary["counts"]["cubes"], 2);
+    assert_eq!(summary["collection"]["format"], "moxfield");
+    assert_eq!(summary["collection"]["unique_cards"], 7);
+    assert_eq!(summary["inputs"][0]["format"], "moxfield");
+    assert_eq!(summary["inputs"][0]["sha256"], sha256_hex(fixture_csv.as_bytes()));
+
+    let written = summary["written"].as_array().unwrap();
+    assert_eq!(written.len(), 5);
+    for item in written {
+        let path = PathBuf::from(item["path"].as_str().unwrap());
+        assert!(path.is_file(), "{} missing", path.display());
+        let body = fs::read_to_string(&path).unwrap();
+        assert!(!body.is_empty());
+    }
+    assert!(output
+        .join("Atraxa, Praetors' Voice")
+        .read_dir()
+        .unwrap()
+        .next()
+        .is_some());
+    assert!(output.join("_average").read_dir().unwrap().next().is_some());
+    assert!(output.join("_cube").read_dir().unwrap().next().is_some());
+    assert!(!output.join("_cube").join("_popular").exists());
+    let records = read_provenance(&dir);
+    assert!(records
+        .iter()
+        .any(|r| r.get("source").and_then(|s| s.as_str()).map(|s| s.starts_with("batch:")).unwrap_or(false)));
+
+    // Empty input directory produces the observed original message wording.
+    let empty = work.path().join("empty-input");
+    fs::create_dir_all(&empty).unwrap();
+    let err = run_batch(&conn, &dir, &empty, &output, None).unwrap_err().to_string();
+    assert!(err.contains("No files present in input directory:"), "{err}");
+
+    // CLI parses the batch verb flags.
+    let parsed = Cli::try_parse_from([
+        "port-p18-deckscraper",
+        "--headless",
+        "batch",
+        "--input-dir",
+        "in",
+        "--output-dir",
+        "out",
+        "--config",
+        "application.properties",
+    ])
+    .unwrap();
+    match parsed.command.unwrap() {
+        Command::Batch {
+            input_dir,
+            output_dir,
+            config,
+        } => {
+            assert_eq!(input_dir, Path::new("in"));
+            assert_eq!(output_dir, Path::new("out"));
+            assert_eq!(config.as_deref(), Some(Path::new("application.properties")));
+        }
+        _ => panic!("expected batch command"),
+    }
 }

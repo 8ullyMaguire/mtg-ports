@@ -25,9 +25,9 @@ for r in rows:
     if r['status'] == 'pass' and ('todo' in r['test'].lower() or 'todo' in r['evidence'].lower()):
         sys.exit(f'todo marker in pass row {r["id"]}')
 ids = [r['id'] for r in rows]
-expected = [f'P18-{i:02d}' for i in range(1, 19)]
+expected = [f'P18-{i:02d}' for i in range(1, 20)]
 if ids != expected:
-    sys.exit(f'expected 18 inventory rows P18-01..P18-18, got {ids}')
+    sys.exit(f'expected 19 inventory rows P18-01..P18-19, got {ids}')
 print(f'parity rows: {len(rows)}; pass={sum(r["status"]=="pass" for r in rows)} blocked={sum(r["status"]=="blocked" for r in rows)} out={sum(r["status"]=="out-of-scope" for r in rows)}')
 for r in rows:
     if r['status'] != 'pass':
@@ -146,6 +146,73 @@ grep -q 'source_refused' "$SMOKE_DIR/cubecobra_err.txt"
 test ! -e "$DATA/cache/edhrec.json"
 test ! -e "$DATA/cache/cubecobra.json"
 echo "CLI exit codes PASS (0 success; 1 bad format/missing file/source_refused; 2 usage)"
+
+echo "== batch input/output folder workflow (actual release binary) =="
+BATCH_DIR="$SMOKE_DIR/batch"
+mkdir -p "$BATCH_DIR/input"
+cp "$FIXTURE_CSV" "$BATCH_DIR/input/collection.csv"
+cat > "$BATCH_DIR/application.properties" <<'PROPS'
+# clean-room smoke config matching the observed original property keys
+config.disableNormalDecks=false
+config.normalDeckThreshold=80
+config.averageDeckThreshold=80
+config.cubeThreshold=75
+config.minCubeCardCount=1
+config.maxLands=60
+PROPS
+"$BIN" --headless --data-dir "$BATCH_DIR/data" batch \
+  --input-dir "$BATCH_DIR/input" \
+  --output-dir "$BATCH_DIR/output" \
+  --config "$BATCH_DIR/application.properties" > "$BATCH_DIR/summary.json"
+# Defaults: normal decks disabled, minCubeCardCount 120 -> average only.
+"$BIN" --headless --data-dir "$BATCH_DIR/data-defaults" batch \
+  --input-dir "$BATCH_DIR/input" --output-dir "$BATCH_DIR/output-defaults" > "$BATCH_DIR/summary_defaults.json"
+mkdir -p "$BATCH_DIR/empty-input"
+set +e
+"$BIN" --headless --data-dir "$BATCH_DIR/data" batch --input-dir "$BATCH_DIR/empty-input" --output-dir "$BATCH_DIR/output-empty" > /dev/null 2> "$BATCH_DIR/empty_err.txt"
+rc_empty=$?
+set -e
+test "$rc_empty" -eq 1
+grep -q 'No files present in input directory:' "$BATCH_DIR/empty_err.txt"
+python3 - "$BATCH_DIR" <<'PY'
+import json, os, re, sys
+base = sys.argv[1]
+s = json.load(open(f'{base}/summary.json'))
+assert s['object'] == 'batch'
+assert s['counts'] == {'decks': 2, 'average': 1, 'cubes': 2}, s['counts']
+assert s['config']['disableNormalDecks'] is False and s['config']['minCubeCardCount'] == 1
+assert s['config_source'].endswith('application.properties')
+assert s['collection']['format'] == 'moxfield' and s['collection']['unique_cards'] == 7
+assert len(s['written']) == 5
+out = f'{base}/output'
+assert not os.path.exists(f'{out}/_cube/_popular')
+for item in s['written']:
+    assert os.path.isfile(item['path']), item
+    body = open(item['path']).read()
+    assert body.strip() and len(body) == item['bytes'], item
+files = sorted(os.path.relpath(os.path.join(r, f), out) for r, _, fs in os.walk(out) for f in fs)
+deck_files = [f for f in files if f.startswith("Atraxa, Praetors' Voice/") or f.startswith("Krenko, Mob Boss/")]
+assert len(deck_files) == 2, files
+assert all(re.match(r"^[^/]+/(100\.0|80\.0)_[0-9a-f]{64}\.txt$", f) for f in deck_files), deck_files
+avg_files = [f for f in files if f.startswith('_average/')]
+assert len(avg_files) == 1 and re.match(r"^_average/80\.0_Atraxa, Praetors' Voice_[0-9a-f]{64}\.txt$", avg_files[0]), avg_files
+cube_files = [f for f in files if f.startswith('_cube/')]
+assert len(cube_files) == 2, cube_files
+assert '_cube/75.0_Public Sample Cube_cube-public-1.txt' in cube_files, cube_files
+assert '_cube/75.0_Owned Sample Cube_cube-owned-1.txt' in cube_files, cube_files
+cube_body = open(f'{out}/_cube/75.0_Public Sample Cube_cube-public-1.txt').read()
+assert cube_body.count('Cube: Public Sample Cube') == 1, cube_body
+assert '1x Opt [ELD] ($0.10)' in cube_body, cube_body
+deck_body = open(f"{out}/Atraxa, Praetors' Voice/" + os.listdir(f"{out}/Atraxa, Praetors' Voice")[0]).read()
+assert 'Deck: Atraxa Sample One' in deck_body and 'Owned: 100.0% (4/4 required non-basic cards)' in deck_body
+assert 'Missing cards:\n  (none)' in deck_body, deck_body
+d = json.load(open(f'{base}/summary_defaults.json'))
+assert d['config_source'] == 'built-in defaults'
+assert d['counts'] == {'decks': 0, 'average': 1, 'cubes': 0}, d['counts']
+prov = open(f'{base}/data/provenance.jsonl').read()
+assert 'batch:' in prov
+print('batch folder workflow PASS (config keys, commander/_average/_cube tree, clean-room bodies, defaults, empty-input error)')
+PY
 
 # Custom user corpus import + global --import/--export in a separate data dir.
 IMPORT_DATA="$SMOKE_DIR/import-data"
@@ -410,13 +477,17 @@ ui_s = ui.decode()
 assert "text/html" in ctype and "<form" in ui_s and "<label" in ui_s and "commander" in ui_s
 assert "P18 deckscraper local port" in ui_s and "Never scrapes EDHREC or CubeCobra" in ui_s
 assert "/app.js" in ui_s and "/style.css" in ui_s
+assert 'id="csv-file"' in ui_s and 'id="clear-form"' in ui_s and 'class="skip-link"' in ui_s
+assert 'aria-labelledby="decks-heading"' in ui_s and 'scope="col"' in ui_s and 'role="status"' in ui_s
 assert "http://" not in ui_s and "https://" not in ui_s
 js, js_ct = req("/app.js", raw=True)
 assert "javascript" in js_ct and b"/api/reverse" in js and b"_average" in js and b"_cube" in js
+assert b"csv-file" in js and b"clear-form" in js and b"missingText" in js and b"table-wrap" in js
 assert b"http://" not in js and b"https://" not in js
 css, css_ct = req("/style.css", raw=True)
 assert b"@media" in css and b"max-width: 720px" in css and b"overflow-x: auto" in css
 assert "text/css" in css_ct and b"focus-visible" in css
+assert b"prefers-color-scheme" in css and b"prefers-reduced-motion" in css and b".sr-only" in css
 assert b"http://" not in css and b"https://" not in css
 
 # Corpus import via API, then restart persistence.
