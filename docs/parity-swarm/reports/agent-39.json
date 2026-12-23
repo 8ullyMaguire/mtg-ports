@@ -1,0 +1,154 @@
+{
+  "agent": 39,
+  "port": "P28",
+  "crate": "port-p28-mtgrecommender",
+  "branch": "parity/p28-mtgrecommender",
+  "commit": "7bac52a2f8c1c0eb2e8539866c963ac91b35f30b",
+  "original_method": "Black-box browser observation only (browser_exec headless Chromium, session swarm-p28, 1280x900 and 390x844; desktop computer_use/X11 unavailable). Upstream ships a Jupyter notebook (mtg_recommending.ipynb) plus 777 processed_decks files and no hosted app or CLI, so no app screen or CLI could be observed without reading/running upstream source (forbidden); pandas/sklearn/dask/jupyter are also absent from this host. Observed the rendered GitHub repository page and the author's published blog writeup as the only black-box original surfaces; live pages reachable, Wayback not needed.",
+  "original_url": "https://github.com/StrikingLoo/MtGRecommender ; https://strikingloo.github.io/k-means-clustering-magic-the-gathering",
+  "build": "CARGO_TARGET_DIR=$PWD/target cargo build --release -p port-p28-mtgrecommender -> Finished release profile (single binary at target/release/port-p28-mtgrecommender)",
+  "launch": "./target/release/port-p28-mtgrecommender --data-dir /home/alvaro/.hermes/profiles/coding/cache/scratch/parity-close-2026-12-23/p28-final.<tmp> serve --addr 127.0.0.1:18280 (fresh --data-dir for clean final captures)",
+  "surfaces_walked": [
+    "Local workbench / (desktop 1280x900, mobile 390x844, narrow 320x720): status pills, refresh status, corpus/features/provenance panels",
+    "Card recommendations: seeded decklist, commander override, limit; ranked cards with score, cluster mix and per-reason contributions; raw JSON disclosure",
+    "Deck recommendations: ranked decks with archetype, score components, shared cards, suggested additions, missing cards",
+    "Card similarity and versatile cards: ranked lists with distance/similarity/co-decks and cluster spread",
+    "K-means clustering: deck/card cluster disclosures with top cards; train + save model summary; model table",
+    "Evaluation harness: leave-one-out, deck-holdout and clustering metric tables; models list",
+    "Offline model/corpus/state downloads (direct download links, /api/export HTTP 200 application/json) and local corpus JSON import via file input (mini fixture -> 'Corpus imported: cleanroom-mini-1', status pills refresh to 2 decks / 4 cards / 2 corpora)",
+    "Error path: unknown commander error clears previous structured result and raw JSON; aria-live regions remain empty on error",
+    "About: in-page #about section and /about deep link (desktop + mobile) with aria-current move and scroll",
+    "Original surfaces: GitHub repo page and author's blog writeup (desktop 1280x900, mobile 390x844; before and after captures)"
+  ],
+  "gaps": [
+    {
+      "id": "P28-PC-G1",
+      "severity": "P1",
+      "type": "visual/UX",
+      "evidence": "Before: every action wrote raw JSON into dark <pre> outputs (card result 5521 chars, clusters 15422px scroll inside max-height:30rem) with model/corpus attribution and SHA metadata first; no rendered recommendation entries; raw output was the primary surface. After: rec-cards renders 5 ranked entries (e.g. 1 Monastery Swiftspear, Score 0.912, in 4 decks, cluster mix 1.00 / 0.00 / 0.00 / 0.00, three reason lines), rec-decks 5 entries, similar 5, versatile 10, clusters 8 blocks, eval 3 metric tables, models table; raw JSON moved into 7 collapsed <details class=\"raw\"> disclosures (all closed by default). Screenshot P28-after-local-card-results-desktop.png.",
+      "files": [
+        "crates/port-p28-mtgrecommender/assets/index.html",
+        "crates/port-p28-mtgrecommender/assets/app.js",
+        "crates/port-p28-mtgrecommender/assets/style.css",
+        "crates/port-p28-mtgrecommender/src/tests.rs",
+        "scripts/gate-port-p28-mtgrecommender.sh"
+      ],
+      "fix": "Added structured, textContent-only renderers for cards, decks, similarity, versatile, clusters, evaluation, trained model, model list, corpus, features, provenance and import result; wrapped raw JSON in <details>; added rank-list/chip/table styling; added unit test ui_assets_render_structured_results_and_about_section, gate HTTP UI assertions and 6 asset mutation tests.",
+      "status": "fixed"
+    },
+    {
+      "id": "P28-PC-G2",
+      "severity": "P1",
+      "type": "functional/UX",
+      "evidence": "Before: submitting unknown commander produced error 'bad_query: no known seed cards for recommendation' while the previous 5521-char JSON result remained visible (out_hidden:false). After: error_state result_html_len=0, raw length 0, error announced in role=alert; raw length after valid rerun 5521+ chars only when success. Unit/gate tests assert clearResult and replaceChildren; error on card panel verified in after-walk.json.",
+      "files": [
+        "crates/port-p28-mtgrecommender/assets/app.js",
+        "crates/port-p28-mtgrecommender/src/tests.rs"
+      ],
+      "fix": "runAction now clears both the rendered result region and raw output inside its catch block via clearResult before showing the error; result regions use aria-live=polite and errors role=alert.",
+      "status": "fixed"
+    },
+    {
+      "id": "P28-PC-G3",
+      "severity": "P2",
+      "type": "UX",
+      "evidence": "Before: two identical prefilled textareas plus 'Or commander name'; filling both silently used commander (source: 'commander') with no explanation. After: help text states 'If both are filled, the commander is used.', commander label reads 'Or commander name (overrides the decklist above)', distinct placeholders, and supervisor unit test asserts the precedence note; card request body keeps documented commander precedence. The demo sample deck remains pre-filled in both card and deck panels as a convenience.",
+      "files": [
+        "crates/port-p28-mtgrecommender/assets/index.html",
+        "crates/port-p28-mtgrecommender/assets/app.js"
+      ],
+      "fix": "Made commander precedence explicit in help text, label annotation and test; kept commander-first request construction.",
+      "status": "fixed"
+    },
+    {
+      "id": "P28-PC-G4",
+      "severity": "P2",
+      "type": "functional",
+      "evidence": "Before: /about returned the identical workbench (hasAboutText False; same h1 and sections). After: /about loads with #about H2 'About this port', scrollY 1574 desktop / 3343 mobile, nav aria-current moves to About, page has usage steps, defaults/provenance and accessibility notes; screenshot P28-after-local-about-desktop.png and -mobile.png. In-page About nav targets #about.",
+      "files": [
+        "crates/port-p28-mtgrecommender/assets/index.html",
+        "crates/port-p28-mtgrecommender/assets/app.js",
+        "crates/port-p28-mtgrecommender/src/tests.rs"
+      ],
+      "fix": "Added a real in-page About section with clean-room provenance/defaults/a11y text and /about deep-link handling that focuses scroll and updates aria-current; gate asserts href=\"#about\" and download links.",
+      "status": "fixed"
+    },
+    {
+      "id": "P28-PC-G5",
+      "severity": "P2",
+      "type": "a11y/UX",
+      "evidence": "Before: no aria-current; nav link heights ~23px and buttons 41px; no loading feedback; programmatic button outline computed 'none'; nav lacked current-page state. After: aria-current=page on Workbench and moved to About on /about; nav links 38px high, buttons 38px, download link 41px at 390px; keyboard Tab focus outline computed 'solid 3px rgb(29, 79, 145)'; buttons disable with aria-busy=true and label 'Working…' during requests; 0 unlabeled controls, 0 duplicate ids, 0 heading-level skips after rendering all panels; 0 elements wider than viewport at 1265/390/320px.",
+      "files": [
+        "crates/port-p28-mtgrecommender/assets/index.html",
+        "crates/port-p28-mtgrecommender/assets/app.js",
+        "crates/port-p28-mtgrecommender/assets/style.css",
+        "crates/port-p28-mtgrecommender/src/tests.rs"
+      ],
+      "fix": "Added skip link, nav aria-current, 3px focus outline on inputs/buttons/links/summaries, 38px minimum controls, withBusy disabled/aria-busy Working… state, result region aria-live + aria-label, role=alert errors and mobile wrapping; deferred 44px tap-target enhancement noted below.",
+      "status": "fixed"
+    },
+    {
+      "id": "P28-PC-G6",
+      "severity": "P3",
+      "type": "visual",
+      "evidence": "Before: green developer-workbench theme (body rgb(246,243,238), hero #173a2a, green accent #2f6f4e, dark code #101713) deviating from the publisher's documented aesthetic. Original black-box tokens: body bg rgb(253,240,213), headings rgb(175,29,33) Helvetica bold, nav/button links bg rgb(199,32,38) white text radius 5px, serif body Times New Roman. After (observed computed styles): body bg rgb(253, 240, 213), h1 rgb(175, 29, 33), nav buttons rgb(199, 32, 38) with darker active state, Georgia/Times serif body, dark #444 code blocks; screenshots P28-after-local-workbench-{desktop,mobile}.png. No upstream CSS/markup/assets copied; all colors rewritten as clean-room tokens.",
+      "files": [
+        "crates/port-p28-mtgrecommender/assets/style.css",
+        "crates/port-p28-mtgrecommender/assets/index.html"
+      ],
+      "fix": "Rewrote style.css with a clean-room paper/red palette echoing the published author writeup while retaining workbench structure, responsive 820/520px breakpoints and prefers-reduced-motion handling; gate and unit test assert the new palette tokens and absence of external URLs.",
+      "status": "fixed"
+    }
+  ],
+  "screenshots": {
+    "before": [
+      "docs/visual-pass/parity-close-2026-12-23/P28-before-orig-repo-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P28-before-orig-repo-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P28-before-orig-docs-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P28-before-orig-docs-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P28-before-local-workbench-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P28-before-local-workbench-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P28-before-local-results-desktop.png"
+    ],
+    "after": [
+      "docs/visual-pass/parity-close-2026-12-23/P28-after-orig-repo-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P28-after-orig-repo-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P28-after-orig-docs-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P28-after-orig-docs-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P28-after-local-workbench-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P28-after-local-workbench-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P28-after-local-results-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P28-after-local-results-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P28-after-local-card-results-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P28-after-local-about-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P28-after-local-about-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P28-after-local-import-desktop.png"
+    ],
+    "workspace_shots": "/home/alvaro/.hermes/profiles/coding/cache/scratch/parity-close-2026-12-23/shots/P28-*.png (19 copies)",
+    "audit_dirs": [
+      "docs/visual-pass/parity-close-2026-12-23/P28-a11y-before",
+      "docs/visual-pass/parity-close-2026-12-23/P28-audit-before",
+      "docs/visual-pass/parity-close-2026-12-23/P28-a11y-after",
+      "docs/visual-pass/parity-close-2026-12-23/P28-audit-after"
+    ]
+  },
+  "scores": {
+    "visual": 8,
+    "functional": 9,
+    "a11y": 9,
+    "notes": "Visual score reflects strong clean-room alignment to the publisher's written aesthetic and a coherent workbench, but the original ships no app UI, so this is aesthetic parity with the documented author surfaces rather than a screen-for-screen clone; secondary buttons still share the red accent and original docs blog itself overflows at 390px (sw=402 vs cw=390) while local port does not overflow at 1265/390/320. Functional score reflects all local API/UI workflows exercised (rendered results, errors clearing stale output, UI file import, downloads, about deep link, 12 unit tests). A11y score: automated a11y.latest issues=0, audit PASS, DOM probe no unlabeled controls/duplicate ids/heading skips, 3px visible focus, aria-live/alert; controls are 38px (below 44px ideal) and contrast tokens range 5.73-15.06:1."
+  },
+  "parity_rows_added_or_changed": "0 rows added; 8 rows changed (evidence extended for P28-03..P28-10 in parity/P28-mtgrecommender.csv); file remains 10 rows, pass=10 blocked=0 out=0.",
+  "gates": {
+    "gate": "PASS - scripts/gate-port-p28-mtgrecommender.sh: 10 parity rows pass=10 blocked=0 out=0; fixture hashes unchanged; 12 unit tests passed; release build + CLI smoke PASS; HTTP UI assertions passed",
+    "mutation": "PASS - scripts/mutate-p28-mtgrecommender.sh: 13/13 killed (7 lib.rs engine mutations + 6 asset/UI mutations); source and asset hashes restored (82cf702c..., 38698cfb...)",
+    "a11y": "PASS - scripts/visual-audit/a11y.js: PASS port-p28-mtgrecommender issues=0, AUDITED 1 passed=1 failed=0; targeted post-interaction DOM probe: 0 unlabeled controls, 0 duplicate ids, 0 heading-level skips, no overflow at 1265/390/320, focus outline solid 3px rgb(29,79,145) via keyboard Tab",
+    "visual": "PASS - scripts/visual-audit/audit.js: PASS port-p28-mtgrecommender, AUDITED 1 passed=1 failed=0; vision review of after screenshots found clean coherent layout, no clipping/overflow; screenshots recorded before/after",
+    "check_parity": "PASS - bash scripts/check-parity.sh: parity ok: 46 files, 838 rows, pass=701 blocked=3 out-of-scope=134"
+  },
+  "blocked": [
+    "Original P28 has no shipped web app, demo or CLI: it is a Jupyter notebook + 777 processed_decks files on GitHub plus the author's blog writeup. Executing the notebook would require reading/running upstream source (forbidden) and pandas/sklearn/dask/jupyter are not installed; no original runtime app surface can be captured or pixel-compared.",
+    "Desktop computer_use/X11 unavailable in this environment; all browser observation used browser_exec headless Chromium at 1280x900, 390x844 (and 320x720 probe)."
+  ],
+  "escalation": "Curator note: P28 visual parity is unavoidably aesthetic/documentary (anchored to the published GitHub page and author writeup) because upstream ships no runnable app UI or CLI. If the swarm expects app-level original screens for P28, that requires either an approved packaged original or accepting the documentary baseline; no blocker to merging the fixes on parity/p28-mtgrecommender, which passed gate, 13/13 mutation, a11y and visual audits. Optional follow-ups: raise 38px controls to 44px and differentiate secondary actions from primary red buttons."
+}

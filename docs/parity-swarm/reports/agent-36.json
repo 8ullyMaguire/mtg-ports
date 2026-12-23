@@ -1,0 +1,186 @@
+{
+  "agent": 36,
+  "port": "P45",
+  "crate": "port-p45-ironsmith",
+  "branch": "parity/p45-ironsmith",
+  "commit": "5eb73d3195c10bf572dc5741aadcb7279fca3f65",
+  "original_method": "Black-box observation only via browser_exec headless Chromium (session swarm-p45, 1280x900 desktop and 390x844 mobile) of the live original at https://chiplis.com/ironsmith/ ; DOM/text/aria inspection, screenshots and vision review. Never read/grepped/catted upstream source or any checkout. Local P45 served from target/release/port-p45-ironsmith on 127.0.0.1:18745. Desktop computer_use/X11 unavailable in this environment.",
+  "original_url": "https://chiplis.com/ironsmith/",
+  "build": "CARGO_TARGET_DIR=$PWD/target cargo build --release -p port-p45-ironsmith -> Finished release profile; CARGO_TARGET_DIR=$PWD/target cargo test -p port-p45-ironsmith -> 29 passed, 0 failed",
+  "launch": "rm -rf .hermes/.../parity-close-2026-12-23/p45-data-after && ./target/release/port-p45-ironsmith --data-dir .../p45-data-after --headless serve --addr 127.0.0.1:18745",
+  "surfaces_walked": [
+    "Original desktop table 1280x900: dark fantasy table, opponent fanned hidden hand, life badge/name, deck/graveyard/exile counters, turn/priority strip, 8-group phase track with combat substeps, per-phase stop radios (No stop / Stop if I can act / Stop every time), hand fan, Keep hand / Mulligan, PASS / END TURN after keep, IronSmith menu, Lobby, Build, Tutorial",
+    "Original Menu dialog: Play/Table/Settings/Developer tabs, Start a game (Create Lobby / Random Game / Puzzle Setup), Player 1/2, Starting Life 20, Load a fixed board, Reset Match, Close; Radix tab panes for Table/Settings/Developer could not be switched by programmatic clicks and were not claimed",
+    "Original Lobby sheet (Create/Join/Tournaments/Goldfish/Play vs AI, Trusted vs Verified, Peer-to-peer), Build sheet (Card/Library/Sets/Formats/Sandbox, custom card form), Tutorial dialog, loaded-card and kept-hand table",
+    "Original mobile 390x844: on initial mobile load renders the 'We're still working on the mobile version / Try the mobile preview' gate; after resizing the already-loaded desktop table to 390x844 the full table rendered (sw=cw=390). Mobile preview click could not be captured reliably and the resulting screenshot was discarded",
+    "Local P45 desktop 1280x900: header/health, turn strip, grouped phase track + stop cycling + phase explanation, Menu dialog tabs (Play/Table/Settings/Developer) + Lobby/Build entry, seat HUDs (local/opponent), life badges, zone piles with inspector, hidden opponent hand backs, card faces with mana pips/type/P-T/text, hover/focus floating preview, hand actions (Play land / Cast), battlefield permanents, END TURN, stack rail, inspector/log, settings/deck/custom-card forms",
+    "Local P45 mobile 390x844: table and menu, sw=cw=390, no horizontal overflow",
+    "Local workflows exercised in browser: auto-start game, hover preview (Goblin Raider 1R 2/2), Graveyard/Deck zone clicks, phase stop cycling (No stop -> Stop if I can act -> Stop every time), Menu tab switching + Escape close, Play land (battlefield 0->1, hand 7->6), END TURN (TURN 1 precombat_main Alice -> TURN 2 untap Bob), playing-as Bob seat switch (local BOB 7 face-up cards, opponent Alice hidden backs 6 + permanent)"
+  ],
+  "gaps": [
+    {
+      "id": "P45-PC-G1",
+      "severity": "P0",
+      "type": "visual",
+      "evidence": "Before: local table was a flat light-themed form prototype (white panels, dark navy buttons) with raw text chips for cards and no table metaphor, no card anatomy, no preview, no zone piles (P45-before-local-table-ingame-desktop.png / -mobile.png). Original: dark full-screen game table with seat life badges, opponent hidden fanned hand, face-up local hand of card faces, zone piles and floating preview (P45-before-orig-table-desktop.png). After: dark table shell with local/opponent seats, life badges, battlefield wells, hand fan with card faces (name, mana pips, type line, P/T, oracle text), card backs for opponent hand, zone pile counters, stack rail, inspector/log, floating hover/focus card preview (P45-after-local-table-desktop.png, P45-after-local-card-preview-desktop.png, P45-after-local-seat-bob-desktop.png).",
+      "files": [
+        "crates/port-p45-ironsmith/assets/index.html",
+        "crates/port-p45-ironsmith/assets/style.css",
+        "crates/port-p45-ironsmith/assets/app.js",
+        "crates/port-p45-ironsmith/src/tests.rs",
+        "scripts/gate-port-p45-ironsmith.sh"
+      ],
+      "fix": "Rebuilt the SPA shell clean-room around a dark gold-trimmed table with local/opponent seat layout, card-face builder from /api/cards metadata (mana pips, type line, P/T, oracle text), CSS hidden card backs, floating card preview, zone pile counters and click-to-inspect, plus new unit test ui_embeds_table_shell_card_faces_zone_piles_and_menu_tabs and gate asset assertions. No upstream art/fonts/CSS/markup/data copied; assets contain no external URLs.",
+      "status": "fixed"
+    },
+    {
+      "id": "P45-PC-G2",
+      "severity": "P1",
+      "type": "visual/functional",
+      "evidence": "Before: phase track was 12 identical raw snake_case chips (precombat_main, begin_combat, ...), with no phase grouping, combat substeps, stop cycling, phase explanation or end-turn action (P45-before-local-table-desktop.png). Original: 8 phase groups (Untap Upkeep Draw Main I Combat Main II End Cleanup) with combat substeps and per-phase stop modes, plus PASS/END TURN. After: 8 grouped phase chips each cycling No stop -> Stop if I can act -> Stop every time (verified Main I aria-label sequence), 5 combat substeps when in combat, phase explanation from /api/help, and END TURN button that advanced TURN 1 precombat_main -> TURN 2 untap priority Bob in browser.",
+      "files": [
+        "crates/port-p45-ironsmith/assets/index.html",
+        "crates/port-p45-ironsmith/assets/style.css",
+        "crates/port-p45-ironsmith/assets/app.js",
+        "crates/port-p45-ironsmith/src/tests.rs"
+      ],
+      "fix": "Added PHASE_GROUPS/COMBAT_STEPS/STOP_CYCLE rendering, localStorage-persisted stop modes, renderPhaseExplain, onEndTurn loop up to turn/active change and auto-pass guard at Stop every time; gate asserts phaseExplain, endTurnButton, cycleStop.",
+      "status": "fixed"
+    },
+    {
+      "id": "P45-PC-G3",
+      "severity": "P1",
+      "type": "functional/UX",
+      "evidence": "Before: all setup/settings/deck/custom-card/lobby controls were stacked inline on the page with no menu surface; original has a Menu dialog with Play/Table/Settings/Developer tabs plus Lobby and Build sheets. After: Menu dialog (role=dialog, tablist/tab/tabpanel, arrow/Home/End keyboard nav, Escape and backdrop close, focus restore) with Play/Table/Settings/Developer panes; Menu/Lobby/Build entry buttons; browser verified each tab switches panes and Escape closes (P45-after-local-menu-*.png).",
+      "files": [
+        "crates/port-p45-ironsmith/assets/index.html",
+        "crates/port-p45-ironsmith/assets/style.css",
+        "crates/port-p45-ironsmith/assets/app.js",
+        "parity/P45-ironsmith.csv"
+      ],
+      "fix": "Added menu overlay/dialog and tabs, moved new-game/lobby/shortcut reference/settings/decks/custom-card into tab panes, added wireMenu/selectMenuPane/openMenu/closeMenu and key handling, and added parity rows P45-34..37 plus updated P45-05/08/09/31/32.",
+      "status": "fixed"
+    },
+    {
+      "id": "P45-PC-G4",
+      "severity": "P1",
+      "type": "functional/security",
+      "evidence": "Before: local UI rendered the opponent's hand as named card chips/actions (e.g. Bob hand names visible), leaking hidden information that the original keeps as face-down card backs (original P45-before-orig-table-desktop.png shows 7 fanned backs; local before screenshot shows Bob's card names). After: opponent hand renders card backs with aria-label 'Bob's hand: 7 hidden cards'; playing-as Bob shows Alice 7 hidden backs and Bob 7 face-up cards (verified DOM and P45-after-local-seat-bob-desktop.png).",
+      "files": [
+        "crates/port-p45-ironsmith/assets/app.js",
+        "crates/port-p45-ironsmith/assets/style.css"
+      ],
+      "fix": "Added buildHandBacks and only render face-up card faces + Play land/Cast actions for the local seat; opponent seat gets hidden backs and non-actionable battlefield permanents. This is a client presentation fix; engine already restricted legal actions to the priority player.",
+      "status": "fixed"
+    },
+    {
+      "id": "P45-PC-G5",
+      "severity": "P2",
+      "type": "a11y",
+      "evidence": "After the redesign, the repo a11y audit reported 7 contrast issues (SPAN.seat-name Bob 1.45, mana-pool 1.59, seat-tags 1.59, seat-name Alice 1.98, pile-title Hand (7) 2.51, 2 more) because CSS background shorthands reset the solid background-color and the checker composited translucent gradients over white. Fixed by using background-image + explicit solid background-color tokens; rerun a11y reports PASS port-p45-ironsmith issues=0, AUDITED 1 passed=1 failed=0.",
+      "files": [
+        "crates/port-p45-ironsmith/assets/style.css",
+        "docs/visual-pass/parity-close-2026-12-23/a11y-p45/latest.json"
+      ],
+      "fix": "Replaced background shorthands on body/topbar/turn-bar/arena/side-rail/menu-sheet with background-image plus solid background-color (and light-theme equivalents), then reran scripts/visual-audit/a11y.js to zero issues.",
+      "status": "fixed"
+    },
+    {
+      "id": "P45-PC-G6",
+      "severity": "P2",
+      "type": "visual/UX",
+      "evidence": "During the redesign the nowrap desktop toolbar overflowed at 390px (sw=547 vs cw=390; mobile screenshot showed clipped controls). Fixed by wrapping the top actions and buttons under max-width 720px; final mobile measurement sw=390,cw=390,sh=1821 with zero elements extending beyond the viewport, both for table and open Menu (P45-after-local-table-mobile.png, P45-after-local-menu-play-mobile.png).",
+      "files": [
+        "crates/port-p45-ironsmith/assets/style.css",
+        "docs/visual-pass/parity-close-2026-12-23/audit-p45/metrics.json"
+      ],
+      "fix": "Added mobile media-query overrides (.top-actions flex-wrap: wrap; button white-space: normal) and re-measured scrollWidth/clientWidth and per-element rects in headless Chromium at 390x844.",
+      "status": "fixed"
+    },
+    {
+      "id": "P45-PC-G7",
+      "severity": "P2",
+      "type": "visual/UX",
+      "evidence": "Before: turn/priority information was only in the raw status line (no turn strip, no active/priority labels, no phase explanation). After: turn strip shows TURN n, '<player> — PRIORITY', '<player> active', plus phase explanation; status line keeps game id/turn/phase/priority/hash. Original shows Alice / TURN 1 / PRIORITY / Bob near the phase track. Verified in browser after END TURN: 'TURN 2' + 'BOB — PRIORITY'. Relevant screenshots P45-after-local-table-desktop.png.",
+      "files": [
+        "crates/port-p45-ironsmith/assets/index.html",
+        "crates/port-p45-ironsmith/assets/style.css",
+        "crates/port-p45-ironsmith/assets/app.js"
+      ],
+      "fix": "Added .turn-strip/.turn-label/.priority-label/.active-label and renderTurnStrip(), and renderPhaseExplain() sourced from /api/help phase entries.",
+      "status": "fixed"
+    },
+    {
+      "id": "P45-PC-G8",
+      "severity": "P3",
+      "type": "docs/parity",
+      "evidence": "Before: parity CSV had 33 rows (pass=30 blocked=2 out=1) with no rows for menu tabs, card faces/preview/hidden hand, phase stop cycling/end turn, or zone pile viewers; docs claimed P45-07/10/12/15 were not ported although the CSV marked them pass. After: 4 new rows P45-34..P45-37 and updated P45-05/07/08/09/31/32, 37 rows pass=34 blocked=2 out=1; README and NOTICE corrected; scripts/check-parity.sh -> parity ok: 46 files, 842 rows, pass=705 blocked=3 out-of-scope=134.",
+      "files": [
+        "parity/P45-ironsmith.csv",
+        "README.md",
+        "crates/port-p45-ironsmith/NOTICE.md",
+        "scripts/gate-port-p45-ironsmith.sh"
+      ],
+      "fix": "Added/updated parity rows only for behaviours observed in the original; updated gate inventory expectation from 33 to 37 rows and test expectation from 28 to 29 passed; refreshed README/NOTICE status text.",
+      "status": "fixed"
+    }
+  ],
+  "screenshots": {
+    "before": [
+      "docs/visual-pass/parity-close-2026-12-23/P45-before-orig-table-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P45-before-orig-table-kept-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P45-before-orig-menu-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P45-before-orig-lobby-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P45-before-orig-build-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P45-before-orig-tutorial-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P45-before-orig-table-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P45-before-orig-tutorial-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P45-before-local-table-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P45-before-local-table-ingame-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P45-before-local-table-ingame-mobile.png"
+    ],
+    "after": [
+      "docs/visual-pass/parity-close-2026-12-23/P45-after-orig-table-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P45-after-orig-table-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P45-after-orig-menu-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P45-after-local-table-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P45-after-local-table-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P45-after-local-card-preview-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P45-after-local-seat-bob-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P45-after-local-menu-play-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P45-after-local-menu-table-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P45-after-local-menu-settings-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P45-after-local-menu-developer-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P45-after-local-menu-play-mobile.png"
+    ],
+    "workspace_shots": "/home/alvaro/.hermes/profiles/coding/cache/scratch/parity-close-2026-12-23/shots/P45-*.png (23 copies)",
+    "audit_dirs": [
+      "docs/visual-pass/parity-close-2026-12-23/a11y-p45",
+      "docs/visual-pass/parity-close-2026-12-23/audit-p45"
+    ],
+    "gate_log": "docs/visual-pass/parity-close-2026-12-23/gate-p45.log"
+  },
+  "scores": {
+    "visual": 7,
+    "functional": 9,
+    "a11y": 9,
+    "notes": "Visual: the local UI now matches the original's dark gold-trimmed table structure (seat HUDs with life badges, hidden opponent hand backs, face-up card fan with mana pips/type/P-T/text, zone piles, turn/priority strip, grouped phase track, floating preview, tabbed menu dialog) using clean-room CSS only; it cannot mirror upstream card art/layout pixel-for-pixel and the inspector/log sidebar and authored 36-card set remain local-specific, so 7 rather than 8+. Functional: auto-start, card metadata, play land, END TURN loop (turn 1 precombat_main -> turn 2 untap), phase stop cycling, zones, preview, menu tabs, playing-as seat switch all observed working; 29 unit tests pass. A11y: a11y.js PASS issues=0 (contrast fixed with solid background tokens), visual audit PASS, all interactive elements labelled with visible focus rings; control target sizes are below 44px ideal on dense table controls. Remaining blocked rows P45-25/P45-30 are unchanged protocol/security non-goals."
+  },
+  "parity_rows_added_or_changed": "4 rows added (P45-34 menu dialog/tabs + Lobby/Build entry; P45-35 card faces + preview + hidden opponent hand; P45-36 phase stop cycling + combat substeps + END TURN; P45-37 zone piles + inspector). 6 rows changed (P45-05, P45-07, P45-08, P45-09, P45-31, P45-32 evidence/behaviour). File now 37 rows: pass=34 blocked=2 (P45-25, P45-30) out-of-scope=1 (P45-11). Repo check-parity: 46 files, 842 rows, pass=705 blocked=3 out-of-scope=134.",
+  "gates": {
+    "gate": "PASS - bash scripts/gate-port-p45-ironsmith.sh rc=0: 37 parity rows pass=34 blocked=2 out-scope=1; 29 unit tests passed; release build finished; wasm32 exports verified (memory, p45_alloc, p45_call, p45_free, p45_last_len; 1392820 bytes); CLI + HTTP + UI + wasm + provenance smoke walk PASSED; mutation battery 14/14 killed and sources restored; final line PASS. Log: docs/visual-pass/parity-close-2026-12-23/gate-p45.log",
+    "mutation": "PASS - scripts/mutate-p45-ironsmith.sh invoked by gate: 14/14 mutations killed (phyrexian/white, commander header, copy limit, min deck size, lobby seat limit, disconnect grace, puzzle link prefix, clock deduction, layer 7b set-base, deathtouch lethal, double damage, trample overflow, upkeep trigger event, priority pass threshold); lib.rs sha256 restored 8bf479e13537529be41f09f14c46b538a2cc2dd5455ddb2c4f034096cab94a37; engine.rs sha256 restored f2674ff8a1916b357eda2ef397d66e4cd5a57f1a38aeac908e7facf1b18b19c0",
+    "a11y": "PASS - scripts/visual-audit/a11y.js: PASS port-p45-ironsmith issues=0, AUDITED 1 passed=1 failed=0; latest.json in docs/visual-pass/parity-close-2026-12-23/a11y-p45/latest.json; contrast fix verified",
+    "visual": "PASS - scripts/visual-audit/audit.js: PASS port-p45-ironsmith, AUDITED 1 passed=1 failed=0; metrics/screens in docs/visual-pass/parity-close-2026-12-23/audit-p45; desktop sw=1280 cw=1280 sh=900, mobile sw=390 cw=390 sh=1821, no overflow elements at 390",
+    "check_parity": "PASS - bash scripts/check-parity.sh: parity ok: 46 files, 842 rows, pass=705 blocked=3 out-of-scope=134"
+  },
+  "blocked": [
+    "P45-25 (WebRTC P2P + LAN discovery) and P45-30 (verified mode mental-poker/ZKP) remain blocked in parity/P45-ironsmith.csv. Black-box observation of the original confirms the Lobby sheet exposes Peer-to-peer and TRUSTED/VERIFIED options, but cannot resolve or verify the underlying protocol/security implementation without reading upstream source (forbidden); the port deliberately keeps its local HTTP long-poll relay and plain SHA-256 timeout certificates, so these rows were left blocked rather than fabricated.",
+    "Original Menu tabs Table/Settings/Developer: programmatic button/role=tab clicks on the Radix sheet did not change the visible pane, so their pane contents were not observed; the three duplicate Play-tab screenshots were deleted and no claim is made about those upstream panes.",
+    "Original mobile 'Try the mobile preview' workflow: clicking it in the mobile viewport did not produce a reliable original-only capture (the attempt read back the local page), so that screenshot was deleted; the observed mobile gate is captured in P45-before-orig-table-mobile.png, and an in-session desktop->mobile resize of the original rendered the table in P45-after-orig-table-mobile.png.",
+    "Desktop computer_use/X11 is unavailable; all browser observation and captures were done with browser_exec headless Chromium (session swarm-p45) at 1280x900 and 390x844.",
+    "P45-11 (drag-and-drop casting and alternative-cost/adventure faces) remains out-of-scope: the authored 36-card clean-room set has no such cards; no upstream card data/fixtures were used.",
+    "Visual parity is structural, not pixel/art parity: the original's card illustrations and fantasy backdrops are upstream art and were not copied; the port uses clean-room CSS card art placeholders and gradients."
+  ],
+  "escalation": "No blocker to closing the worktree commit 5eb73d3 on parity/p45-ironsmith: gate (including 14/14 mutation), a11y, visual audit, check-parity and 29 unit tests are green and the commit is not merged or pushed. Follow-ups: if upstream Radix Menu panes (Table/Settings/Developer) or the mobile-preview workflow are needed as evidence, they require an interactive desktop browser session; P45-25/P45-30 should stay blocked until a protocol spec or approved black-box harness exists. Optional polish: enlarge dense table controls toward 44px targets and add authored card illustrations (must remain clean-room/licensed)."
+}

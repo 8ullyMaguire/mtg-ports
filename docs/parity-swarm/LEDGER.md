@@ -4,7 +4,7 @@ State list for the /goal swarm. Read this file first each turn. Reach rank is th
 
 Rules: 1 port per isolated git worktree; originals observed strictly as black boxes via rendered UI/user workflows (never inspect/copy upstream source); build, launch, drive both UIs via browser/CDP (desktop computer_use unavailable: X11 not reachable), paired screenshots, diff matrix, plan/fix, gate + mutation + a11y/visual, merge passing branches; record blocked with exact evidence.
 
-## Open (36/46 closed)
+## Open (40/46 closed)
 
 | Rank | Port | Crate | Worktree status | Gate | Matrix |
 |---:|---|---|---|---|---|
@@ -40,10 +40,10 @@ Rules: 1 port per isolated git worktree; originals observed strictly as black bo
 | 30 | P24 | `port-p24-mtg-analysis-suite` | CLOSED (merge 716789e; gate PASS 32 tests, 10/10 mutations, a11y/visual PASS) | `scripts/gate-port-p24-mtg-analysis-suite.sh` | parity/P24-*.csv |
 | 31 | P43 | `port-p43-mtg-scanner` | CLOSED (merge 62656e1; gate PASS 13 tests, 7/7 mutations, a11y/visual PASS) | `scripts/gate-port-p43-mtg-scanner.sh` | parity/P43-*.csv |
 | 32 | P13 | `port-p13-best-mtg-deck` | CLOSED (merge 7103e9e; gate PASS 10 tests, 5/5 mutations, a11y/visual PASS) | `scripts/gate-port-p13-best-mtg-deck.sh` | parity/P13-*.csv |
-| 33 | P45 | `port-p45-ironsmith` | OPEN | `scripts/gate-port-p45-ironsmith.sh` | parity/P45-*.csv |
-| 34 | P32 | `port-p32-mtg-mazz3rr` | OPEN | `scripts/gate-port-p32-mtg-mazz3rr.sh` | parity/P32-*.csv |
-| 35 | P18 | `port-p18-deckscraper` | OPEN | `scripts/gate-port-p18-deckscraper.sh` | parity/P18-*.csv |
-| 36 | P28 | `port-p28-mtgrecommender` | OPEN | `scripts/gate-port-p28-mtgrecommender.sh` | parity/P28-*.csv |
+| 33 | P45 | `port-p45-ironsmith` | CLOSED (merge a6ca2e0; gate PASS 29 tests, 14/14 mutations, a11y/visual PASS; +4 rows P45-34..37; P45-25/30 stay blocked) | `scripts/gate-port-p45-ironsmith.sh` | parity/P45-*.csv |
+| 34 | P32 | `port-p32-mtg-mazz3rr` | CLOSED (merge 5111396; gate PASS 9 tests, 11/11 mutations, a11y/visual PASS) | `scripts/gate-port-p32-mtg-mazz3rr.sh` | parity/P32-*.csv |
+| 35 | P18 | `port-p18-deckscraper` | CLOSED (merge f7e9004; gate PASS 16 tests, 11/11 mutations, a11y/visual PASS; +1 row P18-19) | `scripts/gate-port-p18-deckscraper.sh` | parity/P18-*.csv |
+| 36 | P28 | `port-p28-mtgrecommender` | CLOSED (merge b097360; gate PASS 12 tests, 13/13 mutations, a11y/visual PASS) | `scripts/gate-port-p28-mtgrecommender.sh` | parity/P28-*.csv |
 | 37 | P38 | `port-p38-wordpress-mtg-tooltips` | CLOSED (merge 04289ca; gate PASS 7 tests, 6/6 mutations, a11y/visual PASS; +4 rows) | `scripts/gate-port-p38-wordpress-mtg-tooltips.sh` | parity/P38-*.csv |
 | 38 | P34 | `port-p34-magic-preconstructed-decks` | OPEN | `scripts/gate-port-p34-magic-preconstructed-decks.sh` | parity/P34-*.csv |
 | 39 | P42 | `port-p42-mtg-card-analyzer` | OPEN | `scripts/gate-port-p42-mtg-card-analyzer.sh` | parity/P42-*.csv |
@@ -57,6 +57,10 @@ Rules: 1 port per isolated git worktree; originals observed strictly as black bo
 
 ## Done
 
+- P45 Ironsmith — closed 2026-12-23 (agent-36 5eb73d3, merge a6ca2e0); live original; dark gold table, phase chips/END TURN, Menu dialog, card preview; +4 rows P45-34..37; P45-25/30 stay blocked; reports/agent-36.*
+- P32 MTG Mazz3rr — closed 2026-12-23 (agent-37 bc80f19, merge 5111396); GitHub/release dumps black-box; rebuilt UI, card import surfaces, Forge/XMage import-back, named export downloads; reports/agent-37.*
+- P18 Deckscraper — closed 2026-12-23 (agent-38 7989a2f, merge f7e9004); packaged CLI black-box; batch workflow, UI redesign, error mapping; +1 row P18-19; reports/agent-38.*
+- P28 MTG Recommender — closed 2026-12-23 (agent-39 7bac52a, merge b097360); notebook/blog black-box; paper/red palette, rendered tables, About/live regions, 13/13 mutations; reports/agent-39.*
 - P39 Decker — closed 2026-12-23 (agent-32 ccded20, merge c75a8c7); packaged decker 0.9.6 black-box; classic TTS DeckCustom shape/IDs, lenient loader, -d blocked, UI/a11y; reports/agent-32.*
 - P24 MTG Analysis Suite — closed 2026-12-23 (agent-33 ea35d49, merge 716789e); mtgas/mtgnode black-box (Wayback/README); purple shell, tabletop controls, local base64 image upload; reports/agent-33.*
 - P43 MTG Scanner — closed 2026-12-23 (agent-34 3575783, merge 62656e1); hardware-only original observed via README/docs; exposed all routes, summary cards/tables, contrast fixes; reports/agent-34.*
@@ -96,10 +100,6 @@ Rules: 1 port per isolated git worktree; originals observed strictly as black bo
 
 ## In flight (isolated worktrees, background subagents; report in scratch parity-close-2026-12-23/reports/)
 
-- P45 Ironsmith — agent-36 (parity/p45-ironsmith; black-box CLI/docs best effort; P45-25/30 stay blocked unless observed)
-- P32 MTG Mazz3rr — agent-37 (parity/p32-mtg-mazz3rr; black-box CLI/Wayback best effort)
-- P18 Deckscraper — agent-38 (parity/p18-deckscraper; black-box CLI/Wayback best effort)
-- P28 MTG Recommender — agent-39 (parity/p28-mtgrecommender; black-box CLI/Wayback best effort)
 - P34 Magic Preconstructed Decks — agent-40 (parity/p34-magic-preconstructed-decks; black-box CLI/Wayback best effort)
 - P42 MTG Card Analyzer — agent-41 (parity/p42-mtg-card-analyzer; black-box CLI/Wayback best effort)
 - P46 MTG to XMage — agent-42 (parity/p46-mtg-to-xmage; black-box CLI/docs best effort)
@@ -127,3 +127,5 @@ Rules: 1 port per isolated git worktree; originals observed strictly as black bo
 - Turn 9: wave 7 verified independently (P17/P22/P23/P27 gates rerun PASS) and merged: P17 876c36a, P22 f46cbf9, P23 785470f, P27 e542a1c; parity 838 rows, pass=701 blocked=3 out=134; reports agent-28..31 committed.
 
 - Turn 10: wave 8 verified independently (P39/P24/P43/P13 gates rerun PASS) and merged: P39 c75a8c7, P24 716789e, P43 62656e1, P13 7103e9e; parity 840 rows, pass=702 blocked=5 out=133 (P39-03/P39-11 newly blocked: licensed art/ImageMagick + -d download); reports agent-32..35 committed.
+
+- Turn 11: wave 9 verified independently (P45/P32/P18/P28 gates rerun PASS) and merged: P45 a6ca2e0, P32 5111396, P18 f7e9004, P28 b097360; parity 845 rows, pass=707 blocked=5 out=133; reports agent-36..39 committed.

@@ -1,0 +1,136 @@
+{
+  "agent": 38,
+  "port": "P18",
+  "port_name": "Deckscraper",
+  "crate": "port-p18-deckscraper",
+  "branch": "parity/p18-deckscraper",
+  "worktree": "/home/alvaro/code-local/rust/mtg-ports-parity-wt/p18-deckscraper",
+  "commit": "7989a2fbf3f1030cdc9580ea511ee050cf98b625",
+  "original_method": "Black-box only: downloaded the packaged release asset ynvasers_deckscraper.zip (36,883,517 bytes) from GitHub release tag 28a88b1 and ran it with the available OpenJDK 21.0.13.1 CLI; also rendered the upstream GitHub README in headless Chromium. No upstream source or checkout was read, grepped, or inspected.",
+  "original_url": "https://github.com/ynvaser/deckscraper/releases/tag/28a88b1 (asset ynvasers_deckscraper.zip); https://github.com/ynvaser/deckscraper",
+  "build_launch": {
+    "build": "CARGO_TARGET_DIR=$PWD/target cargo build --release -p port-p18-deckscraper",
+    "launch": "./target/release/port-p18-deckscraper --data-dir <scratch>/local-data-after --headless serve --addr 127.0.0.1:<port> (final UI pass used 127.0.0.1:48083 via dynamic free port)",
+    "server_stopped": true,
+    "original_runs": [
+      "Packaged release with empty input/: logs config/toggles then 'No files present in input directory: ...' and exits normally.",
+      "Packaged release with invalid CSV input/bad.csv ('not,a,collection\\n1,2,3'): prints the inventory header parsing guidance and exits through 'Something went wrong :('.",
+      "Packaged release with sample collection and toggles disabled: Scryfall HTTP 429, 60-second required pause, timed run hit 40s timeout (EXIT:124), no output files generated."
+    ]
+  },
+  "surfaces_walked": [
+    "Local UI home/form at 1280x900 and 390x844 (before and after)",
+    "Local UI sample collection -> search results, commander-grouped decks, _average and _cube tables at desktop and mobile",
+    "Local UI CSV file upload via synthetic File/change event, clear/reset, and invalid-CSV error state",
+    "Local CLI batch verb with application.properties, with built-in defaults, and with empty input directory",
+    "Original packaged CLI: no-input, invalid-header CSV, sample collection with lookup toggles disabled",
+    "Original rendered GitHub README at desktop and mobile (original is CLI-only; no web UI exists)",
+    "scripts/visual-audit a11y.js and audit.js on the rebuilt local server"
+  ],
+  "gaps": [
+    {
+      "id": "P18-G1",
+      "severity": "P2",
+      "type": "visual/UX",
+      "evidence": "Before screenshots and vision review: raw internal jargon ('_average outputs', 'Candidate kind', 'permitted corpora', 'Budget (cents)'), ambiguous 'Done' status, no CSV file picker, no clear/reset action, duplicated disclaimer, weak section hierarchy and poor mobile title wrapping.",
+      "files": [
+        "crates/port-p18-deckscraper/assets/index.html",
+        "crates/port-p18-deckscraper/assets/style.css",
+        "crates/port-p18-deckscraper/assets/app.js"
+      ],
+      "fix": "Clean-room UI redesign: surfaced header/nav, CSV file picker (reads client-side), clear button, real submit/status states ('Searching…'/'Search complete'/'Cleared' + error alert), stat cards, accessible table captions/scopes, complete/partial badges, missing-card detail lists, responsive stacked mobile form, horizontally scrollable table regions, light/dark tokens, skip link, visible focus styles, reduced-motion support. Re-verified desktop/mobile results, clear, upload and error states with no page overflow (desktop sw/cw 1265/1265, mobile 390/390; deck table scrolls inside 860/334 wrapper).",
+      "status": "fixed"
+    },
+    {
+      "id": "P18-G2",
+      "severity": "P1",
+      "type": "functional",
+      "evidence": "Original packaged release and README document an input/ + application.properties + output/ folder workflow with commander/<pct>_<hash>.txt, _average/<pct>_<label>_<hash>.txt and _cube/<pct>_<name>_<id>.txt naming; the local port had only lift/reverse CLI verbs and no batch folder workflow.",
+      "files": [
+        "crates/port-p18-deckscraper/src/batch.rs",
+        "crates/port-p18-deckscraper/src/main.rs",
+        "crates/port-p18-deckscraper/src/tests.rs",
+        "parity/P18-deckscraper.csv",
+        "crates/port-p18-deckscraper/NOTICE.md",
+        "scripts/gate-port-p18-deckscraper.sh",
+        "scripts/mutate-p18-deckscraper.sh"
+      ],
+      "fix": "Added clean-room 'batch' subcommand (--input-dir default input, --output-dir default output, optional --config default application.properties) and batch.rs: parses all 14 observed property keys with defaults/validation, reads sorted input CSVs, merges collections, honors disableNormalDecks/disableAverageDecks/disableCubes, inclusive thresholds, maxLands and minCubeCardCount, suppresses _popular without follower metadata, writes the observed folder layout and clean-room text bodies, records batch provenance, and prints the observed empty-input refusal message. Added P18-19 parity row, three unit tests, release-binary gate smoke, and three batch mutations (all killed). Output bodies are clean-room because original bodies were not observable without scraping.",
+      "status": "fixed"
+    },
+    {
+      "id": "P18-G3",
+      "severity": "P2",
+      "type": "functional/error-message parity",
+      "evidence": "Original invalid CSV ('not,a,collection\\n1,2,3') printed: 'Your inventory header values couldn't be parsed. Make sure that your inventory csv file has a header, and it has a quantity and card name column. Accepted quantity column names (case insensitive): [count, amount, quantity, qty], accepted card name column names (case insensitive): [name, card_name, card]'.",
+      "files": [
+        "crates/port-p18-deckscraper/src/core.rs",
+        "crates/port-p18-deckscraper/src/main.rs",
+        "crates/port-p18-deckscraper/src/tests.rs"
+      ],
+      "fix": "Matched the observed guidance text for unparseable inventory headers, covered it with a unit test, and widened HTTP bad-query mapping so both /api/reverse and /api/collection return HTTP 400 bad_query with this message instead of 500; confirmed in the live local UI error screenshot and HTTP gate smoke.",
+      "status": "fixed"
+    },
+    {
+      "id": "P18-G4",
+      "severity": "P2",
+      "type": "accessibility/mobile",
+      "evidence": "Before audit had no targeted a11y run on the redesigned UI; the first after-redesign DOM check caught page horizontal overflow on mobile (scrollWidth 888 vs 390) because deck tables were not inside an overflow wrapper, plus a wrapped checkbox label.",
+      "files": [
+        "crates/port-p18-deckscraper/assets/app.js",
+        "crates/port-p18-deckscraper/assets/style.css",
+        "crates/port-p18-deckscraper/assets/index.html"
+      ],
+      "fix": "Wrapped every commander deck table in a focusable overflow-x auto region, restored mobile overflow to 390/390 with internal table scrolling (860/334), widened the checkbox grid cell on desktop, and added skip link/focus-visible styles. Final a11y.js audit: PASS issues=0 (6 headings, 18 focusables, solid 3px focus outlines); audit.js desktop and mobile ok with 2 tables and no bad console/page errors.",
+      "status": "fixed"
+    }
+  ],
+  "screenshots": {
+    "before": [
+      "docs/visual-pass/parity-close-2026-12-23/P18-before-local-home-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P18-before-local-home-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P18-before-local-results-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P18-before-orig-readme-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P18-before-orig-readme-mobile.png"
+    ],
+    "after": [
+      "docs/visual-pass/parity-close-2026-12-23/P18-after-local-home-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P18-after-local-home-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P18-after-local-results-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P18-after-local-results-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P18-after-local-decks-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P18-after-local-decks-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P18-after-local-tables-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P18-after-local-error-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P18-after-orig-readme-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P18-after-orig-readme-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P18-a11y-after.json",
+      "docs/visual-pass/parity-close-2026-12-23/P18-audit-after-metrics.json"
+    ],
+    "workspace_shots_dir": "/home/alvaro/.hermes/profiles/coding/cache/scratch/parity-close-2026-12-23/shots/"
+  },
+  "scores": {
+    "visual": 8.5,
+    "functional": 8.5,
+    "a11y": 10,
+    "notes": "Visual raised from a sparse jargon-heavy functional page to a structured, responsive, light/dark UI with stat cards, detail tables and clear states. Functional parity now includes the observed batch/config/folder workflow and exact invalid-header wording; full original output bodies and _popular folder remain unobservable/unexercised because original data fetch hit Scryfall HTTP 429 and the local corpus has no follower metadata. a11y is 10 for the audited home surface (a11y.js issues=0); populated-table review was via browser DOM/overflow/vision checks."
+  },
+  "parity_rows_added_or_changed": {
+    "added": ["P18-19"],
+    "changed": [],
+    "result": "parity/P18-deckscraper.csv has 19 rows: pass=17, blocked=0, out-of-scope=2; docs/INDEX.md P18 counts updated to 19/17/0/2."
+  },
+  "gates": {
+    "gate": "PASS — bash scripts/gate-port-p18-deckscraper.sh (exit 0): 19 parity rows (17 pass, 0 blocked, 2 out-of-scope), fixture hashes printed, 16 unit tests pass, release build, CLI smoke PASS, batch folder workflow PASS, HTTP smoke PASS, HTTP restart persistence PASS, mutation battery 11/11 killed, P18 gate: PASS.",
+    "mutation": "11/11 killed (8 existing core mutations + 3 new batch threshold/minCubeCardCount boundary mutations); source and batch source SHA-256 restore verified.",
+    "a11y": "PASS — NODE_PATH=.../node_modules_tmp/node_modules SERVERS=.../servers-after.json node scripts/visual-audit/a11y.js => PASS port-p18-deckscraper issues=0; AUDITED 1 passed=1 failed=0 (saved P18-a11y-after.json).",
+    "visual": "PASS — NODE_PATH=.../node_modules_tmp/node_modules SERVERS=.../servers-after.json node scripts/visual-audit/audit.js => ok true; desktop 1280/1280 and mobile 390/390 scrollWidth/clientWidth, h1 present, 13 inputs, 2 tables, bad=[]; saved P18-audit-after-metrics.json. Manual populated-state checks: mobile overflow 390/390, deck table wrapper 860/334, clear/reset and invalid-CSV alert verified.",
+    "check_parity": "PASS — bash scripts/check-parity.sh => parity ok: 46 files, 839 rows, pass=702 blocked=3 out-of-scope=134."
+  },
+  "blocked": [
+    "Original complete scrape/output bodies could not be observed: packaged release hit Scryfall HTTP 429 and paused 60 seconds; timed run exited 124 with no output files. Original output layout/naming came from rendered README and config logs; port bodies are clean-room.",
+    "Original has no web UI (CLI-only Java/Spring Boot tool), so visual comparison uses the rendered upstream GitHub README rather than an original app UI.",
+    "Local embedded corpus has no follower metadata, so the README-mentioned _cube/_popular subfolder is intentionally not emitted; monthsToLookBack/searchUnownedCommanders are accepted in application.properties for compatibility but have no effect because the shipped Rust port never scrapes."
+  ],
+  "escalation": "None. No upstream source inspected; no credentials used; no merge or push performed."
+}

@@ -1,0 +1,169 @@
+{
+  "agent": 37,
+  "port": "P32",
+  "crate": "port-p32-mtg-mazz3rr",
+  "branch": "parity/p32-mtg-mazz3rr",
+  "commit": "bc80f199ed285570d071700077183d95cf3af1f2",
+  "status": "done",
+  "original_method": "Strictly black-box: live https://github.com/mazz3rr/mtg repository page rendered in browser_exec headless Chromium (session swarm-p32, 1280x900 and 390x844) plus official packaged release data dumps inspected through HTTP Range reads of zip central directories and single .dck member files (format structure only). No upstream source, checkout, or checkout files read/grepped/copied. Desktop computer_use unavailable (X11 not reachable) - recorded tooling constraint.",
+  "original_url": "https://github.com/mazz3rr/mtg/ (releases: v0.8.18 forge_decks_dump_20250608.zip, v0.7.37 xmage_decks_dump_20250414.zip, etc.)",
+  "original_finding": "The original is a Python scraping project published as a GitHub repository and release data dumps; it has no hosted web application UI and no PyPI package (https://pypi.org/pypi/mtgcards/json and /mtg-mazz3rr/json returned HTTP 404). Upstream-side visual comparison is therefore the GitHub docs page + published .dck file formats; local UI parity is judged against the port's documented surfaces and accessibility/responsive bar.",
+  "build": "CARGO_TARGET_DIR=$PWD/target cargo build --release -p port-p32-mtg-mazz3rr -> Finished `release` profile [optimized] target(s) in 9.43s; cargo test -p port-p32-mtg-mazz3rr -> 9 passed; 0 failed",
+  "launch": "./target/release/port-p32-mtg-mazz3rr --headless --data-dir /home/alvaro/.hermes/profiles/coding/cache/scratch/p32-work/data-after serve --addr 127.0.0.1:18633; /healthz 200 (cards=30, decks=2, decklists=4, snapshots=1, export_formats=[arena, arena-extended, json, forge, xmage], network=false, scraping=false); baseline server ran on 127.0.0.1:18632 with separate data-before dir. Both servers stopped before handoff.",
+  "surfaces_walked": [
+    "original: GitHub repo page desktop+mobile (README headings, files, releases); release zip central directory + Forge legacy/commander and XMage legacy/commander .dck samples (black box, Range reads)",
+    "local before: /, /import, /decks, /decks/p32-cleanroom-mono-red, /cards, /cards?q=bolt, /cards/Lightning%20Bolt, /sources, /provenance at 1280x900 and 390x844; baseline a11y.js; deck form 24-card validation path",
+    "local after: all 9 pages at 1280x900 and 390x844 (paired screenshots + P32-after-local.json); browser workflows: Load sample fixture deck (414 chars), Normalise preview (HTTP 200, main=60 side=15 total=75), Import deck (HTTP 200, deck_id=3), card bulk import (HTTP 200, cards=1, version=ui-smoke-v1); keyboard Tab focus checks; a11y.js + audit.js",
+    "local after assets/API: /static/style.css, /static/app.js, /static/index.html redirect shell; export download=1 Content-Disposition; CLI --out-dir + --out; parse-decklist round-trip of Forge/XMage exports"
+  ],
+  "gaps": [
+    {
+      "id": "P32-G1",
+      "severity": "P1",
+      "type": "visual/responsive",
+      "evidence": "Before (390x844): horizontal overflow on 5 of 6 mobile pages - decks sw=485, deck sw=624 (overflowing PRE sw=3589 cw=614), cards sw=535, sources sw=450, provenance sw=1032 vs cw=390; vision confirmed provenance path and SHA-256 columns clipped off the right edge with a horizontal scrollbar. Cause: grid children lacked min-width:0 and tables/pre had no scroll containment. After: all 9 pages sw=cw=390, innerWidth=390, bad=0; provenance hashes wrap inside a .table-wrap scroll region.",
+      "files": [
+        "crates/port-p32-mtg-mazz3rr/assets/style.css",
+        "crates/port-p32-mtg-mazz3rr/src/lib.rs"
+      ],
+      "fix": "Added grid min-width:0, max-width:100% and mobile single-column rules; wrapped every table in <div class=\"table-wrap\" role=\"region\" tabindex=\"0\" aria-label=...> with captions and scope=\"col\"; pre now wraps (white-space: pre-wrap; overflow-wrap: anywhere); path/hash code classes break long strings; added @media (max-width:640px) layout tightening.",
+      "status": "fixed"
+    },
+    {
+      "id": "P32-G2",
+      "severity": "P1",
+      "type": "functional/UI",
+      "evidence": "Before: app.js referenced #card-form, #cards-json, #card-output and #load-sample but the rendered home page contained only deck-form (FORMS=['deck-form'], CARD_FORM_PRESENT=False, LOAD_SAMPLE_PRESENT=False), leaving card bulk import and sample loading dead code. After: home renders deck-form + card-form with #cards-json/#cards-version, idle/status regions, author override and #load-sample; browser click flow loaded 414 chars, preview returned 200 with counts main=60/side=15, import returned 200 deck_id=3, card import returned 200 cards=1 version=ui-smoke-v1.",
+      "files": [
+        "crates/port-p32-mtg-mazz3rr/src/lib.rs",
+        "crates/port-p32-mtg-mazz3rr/assets/app.js",
+        "crates/port-p32-mtg-mazz3rr/assets/index.html"
+      ],
+      "fix": "Rendered the missing card bulk import section (textarea, version label, submit, status + output), the sample fixture loader button and author override; rewrote app.js with busy/disabled states, empty-input guards, status text, sample loader calling the embedded mono-red arena-extended export, and card submission to /api/import-cards?source=user-supplied&version=...",
+      "status": "fixed"
+    },
+    {
+      "id": "P32-G3",
+      "severity": "P2",
+      "type": "functional/parity",
+      "evidence": "Before: local Forge/XMage exporters emitted [metadata]/[Commander]/[Main]/[Sideboard] and NAME:/[SET:COLLECTOR]/SB: shapes, but parse_decklist rejected/ignored those headers and bracket prefixes, so port exports could not be imported back and published upstream release .dck samples were not ingestible. After: tests::forge_and_xmage_exports_import_back passes; CLI gate round-trip of own forge/xmage exports yields metadata name/format/author + main=60/side=15; commander Forge round-trip yields commander=1 main=60; XMage commander round-trip yields main=60 plus Atraxa in SB lines. Shapes match the black-box observed official release samples.",
+      "files": [
+        "crates/port-p32-mtg-mazz3rr/src/lib.rs",
+        "crates/port-p32-mtg-mazz3rr/src/tests.rs",
+        "scripts/gate-port-p32-mtg-mazz3rr.sh",
+        "scripts/mutate-p32-mtg-mazz3rr.sh"
+      ],
+      "fix": "Added bracketed Forge section recognition ([metadata], [Main], [Sideboard], [Commander], [Companion]), metadata header parsing for Name=/Format=/Author=/Date=/URL=/Source= and NAME:/FORMAT:/AUTHOR:/DATE:/URL:/SOURCE:, XMage leading [SET:COLLECTOR] parsing, and Forge Name|SET (optional Name|SET|COLLECTOR) parsing; ignored metadata Source header without leaking into card lines; added tests, gate round-trip assertions and 3 new mutations (11/11 killed).",
+      "status": "fixed"
+    },
+    {
+      "id": "P32-G4",
+      "severity": "P2",
+      "type": "functional/UX/parity",
+      "evidence": "Before: export-deck --out wrote only a caller-named path; HTTP export returned a JSON wrapper by default and detail-page links had no download/raw params; official release dumps publish metadata-derived filenames like format_date__author_title.dck. After: deck_export JSON includes filename; --out-dir writes forge__cleanroom-fixture_P32_Cleanroom_Mono-Red.dck with identical bytes; GET /api/decks/{key}/export?format=forge&download=1 returns raw text with Content-Disposition: attachment; filename=\"forge__cleanroom-fixture_P32_Cleanroom_Mono-Red.dck\"; detail links carry raw=1&download=1 and download= filenames.",
+      "files": [
+        "crates/port-p32-mtg-mazz3rr/src/lib.rs",
+        "crates/port-p32-mtg-mazz3rr/src/main.rs",
+        "crates/port-p32-mtg-mazz3rr/src/tests.rs",
+        "scripts/gate-port-p32-mtg-mazz3rr.sh"
+      ],
+      "fix": "Added descriptive_export_filename(format,date,author,name) with sanitisation and .txt/.dck/.json extensions; exposed filename in deck_export payload and CLI --out-dir (mutually exclusive with --out); added download flag handling and Content-Disposition header in api_deck_export; wired UI export links with download attributes; tested filename generation and HTTP header.",
+      "status": "fixed"
+    },
+    {
+      "id": "P32-G5",
+      "severity": "P2",
+      "type": "visual/a11y",
+      "evidence": "Before: bare document shell (plain dark-mode-default body, unstyled nav without current page, no skip link, no focus-visible rule, observed computed outline 'none 3px' on baseline tab stop, no table captions/scope). After: masthead + inline SVG brand mark + chips, active nav aria-current=\"page\", skip-link focused at top:12px with outline 'solid 3px rgb(29,78,216)', second tab stop Import same outline, all 10 inputs on home have labels (unlabeled=[]), table captions/scope present, light+dark tokens, a11y.js PASS issues=0, audit.js PASS.",
+      "files": [
+        "crates/port-p32-mtg-mazz3rr/src/lib.rs",
+        "crates/port-p32-mtg-mazz3rr/assets/style.css",
+        "crates/port-p32-mtg-mazz3rr/assets/index.html"
+      ],
+      "fix": "Rebuilt clean-room UI shell and panels: multi-token light/dark palette, skip link, :focus-visible 3px outline, structured header/chips/footer, stat cards and meta grids, export pill links, collapsible JSON details, status roles, table scroll regions with captions/scope, breadcrumb links; replaced stale duplicate static index.html with a redirect/shell linking to the server-rendered UI.",
+      "status": "fixed"
+    },
+    {
+      "id": "P32-G6",
+      "severity": "P3",
+      "type": "evidence/method",
+      "evidence": "Original has no hosted web UI: the observable original is the GitHub repository/documentation page plus published release data dumps; the port's UI is a local clean-room surface. Visual parity was therefore evaluated as local design/a11y/responsive quality and functional parity against documented upstream behaviors (Forge/XMage shapes from release dumps; source policy from README).",
+      "files": ["docs/visual-pass/parity-close-2026-12-23/P32-before-orig-repo-desktop.png", "docs/visual-pass/parity-close-2026-12-23/P32-before-orig-repo-mobile.png"],
+      "fix": "Documented in NOTICE.md and this report; no runtime scraping, no upstream assets/code/data copied.",
+      "status": "documented"
+    }
+  ],
+  "screenshots": {
+    "before": [
+      "P32-before-orig-repo-desktop.png",
+      "P32-before-orig-repo-mobile.png",
+      "P32-before-local-home-desktop.png",
+      "P32-before-local-home-mobile.png",
+      "P32-before-local-import-desktop.png",
+      "P32-before-local-decks-desktop.png",
+      "P32-before-local-decks-mobile.png",
+      "P32-before-local-deck-desktop.png",
+      "P32-before-local-deck-mobile.png",
+      "P32-before-local-cards-desktop.png",
+      "P32-before-local-cards-mobile.png",
+      "P32-before-local-cards-q-desktop.png",
+      "P32-before-local-card-desktop.png",
+      "P32-before-local-sources-desktop.png",
+      "P32-before-local-sources-mobile.png",
+      "P32-before-local-provenance-desktop.png",
+      "P32-before-local-provenance-mobile.png"
+    ],
+    "after": [
+      "P32-after-local-home-desktop.png",
+      "P32-after-local-home-mobile.png",
+      "P32-after-local-import-desktop.png",
+      "P32-after-local-import-mobile.png",
+      "P32-after-local-decks-desktop.png",
+      "P32-after-local-decks-mobile.png",
+      "P32-after-local-deck-desktop.png",
+      "P32-after-local-deck-mobile.png",
+      "P32-after-local-cards-desktop.png",
+      "P32-after-local-cards-mobile.png",
+      "P32-after-local-cards-q-desktop.png",
+      "P32-after-local-cards-q-mobile.png",
+      "P32-after-local-card-desktop.png",
+      "P32-after-local-card-mobile.png",
+      "P32-after-local-sources-desktop.png",
+      "P32-after-local-sources-mobile.png",
+      "P32-after-local-provenance-desktop.png",
+      "P32-after-local-provenance-mobile.png",
+      "P32-after-local-workflow-deck-desktop.png",
+      "P32-after-local-workflow-card-desktop.png",
+      "P32-after-local-focus-skip-link-desktop.png"
+    ],
+    "evidence_json": [
+      "P32-after-local.json",
+      "P32-before-local-mobile.json",
+      "P32-a11y-before.json",
+      "P32-a11y-after.json",
+      "P32-visual-after.json"
+    ],
+    "workspace_shots": "/home/alvaro/.hermes/profiles/coding/cache/scratch/parity-close-2026-12-23/shots/ (17 key P32-* paired files copied)"
+  },
+  "scores": {
+    "visual": "8/10 - local UI now has a coherent branded shell (masthead, chips, active nav, cards, tables, callouts, dark mode), crisp hierarchy and no mobile overflow; original has no hosted app UI, so this is a clean-room quality score rather than a pixel-parity score.",
+    "functional": "9/10 - export/import round-trip, descriptive downloads, CLI --out-dir, HTTP attachment, card bulk import form, sample fixture loader, deck normalise/import and source refusals all re-driven with real browser/CLI/HTTP evidence; scraping rows remain intentionally out-of-scope.",
+    "a11y": "10/10 - a11y.js PASS issues=0 before and after; every form control labelled, skip link present, active nav aria-current, table captions/scope, visible 3px focus-visible outline measured via keyboard Tab on skip link and Import, heading order intact, text meets contrast checks.",
+    "notes": "X11 desktop computer_use unavailable; browser_exec headless Chromium session swarm-p32 used at 1280x900 and 390x844. Original observed only via GitHub page + release data dumps; no upstream source/checkout inspected, no assets/data copied, no network client added. Both temporary servers stopped."
+  },
+  "parity_rows_added_or_changed": [
+    "P32-03 updated behavior/test/evidence: UI card bulk import form",
+    "P32-04 updated behavior/test/evidence: Forge/XMage export import-back",
+    "P32-08 updated behavior/test/evidence: round-trip, descriptive filenames, --out-dir and download header",
+    "P32-10 updated behavior/evidence: responsive accessible UI shell, a11y pass, zero mobile overflow"
+  ],
+  "gates": {
+    "gate": "bash scripts/gate-port-p32-mtg-mazz3rr.sh -> parity rows: 10; pass=8 blocked=0 out=2; fixture hashes: all 10 matched; cargo test -p port-p32-mtg-mazz3rr: 9 passed; 0 failed; cargo build --release: Finished release profile; CLI smoke: status/decks/deck/cards/card/snapshots/sources/parse-decklist/normalize/exports/import/dedupe/disabled-source/state-roundtrip/cards/provenance/permissions PASS; HTTP smoke: health/status/cards/snapshots/decks/deck/exports/parse/normalize/import/dedupe/disabled-source/state/provenance/UI/assets/404 PASS; mutation kills: 11/11; P32 gate: PASS",
+    "mutation": "bash scripts/mutate-p32-mtg-mazz3rr.sh -> mutation kills: 11/11 (duplicate merge, zero qty, 4-of cap, disabled source refusal, deck dedupe, card snapshot dedupe, aggro threshold, arena export, exported Name metadata, XMage prefix parse, forge/xmage .dck extension)",
+    "a11y": "SERVERS=p32-work/servers-after.json OUT_DIR=p32-work/a11y-after node scripts/visual-audit/a11y.js -> PASS p32-after issues=0; AUDITED 1 passed=1 failed=0; saved docs/visual-pass/parity-close-2026-12-23/P32-a11y-after.json",
+    "visual": "SERVERS=p32-work/servers-after.json OUT_DIR=p32-work/audit-after node scripts/visual-audit/audit.js -> PASS p32-after; AUDITED 1 passed=1 failed=0; desktop sw=1280 cw=1280 bad=0; mobile sw=390 cw=390 bad=0; saved docs/visual-pass/parity-close-2026-12-23/P32-visual-after.json; full-page mobile metrics for 9 pages in P32-after-local.json all sw=cw=390 bad=0",
+    "check_parity": "bash scripts/check-parity.sh -> parity ok: 46 files, 838 rows, pass=701 blocked=3 out-of-scope=134"
+  },
+  "blocked": [],
+  "escalation": []
+}
