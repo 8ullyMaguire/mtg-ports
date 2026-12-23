@@ -14,10 +14,10 @@ if not rows:
 if list(rows[0].keys()) != required:
     sys.exit(f'bad columns: {list(rows[0].keys())}')
 allowed = {'pass','blocked','out-of-scope'}
-ids = [f'P08-{i:02d}' for i in range(1, 19)]
+ids = [f'P08-{i:02d}' for i in range(1, 20)]
 seen = [r.get('id') for r in rows]
 if seen != ids:
-    sys.exit(f'expected P08-01..P08-18 in order, got {seen}')
+    sys.exit(f'expected P08-01..P08-19 in order, got {seen}')
 for r in rows:
     for k in required:
         if not (r.get(k) or '').strip():
@@ -197,6 +197,20 @@ try:
     assert ajani_http['supported'] is False and ajani_http['gap_labels'], ajani_http
     probe_run = jrequest('POST', '/api/probe/run', {})
     assert probe_run['total'] == 24 and probe_run['supported'] == 23, probe_run
+    coverage_http = jrequest('GET', '/api/coverage/report')
+    assert coverage_http['partial'] is True and coverage_http['full_corpus_claim'] is False, coverage_http
+    assert coverage_http['probe_summary']['total'] == 24 and coverage_http['probe_summary']['supported'] == 23, coverage_http
+    deck_check_http = jrequest('POST', '/api/deck-check', {
+        'export': json.loads(fixture_bytes),
+        'requests': [
+            {'main_deck': ['Lightning Bolt', 'Forest'], 'selected_format': 'standard'},
+            {'main_deck': ['Unknown Card'], 'selected_format': 'standard'},
+        ],
+    })
+    assert deck_check_http[0]['valid'] is True and deck_check_http[1]['valid'] is False, deck_check_http
+    assert deck_check_http[1]['missing'] == ['Unknown Card'], deck_check_http
+    bad_deck_check = jrequest('POST', '/api/deck-check', {'export': {}, 'requests': []}, expect=400)
+    assert bad_deck_check['error'] == 'bad_request', bad_deck_check
 
     created = jrequest('POST', '/api/games', {'seed': 43, 'name': 'alice'})
     hcode, htoken = created['game_code'], created['player_token']
@@ -238,7 +252,9 @@ try:
     assert codec_apply['state'] == next_obj and codec_apply['revision'] == 2, codec_apply
 
     ui = request('GET', '/').decode()
-    for needle in ['P08 phase local port', 'id="gameForm"', 'id="joinForm"', 'id="stateForm"', 'id="actionForm"', 'id="probeForm"', 'id="codecForm"', 'id="replayForm"', 'id="fixtureForm"', 'Draft contract fixture']:
+    for needle in ['P08 phase local port', 'id="gameForm"', 'id="joinForm"', 'id="stateForm"', 'id="actionForm"', 'id="probeForm"', 'id="codecForm"', 'id="replayForm"', 'id="fixtureForm"', 'Draft contract fixture',
+                   'class="app"', 'data-view-panel="home"', 'data-view-panel="play"', 'data-view-panel="online"', 'data-view-panel="draft"', 'data-view-panel="decks"',
+                   'id="deckCheckForm"', 'id="cardImportForm"', 'id="whatsNewDialog"', 'id="loadStateDialog"', 'id="settingsDialog"', 'id="coverageStats"', 'id="fixtureList"']:
         assert needle in ui, f'UI missing {needle!r}'
     # Browser UI also serves embedded assets and named 404 for unknown paths.
     unknown = jrequest('GET', '/no-such-asset.js', expect=404)

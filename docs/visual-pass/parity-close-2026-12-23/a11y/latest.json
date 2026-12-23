@@ -1,67 +1,67 @@
 [
  {
-  "name": "port-p15-goldfishscrape",
-  "port": 18115,
+  "name": "port-p08-phase",
+  "port": 33765,
   "issues": [],
   "counts": {
-   "headings": 9,
-   "focusables": 24
+   "headings": 6,
+   "focusables": 91
   },
   "focus": [
    {
     "tag": "a",
-    "name": "GS\nGoldfishScrape\nDECKS · PRICES · FORMA",
+    "name": "phase.rs home",
     "outlineStyle": "solid",
-    "outlineWidth": 3,
+    "outlineWidth": 2,
+    "boxShadow": "rgba(255, 138, 61, 0.28) 0px 0px 22px 0px"
+   },
+   {
+    "tag": "button",
+    "name": "Home",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
     "boxShadow": "none"
    },
    {
-    "tag": "a",
+    "tag": "button",
+    "name": "Play",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Online",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Draft",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
     "name": "Decks",
     "outlineStyle": "solid",
-    "outlineWidth": 3,
+    "outlineWidth": 2,
     "boxShadow": "none"
    },
    {
-    "tag": "a",
-    "name": "Prices",
+    "tag": "button",
+    "name": "What's New",
     "outlineStyle": "solid",
-    "outlineWidth": 3,
+    "outlineWidth": 2,
     "boxShadow": "none"
    },
    {
-    "tag": "a",
-    "name": "Formats",
+    "tag": "button",
+    "name": "Settings",
     "outlineStyle": "solid",
-    "outlineWidth": 3,
-    "boxShadow": "none"
-   },
-   {
-    "tag": "a",
-    "name": "Sources",
-    "outlineStyle": "solid",
-    "outlineWidth": 3,
-    "boxShadow": "none"
-   },
-   {
-    "tag": "a",
-    "name": "Import",
-    "outlineStyle": "solid",
-    "outlineWidth": 3,
-    "boxShadow": "none"
-   },
-   {
-    "tag": "a",
-    "name": "Provenance",
-    "outlineStyle": "solid",
-    "outlineWidth": 3,
-    "boxShadow": "none"
-   },
-   {
-    "tag": "input",
-    "name": "q",
-    "outlineStyle": "solid",
-    "outlineWidth": 3,
+    "outlineWidth": 2,
     "boxShadow": "none"
    }
   ],
