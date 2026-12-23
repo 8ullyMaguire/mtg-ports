@@ -83,6 +83,18 @@ run_mutation "CMC minimum bound made exclusive" \
   "if cmc < min {" \
   "if cmc <= min {"
 
+run_mutation "power filter ignored" \
+  "if !multi_match(&powers_card, &query.powers, selected_op(&query.power_op), false) {" \
+  "if false && !multi_match(&powers_card, &query.powers, selected_op(&query.power_op), false) {"
+
+run_mutation "toughness filter ignored" \
+  "if !multi_match(&toughness_card, &query.toughnesses, selected_op(&query.toughness_op), false) {" \
+  "if false && !multi_match(&toughness_card, &query.toughnesses, selected_op(&query.toughness_op), false) {"
+
+run_mutation "power facet buckets dropped" \
+  "\"powers\": buckets(powers)," \
+  "\"powers\": buckets(BTreeMap::new()),"
+
 restore
 trap - EXIT
 AFTER_SHA="$(sha256sum "$SRC" | awk '{print $1}')"

@@ -95,6 +95,14 @@ struct SearchArgs {
     #[arg(long)]
     identity_only: bool,
     #[arg(long, value_delimiter = ',')]
+    power: Vec<String>,
+    #[arg(long, default_value = "and")]
+    power_op: String,
+    #[arg(long, value_delimiter = ',')]
+    toughness: Vec<String>,
+    #[arg(long, default_value = "and")]
+    toughness_op: String,
+    #[arg(long, value_delimiter = ',')]
     rarity: Vec<String>,
     #[arg(long, default_value = "and")]
     rarity_op: String,
@@ -177,6 +185,10 @@ impl SearchArgs {
             color_identities: self.identity,
             identity_op: self.identity_op,
             identity_only: self.identity_only,
+            powers: self.power,
+            power_op: self.power_op,
+            toughnesses: self.toughness,
+            toughness_op: self.toughness_op,
             rarities: self.rarity,
             rarity_op: self.rarity_op,
             sets: self.set,
@@ -636,6 +648,10 @@ fn search_query_from_params(params: &HashMap<String, String>) -> Result<SearchQu
     if let Some(v) = string_param(params, &["identity_only"]) {
         q.identity_only = parse_bool_param(&v)?;
     }
+    q.powers = list_param(params, &["power", "powers"]);
+    q.power_op = op_param(params, &["power_op"]);
+    q.toughnesses = list_param(params, &["toughness", "toughnesses"]);
+    q.toughness_op = op_param(params, &["toughness_op"]);
     q.rarities = list_param(params, &["rarity", "rarities"]);
     q.rarity_op = op_param(params, &["rarity_op"]);
     q.sets = list_param(params, &["set", "sets"]);

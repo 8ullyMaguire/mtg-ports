@@ -20,9 +20,14 @@ card database", MIT licensed, Copyright (c) 2015 Pēteris Arvīds Kļaviņš).
   missing input.
 - Elasticsearch/Java/Node/React/SearchKit are replaced by an embedded SQLite
   database with FTS5, Axum HTTP routes and a vanilla embedded UI.
-- Behavior references: public upstream `README.md` / UI labels / field names
-  observed in the MIT repository at `~/code/upstream/mtg/mtg-hunter` and
-  `docs/port-features/P30-mtg-hunter.md`; behavior only, no code or data copied.
+- Behavior and visual references: the publicly archived rendered site
+  (`https://web.archive.org/web/20171019042635/http://mtg-hunter.com/`, observed
+  black-box in a browser) plus public README/UI labels and
+  `docs/port-features/P30-mtg-hunter.md`. The live origin currently serves only a
+  "down for refurbishment" placeholder. No upstream source, stylesheet, markup,
+  bundle, index or artwork was read or copied; the palette, panel layout and
+  wording in this crate are a clean-room reimplementation of what the archived
+  page rendered.
 
 Attribution: MtG Hunter concept and interface inspiration — PAK90/mtg-hunter
 (MIT). Magic: The Gathering is a trademark of Wizards of the Coast; this port is
