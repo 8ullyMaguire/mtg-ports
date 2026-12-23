@@ -1,5 +1,8 @@
 # Port index
 
+Release: [v0.1.0](https://github.com/8ullyMaguire/mtg-ports/releases/tag/v0.1.0) — 46-binary Linux x86_64 archive, `SHA256SUMS`, `ARCHIVE-SHA256SUMS`, `install-port.sh`; release workflow run [51331910769](https://github.com/8ullyMaguire/mtg-ports/actions/runs/51331910769) passed.
+Scope: `parity ok: 46 files, 812 rows, pass=674 blocked=2 out-of-scope=136`; the 2 blocked rows are accepted protocol/security non-goals for v0.1.0 (P45-25, P45-30), see `docs/BLOCKED-ROWS.md`.
+
 All ports are clean-room single Rust binaries in `crates/port-pXX-*` with `--data-dir`,
 `--headless`, `serve`, `/healthz`, an embedded SQLite schema, a parity CSV in `parity/`,
 and a gate script in `scripts/`. Upstream licence notes: `docs/UPSTREAM-LICENSES.md`.

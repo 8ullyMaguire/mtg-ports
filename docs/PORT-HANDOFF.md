@@ -1250,3 +1250,12 @@ mutation battery: 8/8 killed; restored sha256 c9326b20b594ba803047535cb88c07c333
 PASS
 ```
 
+
+
+## Release v0.1.0 — 2026-12-23 (tag `v0.1.0`, commit `f90ceba`)
+
+- Tag `v0.1.0` pushed; release run [51331910769](https://github.com/8ullyMaguire/mtg-ports/actions/runs/51331910769) via `workflow_dispatch --ref v0.1.0` passed (push-triggered events still did not create runs). Release: https://github.com/8ullyMaguire/mtg-ports/releases/tag/v0.1.0.
+- Assets: `mtg-ports-linux-x86_64-binaries.tar.gz` (118,716,928 bytes, 46 binaries), `SHA256SUMS` (46 entries), `ARCHIVE-SHA256SUMS` (basename-relative), `install-port.sh`.
+- Verified by download: `sha256sum -c ARCHIVE-SHA256SUMS`, extracted 46 files, `sha256sum -c SHA256SUMS` all OK, installed `port-p01-scryfall` into a temp prefix, `--help` OK, served `/healthz` returned `status=ok, port=p01-scryfall, version=0.1.0, cards=11, routes=17`.
+- Release workflow now has `workflow_dispatch`; archive checksum uses a relative basename; packaging asserts 46 checksum entries and 46 tar members.
+- Scope decision recorded in `docs/BLOCKED-ROWS.md`: P45-25 WebRTC/LAN and P45-30 ZKP/mental-poker are accepted non-goals for v0.1.0; P44-03/P44-05 remain out-of-scope for lack of a licensed corpus.
