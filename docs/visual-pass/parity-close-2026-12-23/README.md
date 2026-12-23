@@ -236,3 +236,89 @@ CDP device metrics was used at 1280x900 and 390x844.
   behavioural (existing local API/UI) rather than pixel-matched.
 - Local-only Deal finder / Hunter alerts / Import views and the card-detail dialog are kept as
   documented local extensions; the archived original exposed only the search page.
+
+## P43 — MTG Scanner
+
+Port: `port-p43-mtg-scanner` (branch `parity/p43-mtg-scanner`). Original
+`github.com/Sigmur/MTG_Scanner` is a Raspberry Pi + Arduino hardware card-sorting machine
+(Python 3.4 + OpenCV + pytesseract/Tesseract + servos/camera/photo-resistor); it has no web or
+desktop UI and no packaged GitHub release (Releases API returned `[]`, Tags API `[]`). It was
+observed strictly as a black box via the live rendered GitHub README (documentation + README
+machine photos `imgs/V3/V3 1.jpg`, `imgs/V3/V3 2.jpg`; both show only the physical LEGO/Raspberry
+Pi rig, no software screen), README requirements/timing (`~2sec per card`, JSON results file,
+OpenCV cleanup/threshold + Tesseract OCR + regex parsing), and repository tree metadata. No
+upstream source file, checkout, code, model, image or fixture was read, copied or committed.
+Wayback API returned HTTP 503 (Internet Archive temporarily offline). Running the original was
+attempted and is blocked: no release artifact (`curl .../releases` -> `[]`); host is `x86_64`
+`Python 3.14.9`; `python3 -c "import cv2"` -> `ModuleNotFoundError: No module named 'cv2'`;
+`python3 -c "import pytesseract"` -> `ModuleNotFoundError: No module named 'pytesseract'`; and
+the physical conveyor/camera/servo hardware does not exist here. X11 desktop `computer_use` was
+unavailable; headless Chromium via `browser_exec` (`swarm-p43`, `swarm-p43-mobile`,
+`swarm-p43-final`, `swarm-p43-import`) at 1280x900 and 390x844 was used.
+
+### Paired screenshots
+
+| Surface | Before | After |
+|---|---|---|
+| Local home (desktop) | `P43-before-local-home-desktop.png` | `P43-after-local-home-desktop.png`, `P43-after-local-home-populated-desktop.png` |
+| Local home (mobile) | `P43-before-local-home-mobile.png`, `P43-before-local-bottom-mobile.png` | `P43-after-local-home-mobile.png` |
+| Scan/parse result | `P43-before-local-filters-desktop.png` | `P43-after-local-scan-{desktop,mobile}.png` |
+| Filters | `P43-before-local-filters-desktop.png` | `P43-after-local-filters-desktop.png` |
+| Regression / sets / batches | (surfaces absent) | `P43-after-local-{regression,sets,batches}-desktop.png` |
+| History (mobile) | `P43-before-local-bottom-mobile.png` | `P43-after-local-history-mobile.png` |
+| Dark mode | `P43-before-local-dark-mobile.png` | `P43-after-local-dark-{desktop,mobile}.png` |
+| Original public docs (only public surface; no software UI exists) | `P43-before-orig-docs-{desktop,mobile}.png` | `P43-after-orig-docs-{desktop,mobile}.png` |
+| a11y / visual audit | `P43-a11y/before-latest.json` | `P43-a11y/latest.json`, `P43-audit/metrics.json` + screenshots |
+
+### Changes landed
+
+- **UI coverage of documented API/parity rows (P43-G1):** added clean-room UI panels for scanner
+  angle config (`/api/config`, `/api/config/set`), OCR regression (`/api/regression`), set catalog
+  search (`/api/sets?q=`), recent batch runs (`/api/batches`), and state export/import
+  (`/api/export`, `/api/import`); the UI now exercises all 24 HTTP routes instead of only
+  scan/parse/filter/batch/history/provenance.
+- **Structured, scannable results (P43-G2):** replaced raw JSON `<pre>` dumps with summary
+  cards/definition lists, status badges, workflow stage chips, tables with captions and scoped
+  headers, and collapsed `<details>` raw JSON; provenance section shrank from 1268px desktop /
+  >2000px mobile raw dump to a summary + collapsed details, page height 3319px -> 2970px fresh
+  desktop (5364px -> 4476px mobile populated).
+- **Accessibility (P43-G3):** fixed dark-mode primary button contrast (white on `#8ab4ff` 2.09:1
+  -> white on `#2f5fb8` 6.09:1); added table captions, `scope="col"`, skip link, explicit
+  placeholder color, 44px mobile touch targets, `focus-visible` outlines, `aria-live` status
+  regions; no duplicate ids, one h1, no heading skips, all controls labelled.
+- **Client validation + error detail (P43-G4):** empty scan no longer submits an empty OCR line
+  and silently records an unreadable scan; it shows an inline error and leaves scan history
+  unchanged. Empty parse, empty batch dir and empty angle are validated client-side. API errors
+  now show `body.detail` (previously `body.message` was undefined, producing truncated
+  `404 not_found:` messages).
+- **Responsive/layout:** table wrapped in `.table-wrap` with `overflow-x: auto` (mobile page
+  `scrollWidth == clientWidth == 390`; table scrolls inside its wrapper 680px in 335px); desktop
+  `scrollWidth == clientWidth == 1265`; no non-wrapper element exceeds the viewport.
+- **Tests/gate/parity:** added unit test `ui_assets_embed_accessible_surfaces` (13 tests total),
+  extended gate smoke UI assertions, updated evidence for P43-07/15/17/19/20/23/24; parity file
+  still exactly 25 rows.
+
+### Checks run
+
+- `bash scripts/gate-port-p43-mtg-scanner.sh` -> `parity rows: 25; pass=23 blocked=0 out=2`;
+  13 tests passed; release build OK; `smoke walk: CLI + HTTP + UI + provenance PASSED`;
+  `mutation battery: 7/7 killed; restored sha256 a1c4698212d95c6efd76c34c4b34c38af5ad0c9f241e712eff26721ce9be4461`; `PASS`.
+- `bash scripts/mutate-p43-mtg-scanner.sh` -> 7/7 killed (same restored sha256).
+- `scripts/visual-audit/a11y.js` -> `PASS port-p43-mtg-scanner issues=0` (before and after;
+  dark mode computed contrast checked separately: button bg `rgb(47,95,184)` on white 6.09:1).
+- `scripts/visual-audit/audit.js` -> `PASS port-p43-mtg-scanner` (desktop + mobile, no overflow).
+- `bash scripts/check-parity.sh` -> `parity ok: 46 files, 836 rows, pass=697 blocked=3 out-of-scope=136`.
+- Browser walk: empty-scan validation, parse, scan by path, filter set, filter clear 404 detail,
+  angle save/range error, regression, set search, batch run, export download, import with a
+  generated `p43-state-v1` file (4 scans/1 batch/1 filter imported; history 4 -> 8 rows), dark
+  mode, mobile overflow; resources loaded are same-origin only (`http://127.0.0.1:18143`).
+
+### Blocked / residual
+
+- Original runtime is blocked (hardware-bound Raspberry Pi/Arduino servos/camera and Python 3.4
+  OpenCV/pytesseract unavailable; no packaged release; Wayback 503). No software UI exists in the
+  original to pixel-match; visual parity is therefore a clean-room UX pass over the port's own
+  embedded UI, not a screenshot comparison with an upstream GUI.
+- The GitHub README is the only public rendered surface; paired `P43-*-orig-docs-*.png` capture
+  that page unchanged. Existing out-of-scope rows P43-05/P43-09 (hardware, physical wiring) remain
+  unchanged.

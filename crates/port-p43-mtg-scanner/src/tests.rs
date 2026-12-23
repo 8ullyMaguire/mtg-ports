@@ -441,6 +441,41 @@ fn fixture_corpus_and_hashes_are_stable() {
 }
 
 #[test]
+fn ui_assets_embed_accessible_surfaces() {
+    let html = std::str::from_utf8(ASSET_INDEX).unwrap();
+    let js = std::str::from_utf8(ASSET_JS).unwrap();
+    let css = std::str::from_utf8(ASSET_CSS).unwrap();
+
+    for needle in [
+        "viewport", "MTG Scanner", "aria-live", "role=\"status\"", "skip-link",
+        "scanForm", "filterForm", "batchForm", "scanResult", "filterResult",
+        "batchesList", "scansTable", "angleForm", "angleInput", "regressionButton",
+        "setsForm", "setsQuery", "exportButton", "importFile", "provenance",
+        "workflowInfo", "<caption>", "scope=\"col\"", "transferResult",
+    ] {
+        assert!(html.contains(needle), "index.html missing {needle:?}");
+    }
+    for needle in [
+        "/api/scan", "image_base64", "FileReader", "/api/queue/batch",
+        "/api/filters/set", "/api/config/set", "/api/sets", "/api/regression",
+        "/api/export", "/api/import", "/api/batches", "body.detail",
+        "Add a BMP file", "rawDetails", "Raw JSON response",
+    ] {
+        assert!(js.contains(needle), "app.js missing {needle:?}");
+    }
+    for needle in [
+        "prefers-reduced-motion", "focus-visible", "overflow-x: auto",
+        "(max-width: 720px)", "--accent-strong", "--accent-fg", "#2f5fb8",
+        "badge.routed", "badge.unreadable",
+    ] {
+        assert!(css.contains(needle), "style.css missing {needle:?}");
+    }
+    for (name, asset) in [("index.html", html), ("app.js", js), ("style.css", css)] {
+        assert!(!asset.contains("http://") && !asset.contains("https://"), "{name} has external URL");
+    }
+}
+
+#[test]
 fn base64_decode_handles_plain_data_uri_and_errors() {
     assert_eq!(decode_base64("aGVsbG8=").unwrap(), b"hello");
     assert_eq!(
