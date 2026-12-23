@@ -1,22 +1,25 @@
 (function () {
   "use strict";
 
-  function esc(value) {
-    return String(value == null ? "" : value)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
+  function formParams(form) {
+    return new URLSearchParams(new FormData(form)).toString();
+  }
+
+  function updateDownloads(form) {
+    var params = formParams(form);
+    for (var fmt of ["pdf", "svg", "png"]) {
+      var link = document.querySelector('[data-dl="' + fmt + '"]');
+      if (link) link.setAttribute("href", "/api/sheet?" + params + "&format=" + fmt);
+    }
   }
 
   async function previewLayout() {
     var form = document.getElementById("labelForm");
     var summary = document.getElementById("formSummary");
     if (!form || !summary) return;
-    var params = new URLSearchParams(new FormData(form)).toString();
+    updateDownloads(form);
     try {
-      var res = await fetch("/api/layout?" + params);
+      var res = await fetch("/api/layout?" + formParams(form));
       var data = await res.json();
       if (!res.ok) {
         summary.textContent = "Error: " + (data.message || data.error);
@@ -27,6 +30,35 @@
         ". Symbol glyphs are not bundled (" + (data.symbol_source && data.symbol_source.available ? "available" : "null asset") + ").";
     } catch (err) {
       summary.textContent = "Preview failed: " + err;
+    }
+  }
+
+  async function generateSheet() {
+    var form = document.getElementById("labelForm");
+    var out = document.getElementById("generateResult");
+    var fmtSelect = document.getElementById("generateFormat");
+    if (!form || !out) return;
+    var format = fmtSelect ? fmtSelect.value : "pdf";
+    out.textContent = "Generating…";
+    try {
+      var res = await fetch("/api/generate?" + formParams(form) + "&format=" + encodeURIComponent(format), {
+        method: "POST"
+      });
+      var data = await res.json();
+      if (!res.ok) {
+        out.textContent = "Generate failed (HTTP " + res.status + "): " + (data.message || data.error);
+        return;
+      }
+      out.textContent = "";
+      var link = document.createElement("a");
+      var id = data.id;
+      link.href = "/sheets/" + id;
+      link.textContent = "Open saved sheet #" + id;
+      out.appendChild(link);
+      out.appendChild(document.createTextNode(" — " + data.format + ", " + data.pages + " page(s), " +
+        data.labels + " label(s), " + data.bytes + " bytes."));
+    } catch (err) {
+      out.textContent = "Generate failed: " + err;
     }
   }
 
@@ -50,8 +82,13 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     var form = document.getElementById("labelForm");
-    if (form) form.addEventListener("change", previewLayout);
+    if (form) {
+      form.addEventListener("change", previewLayout);
+      updateDownloads(form);
+    }
     var btn = document.getElementById("importSetsBtn");
     if (btn) btn.addEventListener("click", importSets);
+    var gen = document.getElementById("generateBtn");
+    if (gen) gen.addEventListener("click", generateSheet);
   });
 })();

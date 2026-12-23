@@ -5,11 +5,11 @@
 <g id="page-1" data-page="1" transform="translate(0,0)">
 <rect x="0" y="0" width="792" height="612" fill="#ffffff"/>
 <rect x="25.2" y="25.2" width="366.48" height="105.408" fill="#ffffff" stroke="#111827" stroke-width="0.75"/>
-<rect x="25.2" y="25.2" width="4" height="105.408" fill="#2b2f36"/>
+<rect x="25.2" y="25.2" width="4" height="105.408" fill="#111111"/>
 <rect x="35.2" y="37.591" width="80.626" height="80.626" fill="none" stroke="#9ca3af" stroke-width="0.75" stroke-dasharray="3 2"/>
 <text x="127.826" y="69.471" font-family="Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#111827">UMA</text>
 <text x="127.826" y="96.877" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#111827">Ultimate Masters</text>
 <text x="127.826" y="115.851" font-family="Helvetica, Arial, sans-serif" font-size="8.5" font-weight="normal" fill="#4b5563">Masters - 2018-12-07</text>
-<line x1="29.2" y1="125.608" x2="386.68" y2="125.608" stroke="#2b2f36" stroke-width="0.5"/>
+<line x1="29.2" y1="125.608" x2="386.68" y2="125.608" stroke="#111111" stroke-width="0.5"/>
 </g>
 </svg>

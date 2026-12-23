@@ -26,7 +26,7 @@ pub const ATTRIBUTION: &str = "Clean-room parity port of mariofmachado/MTG-Print
 
 pub const PAGE_SIZES: &[&str] = &["letter", "a4", "legal"];
 pub const ORIENTATIONS: &[&str] = &["portrait", "landscape"];
-pub const LAYOUTS: &[&str] = &["divider", "card"];
+pub const LAYOUTS: &[&str] = &["divider", "card", "sheet"];
 pub const VARIANTS: &[&str] = &["default", "uncommon", "rare"];
 pub const FORMATS: &[&str] = &["pdf", "svg", "png"];
 
@@ -75,10 +75,31 @@ pub fn golden_multi_svg_bytes() -> &'static [u8] {
 }
 
 pub fn variant_accent_rgb(variant: &str) -> [u8; 3] {
+    // Variant ink palette observed black-box from the rendered upstream PDFs
+    // (default near-black, uncommon slate, rare brass) without copying artwork.
     match variant {
-        "uncommon" => [0x6b, 0x72, 0x80],
-        "rare" => [0xa8, 0x79, 0x1a],
-        _ => [0x2b, 0x2f, 0x36],
+        "uncommon" => [0x70, 0x78, 0x83],
+        "rare" => [0xa4, 0x8f, 0x4c],
+        _ => [0x11, 0x11, 0x11],
+    }
+}
+
+const MONTHS: [&str; 12] = [
+    "January", "February", "March", "April", "May", "June", "July", "August",
+    "September", "October", "November", "December",
+];
+
+/// Render `YYYY-MM-DD` as the upstream-style `Month YYYY` label line.
+pub fn month_year(date: &str) -> String {
+    let mut parts = date.split('-');
+    let year = parts.next().unwrap_or("");
+    let month = parts.next().and_then(|m| m.parse::<usize>().ok());
+    match month {
+        Some(m) if (1..=12).contains(&m) && year.len() == 4 => {
+            format!("{} {year}", MONTHS[m - 1])
+        }
+        _ if !date.is_empty() => date.to_string(),
+        _ => String::new(),
     }
 }
 
@@ -268,7 +289,7 @@ fn page_dimensions(page_size: &str) -> Result<(f64, f64)> {
 pub fn validate_options(opts: &LayoutOptions) -> Result<()> {
     if !LAYOUTS.contains(&opts.layout.as_str()) {
         bail!(
-            "bad_query: layout must be divider or card (got '{}')",
+            "bad_query: layout must be divider, card or sheet (got '{}')",
             opts.layout
         );
     }
@@ -302,8 +323,8 @@ pub fn validate_options(opts: &LayoutOptions) -> Result<()> {
         }
     }
     if let Some(rows) = opts.rows {
-        if !(1..=12).contains(&rows) {
-            bail!("bad_query: rows must be between 1 and 12");
+        if !(1..=16).contains(&rows) {
+            bail!("bad_query: rows must be between 1 and 16");
         }
     }
     if let Some(w) = opts.label_width_in {
@@ -432,6 +453,9 @@ pub fn build_layout(sets: &[SetRecord], opts: &LayoutOptions) -> Result<SheetLay
     let gutter_pt = opts.gutter_in * 72.0;
     let (default_cols, default_rows) = match opts.layout.as_str() {
         "card" => (2u32, 3u32),
+        // Compact divider sheet: 4 columns x 15 rows (60 labels/page), matching
+        // the grid density observed in the upstream Letter-landscape PDF output.
+        "sheet" => (4u32, 15u32),
         _ => (2u32, 5u32),
     };
     let cols = opts.cols.unwrap_or(default_cols);
@@ -480,7 +504,16 @@ pub fn build_layout(sets: &[SetRecord], opts: &LayoutOptions) -> Result<SheetLay
         let x_pt = margin_pt + col as f64 * (label_w + gutter_pt);
         let y_pt = margin_pt + row as f64 * (label_h + gutter_pt);
         let code_line = set.code.to_uppercase();
-        let detail_line = format!("{} - {}", group_display(&set.group_name), set.release_date);
+        let detail_line = if opts.layout == "sheet" {
+            let my = month_year(&set.release_date);
+            if my.is_empty() {
+                code_line.clone()
+            } else {
+                format!("{} \u{2022} {}", code_line, my)
+            }
+        } else {
+            format!("{} - {}", group_display(&set.group_name), set.release_date)
+        };
         labels.push(SheetLabel {
             position: idx,
             page,

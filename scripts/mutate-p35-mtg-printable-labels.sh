@@ -68,13 +68,29 @@ run_mutation "set selection release-date ordering reversed" \
 
 run_mutation "rare variant accent colour replaced with black" \
   "$CRATE/src/lib.rs" \
-  '"rare" => [0xa8, 0x79, 0x1a],' \
+  '"rare" => [0xa4, 0x8f, 0x4c],' \
   '"rare" => [0, 0, 0],'
+
+run_mutation "compact sheet grid columns reduced from four to two" \
+  "$CRATE/src/lib.rs" \
+  '"sheet" => (4u32, 15u32),' \
+  '"sheet" => (2u32, 15u32),'
+
+run_mutation "sheet cut ticks disabled" \
+  "$CRATE/src/render.rs" \
+  'if layout.layout == "sheet" {
+        push_cut_ticks(&mut ops, layout, accent);
+    }' \
+  'if layout.layout == "sheet" {
+        // mutation: cut ticks removed
+    }'
 
 run_mutation "divider SVG name text replaced by set code" \
   "$CRATE/src/render.rs" \
-  'text: label.name_line.clone(),' \
-  'text: label.code_line.clone(),'
+  '        y: label.y_pt + label.height_pt * 0.68,
+        text: label.name_line.clone(),' \
+  '        y: label.y_pt + label.height_pt * 0.68,
+        text: label.code_line.clone(),'
 
 run_mutation "SVG multi-page canvas height ignores page count" \
   "$CRATE/src/render.rs" \

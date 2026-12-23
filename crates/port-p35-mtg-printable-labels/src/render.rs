@@ -84,10 +84,106 @@ pub fn page_paint_ops(layout: &SheetLayout, page: i64) -> Vec<PaintOp> {
     for label in layout.labels.iter().filter(|l| l.page == page) {
         match layout.layout.as_str() {
             "card" => push_card_ops(&mut ops, label, accent),
+            "sheet" => push_sheet_ops(&mut ops, label, accent),
             _ => push_divider_ops(&mut ops, label, accent),
         }
     }
+    if layout.layout == "sheet" {
+        push_cut_ticks(&mut ops, layout, accent);
+    }
     ops
+}
+
+/// Compact borderless sheet cell: set name over `CODE • Month YYYY`, reserved
+/// symbol slot on the right. Mirrors the arrangement observed on the rendered
+/// upstream Letter-landscape PDF sheets (text block left, symbol right, no box).
+fn push_sheet_ops(ops: &mut Vec<PaintOp>, label: &SheetLabel, ink: [u8; 3]) {
+    let pad = 3.0;
+    let slot = (label.height_pt * 0.70)
+        .min(label.width_pt * 0.16)
+        .max(0.0);
+    if slot >= 6.0 {
+        let slot_x = label.x_pt + label.width_pt - pad - slot;
+        let slot_y = label.y_pt + (label.height_pt - slot) / 2.0;
+        ops.push(PaintOp::Rect {
+            x: slot_x,
+            y: slot_y,
+            w: slot,
+            h: slot,
+            fill: None,
+            stroke: Some(SLOT),
+            stroke_w: 0.6,
+            dash: true,
+        });
+    }
+    let name_size = (label.height_pt * 0.40).clamp(6.0, 11.0);
+    let detail_size = (label.height_pt * 0.24).clamp(4.5, 7.0);
+    ops.push(PaintOp::Text {
+        x: label.x_pt + pad,
+        y: label.y_pt + label.height_pt * 0.46,
+        text: label.name_line.clone(),
+        size: name_size,
+        color: ink,
+        bold: true,
+    });
+    ops.push(PaintOp::Text {
+        x: label.x_pt + pad,
+        y: label.y_pt + label.height_pt * 0.80,
+        text: label.detail_line.clone(),
+        size: detail_size,
+        color: ink,
+        bold: false,
+    });
+}
+
+/// Short crop marks in the page margins on every row/column boundary, matching
+/// the cut-guide ticks observed on the rendered upstream sheet.
+fn push_cut_ticks(ops: &mut Vec<PaintOp>, layout: &SheetLayout, ink: [u8; 3]) {
+    let outer = 8.0;
+    let inner = 18.0;
+    let half_gutter = layout.gutter_pt / 2.0;
+    for r in 0..=layout.rows {
+        let y = (layout.margin_pt - half_gutter
+            + r as f64 * (layout.label_height_pt + layout.gutter_pt))
+            .clamp(6.0, layout.page_height_pt - 6.0);
+        ops.push(PaintOp::Line {
+            x1: outer,
+            y1: y,
+            x2: inner,
+            y2: y,
+            color: ink,
+            width: 0.75,
+        });
+        ops.push(PaintOp::Line {
+            x1: layout.page_width_pt - inner,
+            y1: y,
+            x2: layout.page_width_pt - outer,
+            y2: y,
+            color: ink,
+            width: 0.75,
+        });
+    }
+    for c in 0..=layout.cols {
+        let x = (layout.margin_pt - half_gutter
+            + c as f64 * (layout.label_width_pt + layout.gutter_pt))
+            .clamp(6.0, layout.page_width_pt - 6.0);
+        ops.push(PaintOp::Line {
+            x1: x,
+            y1: outer,
+            x2: x,
+            y2: inner,
+            color: ink,
+            width: 0.75,
+        });
+        ops.push(PaintOp::Line {
+            x1: x,
+            y1: layout.page_height_pt - inner,
+            x2: x,
+            y2: layout.page_height_pt - outer,
+            color: ink,
+            width: 0.75,
+        });
+    }
 }
 
 fn push_divider_ops(ops: &mut Vec<PaintOp>, label: &SheetLabel, accent: [u8; 3]) {
@@ -382,6 +478,7 @@ fn pdf_escape_text(input: &str) -> String {
             '\\' => out.push_str("\\\\"),
             '(' => out.push_str("\\("),
             ')' => out.push_str("\\)"),
+            '\u{2022}' => out.push_str("\\225"),
             c if c.is_ascii() && !c.is_ascii_control() => out.push(c),
             _ => out.push('?'),
         }
