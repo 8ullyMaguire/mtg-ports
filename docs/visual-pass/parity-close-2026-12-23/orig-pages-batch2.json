@@ -1,0 +1,226 @@
+{
+ "stocks": {
+  "title": "\ud83d\udc34 MTG Web Companion",
+  "headings": [
+   "H6: STOCKS",
+   "H6: DECKS",
+   "H6: WEBSHOP",
+   "H6: ADMINISTRATION",
+   "H4: 0",
+   "H4: 0",
+   "H4: 0.00",
+   "H6: Collections",
+   "H6: Conditions",
+   "H6: Values",
+   "H6: Stocks",
+   "H5: MTGWebCompanion UI Configurator",
+   "H6: Sidebar Colors",
+   "H6: Light / Dark"
+  ],
+  "buttons": [
+   "clear"
+  ],
+  "labels": [
+   "Show \n10\n25\n50\n100\n entries",
+   "Filter"
+  ],
+  "inputs": [
+   "Search card...",
+   "tableStock_length",
+   "search",
+   "checkbox"
+  ],
+  "tables": [
+   "\tCard\tEdition\tCollection\tQty\tLanguage\tCondition\tFoil\tSigned\tAltered\tPrice\nNo data available in table"
+  ],
+  "text": "\nStocks\nshopping_cart\nstyle\n\nCards\n\n0\n\n\u00a0\n\ngrade\n\nFoil\n\n0\n\n\u00a0\n\npayments\n\nPrices\n\n0.00\n\n\u00a0\n\nCollections\nConditions\nValues\n\n\n\nStocks\nShow \n10\n25\n50\n100\n entries\nFilter\n\tCard\tEdition\tCollection\tQty\tLanguage\tCondition\tFoil\tSigned\tAltered\tPrice\nNo data available in table\nShowing 0 to 0 of 0 entries\nPreviousNext\n\u00a9 2026 MTGCompanion.\n Wizards of the Coast, Magic: The Gathering, and their logos are trademarks of Wizards of the Coast LLC. \u00a9 1995-2026 Wizards. All rights reserved. MTGCompanion is not affiliated with Wizards of the Coast LLC.\nGit\nAbout Us\nsettings\nMTGWebCompanion UI Configurator\n\ndashboard options.\n\nclear\nSidebar Colors\n     \nLight / Dark"
+ },
+ "alerts": {
+  "title": "\ud83d\udc34 MTG Web Companion",
+  "headings": [
+   "H6: STOCKS",
+   "H6: DECKS",
+   "H6: WEBSHOP",
+   "H6: ADMINISTRATION",
+   "H6: Sets",
+   "H6: Foils",
+   "H6: Types",
+   "H6: Alerts",
+   "H5: MTGWebCompanion UI Configurator",
+   "H6: Sidebar Colors",
+   "H6: Light / Dark",
+   "H5: Change Bid"
+  ],
+  "buttons": [
+   "clear",
+   "Cancel",
+   "OK"
+  ],
+  "labels": [
+   "Show \n10\n25\n50\n100\n entries",
+   "Filter"
+  ],
+  "inputs": [
+   "Search card...",
+   "tableAlerts_length",
+   "search",
+   "checkbox",
+   "text"
+  ],
+  "tables": [
+   "\tCard\tSet\tType\tQty\tFoil\tBid\nNo data available in table"
+  ],
+  "text": "\nAlerts\nshopping_cart\nSets\nFoils\nTypes\n\n\n\nAlerts\nShow \n10\n25\n50\n100\n entries\nFilter\n\tCard\tSet\tType\tQty\tFoil\tBid\nNo data available in table\nShowing 0 to 0 of 0 entries\nPreviousNext\n\u00a9 2026 MTGCompanion.\n Wizards of the Coast, Magic: The Gathering, and their logos are trademarks of Wizards of the Coast LLC. \u00a9 1995-2026 Wizards. All rights reserved. MTGCompanion is not affiliated with Wizards of the Coast LLC.\nGit\nAbout Us\nsettings\nMTGWebCompanion UI Configurator\n\ndashboard options.\n\nclear\nSidebar Colors\n     \nLight / Dark"
+ },
+ "admin": {
+  "title": "\ud83d\udc34 MTG Web Companion",
+  "headings": [
+   "H6: STOCKS",
+   "H6: DECKS",
+   "H6: WEBSHOP",
+   "H6: ADMINISTRATION",
+   "H4: 2.62",
+   "H6: Plugins",
+   "H5: MTGWebCompanion UI Configurator",
+   "H6: Sidebar Colors",
+   "H6: Light / Dark"
+  ],
+  "buttons": [
+   "RELOAD INDEX",
+   "CLEAR CACHE",
+   "CALCULATE",
+   "clear"
+  ],
+  "labels": [],
+  "inputs": [
+   "Search card...",
+   "select-one",
+   "checkbox"
+  ],
+  "tables": [
+   "Name\tEnable\tVersion\tStatus\nFull Scan\t\t1.0\tSTABLE\nPerceptual hashing\t\t1.0\tSTABLE",
+   "NameEnableVersionStatusConsole2.26.1STABLEDiscord6.7.0_7c90001STABLEDorkBox4.5STABLEemail1.0STABLENull1.0STABLESwing1.0STABLETelegram10.3.0STABLETray1.0STABLE",
+   "NameEnableVersionStatusGatherer2.0STABLEPersonal Set Pictures1.0DEVScryFall2.0STABLESlightlymagic1.0DEV",
+   "NameEnableVersionStatusFirebird6.0DEVh22.5BETAhSQLdb22.7STABLEMariaDB3.5STABLEMongoDB3.12.14BETAMySQL26.7STABLEPostGreSQL42.7STABLESQLite3.53STABLE",
+   "NameEnableVersionStatusDHL1.0STABLELa Postev2STABLEMondialRelay1.0STABLEUPS1.0STABLE",
+   "NameEnableVersionStatusMagicCorporation0.5bDEPRECATEDRSS1.12.2STABLETwitter4.1.2BUGGED",
+   "NameEnableVersionStatusMTG Companion1.0STABLEMTGJson1.0DEV",
+   "NameEnableVersionStatusEchoMTG1.0DEVMTGoldFish3.0DEVMTGPrice0.2DEVMTGStocks1.1.8BETA",
+   "NameEnableVersionStatusC3P00.10.1STABLEDBCP22.13.0STABLEHikari7.1.0STABLENo Pool1.0STABLETomcat11.0.21STABLE",
+   "NameEnableVersionStatusCardTrader0.0.52STABLECS Cart1.0DEVMagicCardMarket2.0STABLEMTG Companion1.0STABLEShopify1.0STABLEWooCommerce1.0STABLE",
+   "NameEnableVersionStatusBalance1.0STABLEBooster Box1.0STABLECard Stock1.0STABLECardMarket1.0STABLEEditions Prices1.0STABLEIFrame1.0STABLEMagic Indexation Stats1.0STABLENexus Cart1.0STABLENexus Cart Opt",
+   "NameEnableVersionStatusDeviantArt1.0STABLEFile0.1STABLEImgur1.0STABLE",
+   "NameEnableVersionStatusMTGJson5DEPRECATEDMTGSQLive5.3.0+20261222STABLEPersonnal Data Set Provider1.0STABLEScryfall2.0STABLE",
+   "NameEnableVersionStatusApprentice2.0STABLEArchidektBuild Id - 205f7ebSTABLECard Kingdom1.0STABLECard Kingdom CSV1.0STABLECardCastle1.0STABLECardSphere1.0STABLECardTrader0.0.52STABLECardTrader WantList",
+   "NameEnableVersionStatusGroovy3.0.25STABLEJavascript1.7.10DEVPython2.7.5b1STABLE",
+   "NameEnableVersionStatusMagic-Ville1.0BETAMagicCorporation1.0BETAPhilibert1.0BUGGEDPlayIn1.0BUGGED",
+   "NameEnableVersionStatusMagic-Ville1.0BUGGEDSMF1.0STABLE",
+   "NameEnableVersionStatusBigOrBitCards1.0STABLECard Kingdom1.0BETACardSphere1.0STABLECardTrader0.0.52DEVEbay1.19.7STABLEMagic-Ville2.0BUGGEDMagicCardMarket0.25BETAMagicCorporation1.0STABLEMkm1.0STABLEMT",
+   "NameEnableVersionStatusChatGPT1.22.0BETADeepSeek1.22.0BETAGemini1.22.0BETAMistral1.22.0BETAOllama1.22.0BETA",
+   "NameEnableVersionStatusArtemisMQ2.57.0STABLE",
+   "NameEnableVersionStatusLucene10.5.2STABLE",
+   "NameEnableVersionStatusMarkov2.4STABLE",
+   "NameEnableVersionStatusAetherhub0.3BUGGEDArchidekt1.0BETADeckStats4.0STABLELotusNoir1.0STABLEMagic-Ville1.0STABLEMoxField1.0STABLEMTGDecks0.1STABLEMTGJson1.0STABLEMTGoldFish4.0STABLEMTGSalvation2.0STA",
+   "NameEnableVersionStatusCache2k1.0STABLECaffeine3.2.0STABLEFile1STABLEGuava33.7.2-jreSTABLEJCS2.2.1STABLEMemory1DEPRECATEDNo Cache1STABLE",
+   "NameEnableVersionStatusDAO1.0STABLEMemory1.0STABLEZip1.0STABLE",
+   "NameEnableVersionStatusActiveMQ2.57.0STABLEAlert Price Checker1.5STABLEAlert Trend Server1.5STABLECardShake cache server1.5STABLECollections web server12.1.10STABLEDiscord6.7.0_7c90001STABLEHawtio4.5.",
+   "NameEnableVersionStatusCockatrice1.0BETAMTGJson1.0STABLE",
+   "NameEnableVersionStatusACG1.0STABLEBGS1.0STABLECCC Grading1.0STABLECGC1.0STABLEEuropean Grading1.0STABLEMagicCardMarket1.0STABLEMNT1.0STABLEMTGGrade1.0STABLEPCA1.0STABLEPSA1.0DEVSCG1.0STABLE",
+   "NameEnableVersionStatusFunCardMaker0.4.1-alphaBETAMtgDesign1.0BETA"
+  ],
+  "text": "\nAdmin\nshopping_cart\napps\n\nVersion\n\n2.62\n\n\u00a0\n\nview_list\n\nReload Indexation\n\nRELOAD INDEX\n\n\u00a0\n\ncached\n\nClear Cache\n\nCLEAR CACHE\n\n\u00a0\n\npreview\n\nUpdate Recognition Data\n\n\n\n15th Anniversary Cards\n2016 Heroes of the Realm\n2017 Gift Pack\n2017 Heroes of the Realm\n2018 Heroes of the Realm\n2019 Heroes of the Realm\n2020 Heroes of the Realm\n2021 Heroes of the Realm\n2022 Heroes of the Realm\n2023 Heroes of the Realm\n30th Anniversary Celebration Tokyo\n30th Anniversary Edition\n30th Anniversary History Promos\n30th Anniversary Misc Promos\n30th Anniversary Play Promos\nAdventures in the Forgotten Realms\nAdventures in the Forgotten Realms Art Series\nAdventures in the Forgotten Realms Minigames\nAdventures in the Forgotten Realms Promos\nAether Revolt\nAether Revolt Promos\nAetherdrift\nAetherdrift Art Series\nAetherdrift Commander\nAetherdrift Promos\nAlara Reborn\nAlara Reborn Promos\nAlchemy Horizons: Baldur's Gate\nAlc"
+ },
+ "deckImport": {
+  "title": "\ud83d\udc34 MTG Web Companion",
+  "headings": [
+   "H6: STOCKS",
+   "H6: DECKS",
+   "H6: WEBSHOP",
+   "H6: ADMINISTRATION",
+   "H6: Results",
+   "H5: MTGWebCompanion UI Configurator",
+   "H6: Sidebar Colors",
+   "H6: Light / Dark"
+  ],
+  "buttons": [
+   "SEARCH",
+   "clear"
+  ],
+  "labels": [],
+  "inputs": [
+   "Search card...",
+   "select-one",
+   "select-one",
+   "checkbox"
+  ],
+  "tables": [
+   "Name\tAuthor\tDescription\tColor\t"
+  ],
+  "text": "\nDecks Import\nshopping_cart\nstyle\n\nSelect Deck Provider\n\n\n\nTappedOut\nMTGoldFish\nLotusNoir\nDeckStats\nTCGPlayer\nMTGSalvation\nMTGDecks\nAetherhub\nMTGJson\nArchidekt\nMagic-Ville\nMoxField\nTop Decked\n\n\nSEARCH\n\n\n\n\nResults\nName\tAuthor\tDescription\tColor\t\n\u00a9 2026 MTGCompanion.\n Wizards of the Coast, Magic: The Gathering, and their logos are trademarks of Wizards of the Coast LLC. \u00a9 1995-2026 Wizards. All rights reserved. MTGCompanion is not affiliated with Wizards of the Coast LLC.\nGit\nAbout Us\nsettings\nMTGWebCompanion UI Configurator\n\ndashboard options.\n\nclear\nSidebar Colors\n     \nLight / Dark"
+ },
+ "sealeds": {
+  "title": "\ud83d\udc34 MTG Web Companion",
+  "headings": [
+   "H6: STOCKS",
+   "H6: DECKS",
+   "H6: WEBSHOP",
+   "H6: ADMINISTRATION",
+   "H4: 0",
+   "H4: 0.00",
+   "H6: Types",
+   "H6: Conditions",
+   "H6: Values",
+   "H6: Stocks",
+   "H5: MTGWebCompanion UI Configurator",
+   "H6: Sidebar Colors",
+   "H6: Light / Dark"
+  ],
+  "buttons": [
+   "clear"
+  ],
+  "labels": [
+   "Show \n10\n25\n50\n100\n entries",
+   "Filter"
+  ],
+  "inputs": [
+   "Search card...",
+   "tableStock_length",
+   "search",
+   "checkbox"
+  ],
+  "tables": [
+   "Edit\tItem\tEdition\tCollection\tQty\tLanguage\tCondition\tPrice\nNo data available in table"
+  ],
+  "text": "\nSealed\nshopping_cart\ninventory_2\n\nSealed\n\n0\n\n\u00a0\n\npayments\n\nPrices\n\n0.00\n\n\u00a0\n\nTypes\nConditions\nValues\n\n\n\n\nStocks\nShow \n10\n25\n50\n100\n entries\nFilter\nEdit\tItem\tEdition\tCollection\tQty\tLanguage\tCondition\tPrice\nNo data available in table\nShowing 0 to 0 of 0 entries\nPreviousNext\n\u00a9 2026 MTGCompanion.\n Wizards of the Coast, Magic: The Gathering, and their logos are trademarks of Wizards of the Coast LLC. \u00a9 1995-2026 Wizards. All rights reserved. MTGCompanion is not affiliated with Wizards of the Coast LLC.\nGit\nAbout Us\nsettings\nMTGWebCompanion UI Configurator\n\ndashboard options.\n\nclear\nSidebar Colors\n     \nLight / Dark"
+ },
+ "transactions": {
+  "title": "\ud83d\udc34 MTG Web Companion",
+  "headings": [
+   "H6: STOCKS",
+   "H6: DECKS",
+   "H6: WEBSHOP",
+   "H6: ADMINISTRATION",
+   "H6: History",
+   "H6: Status",
+   "H6: Amount",
+   "H6: Transactions",
+   "H5: MTGWebCompanion UI Configurator",
+   "H6: Sidebar Colors",
+   "H6: Light / Dark"
+  ],
+  "buttons": [
+   "LOAD",
+   "clear"
+  ],
+  "labels": [],
+  "inputs": [
+   "Search card...",
+   "select-one",
+   "checkbox"
+  ],
+  "tables": [
+   "ID\tDate\tContact\tProducts\tTotal\tShipping\tStatus"
+  ],
+  "text": "\nTransactions\nshopping_cart\nreceipt_long\n\nFrom\n\n\n\nSelect Shops\nMagicCardMarket\nMTG Companion\nWooCommerce\nCardTrader\nShopify\nCS Cart\n\nLOAD\n\nHistory\nStatus\nAmount\n\n\nTransactions\nID\tDate\tContact\tProducts\tTotal\tShipping\tStatus\n\u00a9 2026 MTGCompanion.\n Wizards of the Coast, Magic: The Gathering, and their logos are trademarks of Wizards of the Coast LLC. \u00a9 1995-2026 Wizards. All rights reserved. MTGCompanion is not affiliated with Wizards of the Coast LLC.\nGit\nAbout Us\nsettings\nMTGWebCompanion UI Configurator\n\ndashboard options.\n\nclear\nSidebar Colors\n     \nLight / Dark"
+ }
+}

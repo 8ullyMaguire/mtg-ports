@@ -1,0 +1,614 @@
+[
+ {
+  "name": "p19-collection",
+  "port": 18119,
+  "issues": [],
+  "counts": {
+   "headings": 4,
+   "focusables": 149
+  },
+  "focus": [
+   {
+    "tag": "button",
+    "name": "Toggle navigation",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "rgba(142, 15, 71, 0.25) 0px 2px 6px 0px"
+   },
+   {
+    "tag": "input",
+    "name": "q",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Run catalogue search",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "rgba(142, 15, 71, 0.25) 0px 2px 6px 0px"
+   },
+   {
+    "tag": "a",
+    "name": "Open store listings",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "select",
+    "name": "Rows per page for Collection",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "Filter rows in Collection",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "name",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "set_code",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "p19-search",
+  "port": 18119,
+  "issues": [],
+  "counts": {
+   "headings": 2,
+   "focusables": 149
+  },
+  "focus": [
+   {
+    "tag": "button",
+    "name": "Toggle navigation",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "rgba(142, 15, 71, 0.25) 0px 2px 6px 0px"
+   },
+   {
+    "tag": "input",
+    "name": "q",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Run catalogue search",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "rgba(142, 15, 71, 0.25) 0px 2px 6px 0px"
+   },
+   {
+    "tag": "a",
+    "name": "Open store listings",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "q",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "select",
+    "name": "JSON view\nText view",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Search catalogue",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "rgba(142, 15, 71, 0.25) 0px 2px 6px 0px"
+   },
+   {
+    "tag": "button",
+    "name": "Clear query",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "p19-wishlist",
+  "port": 18119,
+  "issues": [],
+  "counts": {
+   "headings": 2,
+   "focusables": 149
+  },
+  "focus": [
+   {
+    "tag": "button",
+    "name": "Toggle navigation",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "rgba(142, 15, 71, 0.25) 0px 2px 6px 0px"
+   },
+   {
+    "tag": "input",
+    "name": "q",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Run catalogue search",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "rgba(142, 15, 71, 0.25) 0px 2px 6px 0px"
+   },
+   {
+    "tag": "a",
+    "name": "Open store listings",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "name",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "set_code",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "quantity",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "target_cents",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "p19-stock",
+  "port": 18119,
+  "issues": [],
+  "counts": {
+   "headings": 3,
+   "focusables": 149
+  },
+  "focus": [
+   {
+    "tag": "button",
+    "name": "Toggle navigation",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "rgba(142, 15, 71, 0.25) 0px 2px 6px 0px"
+   },
+   {
+    "tag": "input",
+    "name": "q",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Run catalogue search",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "rgba(142, 15, 71, 0.25) 0px 2px 6px 0px"
+   },
+   {
+    "tag": "a",
+    "name": "Open store listings",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "select",
+    "name": "Rows per page for Stock",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "Filter rows in Stock",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "name",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "set_code",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "p19-decks",
+  "port": 18119,
+  "issues": [],
+  "counts": {
+   "headings": 4,
+   "focusables": 149
+  },
+  "focus": [
+   {
+    "tag": "button",
+    "name": "Toggle navigation",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "rgba(142, 15, 71, 0.25) 0px 2px 6px 0px"
+   },
+   {
+    "tag": "input",
+    "name": "q",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Run catalogue search",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "rgba(142, 15, 71, 0.25) 0px 2px 6px 0px"
+   },
+   {
+    "tag": "a",
+    "name": "Open store listings",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "name",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "select",
+    "name": "Constructed\nSealed",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "select",
+    "name": "Sample Standard\nSample Modern\nSample Com",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "commander",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "p19-prices",
+  "port": 18119,
+  "issues": [],
+  "counts": {
+   "headings": 7,
+   "focusables": 153
+  },
+  "focus": [
+   {
+    "tag": "button",
+    "name": "Toggle navigation",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "rgba(142, 15, 71, 0.25) 0px 2px 6px 0px"
+   },
+   {
+    "tag": "input",
+    "name": "q",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Run catalogue search",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "rgba(142, 15, 71, 0.25) 0px 2px 6px 0px"
+   },
+   {
+    "tag": "a",
+    "name": "Open store listings",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Load price dashboard",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "rgba(142, 15, 71, 0.25) 0px 2px 6px 0px"
+   },
+   {
+    "tag": "button",
+    "name": "Evaluate alerts",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "rgba(142, 15, 71, 0.25) 0px 2px 6px 0px"
+   },
+   {
+    "tag": "button",
+    "name": "Refresh prices",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "card_name",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "p19-trades",
+  "port": 18119,
+  "issues": [],
+  "counts": {
+   "headings": 5,
+   "focusables": 149
+  },
+  "focus": [
+   {
+    "tag": "button",
+    "name": "Toggle navigation",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "rgba(142, 15, 71, 0.25) 0px 2px 6px 0px"
+   },
+   {
+    "tag": "input",
+    "name": "q",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Run catalogue search",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "rgba(142, 15, 71, 0.25) 0px 2px 6px 0px"
+   },
+   {
+    "tag": "a",
+    "name": "Open store listings",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "username",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "display_name",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Create account",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "rgba(142, 15, 71, 0.25) 0px 2px 6px 0px"
+   },
+   {
+    "tag": "button",
+    "name": "Refresh accounts",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "p19-shop",
+  "port": 18119,
+  "issues": [],
+  "counts": {
+   "headings": 5,
+   "focusables": 149
+  },
+  "focus": [
+   {
+    "tag": "button",
+    "name": "Toggle navigation",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "rgba(142, 15, 71, 0.25) 0px 2px 6px 0px"
+   },
+   {
+    "tag": "input",
+    "name": "q",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Run catalogue search",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "rgba(142, 15, 71, 0.25) 0px 2px 6px 0px"
+   },
+   {
+    "tag": "a",
+    "name": "Open store listings",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "username",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "display_name",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Create account",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "rgba(142, 15, 71, 0.25) 0px 2px 6px 0px"
+   },
+   {
+    "tag": "button",
+    "name": "Refresh accounts",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "p19-admin",
+  "port": 18119,
+  "issues": [],
+  "counts": {
+   "headings": 2,
+   "focusables": 149
+  },
+  "focus": [
+   {
+    "tag": "button",
+    "name": "Toggle navigation",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "rgba(142, 15, 71, 0.25) 0px 2px 6px 0px"
+   },
+   {
+    "tag": "input",
+    "name": "q",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Run catalogue search",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "rgba(142, 15, 71, 0.25) 0px 2px 6px 0px"
+   },
+   {
+    "tag": "a",
+    "name": "Open store listings",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Refresh providers",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "rgba(142, 15, 71, 0.25) 0px 2px 6px 0px"
+   },
+   {
+    "tag": "button",
+    "name": "Refresh stats",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Refresh provenance",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "message",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ }
+]

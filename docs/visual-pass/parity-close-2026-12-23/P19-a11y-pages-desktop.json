@@ -1,0 +1,614 @@
+[
+ {
+  "name": "p19-collection",
+  "port": 18119,
+  "issues": [],
+  "counts": {
+   "headings": 4,
+   "focusables": 149
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "▤\nCollection",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "rgba(0, 0, 0, 0.25) 0px 4px 10px 0px"
+   },
+   {
+    "tag": "a",
+    "name": "⌕\nSearch",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "☆\nWishlist",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "▦\nCards",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "◈\nPrices",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "◫\nSealed",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "♠\nDecks",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "↓\nDecks Import",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "p19-search",
+  "port": 18119,
+  "issues": [],
+  "counts": {
+   "headings": 2,
+   "focusables": 149
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "▤\nCollection",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "⌕\nSearch",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "rgba(0, 0, 0, 0.25) 0px 4px 10px 0px"
+   },
+   {
+    "tag": "a",
+    "name": "☆\nWishlist",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "▦\nCards",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "◈\nPrices",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "◫\nSealed",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "♠\nDecks",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "↓\nDecks Import",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "p19-wishlist",
+  "port": 18119,
+  "issues": [],
+  "counts": {
+   "headings": 2,
+   "focusables": 149
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "▤\nCollection",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "⌕\nSearch",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "☆\nWishlist",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "rgba(0, 0, 0, 0.25) 0px 4px 10px 0px"
+   },
+   {
+    "tag": "a",
+    "name": "▦\nCards",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "◈\nPrices",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "◫\nSealed",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "♠\nDecks",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "↓\nDecks Import",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "p19-stock",
+  "port": 18119,
+  "issues": [],
+  "counts": {
+   "headings": 3,
+   "focusables": 149
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "▤\nCollection",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "⌕\nSearch",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "☆\nWishlist",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "▦\nCards",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "rgba(0, 0, 0, 0.25) 0px 4px 10px 0px"
+   },
+   {
+    "tag": "a",
+    "name": "◈\nPrices",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "◫\nSealed",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "♠\nDecks",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "↓\nDecks Import",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "p19-decks",
+  "port": 18119,
+  "issues": [],
+  "counts": {
+   "headings": 4,
+   "focusables": 149
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "▤\nCollection",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "⌕\nSearch",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "☆\nWishlist",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "▦\nCards",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "◈\nPrices",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "◫\nSealed",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "♠\nDecks",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "rgba(0, 0, 0, 0.25) 0px 4px 10px 0px"
+   },
+   {
+    "tag": "a",
+    "name": "↓\nDecks Import",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "p19-prices",
+  "port": 18119,
+  "issues": [],
+  "counts": {
+   "headings": 7,
+   "focusables": 153
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "▤\nCollection",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "⌕\nSearch",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "☆\nWishlist",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "▦\nCards",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "◈\nPrices",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "rgba(0, 0, 0, 0.25) 0px 4px 10px 0px"
+   },
+   {
+    "tag": "a",
+    "name": "◫\nSealed",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "♠\nDecks",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "↓\nDecks Import",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "p19-trades",
+  "port": 18119,
+  "issues": [],
+  "counts": {
+   "headings": 5,
+   "focusables": 149
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "▤\nCollection",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "⌕\nSearch",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "☆\nWishlist",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "▦\nCards",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "◈\nPrices",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "◫\nSealed",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "♠\nDecks",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "↓\nDecks Import",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "p19-shop",
+  "port": 18119,
+  "issues": [],
+  "counts": {
+   "headings": 5,
+   "focusables": 149
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "▤\nCollection",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "⌕\nSearch",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "☆\nWishlist",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "▦\nCards",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "◈\nPrices",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "◫\nSealed",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "♠\nDecks",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "↓\nDecks Import",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "p19-admin",
+  "port": 18119,
+  "issues": [],
+  "counts": {
+   "headings": 2,
+   "focusables": 149
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "▤\nCollection",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "⌕\nSearch",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "☆\nWishlist",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "▦\nCards",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "◈\nPrices",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "◫\nSealed",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "♠\nDecks",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "↓\nDecks Import",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ }
+]

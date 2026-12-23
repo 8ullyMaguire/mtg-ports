@@ -1,0 +1,70 @@
+[
+ {
+  "name": "port-p19-mtgdesktopcompanion",
+  "port": 18119,
+  "issues": [],
+  "counts": {
+   "headings": 4,
+   "focusables": 149
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "▤\nCollection",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "rgba(0, 0, 0, 0.25) 0px 4px 10px 0px"
+   },
+   {
+    "tag": "a",
+    "name": "⌕\nSearch",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "☆\nWishlist",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "▦\nCards",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "◈\nPrices",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "◫\nSealed",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "♠\nDecks",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "↓\nDecks Import",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ }
+]

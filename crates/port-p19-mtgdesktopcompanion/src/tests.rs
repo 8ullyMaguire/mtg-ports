@@ -809,6 +809,72 @@ fn p19_ui_assets_notice_and_single_binary_surface() {
 }
 
 #[test]
+fn p19_ui_page_shell_navigation_and_stat_cards() {
+    let raw = String::from_utf8(CrateAssets::get("index.html").unwrap().data.to_vec()).unwrap();
+    assert!(raw.contains("data-page=\"%PAGE%\""));
+    assert!(raw.contains("%PAGE_TITLE%"));
+    assert!(raw.contains("<aside class=\"sidenav\""));
+    assert!(raw.contains("id=\"sidenav-toggle\""));
+    assert!(raw.contains("id=\"global-search-form\""));
+    assert!(raw.contains("<h1 class=\"page-title\""));
+    assert!(raw.contains("STOCKS") && raw.contains("DECKS") && raw.contains("WEBSHOP") && raw.contains("ADMINISTRATION"));
+    assert!(!raw.contains("http://") && !raw.contains("https://"));
+
+    // Every page key rendered by the server has a matching section in the template.
+    let mut seen_pages = BTreeSet::new();
+    for (path, page, title, nav) in UI_PAGES {
+        let html = render_ui_page(path).unwrap_or_else(|| panic!("no page for {path}"));
+        assert!(!html.contains("%PAGE%") && !html.contains("%PAGE_TITLE%"), "{path} left placeholders");
+        assert!(html.contains(&format!("data-page=\"{page}\"")), "{path} body data-page {page}");
+        assert!(html.contains(&format!("<span class=\"crumb-current\">{title}</span>")), "{path} breadcrumb title");
+        assert!(html.contains(&format!("<h1 class=\"page-title\" id=\"page-title\">{title}</h1>")), "{path} h1 title");
+        assert_eq!(html.matches("data-active=\"true\"").count(), 1, "{path} must mark one active nav link");
+        assert!(
+            html.contains(&format!("data-nav=\"{nav}\" data-active=\"true\" aria-current=\"page\"")),
+            "{path} active nav {nav}"
+        );
+        assert_eq!(html.matches("<h1").count(), 1, "{path} must have exactly one h1");
+        assert!(html.contains("<main id=\"main\""), "{path} main landmark");
+        assert!(html.contains("Skip to main content"), "{path} skip link");
+        assert!(!html.contains("http://") && !html.contains("https://"), "{path} has external URL");
+        assert!(raw.contains(&format!("data-page=\"{page}\"")), "template missing section for page {page}");
+        seen_pages.insert(page);
+    }
+    assert_eq!(seen_pages.len(), 8);
+    assert_eq!(seen_pages, BTreeSet::from([
+        "admin", "collection", "decks", "prices", "search", "stock", "trades", "wishlist"
+    ]));
+    assert!(ui_page_meta("/decks/").is_some(), "trailing slash normalised");
+    assert!(ui_page_meta("/nope").is_none(), "unknown page path is not a shell page");
+
+    // The decks page shows the deck builder and the sealed generator together.
+    let decks_html = render_ui_page("/decks").unwrap();
+    assert!(decks_html.matches("data-page=\"decks\"").count() >= 3);
+    // Collection page carries the four KPI stat cards.
+    let collection_html = render_ui_page("/collection").unwrap();
+    for stat in ["id=\"stat-rows\"", "id=\"stat-copies\"", "id=\"stat-foil\"", "id=\"stat-value\""] {
+        assert!(collection_html.contains(stat), "collection KPI missing {stat}");
+    }
+    let stock_html = render_ui_page("/stock").unwrap();
+    for stat in ["id=\"stock-stat-cards\"", "id=\"stock-stat-foil\"", "id=\"stock-stat-value\""] {
+        assert!(stock_html.contains(stat), "stock KPI missing {stat}");
+    }
+    // Shop renders the trades/store page with the Shop nav item active.
+    let shop_html = render_ui_page("/shop").unwrap();
+    assert!(shop_html.contains("<h1 class=\"page-title\" id=\"page-title\">Shop</h1>"));
+    assert!(shop_html.contains("data-nav=\"shop\" data-active=\"true\""));
+
+    // Sidebar page-visibility rule and data-table helpers are present in the assets.
+    let css = String::from_utf8(CrateAssets::get("style.css").unwrap().data.to_vec()).unwrap();
+    assert!(css.contains("body[data-page] [data-page]"));
+    assert!(css.contains(".sidenav") && css.contains("@media (max-width: 991px)"));
+    let js = String::from_utf8(CrateAssets::get("app.js").unwrap().data.to_vec()).unwrap();
+    for token in ["dt-filter", "dt-length", "dt-prev", "dt-next", "no data available", "stat-rows", "stat-value", "global-search", "nav-open", "GOTO"] {
+        assert!(js.to_lowercase().contains(&token.to_lowercase()), "app.js missing {token}");
+    }
+}
+
+#[test]
 fn p19_fixture_integrity_and_snapshot() {
     let cards = fixture_cards();
     assert_eq!(cards.len(), 33);

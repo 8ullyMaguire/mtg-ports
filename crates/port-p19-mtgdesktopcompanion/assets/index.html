@@ -3,380 +3,494 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>P19 MTG Desktop Companion — local collection and deck manager</title>
+  <title>P19 MTG Desktop Companion — %PAGE_TITLE%</title>
   <link rel="stylesheet" href="/style.css">
 </head>
-<body>
+<body data-page="%PAGE%">
   <a class="skip-link" href="#main">Skip to main content</a>
-  <header>
-    <h1>P19 MTG Desktop Companion local port</h1>
-    <p class="note">Clean-room local-first collection, stock, wishlist, deck, price, trade and store workspace. No network calls, no scraping, no Java runtime. Sample fixtures only.</p>
-    <nav aria-label="Primary">
-      <a href="/search">Search</a>
-      <a href="/collection">Collection</a>
-      <a href="/decks">Decks</a>
-      <a href="/prices">Prices</a>
-      <a href="/wishlist">Wishlist</a>
-      <a href="/stock">Stock</a>
-      <a href="/trades">Trades</a>
-      <a href="/shop">Shop</a>
-      <a href="/admin">Admin</a>
-      <a href="/provenance">Provenance</a>
+  <aside class="sidenav" id="sidenav" aria-label="Primary navigation">
+    <div class="sidenav-brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 2a10 10 0 1 0 10 10h-3a7 7 0 1 1-7-7V2z" fill="currentColor"/></svg>
+      </span>
+      <span class="brand-name">MTG Desktop Companion</span>
+    </div>
+    <nav class="sidenav-nav" aria-label="Sections">
+      <ul class="nav-list">
+        <li><a class="nav-link" data-nav="collection" href="/"><span class="nav-ico" aria-hidden="true">▤</span>Collection</a></li>
+        <li><a class="nav-link" data-nav="search" href="/search"><span class="nav-ico" aria-hidden="true">⌕</span>Search</a></li>
+        <li><a class="nav-link" data-nav="wishlist" href="/wishlist"><span class="nav-ico" aria-hidden="true">☆</span>Wishlist</a></li>
+      </ul>
+      <p class="nav-group">STOCKS</p>
+      <ul class="nav-list">
+        <li><a class="nav-link" data-nav="stock" href="/stock"><span class="nav-ico" aria-hidden="true">▦</span>Cards</a></li>
+        <li><a class="nav-link" data-nav="prices" href="/prices"><span class="nav-ico" aria-hidden="true">◈</span>Prices</a></li>
+        <li><a class="nav-link" data-nav="sealed" href="/decks#sealed"><span class="nav-ico" aria-hidden="true">◫</span>Sealed</a></li>
+      </ul>
+      <p class="nav-group">DECKS</p>
+      <ul class="nav-list">
+        <li><a class="nav-link" data-nav="decks" href="/decks"><span class="nav-ico" aria-hidden="true">♠</span>Decks</a></li>
+        <li><a class="nav-link" data-nav="deckimport" href="/decks#deck-import-form"><span class="nav-ico" aria-hidden="true">↓</span>Decks Import</a></li>
+      </ul>
+      <p class="nav-group">WEBSHOP</p>
+      <ul class="nav-list">
+        <li><a class="nav-link" data-nav="trades" href="/trades"><span class="nav-ico" aria-hidden="true">⇄</span>Trades</a></li>
+        <li><a class="nav-link" data-nav="shop" href="/shop"><span class="nav-ico" aria-hidden="true">◍</span>Shop</a></li>
+      </ul>
+      <p class="nav-group">ADMINISTRATION</p>
+      <ul class="nav-list">
+        <li><a class="nav-link" data-nav="admin" href="/admin"><span class="nav-ico" aria-hidden="true">⚙</span>Administration</a></li>
+      </ul>
     </nav>
-  </header>
-  <main id="main">
-    <p class="status" id="status" role="status" aria-live="polite">Ready. Shortcuts: / search, g then c/d/p/w/s/t/h/a/, n new deck, Escape clear.</p>
+    <p class="sidenav-foot">P19 clean-room local port · 0.1.0</p>
+  </aside>
+  <div class="sidenav-scrim" id="sidenav-scrim" aria-hidden="true"></div>
+  <div class="app-main">
+    <header class="topbar">
+      <button type="button" class="sidenav-toggle" id="sidenav-toggle" aria-controls="sidenav" aria-expanded="false" aria-label="Toggle navigation">☰</button>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <span class="crumb">Pages</span>
+        <span class="crumb-sep" aria-hidden="true">/</span>
+        <span class="crumb-current">%PAGE_TITLE%</span>
+      </nav>
+      <form class="topbar-search" id="global-search-form" role="search" aria-label="Catalogue search">
+        <label class="sr-only" for="global-search">Search the card catalogue</label>
+        <input id="global-search" name="q" type="search" placeholder="Search card..." autocomplete="off">
+        <button type="submit" class="topbar-search-btn" aria-label="Run catalogue search">⌕</button>
+      </form>
+      <a class="topbar-cart" href="/shop" aria-label="Open store listings"><span aria-hidden="true">▣</span></a>
+    </header>
+    <main id="main" class="content">
+      <h1 class="page-title" id="page-title">%PAGE_TITLE%</h1>
+      <p class="note">Clean-room local-first workspace for collection, stock, wishlist, decks, prices, trades and store data. No network calls, no scraping, no Java runtime. Sample fixtures only.</p>
+      <p class="status" id="status" role="status" aria-live="polite">Ready. Shortcuts: / search, g then c/s/w/k/p/d/t/h/a pages, n new deck, Escape clear.</p>
 
-    <section id="search" aria-labelledby="search-heading">
-      <h2 id="search-heading">Card catalogue search</h2>
-      <form id="search-form" aria-label="Card search">
-        <label for="search-input">Search query (name, type:, set:, rarity:, color:, cmc>=, text:, quoted phrases)</label>
-        <input id="search-input" name="q" type="search" placeholder='e.g. type:creature cmc<=3 "draw"' autocomplete="off">
-        <label for="search-format">Search output format</label>
-        <select id="search-format" name="format">
-          <option value="json">JSON view</option>
-          <option value="text">Text view</option>
-        </select>
-        <div class="row">
-          <button type="submit">Search catalogue</button>
-          <button type="button" id="search-reset">Clear query</button>
-        </div>
-      </form>
-      <div id="search-results" aria-live="polite"></div>
-    </section>
-
-    <section id="collection" aria-labelledby="collection-heading">
-      <h2 id="collection-heading">Collection and stock management</h2>
-      <form id="collection-form" aria-label="Add collection item">
-        <div class="grid">
-          <div>
-            <label for="collection-name">Card name</label>
-            <input id="collection-name" name="name" type="text" required placeholder="Sol Ring">
-          </div>
-          <div>
-            <label for="collection-set">Set code</label>
-            <input id="collection-set" name="set_code" type="text" placeholder="C21">
-          </div>
-          <div>
-            <label for="collection-collector">Collector number</label>
-            <input id="collection-collector" name="collector_number" type="text" placeholder="263">
-          </div>
-          <div>
-            <label for="collection-condition">Condition</label>
-            <select id="collection-condition" name="condition">
-              <option value="NM">NM — Near Mint</option>
-              <option value="LP">LP — Lightly Played</option>
-              <option value="MP">MP — Moderately Played</option>
-              <option value="HP">HP — Heavily Played</option>
-              <option value="DM">DM — Damaged</option>
-            </select>
-          </div>
-          <div>
-            <label for="collection-quantity">Quantity</label>
-            <input id="collection-quantity" name="quantity" type="number" min="1" value="1">
-          </div>
-          <div class="checks">
-            <label><input id="collection-foil" name="foil" type="checkbox"> Foil</label>
-            <label><input id="collection-etched" name="etched" type="checkbox"> Etched</label>
-          </div>
-        </div>
-        <div class="row">
-          <button type="submit">Add to collection</button>
-          <button type="button" id="collection-refresh">Refresh collection</button>
-          <a href="/api/collection/export" download="collection.csv">Export collection CSV</a>
-        </div>
-      </form>
-      <h3>Import collection CSV</h3>
-      <form id="collection-import-form" aria-label="Import collection CSV">
-        <label for="collection-csv">Collection CSV rows (name, set_code, collector_number, foil, etched, condition, quantity)</label>
-        <textarea id="collection-csv" name="csv" rows="6" placeholder="name,set_code,collector_number,foil,etched,condition,quantity&#10;Sol Ring,C21,263,false,false,NM,1"></textarea>
-        <div class="row">
-          <button type="button" id="collection-load-sample">Load sample fixture</button>
-          <button type="submit">Import collection</button>
-          <button type="button" id="collection-clear">Clear all collection rows</button>
-        </div>
-      </form>
-      <div id="collection-summary" aria-live="polite"></div>
-      <div id="collection-table" aria-live="polite"></div>
-    </section>
-
-    <section id="wishlist" aria-labelledby="wishlist-heading">
-      <h2 id="wishlist-heading">Wishlist management</h2>
-      <form id="wishlist-form" aria-label="Add wishlist item">
-        <div class="grid">
-          <div>
-            <label for="wishlist-name">Wishlist card name</label>
-            <input id="wishlist-name" name="name" type="text" required placeholder="Brazen Borrower">
-          </div>
-          <div>
-            <label for="wishlist-set">Wishlist set code</label>
-            <input id="wishlist-set" name="set_code" type="text" placeholder="ELD">
-          </div>
-          <div>
-            <label for="wishlist-quantity">Wishlist quantity</label>
-            <input id="wishlist-quantity" name="quantity" type="number" min="1" value="1">
-          </div>
-          <div>
-            <label for="wishlist-target">Target price cents</label>
-            <input id="wishlist-target" name="target_cents" type="number" min="0" placeholder="900">
-          </div>
-          <div>
-            <label for="wishlist-notes">Wishlist notes</label>
-            <input id="wishlist-notes" name="notes" type="text" placeholder="trade binder">
-          </div>
-          <div class="checks">
-            <label><input id="wishlist-foil" name="foil" type="checkbox"> Foil</label>
-            <label><input id="wishlist-etched" name="etched" type="checkbox"> Etched</label>
-          </div>
-        </div>
-        <div class="row">
-          <button type="submit">Add to wishlist</button>
-          <button type="button" id="wishlist-refresh">Refresh wishlist</button>
-        </div>
-      </form>
-      <div id="wishlist-table" aria-live="polite"></div>
-    </section>
-
-    <section id="stock" aria-labelledby="stock-heading">
-      <h2 id="stock-heading">Stock management</h2>
-      <form id="stock-form" aria-label="Add stock item">
-        <div class="grid">
-          <div>
-            <label for="stock-name">Stock card name</label>
-            <input id="stock-name" name="name" type="text" required placeholder="Sol Ring">
-          </div>
-          <div>
-            <label for="stock-set">Stock set code</label>
-            <input id="stock-set" name="set_code" type="text" placeholder="C21">
-          </div>
-          <div>
-            <label for="stock-quantity">Stock quantity</label>
-            <input id="stock-quantity" name="quantity" type="number" min="1" value="1">
-          </div>
-          <div>
-            <label for="stock-ask">Asking price cents (optional)</label>
-            <input id="stock-ask" name="ask_cents" type="number" min="0" placeholder="299">
-          </div>
-          <div>
-            <label for="stock-condition">Stock condition</label>
-            <select id="stock-condition" name="condition">
-              <option value="NM">NM</option>
-              <option value="LP">LP</option>
-              <option value="MP">MP</option>
-              <option value="HP">HP</option>
-              <option value="DM">DM</option>
-            </select>
-          </div>
-        </div>
-        <div class="row">
-          <button type="submit">Add stock item</button>
-          <button type="button" id="stock-refresh">Refresh stock</button>
-        </div>
-      </form>
-      <div id="stock-table" aria-live="polite"></div>
-    </section>
-
-    <section id="decks" aria-labelledby="decks-heading">
-      <h2 id="decks-heading">Deck building (constructed and sealed)</h2>
-      <form id="deck-create-form" aria-label="Create deck">
-        <div class="grid">
-          <div>
-            <label for="deck-name">New deck name</label>
-            <input id="deck-name" name="name" type="text" required placeholder="My local deck">
-          </div>
-          <div>
-            <label for="deck-mode">Deck mode</label>
-            <select id="deck-mode" name="mode">
-              <option value="constructed">Constructed</option>
-              <option value="sealed">Sealed</option>
-            </select>
-          </div>
-          <div>
-            <label for="deck-format">Deck format</label>
-            <select id="deck-format" name="format">
-              <option value="standard">Sample Standard</option>
-              <option value="modern">Sample Modern</option>
-              <option value="commander">Sample Commander</option>
-              <option value="sealed">Sealed</option>
-            </select>
-          </div>
-          <div>
-            <label for="deck-commander">Commander (optional)</label>
-            <input id="deck-commander" name="commander" type="text" placeholder="Sol Ring? use a legendary creature">
-          </div>
-        </div>
-        <div class="row">
-          <button type="submit">Create deck</button>
-          <button type="button" id="decks-refresh">Refresh decks</button>
-        </div>
-      </form>
-      <h3>Import deck (MTGA / MTGO text / Moxfield CSV / plain)</h3>
-      <form id="deck-import-form" aria-label="Import deck">
-        <label for="deck-import-name">Imported deck name</label>
-        <input id="deck-import-name" name="name" type="text" required placeholder="Imported deck">
-        <label for="deck-import-format">Deck import format</label>
-        <select id="deck-import-format" name="format">
-          <option value="auto">auto-detect</option>
-          <option value="mtga">MTGA</option>
-          <option value="mtgo">MTGO text</option>
-          <option value="moxfield">Moxfield CSV</option>
-          <option value="plain">plain text</option>
-        </select>
-        <label for="deck-import-text">Deck list text</label>
-        <textarea id="deck-import-text" name="text" rows="8" placeholder="Deck&#10;4 Lightning Bolt (M10) 146&#10;&#10;Sideboard&#10;2 Path to Exile (MH2) 27"></textarea>
-        <div class="row">
-          <button type="button" id="deck-load-sample">Load sample fixture</button>
-          <button type="submit">Import deck</button>
-        </div>
-      </form>
-      <div id="decks-table" aria-live="polite"></div>
-      <div id="deck-detail" aria-live="polite"></div>
-    </section>
-
-    <section id="prices" aria-labelledby="prices-heading">
-      <h2 id="prices-heading">Prices, dashboard and alerts</h2>
-      <div class="row">
-        <button type="button" id="dashboard-refresh">Load price dashboard</button>
-        <button type="button" id="alerts-evaluate">Evaluate alerts</button>
-        <button type="button" id="prices-refresh">Refresh prices</button>
+      <div class="stat-grid" data-page="collection" aria-label="Collection summary">
+        <article class="stat-card">
+          <span class="stat-icon icon-dark" aria-hidden="true">▤</span>
+          <p class="stat-label">Collection rows</p>
+          <p class="stat-value" id="stat-rows">0</p>
+        </article>
+        <article class="stat-card">
+          <span class="stat-icon icon-pink" aria-hidden="true">▦</span>
+          <p class="stat-label">Copies</p>
+          <p class="stat-value" id="stat-copies">0</p>
+        </article>
+        <article class="stat-card">
+          <span class="stat-icon icon-green" aria-hidden="true">◈</span>
+          <p class="stat-label">Foil + etched copies</p>
+          <p class="stat-value" id="stat-foil">0</p>
+        </article>
+        <article class="stat-card">
+          <span class="stat-icon icon-blue" aria-hidden="true">◫</span>
+          <p class="stat-label">TCGPlayer valuation</p>
+          <p class="stat-value" id="stat-value">—</p>
+        </article>
       </div>
-      <form id="alert-form" aria-label="Create price alert">
-        <div class="grid">
-          <div>
-            <label for="alert-card">Alert card name</label>
-            <input id="alert-card" name="card_name" type="text" required placeholder="Sol Ring">
-          </div>
-          <div>
-            <label for="alert-vendor">Alert vendor</label>
-            <input id="alert-vendor" name="vendor" type="text" value="tcgplayer" required>
-          </div>
-          <div>
-            <label for="alert-direction">Alert direction</label>
-            <select id="alert-direction" name="direction">
-              <option value="above">Above threshold</option>
-              <option value="below">Below threshold</option>
+
+      <div class="stat-grid" data-page="stock" aria-label="Stock summary">
+        <article class="stat-card">
+          <span class="stat-icon icon-dark" aria-hidden="true">▦</span>
+          <p class="stat-label">Stock rows</p>
+          <p class="stat-value" id="stock-stat-cards">0</p>
+        </article>
+        <article class="stat-card">
+          <span class="stat-icon icon-pink" aria-hidden="true">◈</span>
+          <p class="stat-label">Foil + etched copies</p>
+          <p class="stat-value" id="stock-stat-foil">0</p>
+        </article>
+        <article class="stat-card">
+          <span class="stat-icon icon-blue" aria-hidden="true">◫</span>
+          <p class="stat-label">Ask value</p>
+          <p class="stat-value" id="stock-stat-value">$0.00</p>
+        </article>
+      </div>
+
+      <section class="card" id="collection" data-page="collection" aria-labelledby="collection-heading">
+        <div class="card-head"><h2 id="collection-heading">Collection</h2></div>
+        <div class="card-body">
+          <div id="collection-summary" aria-live="polite"></div>
+          <div id="collection-table" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section class="card" id="collection-manage" data-page="collection" aria-labelledby="collection-manage-heading">
+        <div class="card-head"><h2 id="collection-manage-heading">Add and import cards</h2></div>
+        <div class="card-body">
+          <form id="collection-form" aria-label="Add collection item">
+            <div class="grid">
+              <div>
+                <label for="collection-name">Card name</label>
+                <input id="collection-name" name="name" type="text" required placeholder="Sol Ring">
+              </div>
+              <div>
+                <label for="collection-set">Set code</label>
+                <input id="collection-set" name="set_code" type="text" placeholder="C21">
+              </div>
+              <div>
+                <label for="collection-collector">Collector number</label>
+                <input id="collection-collector" name="collector_number" type="text" placeholder="263">
+              </div>
+              <div>
+                <label for="collection-condition">Condition</label>
+                <select id="collection-condition" name="condition">
+                  <option value="NM">NM — Near Mint</option>
+                  <option value="LP">LP — Lightly Played</option>
+                  <option value="MP">MP — Moderately Played</option>
+                  <option value="HP">HP — Heavily Played</option>
+                  <option value="DM">DM — Damaged</option>
+                </select>
+              </div>
+              <div>
+                <label for="collection-quantity">Quantity</label>
+                <input id="collection-quantity" name="quantity" type="number" min="1" value="1">
+              </div>
+              <div class="checks">
+                <label><input id="collection-foil" name="foil" type="checkbox"> Foil</label>
+                <label><input id="collection-etched" name="etched" type="checkbox"> Etched</label>
+              </div>
+            </div>
+            <div class="row">
+              <button type="submit">Add to collection</button>
+              <button type="button" id="collection-refresh" class="btn-ghost">Refresh collection</button>
+              <a class="btn-link" href="/api/collection/export" download="collection.csv">Export collection CSV</a>
+            </div>
+          </form>
+          <h3>Import collection CSV</h3>
+          <form id="collection-import-form" aria-label="Import collection CSV">
+            <label for="collection-csv">Collection CSV rows (name, set_code, collector_number, foil, etched, condition, quantity)</label>
+            <textarea id="collection-csv" name="csv" rows="6" placeholder="name,set_code,collector_number,foil,etched,condition,quantity&#10;Sol Ring,C21,263,false,false,NM,1"></textarea>
+            <div class="row">
+              <button type="button" id="collection-load-sample" class="btn-ghost">Load sample fixture</button>
+              <button type="submit">Import collection</button>
+              <button type="button" id="collection-clear" class="btn-danger">Clear all collection rows</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section class="card" id="search" data-page="search" aria-labelledby="search-heading">
+        <div class="card-head"><h2 id="search-heading">Card catalogue search</h2></div>
+        <div class="card-body">
+          <form id="search-form" aria-label="Card search">
+            <label for="search-input">Search query (name, type:, set:, rarity:, color:, cmc&gt;=, text:, quoted phrases)</label>
+            <input id="search-input" name="q" type="search" placeholder='e.g. type:creature cmc&lt;=3 "draw"' autocomplete="off">
+            <label for="search-format">Search output format</label>
+            <select id="search-format" name="format">
+              <option value="json">JSON view</option>
+              <option value="text">Text view</option>
             </select>
-          </div>
-          <div>
-            <label for="alert-threshold">Threshold cents</label>
-            <input id="alert-threshold" name="threshold_cents" type="number" min="0" required value="300">
-          </div>
+            <div class="row">
+              <button type="submit">Search catalogue</button>
+              <button type="button" id="search-reset" class="btn-ghost">Clear query</button>
+            </div>
+          </form>
+          <div id="search-results" aria-live="polite"></div>
         </div>
-        <div class="row">
-          <button type="submit">Create alert</button>
-          <button type="button" id="alerts-refresh">Refresh alerts</button>
-        </div>
-      </form>
-      <div id="dashboard-view" aria-live="polite"></div>
-      <div id="prices-table" aria-live="polite"></div>
-      <div id="alerts-table" aria-live="polite"></div>
-    </section>
+      </section>
 
-    <section id="sealed" aria-labelledby="sealed-heading">
-      <h2 id="sealed-heading">Sealed deck generator and builder</h2>
-      <form id="sealed-form" aria-label="Sealed pool generator">
-        <div class="grid">
-          <div>
-            <label for="sealed-seed">Sealed random seed</label>
-            <input id="sealed-seed" name="seed" type="text" value="42" required>
-          </div>
-          <div>
-            <label for="sealed-set">Sealed set code</label>
-            <input id="sealed-set" name="set_code" type="text" value="M21" required>
-          </div>
-          <div>
-            <label for="sealed-boosters">Booster count (1-12)</label>
-            <input id="sealed-boosters" name="boosters" type="number" min="1" max="12" value="6">
-          </div>
-          <div>
-            <label for="sealed-deck-name">Sealed deck name</label>
-            <input id="sealed-deck-name" name="name" type="text" value="Sealed deck">
-          </div>
+      <section class="card" id="wishlist" data-page="wishlist" aria-labelledby="wishlist-heading">
+        <div class="card-head"><h2 id="wishlist-heading">Wishlist</h2></div>
+        <div class="card-body">
+          <form id="wishlist-form" aria-label="Add wishlist item">
+            <div class="grid">
+              <div>
+                <label for="wishlist-name">Wishlist card name</label>
+                <input id="wishlist-name" name="name" type="text" required placeholder="Brazen Borrower">
+              </div>
+              <div>
+                <label for="wishlist-set">Wishlist set code</label>
+                <input id="wishlist-set" name="set_code" type="text" placeholder="ELD">
+              </div>
+              <div>
+                <label for="wishlist-quantity">Wishlist quantity</label>
+                <input id="wishlist-quantity" name="quantity" type="number" min="1" value="1">
+              </div>
+              <div>
+                <label for="wishlist-target">Target price cents</label>
+                <input id="wishlist-target" name="target_cents" type="number" min="0" placeholder="900">
+              </div>
+              <div>
+                <label for="wishlist-notes">Wishlist notes</label>
+                <input id="wishlist-notes" name="notes" type="text" placeholder="trade binder">
+              </div>
+              <div class="checks">
+                <label><input id="wishlist-foil" name="foil" type="checkbox"> Foil</label>
+                <label><input id="wishlist-etched" name="etched" type="checkbox"> Etched</label>
+              </div>
+            </div>
+            <div class="row">
+              <button type="submit">Add to wishlist</button>
+              <button type="button" id="wishlist-refresh" class="btn-ghost">Refresh wishlist</button>
+            </div>
+          </form>
+          <div id="wishlist-table" aria-live="polite"></div>
         </div>
-        <div class="row">
-          <button type="button" id="sealed-generate">Generate sealed pool</button>
-          <button type="button" id="sealed-build">Build sealed deck</button>
-        </div>
-      </form>
-      <div id="sealed-output" aria-live="polite"></div>
-    </section>
+      </section>
 
-    <section id="trades" aria-labelledby="trades-heading">
-      <h2 id="trades-heading">Accounts, trades and embedded store</h2>
-      <form id="account-form" aria-label="Create local account">
-        <div class="grid">
-          <div>
-            <label for="account-username">Account username</label>
-            <input id="account-username" name="username" type="text" required pattern="[a-zA-Z0-9_-]{2,32}" placeholder="alice">
-          </div>
-          <div>
-            <label for="account-display">Account display name</label>
-            <input id="account-display" name="display_name" type="text" placeholder="Alice">
-          </div>
+      <section class="card" id="stock" data-page="stock" aria-labelledby="stock-heading">
+        <div class="card-head"><h2 id="stock-heading">Stock management</h2></div>
+        <div class="card-body">
+          <div id="stock-table" aria-live="polite"></div>
         </div>
-        <div class="row">
-          <button type="submit">Create account</button>
-          <button type="button" id="accounts-refresh">Refresh accounts</button>
-        </div>
-      </form>
-      <form id="trade-form" aria-label="Propose trade">
-        <div class="grid">
-          <div>
-            <label for="trade-from">From account id</label>
-            <input id="trade-from" name="from_account_id" type="number" min="1" value="1">
-          </div>
-          <div>
-            <label for="trade-to">To account id</label>
-            <input id="trade-to" name="to_account_id" type="number" min="1" value="2">
-          </div>
-          <div>
-            <label for="trade-offer">Offer cards (Name:Qty, comma separated)</label>
-            <input id="trade-offer" name="offer" type="text" placeholder="Sol Ring:1">
-          </div>
-          <div>
-            <label for="trade-request">Request cards (Name:Qty, comma separated)</label>
-            <input id="trade-request" name="request" type="text" placeholder="Opt:1">
-          </div>
-        </div>
-        <div class="row">
-          <button type="submit">Propose trade</button>
-          <button type="button" id="trades-refresh">Refresh trades</button>
-        </div>
-      </form>
-      <div id="trades-table" aria-live="polite"></div>
-      <h3>Embedded store</h3>
-      <div class="row">
-        <button type="button" id="store-refresh">Refresh store listings</button>
-        <button type="button" id="orders-refresh">Refresh store orders</button>
-      </div>
-      <div id="store-table" aria-live="polite"></div>
-      <div id="accounts-table" aria-live="polite"></div>
-      <div id="orders-table" aria-live="polite"></div>
-    </section>
+      </section>
 
-    <section id="admin" aria-labelledby="admin-heading">
-      <h2 id="admin-heading">Provider plugins and diagnostics</h2>
-      <p class="note">Provider kinds: cards, cache, notifications, shops, dashboards. Network providers are disabled by policy and refuse enabling.</p>
-      <div class="row">
-        <button type="button" id="providers-refresh">Refresh providers</button>
-        <button type="button" id="stats-refresh">Refresh stats</button>
-        <button type="button" id="provenance-refresh">Refresh provenance</button>
-      </div>
-      <form id="provider-notify-form" aria-label="Run notification provider">
-        <label for="provider-message">Local notification message</label>
-        <input id="provider-message" name="message" type="text" placeholder="Collection valued">
-        <div class="row">
-          <button type="submit">Queue local notification</button>
+      <section class="card" id="stock-manage" data-page="stock" aria-labelledby="stock-manage-heading">
+        <div class="card-head"><h2 id="stock-manage-heading">Add stock item</h2></div>
+        <div class="card-body">
+          <form id="stock-form" aria-label="Add stock item">
+            <div class="grid">
+              <div>
+                <label for="stock-name">Stock card name</label>
+                <input id="stock-name" name="name" type="text" required placeholder="Sol Ring">
+              </div>
+              <div>
+                <label for="stock-set">Stock set code</label>
+                <input id="stock-set" name="set_code" type="text" placeholder="C21">
+              </div>
+              <div>
+                <label for="stock-quantity">Stock quantity</label>
+                <input id="stock-quantity" name="quantity" type="number" min="1" value="1">
+              </div>
+              <div>
+                <label for="stock-ask">Asking price cents (optional)</label>
+                <input id="stock-ask" name="ask_cents" type="number" min="0" placeholder="299">
+              </div>
+              <div>
+                <label for="stock-condition">Stock condition</label>
+                <select id="stock-condition" name="condition">
+                  <option value="NM">NM</option>
+                  <option value="LP">LP</option>
+                  <option value="MP">MP</option>
+                  <option value="HP">HP</option>
+                  <option value="DM">DM</option>
+                </select>
+              </div>
+            </div>
+            <div class="row">
+              <button type="submit">Add stock item</button>
+              <button type="button" id="stock-refresh" class="btn-ghost">Refresh stock</button>
+            </div>
+          </form>
         </div>
-      </form>
-      <div id="providers-table" aria-live="polite"></div>
-      <div id="stats-view" aria-live="polite"></div>
-      <div id="provenance-view" aria-live="polite"></div>
-    </section>
-  </main>
-  <footer>
-    <p>Keyboard workflow: press <kbd>/</kbd> to focus search, <kbd>g</kbd> then <kbd>c</kbd>/<kbd>d</kbd>/<kbd>p</kbd>/<kbd>w</kbd>/<kbd>s</kbd>/<kbd>t</kbd>/<kbd>h</kbd>/<kbd>a</kbd> to jump sections, <kbd>n</kbd> for a new deck, <kbd>Escape</kbd> to clear results. No external URLs or CDN assets are loaded.</p>
-  </footer>
+      </section>
+
+      <section class="card" id="decks" data-page="decks" aria-labelledby="decks-heading">
+        <div class="card-head"><h2 id="decks-heading">Decks</h2></div>
+        <div class="card-body">
+          <form id="deck-create-form" aria-label="Create deck">
+            <div class="grid">
+              <div>
+                <label for="deck-name">New deck name</label>
+                <input id="deck-name" name="name" type="text" required placeholder="My local deck">
+              </div>
+              <div>
+                <label for="deck-mode">Deck mode</label>
+                <select id="deck-mode" name="mode">
+                  <option value="constructed">Constructed</option>
+                  <option value="sealed">Sealed</option>
+                </select>
+              </div>
+              <div>
+                <label for="deck-format">Deck format</label>
+                <select id="deck-format" name="format">
+                  <option value="standard">Sample Standard</option>
+                  <option value="modern">Sample Modern</option>
+                  <option value="commander">Sample Commander</option>
+                  <option value="sealed">Sealed</option>
+                </select>
+              </div>
+              <div>
+                <label for="deck-commander">Commander (optional)</label>
+                <input id="deck-commander" name="commander" type="text" placeholder="Sol Ring? use a legendary creature">
+              </div>
+            </div>
+            <div class="row">
+              <button type="submit">Create deck</button>
+              <button type="button" id="decks-refresh" class="btn-ghost">Refresh decks</button>
+            </div>
+          </form>
+          <h3 id="deck-import-heading">Deck import (MTGA / MTGO text / Moxfield CSV / plain)</h3>
+          <form id="deck-import-form" aria-label="Import deck" aria-labelledby="deck-import-heading">
+            <label for="deck-import-name">Imported deck name</label>
+            <input id="deck-import-name" name="name" type="text" required placeholder="Imported deck">
+            <label for="deck-import-format">Deck import format</label>
+            <select id="deck-import-format" name="format">
+              <option value="auto">auto-detect</option>
+              <option value="mtga">MTGA</option>
+              <option value="mtgo">MTGO text</option>
+              <option value="moxfield">Moxfield CSV</option>
+              <option value="plain">plain text</option>
+            </select>
+            <label for="deck-import-text">Deck list text</label>
+            <textarea id="deck-import-text" name="text" rows="8" placeholder="Deck&#10;4 Lightning Bolt (M10) 146&#10;&#10;Sideboard&#10;2 Path to Exile (MH2) 27"></textarea>
+            <div class="row">
+              <button type="button" id="deck-load-sample" class="btn-ghost">Load sample fixture</button>
+              <button type="submit">Import deck</button>
+            </div>
+          </form>
+          <div id="decks-table" aria-live="polite"></div>
+          <div id="deck-detail" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section class="card" id="sealed" data-page="decks" aria-labelledby="sealed-heading">
+        <div class="card-head"><h2 id="sealed-heading">Sealed deck generator and builder</h2></div>
+        <div class="card-body">
+          <form id="sealed-form" aria-label="Sealed pool generator">
+            <div class="grid">
+              <div>
+                <label for="sealed-seed">Sealed random seed</label>
+                <input id="sealed-seed" name="seed" type="text" value="42" required>
+              </div>
+              <div>
+                <label for="sealed-set">Sealed set code</label>
+                <input id="sealed-set" name="set_code" type="text" value="M21" required>
+              </div>
+              <div>
+                <label for="sealed-boosters">Booster count (1-12)</label>
+                <input id="sealed-boosters" name="boosters" type="number" min="1" max="12" value="6">
+              </div>
+              <div>
+                <label for="sealed-deck-name">Sealed deck name</label>
+                <input id="sealed-deck-name" name="name" type="text" value="Sealed deck">
+              </div>
+            </div>
+            <div class="row">
+              <button type="button" id="sealed-generate">Generate sealed pool</button>
+              <button type="button" id="sealed-build" class="btn-ghost">Build sealed deck</button>
+            </div>
+          </form>
+          <div id="sealed-output" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section class="card" id="prices" data-page="prices" aria-labelledby="prices-heading">
+        <div class="card-head"><h2 id="prices-heading">Prices, dashboard and alerts</h2></div>
+        <div class="card-body">
+          <div class="row">
+            <button type="button" id="dashboard-refresh">Load price dashboard</button>
+            <button type="button" id="alerts-evaluate">Evaluate alerts</button>
+            <button type="button" id="prices-refresh" class="btn-ghost">Refresh prices</button>
+          </div>
+          <h3 id="alert-heading">Create a price alert</h3>
+          <form id="alert-form" aria-label="Create price alert" aria-labelledby="alert-heading">
+            <div class="grid">
+              <div>
+                <label for="alert-card">Alert card name</label>
+                <input id="alert-card" name="card_name" type="text" required placeholder="Sol Ring">
+              </div>
+              <div>
+                <label for="alert-vendor">Alert vendor</label>
+                <input id="alert-vendor" name="vendor" type="text" value="tcgplayer" required>
+              </div>
+              <div>
+                <label for="alert-direction">Alert direction</label>
+                <select id="alert-direction" name="direction">
+                  <option value="above">Above threshold</option>
+                  <option value="below">Below threshold</option>
+                </select>
+              </div>
+              <div>
+                <label for="alert-threshold">Threshold cents</label>
+                <input id="alert-threshold" name="threshold_cents" type="number" min="0" required value="300">
+              </div>
+            </div>
+            <div class="row">
+              <button type="submit">Create alert</button>
+              <button type="button" id="alerts-refresh" class="btn-ghost">Refresh alerts</button>
+            </div>
+          </form>
+          <div id="alerts-table" aria-live="polite"></div>
+          <div id="dashboard-view" aria-live="polite"></div>
+          <div id="prices-table" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section class="card" id="trades" data-page="trades" aria-labelledby="trades-heading">
+        <div class="card-head"><h2 id="trades-heading">Accounts, trades and embedded store</h2></div>
+        <div class="card-body">
+          <h3 id="account-heading">Local accounts</h3>
+          <form id="account-form" aria-label="Create local account" aria-labelledby="account-heading">
+            <div class="grid">
+              <div>
+                <label for="account-username">Account username</label>
+                <input id="account-username" name="username" type="text" required pattern="[a-zA-Z0-9_-]{2,32}" placeholder="alice">
+              </div>
+              <div>
+                <label for="account-display">Account display name</label>
+                <input id="account-display" name="display_name" type="text" placeholder="Alice">
+              </div>
+            </div>
+            <div class="row">
+              <button type="submit">Create account</button>
+              <button type="button" id="accounts-refresh" class="btn-ghost">Refresh accounts</button>
+            </div>
+          </form>
+          <div id="accounts-table" aria-live="polite"></div>
+          <h3 id="trade-heading">Propose a trade</h3>
+          <form id="trade-form" aria-label="Propose trade" aria-labelledby="trade-heading">
+            <div class="grid">
+              <div>
+                <label for="trade-from">From account id</label>
+                <input id="trade-from" name="from_account_id" type="number" min="1" value="1">
+              </div>
+              <div>
+                <label for="trade-to">To account id</label>
+                <input id="trade-to" name="to_account_id" type="number" min="1" value="2">
+              </div>
+              <div>
+                <label for="trade-offer">Offer cards (Name:Qty, comma separated)</label>
+                <input id="trade-offer" name="offer" type="text" placeholder="Sol Ring:1">
+              </div>
+              <div>
+                <label for="trade-request">Request cards (Name:Qty, comma separated)</label>
+                <input id="trade-request" name="request" type="text" placeholder="Opt:1">
+              </div>
+            </div>
+            <div class="row">
+              <button type="submit">Propose trade</button>
+              <button type="button" id="trades-refresh" class="btn-ghost">Refresh trades</button>
+            </div>
+          </form>
+          <div id="trades-table" aria-live="polite"></div>
+          <h3 id="store-heading">Embedded store</h3>
+          <div class="row">
+            <button type="button" id="store-refresh">Refresh store listings</button>
+            <button type="button" id="orders-refresh" class="btn-ghost">Refresh store orders</button>
+          </div>
+          <div id="store-table" aria-live="polite"></div>
+          <div id="orders-table" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section class="card" id="admin" data-page="admin" aria-labelledby="admin-heading">
+        <div class="card-head"><h2 id="admin-heading">Provider plugins and diagnostics</h2></div>
+        <div class="card-body">
+          <p class="note">Provider kinds: cards, cache, notifications, shops, dashboards. Network providers are disabled by policy and refuse enabling.</p>
+          <div class="row">
+            <button type="button" id="providers-refresh">Refresh providers</button>
+            <button type="button" id="stats-refresh" class="btn-ghost">Refresh stats</button>
+            <button type="button" id="provenance-refresh" class="btn-ghost">Refresh provenance</button>
+          </div>
+          <form id="provider-notify-form" aria-label="Run notification provider">
+            <label for="provider-message">Local notification message</label>
+            <input id="provider-message" name="message" type="text" placeholder="Collection valued">
+            <div class="row">
+              <button type="submit">Queue local notification</button>
+            </div>
+          </form>
+          <div id="providers-table" aria-live="polite"></div>
+          <div id="stats-view" aria-live="polite"></div>
+          <div id="provenance-view" aria-live="polite"></div>
+        </div>
+      </section>
+    </main>
+    <footer class="footer">
+      <p class="footer-legal">P19 MTG Desktop Companion clean-room port. Magic: The Gathering and its logos are trademarks of Wizards of the Coast LLC; this port is not affiliated with or endorsed by Wizards of the Coast LLC.</p>
+      <p class="footer-keys">Keyboard workflow: press <kbd>/</kbd> to focus search, <kbd>g</kbd> then <kbd>c</kbd>/<kbd>s</kbd>/<kbd>w</kbd>/<kbd>k</kbd>/<kbd>p</kbd>/<kbd>d</kbd>/<kbd>t</kbd>/<kbd>h</kbd>/<kbd>a</kbd> to open a page, <kbd>n</kbd> for a new deck, <kbd>Escape</kbd> to clear results. No external URLs or CDN assets are loaded.</p>
+    </footer>
+  </div>
   <script src="/app.js"></script>
 </body>
 </html>

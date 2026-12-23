@@ -1,0 +1,41 @@
+[
+ {
+  "name": "port-p19-mtgdesktopcompanion",
+  "port": 18119,
+  "desktop": {
+   "title": "P19 MTG Desktop Companion — Collection",
+   "sw": 1280,
+   "cw": 1280,
+   "bg": "rgb(240, 242, 245)",
+   "color": "rgb(52, 71, 103)",
+   "font": "Roboto, \"Helvetica Neue\", Helvetica, Arial, sans-serif",
+   "sheets": 1,
+   "styles": 0,
+   "links": 1,
+   "vp": "width=device-width, initial-scale=1",
+   "h1": "Collection",
+   "text": "Skip to main content\nMTG Desktop Companion\n▤\nCollection\n⌕\nSearch\n☆\nWishlist\n\nSTOCKS\n\n▦\nCards\n◈\nPrices\n◫\nSealed\n\nDECKS\n\n♠",
+   "bad": [],
+   "inputs": 135,
+   "tables": 14
+  },
+  "mobile": {
+   "title": "P19 MTG Desktop Companion — Collection",
+   "sw": 390,
+   "cw": 390,
+   "bg": "rgb(240, 242, 245)",
+   "color": "rgb(52, 71, 103)",
+   "font": "Roboto, \"Helvetica Neue\", Helvetica, Arial, sans-serif",
+   "sheets": 1,
+   "styles": 0,
+   "links": 1,
+   "vp": "width=device-width, initial-scale=1",
+   "h1": "Collection",
+   "text": "Skip to main content\n☰\nSearch the card catalogue\n⌕\n▣\nCollection\n\nClean-room local-first workspace for collection, stock,",
+   "bad": [],
+   "inputs": 135,
+   "tables": 14
+  },
+  "ok": true
+ }
+]

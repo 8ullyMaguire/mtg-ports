@@ -1,0 +1,96 @@
+{
+ "sets": {
+  "title": "\ud83d\udc34 MTG Web Companion",
+  "headings": [
+   "H6: STOCKS",
+   "H6: DECKS",
+   "H6: WEBSHOP",
+   "H6: ADMINISTRATION",
+   "H6: All Sets",
+   "H5: MTGWebCompanion UI Configurator",
+   "H6: Sidebar Colors",
+   "H6: Light / Dark"
+  ],
+  "buttons": [
+   "clear"
+  ],
+  "labels": [
+   "Show \n10\n25\n50\n100\n entries",
+   "Filter"
+  ],
+  "inputs": [
+   "Search card...",
+   "tableEditions_length",
+   "search",
+   "checkbox"
+  ],
+  "tables": [
+   "Set\tName\tCards\tType\tBlock\tRelease Date\tOnline\n\tDarkhold Destiny Commander\t1\tcommander\tCommander\t2027-04-09\t\n\tMarvel: Darkhold Destiny\t12\texpansion\t\t2027-04-09\t\n\tNauctis: The Sunken Realm\t24\texpansion\t\t2027-02-05\t\n\tNauctis: The Sunken Realm Commander\t4\tcommander\tCommander\t2027-02-05\t\n\tMagicFest 2027\t"
+  ],
+  "text": " MTG Web Companion\ncollections_bookmark\nCollection\ntable_view\nSets\nedit_note\nCustoms\nnotifications\nAlerts\nsaved_search\nWizard\ndashboard\nDashboard\ncampaign\nAnnounces\nphoto_camera\nWebcam\nimage\nWallpaper\nSTOCKS\nview_list\nCards\ninventory_2\nSealed\nchecklist\nMass modification\nDECKS\nstyle\nDecks\ndownload\nDecks Import\nWEBSHOP\nattach_money\nTransactions\nshopping_cart\nProduct Import\npoint_of_sale\nTransactions Import\nsync\nStocks Sync\nADMINISTRATION\nsettings\nAdministration\nPages\nSets\nshopping_cart\nAll Sets\nShow \n10\n25\n50\n100\n entries\nFilter\nSet\tName\tCards\tType\tBlock\tRelease Date\tOnline\n\tDarkhold Destiny Commander\t1\tcommander\tCommander\t2027-04-09\t\n\tMarvel: Darkhold Destiny\t12\texpansion\t\t2027-04-09\t\n\tNauctis: The Sunken Realm\t24\texpansion\t\t2027-02-05\t\n\tNauctis: The Sunken Realm Commander\t4\tcommander\tCommander\t2027-02-05\t\n\tMagicFest 2027\t2\tpromo\t\t2027-01-01\t\n\tWizards Play Network 2027\t4\tpromo\t\t2027-01-01\t\n\tPrismatic Pride\t20\tfunny\t\t2026-11-13\t\n\tStar Trek\t587\texpansion\t\t2026-11-13\t\n\tStar Trek Art Series\t54\tmemorabilia\t\t2026-11-13\t\n\tStar Trek Commander\t556\tcommander\tCommander\t2026-11-13\t\n\tStar Trek Commander Art Series\t12\tmemorabilia\tCommander\t2026-11-13\t\n\tStardates\t30\tmasterpiece\t\t2026-11-13\t\n\tMystery Booster Commander Edition\t80\tdraft_innovation\t\t2026-10-19\t\n\tAlchemy: Reality Fracture\t31\talchemy\t\t2026-10-13\t\n\tReality Fracture\t290\texpansion\t\t2026-10-02\t\n\tReality Fracture Art Series\t54\tmemorabilia\t\t2026-10-02\t\n\tReality Fracture Commander\t103\tcommander\t\t2026-10-02\t\n\tReality Fracture Promos\t90\tpr"
+ },
+ "dashboard": {
+  "title": "\ud83d\udc34 MTG Web Companion",
+  "headings": [
+   "H6: STOCKS",
+   "H6: DECKS",
+   "H6: WEBSHOP",
+   "H6: ADMINISTRATION",
+   "H6: Sets Variations",
+   "H6: Format Variations",
+   "H5: MTGWebCompanion UI Configurator",
+   "H6: Sidebar Colors",
+   "H6: Light / Dark"
+  ],
+  "buttons": [
+   "clear"
+  ],
+  "labels": [
+   "Search:",
+   "Search:"
+  ],
+  "inputs": [
+   "Search card...",
+   "select-one",
+   "search",
+   "select-one",
+   "search",
+   "checkbox"
+  ],
+  "tables": [
+   "Name\tEdition\tFoil\t$\t+/-\t%\tVariant\nNo data available in table",
+   "Name\tEdition\tFoil\t$\t+/-\t%\tVariant\nNo data available in table"
+  ],
+  "text": " MTG Web Companion\ncollections_bookmark\nCollection\ntable_view\nSets\nedit_note\nCustoms\nnotifications\nAlerts\nsaved_search\nWizard\ndashboard\nDashboard\ncampaign\nAnnounces\nphoto_camera\nWebcam\nimage\nWallpaper\nSTOCKS\nview_list\nCards\ninventory_2\nSealed\nchecklist\nMass modification\nDECKS\nstyle\nDecks\ndownload\nDecks Import\nWEBSHOP\nattach_money\nTransactions\nshopping_cart\nProduct Import\npoint_of_sale\nTransactions Import\nsync\nStocks Sync\nADMINISTRATION\nsettings\nAdministration\nPages\nDashboard\nshopping_cart\nSets Variations\n15th Anniversary Cards\n2016 Heroes of the Realm\n2017 Gift Pack\n2017 Heroes of the Realm\n2018 Heroes of the Realm\n2019 Heroes of the Realm\n2020 Heroes of the Realm\n2021 Heroes of the Realm\n2022 Heroes of the Realm\n2023 Heroes of the Realm\n30th Anniversary Celebration Tokyo\n30th Anniversary Edition\n30th Anniversary History Promos\n30th Anniversary Misc Promos\n30th Anniversary Play Promos\nAdventures in the Forgotten Realms\nAdventures in the Forgotten Realms Art Series\nAdventures in the Forgotten Realms Minigames\nAdventures in the Forgotten Realms Promos\nAether Revolt\nAether Revolt Promos\nAetherdrift\nAetherdrift Art Series\nAetherdrift Commander\nAetherdrift Promos\nAlara Reborn\nAlara Reborn Promos\nAlchemy Horizons: Baldur's Gate\nAlchemy: Aetherdrift\nAlchemy: Bloomburrow\nAlchemy: Dominaria\nAlchemy: Duskmourn\nAlchemy: Edge of Eternities\nAlchemy: Innistrad\nAlchemy: Ixalan\nAlchemy: Kamigawa\nAlchemy: Lorwyn Eclipsed\nAlchemy: Murders at Karlov Manor\nAlchemy: New Capenna\nAlchemy: Outlaws o"
+ },
+ "decks": {
+  "title": "\ud83d\udc34 MTG Web Companion",
+  "headings": [
+   "H6: STOCKS",
+   "H6: DECKS",
+   "H6: WEBSHOP",
+   "H6: ADMINISTRATION",
+   "H6: Decks",
+   "H5: MTGWebCompanion UI Configurator",
+   "H6: Sidebar Colors",
+   "H6: Light / Dark"
+  ],
+  "buttons": [
+   "clear"
+  ],
+  "labels": [
+   "Show \n10\n25\n50\n100\n entries",
+   "Filter"
+  ],
+  "inputs": [
+   "Search card...",
+   "tableDecks_length",
+   "search",
+   "checkbox"
+  ],
+  "tables": [
+   "Name\tColors\tCommander\tDate\tTags\nNo data available in table"
+  ],
+  "text": " MTG Web Companion\ncollections_bookmark\nCollection\ntable_view\nSets\nedit_note\nCustoms\nnotifications\nAlerts\nsaved_search\nWizard\ndashboard\nDashboard\ncampaign\nAnnounces\nphoto_camera\nWebcam\nimage\nWallpaper\nSTOCKS\nview_list\nCards\ninventory_2\nSealed\nchecklist\nMass modification\nDECKS\nstyle\nDecks\ndownload\nDecks Import\nWEBSHOP\nattach_money\nTransactions\nshopping_cart\nProduct Import\npoint_of_sale\nTransactions Import\nsync\nStocks Sync\nADMINISTRATION\nsettings\nAdministration\nPages\nDecks\nshopping_cart\nDecks\nShow \n10\n25\n50\n100\n entries\nFilter\nName\tColors\tCommander\tDate\tTags\nNo data available in table\nShowing 0 to 0 of 0 entries\nPreviousNext\n\u00a9 2026 MTGCompanion.\n Wizards of the Coast, Magic: The Gathering, and their logos are trademarks of Wizards of the Coast LLC. \u00a9 1995-2026 Wizards. All rights reserved. MTGCompanion is not affiliated with Wizards of the Coast LLC.\nGit\nAbout Us\nsettings\nMTGWebCompanion UI Configurator\n\ndashboard options.\n\nclear\nSidebar Colors\n     \nLight / Dark"
+ }
+}

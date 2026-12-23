@@ -4,6 +4,7 @@
 
   const $ = (id) => document.getElementById(id);
   const statusEl = $("status");
+  const PAGE = (document.body && document.body.getAttribute("data-page")) || "collection";
 
   function setStatus(msg, isError) {
     if (!statusEl) return;
@@ -38,20 +39,86 @@
     return data;
   }
 
-  function table(caption, headers, rows) {
-    if (!rows || !rows.length) {
-      return '<p class="empty">No rows for ' + esc(caption) + ".</p>";
-    }
-    let html = "<table><caption>" + esc(caption) + "</caption><thead><tr>";
-    headers.forEach((h) => { html += "<th scope=\"col\">" + esc(h) + "</th>"; });
-    html += "</tr></thead><tbody>";
-    rows.forEach((row) => {
-      html += "<tr>";
-      row.forEach((cell) => { html += "<td>" + esc(cell) + "</td>"; });
-      html += "</tr>";
+  // ---- Data tables (filter, page length, pagination) -------------------
+  const dtState = Object.create(null);
+  let dtSeq = 0;
+
+  function dtMatching(id) {
+    const st = dtState[id];
+    const q = st.filter.trim().toLowerCase();
+    if (!q) return st.rows;
+    return st.rows.filter((row) => row.join(" ").toLowerCase().indexOf(q) !== -1);
+  }
+
+  function dtShell(id) {
+    const st = dtState[id];
+    const all = dtMatching(id);
+    const pages = Math.max(1, Math.ceil(all.length / st.length));
+    if (st.page > pages - 1) st.page = pages - 1;
+    if (st.page < 0) st.page = 0;
+    const start = st.page * st.length;
+    const pageRows = all.slice(start, start + st.length);
+    let html = '<div class="dt" data-dt="' + id + '">';
+    html += '<div class="dt-controls">';
+    html += '<label class="dt-length-label" for="' + id + '-len">Show <select id="' + id + '-len" class="dt-length" data-dt="' + id + '" aria-label="Rows per page for ' + esc(st.caption) + '">';
+    [10, 25, 50, 100].forEach((n) => {
+      html += '<option value="' + n + '"' + (n === st.length ? " selected" : "") + ">" + n + "</option>";
     });
+    html += "</select> entries</label>";
+    html += '<label class="dt-filter-label" for="' + id + '-filter">Filter <input id="' + id + '-filter" class="dt-filter" data-dt="' + id + '" type="search" value="' + esc(st.filter) + '" aria-label="Filter rows in ' + esc(st.caption) + '"></label>';
+    html += "</div>";
+    html += "<table><caption>" + esc(st.caption) + "</caption><thead><tr>";
+    st.headers.forEach((h) => { html += '<th scope="col">' + esc(h) + "</th>"; });
+    html += "</tr></thead><tbody>";
+    if (!all.length) {
+      html += '<tr><td class="empty" colspan="' + st.headers.length + '">No data available in ' + esc(st.caption) + ".</td></tr>";
+    } else {
+      pageRows.forEach((row) => {
+        html += "<tr>";
+        row.forEach((cell) => { html += "<td>" + esc(cell) + "</td>"; });
+        html += "</tr>";
+      });
+    }
     html += "</tbody></table>";
+    html += '<div class="dt-footer"><span class="dt-info">Showing ' + (all.length ? start + 1 : 0) + " to " + Math.min(start + st.length, all.length) + " of " + all.length + " entries</span>";
+    html += '<span class="dt-pager"><button type="button" class="dt-prev" data-dt="' + id + '"' + (st.page === 0 ? " disabled" : "") + ' aria-label="Previous page of ' + esc(st.caption) + '">Previous</button>' +
+      '<span class="dt-page">' + (st.page + 1) + " / " + pages + "</span>" +
+      '<button type="button" class="dt-next" data-dt="' + id + '"' + (st.page >= pages - 1 ? " disabled" : "") + ' aria-label="Next page of ' + esc(st.caption) + '">Next</button></span></div>';
+    html += "</div>";
     return html;
+  }
+
+  function dtRerender(id, focusFilter) {
+    const el = document.querySelector('.dt[data-dt="' + id + '"]');
+    if (!el) return;
+    const holder = document.createElement("div");
+    holder.innerHTML = dtShell(id);
+    el.replaceWith(holder.firstElementChild);
+    if (focusFilter) {
+      const input = $(id + "-filter");
+      if (input) {
+        input.focus();
+        const v = input.value;
+        input.value = "";
+        input.value = v;
+      }
+    }
+  }
+
+  function table(caption, headers, rows) {
+    const id = "dt" + (++dtSeq);
+    dtState[id] = { caption: caption, headers: headers, rows: rows || [], length: 10, page: 0, filter: "" };
+    return dtShell(id);
+  }
+
+  function setStat(id, value) {
+    const el = $(id);
+    if (el) el.textContent = String(value);
+  }
+
+  function money(cents) {
+    if (cents === null || cents === undefined) return "—";
+    return "$" + (Number(cents) / 100).toFixed(2);
   }
 
   function renderJson(targetId, value) {
@@ -76,6 +143,19 @@
     }
   }
 
+  function runGlobalSearch(event) {
+    if (event) event.preventDefault();
+    const input = $("global-search");
+    const q = input ? input.value.trim() : "";
+    if (!q) return;
+    if (PAGE === "search") {
+      $("search-input").value = q;
+      searchCards();
+    } else {
+      window.location.href = "/search?q=" + encodeURIComponent(q);
+    }
+  }
+
   // ---- Collection ------------------------------------------------------
   async function refreshCollection() {
     try {
@@ -85,6 +165,9 @@
         data.finishes.normal + ", foil " + data.finishes.foil + ", etched " + data.finishes.etched + ".</p>";
       const rows = data.items.map((i) => [i.id, i.name, i.set_code, i.collector_number, i.condition, i.foil ? "yes" : "no", i.etched ? "yes" : "no", i.quantity]);
       $("collection-table").innerHTML = table("Collection", ["ID", "Name", "Set", "Collector", "Condition", "Foil", "Etched", "Qty"], rows);
+      setStat("stat-rows", data.total_rows);
+      setStat("stat-copies", data.total_copies);
+      setStat("stat-foil", (data.finishes.foil || 0) + (data.finishes.etched || 0));
       setStatus("Collection refreshed.", false);
     } catch (err) {
       setStatus(err.message, true);
@@ -178,6 +261,9 @@
       const data = await api("/api/stock");
       const rows = data.items.map((i) => [i.id, i.name, i.set_code, i.condition, i.foil ? "yes" : "no", i.etched ? "yes" : "no", i.quantity, i.ask_cents === null ? "-" : i.ask_cents]);
       $("stock-table").innerHTML = table("Stock", ["ID", "Name", "Set", "Condition", "Foil", "Etched", "Qty", "Ask cents"], rows);
+      setStat("stock-stat-cards", data.items.length);
+      setStat("stock-stat-foil", data.items.filter((i) => i.foil || i.etched).reduce((a, i) => a + (i.quantity || 0), 0));
+      setStat("stock-stat-value", money(data.items.reduce((a, i) => a + (i.ask_cents === null ? 0 : i.ask_cents * (i.quantity || 0)), 0)));
       setStatus("Stock refreshed.", false);
     } catch (err) {
       setStatus(err.message, true);
@@ -270,8 +356,8 @@
         " | average cmc " + deck.stats.average_cmc + " | curve [" + esc(curve) + "]</p>" +
         table("Deck cards", ["Board", "Qty", "Name", "Set", "Condition"], rows) +
         '<div class="row"><button type="button" data-deck-action="stats" data-deck-id="' + deck.id + '">Load stats</button>' +
-        '<button type="button" data-deck-action="standard" data-deck-id="' + deck.id + '">Check sample Standard</button>' +
-        '<button type="button" data-deck-action="export" data-deck-id="' + deck.id + '">Export MTGA</button></div>' +
+        '<button type="button" data-deck-action="standard" data-deck-id="' + deck.id + '" class="btn-ghost">Check sample Standard</button>' +
+        '<button type="button" data-deck-action="export" data-deck-id="' + deck.id + '" class="btn-ghost">Export MTGA</button></div>' +
         '<pre id="deck-action-output"></pre>';
       setStatus("Deck #" + deck.id + " loaded.", false);
     } catch (err) {
@@ -326,6 +412,8 @@
         "<h3>Deck valuations</h3>" +
         table("Decks", ["Deck", "Vendor", "Currency", "Total cents", "Missing"],
           (data.decks || []).flatMap((d) => valuationRows(d.valuation).map((r) => [d.name].concat(r.slice(0, 4)))));
+      const tcg = (data.collection.by_vendor || []).filter((v) => v.vendor === "tcgplayer")[0];
+      if (tcg) setStat("stat-value", money(tcg.total_cents));
       setStatus("Price dashboard refreshed.", false);
     } catch (err) {
       setStatus(err.message, true);
@@ -540,13 +628,25 @@
     }
   }
 
+  // ---- Sidebar drawer --------------------------------------------------
+  function setNavOpen(open) {
+    document.body.classList.toggle("nav-open", !!open);
+    const toggle = $("sidenav-toggle");
+    if (toggle) toggle.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+
   // ---- Keyboard workflow ----------------------------------------------
   let pendingG = false;
+  const GOTO = { c: "/", s: "/search", w: "/wishlist", k: "/stock", p: "/prices", d: "/decks", t: "/trades", h: "/shop", a: "/admin" };
   document.addEventListener("keydown", function (event) {
     const target = event.target;
     const typing = target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT");
     if (event.key === "Escape") {
       pendingG = false;
+      if (document.body.classList.contains("nav-open")) {
+        setNavOpen(false);
+        return;
+      }
       const results = $("search-results");
       if (results) results.innerHTML = "";
       setStatus("Cleared search output.", false);
@@ -555,31 +655,31 @@
     if (typing) return;
     if (event.key === "/") {
       event.preventDefault();
-      const input = $("search-input");
+      const input = $("global-search");
       if (input) input.focus();
       return;
     }
     if (event.key === "n") {
       event.preventDefault();
-      const name = $("deck-name");
-      if (name) name.focus();
+      if (PAGE === "decks") {
+        const name = $("deck-name");
+        if (name) name.focus();
+      } else {
+        window.location.href = "/decks";
+      }
       return;
     }
     if (event.key === "g") {
       pendingG = true;
-      setStatus("Goto mode: press c collection, d decks, p prices, w wishlist, s stock, t trades, h shop, a admin, k search.", false);
+      setStatus("Goto mode: press c collection, s search, w wishlist, k cards/stock, p prices, d decks, t trades, h shop, a admin.", false);
       return;
     }
     if (pendingG) {
       pendingG = false;
-      const map = { c: "collection", d: "decks", p: "prices", w: "wishlist", s: "stock", t: "trades", h: "trades", a: "admin", k: "search" };
-      const section = map[event.key.toLowerCase()];
-      if (section) {
-        const el = document.getElementById(section);
-        if (el) {
-          el.scrollIntoView({ behavior: "smooth", block: "start" });
-          setStatus("Jumped to " + section + " section.", false);
-        }
+      const path = GOTO[event.key.toLowerCase()];
+      if (path) {
+        setStatus("Opening " + path + ".", false);
+        window.location.href = path;
       }
     }
   });
@@ -622,11 +722,68 @@
       const btn = event.target.closest("button[data-deck-action]");
       if (btn) deckAction(btn.getAttribute("data-deck-action"), btn.getAttribute("data-deck-id"));
     });
+
+    const globalForm = $("global-search-form");
+    if (globalForm) globalForm.addEventListener("submit", runGlobalSearch);
+
+    const toggle = $("sidenav-toggle");
+    if (toggle) toggle.addEventListener("click", function () { setNavOpen(!document.body.classList.contains("nav-open")); });
+    const scrim = $("sidenav-scrim");
+    if (scrim) scrim.addEventListener("click", function () { setNavOpen(false); });
+
+    // Data-table controls delegate to the registered row state.
+    document.addEventListener("input", function (event) {
+      const target = event.target;
+      if (!target || !target.classList || !target.classList.contains("dt-filter")) return;
+      const id = target.getAttribute("data-dt");
+      if (dtState[id]) {
+        dtState[id].filter = target.value;
+        dtState[id].page = 0;
+        dtRerender(id, true);
+      }
+    });
+    document.addEventListener("change", function (event) {
+      const target = event.target;
+      if (!target || !target.classList || !target.classList.contains("dt-length")) return;
+      const id = target.getAttribute("data-dt");
+      if (dtState[id]) {
+        dtState[id].length = Number(target.value) || 10;
+        dtState[id].page = 0;
+        dtRerender(id, false);
+      }
+    });
+    document.addEventListener("click", function (event) {
+      const btn = event.target.closest ? event.target.closest(".dt-prev, .dt-next") : null;
+      if (!btn) return;
+      const id = btn.getAttribute("data-dt");
+      if (!dtState[id]) return;
+      dtState[id].page += btn.classList.contains("dt-next") ? 1 : -1;
+      dtRerender(id, false);
+    });
+
+    // Deep link: /search?q=... prefills and runs the catalogue search.
+    if (PAGE === "search" && window.location.search) {
+      const q = new URLSearchParams(window.location.search).get("q");
+      if (q) {
+        $("search-input").value = q;
+        const g = $("global-search");
+        if (g) g.value = q;
+      }
+    }
+
     refreshCollection();
     refreshWishlist();
     refreshStock();
     refreshDecks();
+    refreshDashboard();
     refreshAlerts();
     refreshProviders();
+    refreshAccounts();
+    refreshTrades();
+    refreshStore();
+    refreshOrders();
+    if (PAGE === "prices") refreshPrices();
+    if (PAGE === "admin") refreshStats();
+    if (PAGE === "search" && $("search-input").value) searchCards();
   });
 })();
