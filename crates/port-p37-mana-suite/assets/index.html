@@ -3,71 +3,273 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mana Suite — P37 clean-room mana symbols, fonts and component</title>
+  <title>🐴 Mana Suite — P37 clean-room mana symbols, fonts and component</title>
   <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/mana.css">
+  <link rel="stylesheet" href="/static/mtg-font.css">
   <script src="/static/mana-element.js" defer></script>
   <script src="/static/app.js" defer></script>
 </head>
 <body>
-  <header>
-    <h1>Mana Suite <small>P37 · mana + mtg-font + react-mana</small></h1>
-    <p>Clean-room single-binary port: symbol metadata, generated CSS classes, local geometric SVG glyphs and server-rendered <code>&lt;Mana&gt;</code> markup. No Node, no external CDN, no copied proprietary fonts or artwork.</p>
-    <nav>
-      <a href="/api/symbols">/api/symbols</a>
-      <a href="/static/mana.css">mana.css</a>
-      <a href="/static/mtg-font.css">mtg-font.css</a>
-      <a href="/api/css/mana.css">/api/css/mana.css</a>
-      <a href="/api/react">/api/react</a>
-      <a href="/api/provenance">provenance</a>
-    </nav>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#home" aria-label="Mana Suite home"><span class="brand-mark" aria-hidden="true">&#10047;</span> Mana</a>
+      <nav aria-label="Primary">
+        <a href="#home" data-view-link="home">Home</a>
+        <a href="#icons" data-view-link="icons">Mana Icons</a>
+        <a href="#attributes" data-view-link="attributes">Attributes</a>
+        <a href="#cheatsheet" data-view-link="cheatsheet">Cheatsheet</a>
+      </nav>
+      <span class="topbar-note">Clean-room port · P37</span>
+    </div>
+  </div>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <h1>Mana Suite</h1>
+        <p class="hero-sub">Magic: the Gathering card symbol font</p>
+        <div class="hero-actions">
+          <a class="button primary" href="#icons">View Mana Icons</a>
+          <a class="button secondary" href="/api/export">Export catalog</a>
+        </div>
+        <p class="hero-meta">Clean-room single-binary port combining <code>mana</code>, <code>mtg-font</code> and <code>react-mana</code>: 560 mana glyph classes, 50 mtg-font classes and 108 react-mana symbols, with generated CSS, local geometric SVG glyphs and server-rendered <code>&lt;Mana&gt;</code> markup. No Node, no CDN, no copied fonts or artwork.</p>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 120 120" width="150" height="150" focusable="false">
+          <circle cx="60" cy="60" r="56" fill="#3c4739"/>
+          <path d="M60 17 L82 57 H38 Z" fill="#d3d8c1"/>
+          <path d="M60 37 L89 82 H31 Z" fill="#e6eadc"/>
+          <rect x="55" y="82" width="10" height="21" fill="#d3d8c1"/>
+        </svg>
+      </div>
+    </div>
   </header>
 
-  <main>
-    <section class="panel">
-      <h2>Component preview</h2>
-      <div class="controls">
-        <label>symbol <input id="preview-symbol" value="w" size="12"></label>
-        <label>size
+  <main id="main">
+    <section class="view" id="view-home" data-view="home" aria-labelledby="home-heading">
+      <h2 id="home-heading">Using Mana</h2>
+      <p>Each mana or card symbol has its own class name. Use the <code>ms</code> prefix together with a symbol suffix inside an <code>&lt;i&gt;</code> element, then add the helper classes for casting-cost circles, splitting, shadows, sizes and loyalty values. See the <a href="#icons">full list of symbols</a> or the <a href="#attributes">Attributes</a> page for every option.</p>
+      <pre><code>&lt;i class="ms ms-u"&gt;&lt;/i&gt;</code></pre>
+
+      <div class="panel">
+        <h3 class="panel-title">Component preview</h3>
+        <div class="controls">
+          <label for="preview-symbol">symbol</label>
+          <input id="preview-symbol" value="w" size="12">
+          <label for="preview-size">size</label>
           <select id="preview-size">
-            <option></option><option>2x</option><option>3x</option><option>4x</option><option>5x</option><option>6x</option>
+            <option value="">1x</option><option>2x</option><option>3x</option><option>4x</option><option>5x</option><option>6x</option>
           </select>
-        </label>
-        <label><input type="checkbox" id="preview-cost"> cost</label>
-        <label><input type="checkbox" id="preview-shadow"> shadow</label>
-        <label><input type="checkbox" id="preview-half"> half</label>
-        <label><input type="checkbox" id="preview-fixed"> fixed</label>
-        <label>loyalty <input id="preview-loyalty" type="number" min="0" max="20" value="0" style="width:4em"></label>
-        <label>class <input id="preview-class" placeholder="custom" size="10"></label>
-        <button id="preview-run">Render</button>
+          <label class="check"><input type="checkbox" id="preview-cost"> cost</label>
+          <label class="check"><input type="checkbox" id="preview-shadow"> shadow</label>
+          <label class="check"><input type="checkbox" id="preview-half"> half</label>
+          <label class="check"><input type="checkbox" id="preview-fixed"> fixed</label>
+          <label for="preview-loyalty">loyalty</label>
+          <input id="preview-loyalty" type="number" min="0" max="20" value="0" inputmode="numeric">
+          <label for="preview-class">class</label>
+          <input id="preview-class" placeholder="custom" size="10">
+          <button id="preview-run" type="button" class="button primary small">Render</button>
+        </div>
+        <div id="preview" class="preview" aria-label="Rendered symbol preview"><mana-symbol symbol="w"></mana-symbol></div>
+        <p class="hint">Markup returned by <code>/api/render</code>:</p>
+        <pre id="preview-markup" class="output" aria-label="Rendered markup"></pre>
       </div>
-      <div id="preview" class="preview"><mana-symbol symbol="w">Preview</mana-symbol></div>
-      <pre id="preview-markup"></pre>
+
+      <div class="panel">
+        <h3 class="panel-title">Mana cost parser</h3>
+        <div class="controls">
+          <label for="cost-input">cost</label>
+          <input id="cost-input" value="{W}{U}" size="24">
+          <button id="cost-run" type="button" class="button primary small">Render cost</button>
+          <span id="cost-status" class="status" role="status" aria-live="polite"></span>
+        </div>
+        <div id="cost-preview" class="preview" aria-label="Rendered mana cost"></div>
+        <p class="hint">Parsed tokens from <code>/api/parse-cost</code>:</p>
+        <pre id="cost-json" class="output" aria-label="Parsed mana cost tokens"></pre>
+      </div>
+
+      <h3>How the symbols are drawn</h3>
+      <p>The upstream Mana font binaries are not bundled: their glyph outlines are Wizards of the Coast artwork and the font licence (SIL OFL 1.1) does not permit copying them into this port. Class names and codepoints match the documented interface; this page draws each parity class with an original geometric SVG glyph served from <code>/svg/…</code>, and the generated CSS is served unchanged at <code>/static/mana.css</code>.</p>
+
+      <h2>License and provenance</h2>
+      <ul class="license-list">
+        <li>Port code: GPL-3.0-only. Class-name, codepoint and label metadata: measured from MIT-licensed documentation and stylesheets; no upstream source, font binary, CSS file or glyph artwork is copied.</li>
+        <li>All original mana and card symbol artwork is © Wizards of the Coast and is not included; the SVG glyphs here are original clean-room geometric renders.</li>
+        <li>Runtime provenance, fixture hashes and snapshot history are available from <a href="/api/provenance">/api/provenance</a> and the endpoints listed below.</li>
+      </ul>
     </section>
 
-    <section class="panel">
-      <h2>Mana cost parser</h2>
+    <section class="view" id="view-icons" data-view="icons" aria-labelledby="icons-heading" hidden>
+      <h2 id="icons-heading">Mana &amp; Card Icons</h2>
+      <p>Complete set of Magic mana and card symbol classes, grouped by category. Pick a mana symbol to load it into the component preview on <a href="#home">Home</a>; pick an mtg-font symbol to preview it below.</p>
       <div class="controls">
-        <label>cost <input id="cost-input" value="{W}{U}" size="24"></label>
-        <button id="cost-run">Render cost</button>
+        <label for="symbol-source">source</label>
+        <select id="symbol-source">
+          <option value="mana">mana (560 glyph classes)</option>
+          <option value="mtg-font">mtg-font (50 glyph classes)</option>
+        </select>
+        <label for="symbol-category">category</label>
+        <select id="symbol-category"><option value="">All categories</option></select>
+        <label for="symbol-search">search</label>
+        <input id="symbol-search" placeholder="amass, w, loyalty..." size="24">
+        <span id="symbol-count" class="status" role="status" aria-live="polite"></span>
       </div>
-      <div id="cost-preview" class="preview"></div>
-      <pre id="cost-json"></pre>
+      <div id="catalog-preview" class="preview" hidden></div>
+      <div id="symbol-grid" class="catalog"></div>
     </section>
 
-    <section class="panel">
-      <h2>Symbol catalog</h2>
-      <div class="controls">
-        <label>source
-          <select id="symbol-source">
-            <option value="mana">mana</option>
-            <option value="mtg-font">mtg-font</option>
-          </select>
-        </label>
-        <label>search <input id="symbol-search" placeholder="amass, w, loyalty..." size="24"></label>
-        <span id="symbol-count"></span>
+    <section class="view" id="view-attributes" data-view="attributes" aria-labelledby="attributes-heading" hidden>
+      <h2 id="attributes-heading">Mana &amp; Card Icons</h2>
+      <p>Mana has built-in class options to change the size and position, turn symbols into casting costs, and build planeswalker loyalty, saga and battle defence symbols. Each example below shows the rendered result next to the classes that produce it.</p>
+
+      <h3>The basic icon</h3>
+      <div class="example">
+        <div class="example-demo"><i class="ms ms-u"></i><span class="chip">.ms-u</span></div>
+        <div class="example-copy">
+          <p>Place a mana or card symbol anywhere by adding the <code>ms</code> prefix and the symbol suffix as classes on an <code>&lt;i&gt;</code> element.</p>
+          <pre><code>&lt;i class="ms ms-u"&gt;&lt;/i&gt;</code></pre>
+        </div>
       </div>
-      <div id="symbol-grid" class="grid"></div>
+
+      <h3>Creating a casting cost</h3>
+      <div class="example">
+        <div class="example-demo">
+          <i class="ms ms-g ms-cost"></i><span class="chip">.ms-cost</span>
+          <i class="ms ms-r ms-cost ms-shadow"></i><span class="chip">.ms-shadow</span>
+        </div>
+        <div class="example-copy">
+          <p>Add <code>ms-cost</code> for a casting-cost circle around the symbol. Append <code>ms-shadow</code> to add a drop shadow.</p>
+          <pre><code>&lt;i class="ms ms-g ms-cost"&gt;&lt;/i&gt;
+&lt;i class="ms ms-r ms-cost ms-shadow"&gt;&lt;/i&gt;</code></pre>
+        </div>
+      </div>
+
+      <h3>Split and hybrid casting costs</h3>
+      <div class="example">
+        <div class="example-demo">
+          <i class="ms ms-wu ms-cost"></i><span class="chip">.ms-wu</span>
+          <i class="ms ms-2b ms-cost ms-shadow"></i><span class="chip">.ms-2b</span>
+          <i class="ms ms-wup ms-cost"></i><span class="chip">.ms-wup</span>
+        </div>
+        <div class="example-copy">
+          <p>Split, hybrid and hybrid-phyrexian symbols are identified by their own class, so an extra <code>ms-split</code> wrapper is not required. Add <code>ms-split</code> only for legacy two-element compositions.</p>
+          <pre><code>&lt;i class="ms ms-wu ms-cost"&gt;&lt;/i&gt;
+&lt;i class="ms ms-2b ms-cost ms-shadow"&gt;&lt;/i&gt;</code></pre>
+        </div>
+      </div>
+
+      <h3>Half mana casting costs</h3>
+      <div class="example">
+        <div class="example-demo">
+          <i class="ms ms-w ms-half ms-cost"></i><span class="chip">.ms-half</span>
+          <i class="ms ms-u ms-half ms-cost"></i>
+        </div>
+        <div class="example-copy">
+          <p>Half symbols are a single element: add <code>ms-half</code> together with <code>ms-cost</code>.</p>
+          <pre><code>&lt;i class="ms ms-w ms-half ms-cost"&gt;&lt;/i&gt;</code></pre>
+        </div>
+      </div>
+
+      <h3>Planeswalker symbols</h3>
+      <div class="example">
+        <div class="example-demo">
+          <i class="ms ms-loyalty-up ms-loyalty-3"></i><span class="chip">.ms-loyalty-3</span>
+          <i class="ms ms-loyalty-down ms-loyalty-2"></i><span class="chip">.ms-loyalty-2</span>
+          <i class="ms ms-loyalty-start ms-loyalty-5"></i><span class="chip">.ms-loyalty-5</span>
+        </div>
+        <div class="example-copy">
+          <p>Loyalty symbols support starting values, zero, ticking up and ticking down. Numbers 0–20 are supported for <code>ms-loyalty-start</code>, <code>ms-loyalty-up</code> and <code>ms-loyalty-down</code>.</p>
+          <pre><code>&lt;i class="ms ms-loyalty-up ms-loyalty-3"&gt;&lt;/i&gt;
+&lt;i class="ms ms-loyalty-down ms-loyalty-2"&gt;&lt;/i&gt;</code></pre>
+        </div>
+      </div>
+
+      <h3>Saga symbols</h3>
+      <div class="example">
+        <div class="example-demo">
+          <i class="ms ms-saga ms-saga-2"></i><span class="chip">.ms-saga-2</span>
+          <i class="ms ms-saga ms-saga-4"></i><span class="chip">.ms-saga-4</span>
+        </div>
+        <div class="example-copy">
+          <p>Saga chapters are supported natively up to V with <code>ms-saga-1</code> through <code>ms-saga-6</code>.</p>
+          <pre><code>&lt;i class="ms ms-saga ms-saga-2"&gt;&lt;/i&gt;</code></pre>
+        </div>
+      </div>
+
+      <h3>Battle defence symbols</h3>
+      <div class="example">
+        <div class="example-demo">
+          <i class="ms ms-defense ms-defense-1"></i><span class="chip">.ms-defense-1</span>
+          <i class="ms ms-defense ms-defense-outline ms-defense-3"></i><span class="chip">.ms-defense-outline</span>
+          <i class="ms ms-defense ms-defense-print ms-defense-5"></i><span class="chip">.ms-defense-print</span>
+        </div>
+        <div class="example-copy">
+          <p>Battle cards use defence-box values from 0–20. The base <code>ms-defense</code> gives a filled box, <code>ms-defense-outline</code> an outline box and <code>ms-defense-print</code> the full printed layout.</p>
+          <pre><code>&lt;i class="ms ms-defense ms-defense-1"&gt;&lt;/i&gt;
+&lt;i class="ms ms-defense ms-defense-outline ms-defense-3"&gt;&lt;/i&gt;</code></pre>
+        </div>
+      </div>
+
+      <h3>Increasing the symbol's size</h3>
+      <div class="example">
+        <div class="example-demo size-demo">
+          <span class="size-item"><i class="ms ms-r ms-2x"></i><span class="chip">ms-2x</span></span>
+          <span class="size-item"><i class="ms ms-r ms-3x"></i><span class="chip">ms-3x</span></span>
+          <span class="size-item"><i class="ms ms-r ms-4x"></i><span class="chip">ms-4x</span></span>
+          <span class="size-item"><i class="ms ms-r ms-5x"></i><span class="chip">ms-5x</span></span>
+          <span class="size-item"><i class="ms ms-r ms-6x"></i><span class="chip">ms-6x</span></span>
+        </div>
+        <div class="example-copy">
+          <p>Append <code>ms-2x</code> through <code>ms-6x</code> to scale a symbol by the matching factor.</p>
+          <pre><code>&lt;i class="ms ms-r ms-2x"&gt;&lt;/i&gt;</code></pre>
+        </div>
+      </div>
+
+      <h3>Fixed width</h3>
+      <div class="example">
+        <div class="example-demo">
+          <i class="ms ms-r ms-fw"></i><span class="chip">.ms-fw</span>
+          <i class="ms ms-w ms-fw"></i>
+          <i class="ms ms-100 ms-fw"></i>
+        </div>
+        <div class="example-copy">
+          <p>Use <code>ms-fw</code> when symbols need to line up in a column: each icon is centred in a fixed width.</p>
+          <pre><code>&lt;i class="ms ms-r ms-fw"&gt;&lt;/i&gt;</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-cheatsheet" data-view="cheatsheet" aria-labelledby="cheatsheet-heading" hidden>
+      <h2 id="cheatsheet-heading">Icon Cheatsheet</h2>
+      <p>The complete copy-able reference: every mana glyph class with its rendered clean-room glyph and the Unicode codepoint it maps to. <span id="cheat-count" class="status" role="status" aria-live="polite"></span></p>
+      <div class="table-wrap">
+        <table class="cheatsheet" id="cheat-table">
+          <caption class="visually-hidden">Mana symbol classes, glyphs and Unicode codepoints</caption>
+          <thead>
+            <tr><th scope="col">Glyph</th><th scope="col">Name</th><th scope="col">Class</th><th scope="col">Unicode</th></tr>
+          </thead>
+          <tbody id="cheat-body"></tbody>
+        </table>
+      </div>
     </section>
   </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>Port P37 — clean-room combined <code>mana</code> + <code>mtg-font</code> + <code>react-mana</code> suite. Single Rust binary with embedded SQLite; no network access or Node runtime.</p>
+      <nav class="footer-links" aria-label="Data endpoints">
+        <a href="/api/symbols">/api/symbols</a>
+        <a href="/static/mana.css">mana.css</a>
+        <a href="/static/mtg-font.css">mtg-font.css</a>
+        <a href="/api/css/mana.css">/api/css/mana.css</a>
+        <a href="/api/react">/api/react</a>
+        <a href="/api/provenance">provenance</a>
+      </nav>
+      <p class="footer-note">Mana and card symbol artwork is © Wizards of the Coast and is not bundled; the Mana font is licensed under SIL OFL 1.1 and the Mana CSS/LESS/Sass under the MIT License. This port copies neither fonts nor artwork.</p>
+    </div>
+  </footer>
 </body>
 </html>

@@ -363,6 +363,22 @@ assert "customElements.define('mana-symbol'" in element_js or 'customElements.de
 assert 'loyalty' in element_js and 'ms-cost' in element_js
 style = raw("/static/style.css")[1].decode()
 assert '.panel' in style and '.sym-card' in style
+# UI parity surfaces: parity CSS links, glyph-painting override, four views,
+# full catalog, attributes examples and cheatsheet table.
+html_text = html.decode()
+for needle in ['</html>', '/static/mana.css', '/static/mtg-font.css',
+               'id="view-home"', 'id="view-icons"', 'id="view-attributes"',
+               'id="view-cheatsheet"', 'href="#icons"', 'href="#attributes"',
+               'href="#cheatsheet"', 'id="cheat-body"', 'Skip to main content',
+               'class="example"', 'aria-label="Primary"']:
+    assert needle in html_text, f'index.html missing {needle}'
+for needle in ['installGlyphCss', 'background-image', 'renderCatalog',
+               'renderCheatsheet', 'setView', 'limit: "1000"', 'mi-',
+               'history.replaceState']:
+    assert needle in app_js, f'app.js missing {needle}'
+for needle in ['.cat-heading', '.example', '.topbar', '.hero', '.cheatsheet']:
+    assert needle in style, f'style.css missing {needle}'
+print("UI surface smoke PASS (mana/mtg-font CSS links, SVG glyph override, 4 views, full catalog, attributes, cheatsheet)")
 st, glyph_static, headers = raw("/static/glyphs/mana/w.svg")
 assert glyph_static == open(f"{assets}/glyphs/mana/w.svg", "rb").read()
 assert raw("/assets/README.txt")[0] == 200
