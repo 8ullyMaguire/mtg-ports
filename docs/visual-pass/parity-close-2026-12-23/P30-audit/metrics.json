@@ -1,0 +1,41 @@
+[
+ {
+  "name": "port-p30-mtg-hunter",
+  "port": 18300,
+  "desktop": {
+   "title": "MtG Hunter — local parity port",
+   "sw": 1280,
+   "cw": 1280,
+   "bg": "rgb(51, 51, 51)",
+   "color": "rgb(238, 238, 238)",
+   "font": "\"Open Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+   "sheets": 1,
+   "styles": 0,
+   "links": 1,
+   "vp": "width=device-width, initial-scale=1",
+   "h1": "MtG:Hunter",
+   "text": "MtG:Hunter\nsearchable card database · clean-room parity port\nCard search\nDeals\nHunter alerts\nImport\nAbout\nCard name quer",
+   "bad": [],
+   "inputs": 148,
+   "tables": 0
+  },
+  "mobile": {
+   "title": "MtG Hunter — local parity port",
+   "sw": 390,
+   "cw": 390,
+   "bg": "rgb(51, 51, 51)",
+   "color": "rgb(238, 238, 238)",
+   "font": "\"Open Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+   "sheets": 1,
+   "styles": 0,
+   "links": 1,
+   "vp": "width=device-width, initial-scale=1",
+   "h1": "MtG:Hunter",
+   "text": "MtG:Hunter\nsearchable card database · clean-room parity port\nCard search\nDeals\nHunter alerts\nImport\nAbout\nCard name quer",
+   "bad": [],
+   "inputs": 148,
+   "tables": 0
+  },
+  "ok": true
+ }
+]

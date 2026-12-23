@@ -8,104 +8,127 @@
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">
-      <h1>MtG Hunter</h1>
-      <span class="subtitle">searchable card database · local clean-room parity port</span>
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1><a href="/" aria-label="MtG Hunter home">MtG:Hunter</a></h1>
+        <span class="subtitle">searchable card database · clean-room parity port</span>
+      </div>
+      <nav aria-label="Primary views" class="tabs">
+        <button class="tab active" data-view="search" id="tab-search" type="button">Card search</button>
+        <button class="tab" data-view="deals" id="tab-deals" type="button">Deals</button>
+        <button class="tab" data-view="alerts" id="tab-alerts" type="button">Hunter alerts</button>
+        <button class="tab" data-view="import" id="tab-import" type="button">Import</button>
+      </nav>
+      <button type="button" id="about-btn" class="toplink">About</button>
     </div>
-    <nav aria-label="Primary views">
-      <button class="tab active" data-view="search" id="tab-search" type="button">Card search</button>
-      <button class="tab" data-view="deals" id="tab-deals" type="button">Deals</button>
-      <button class="tab" data-view="alerts" id="tab-alerts" type="button">Hunter alerts</button>
-      <button class="tab" data-view="import" id="tab-import" type="button">Import</button>
-    </nav>
+    <form id="search-form" class="searchbar" role="search">
+      <label for="search-q" class="sr-only">Card name query</label>
+      <input id="search-q" name="q" type="search" placeholder='Search card names. Use AND, OR and NOT e.g. (fire OR ice) AND a* NOT "sword of"' autofocus>
+      <button type="submit" id="search-submit">search</button>
+    </form>
   </header>
 
   <main>
     <section id="view-search" class="view active" aria-labelledby="search-heading">
       <h2 id="search-heading" class="sr-only">Card search and facets</h2>
-      <form id="search-form" class="searchbar" role="search">
-        <div class="field grow">
-          <label for="search-q">Card name query</label>
-          <input id="search-q" name="q" type="search" placeholder='e.g. (fire OR ice) AND a* NOT "sword of"' autofocus>
-        </div>
-        <div class="field">
-          <label for="search-oracle">Rules text</label>
-          <input id="search-oracle" name="oracle" type="search" placeholder="Use ~ for card name">
-        </div>
-        <div class="field">
-          <label for="search-type">Type text</label>
-          <input id="search-type" name="type" type="search" placeholder="Elf AND (spirit OR ally)">
-        </div>
-        <div class="field">
-          <label for="search-flavor">Flavour text</label>
-          <input id="search-flavor" name="flavor" type="search" placeholder="Search flavour text">
-        </div>
-        <div class="field">
-          <label for="sort">Sort</label>
-          <select id="sort" name="sort">
-            <option value="">Auto</option>
-            <option value="relevance">Relevance</option>
-            <option value="name">Name</option>
-            <option value="rating">Rating</option>
-            <option value="color">Colour</option>
-            <option value="cmc">CMC</option>
-            <option value="number">Card number</option>
-            <option value="paper_price">Paper price</option>
-            <option value="mtgo_price">MTGO price</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="order">Order</label>
-          <select id="order" name="order">
-            <option value="">Auto</option>
-            <option value="asc">Ascending</option>
-            <option value="desc">Descending</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="limit">Page size</label>
-          <select id="limit" name="limit">
-            <option value="12">12</option>
-            <option value="24">24</option>
-            <option value="48">48</option>
-            <option value="96">96</option>
-          </select>
-        </div>
-        <div class="field actions">
-          <button type="submit" id="search-submit">Search</button>
-          <button type="button" id="reset-filters" class="secondary">Reset filters</button>
-        </div>
-      </form>
-
       <div class="layout">
         <aside id="facets" aria-label="Faceted filters">
-          <div class="facet-static">
-            <h3>Ranges</h3>
-            <label for="cmc-min">Converted cost min</label>
-            <input id="cmc-min" type="number" min="0" max="16" step="1" placeholder="0">
-            <label for="cmc-max">Converted cost max</label>
-            <input id="cmc-max" type="number" min="0" max="16" step="1" placeholder="16">
-            <label for="paper-min">Paper price min ($)</label>
-            <input id="paper-min" type="number" min="0" step="0.01" placeholder="0">
-            <label for="paper-max">Paper price max ($)</label>
-            <input id="paper-max" type="number" min="0" step="0.01" placeholder="10000">
-            <label for="mtgo-min">MTGO price min (TIX)</label>
-            <input id="mtgo-min" type="number" min="0" step="0.01" placeholder="0">
-            <label for="mtgo-max">MTGO price max (TIX)</label>
-            <input id="mtgo-max" type="number" min="0" step="0.01" placeholder="160">
-            <label class="check"><input id="color-only" type="checkbox"> Only selected colours</label>
-            <label class="check"><input id="identity-only" type="checkbox"> Only selected colour identity</label>
-          </div>
+          <details id="filters-disclosure">
+            <summary class="filters-summary"><h3>Filters</h3></summary>
+            <div class="filters-inner">
+          <details class="panel" id="panel-cmc" open>
+            <summary><h3>Converted Cost</h3></summary>
+            <div class="panel-body range-row">
+              <div class="mini"><label for="cmc-min">Min</label><input id="cmc-min" type="number" min="0" max="16" step="1" placeholder="0"></div>
+              <span class="range-dash" aria-hidden="true">-</span>
+              <div class="mini"><label for="cmc-max">Max</label><input id="cmc-max" type="number" min="0" max="16" step="1" placeholder="16"></div>
+            </div>
+          </details>
+          <details class="panel" id="panel-paper" open>
+            <summary><h3>Paper Price</h3></summary>
+            <div class="panel-body range-row">
+              <div class="mini"><label for="paper-min">Min $</label><input id="paper-min" type="number" min="0" step="0.01" placeholder="0"></div>
+              <span class="range-dash" aria-hidden="true">-</span>
+              <div class="mini"><label for="paper-max">Max $</label><input id="paper-max" type="number" min="0" step="0.01" placeholder="10000"></div>
+            </div>
+          </details>
+          <details class="panel" id="panel-mtgo" open>
+            <summary><h3>MTGO Price</h3></summary>
+            <div class="panel-body range-row">
+              <div class="mini"><label for="mtgo-min">Min TIX</label><input id="mtgo-min" type="number" min="0" step="0.01" placeholder="0"></div>
+              <span class="range-dash" aria-hidden="true">-</span>
+              <div class="mini"><label for="mtgo-max">Max TIX</label><input id="mtgo-max" type="number" min="0" step="0.01" placeholder="160"></div>
+            </div>
+          </details>
+          <details class="panel" id="panel-rules" open>
+            <summary><h3>Rules text</h3></summary>
+            <div class="panel-body">
+              <label class="sr-only" for="search-oracle">Rules text</label>
+              <input id="search-oracle" name="oracle" type="search" placeholder="Use ~ for cardname">
+            </div>
+          </details>
+          <details class="panel" id="panel-flavor">
+            <summary><h3>Flavour text</h3></summary>
+            <div class="panel-body">
+              <label class="sr-only" for="search-flavor">Flavour text</label>
+              <input id="search-flavor" name="flavor" type="search" placeholder="Search flavour text">
+            </div>
+          </details>
+          <details class="panel" id="panel-type">
+            <summary><h3>Type text</h3></summary>
+            <div class="panel-body">
+              <label class="sr-only" for="search-type">Type text</label>
+              <input id="search-type" name="type" type="search" placeholder="E.g. Elf AND (spirit OR ally)">
+            </div>
+          </details>
           <div id="facet-groups"></div>
+            </div>
+          </details>
         </aside>
 
         <section class="results-area" aria-label="Card results">
           <div class="results-toolbar">
-            <span id="results-meta" role="status">Loading cards…</span>
-            <div class="viewswitch" role="group" aria-label="Result view">
-              <button type="button" data-mode="grid" class="mode active" id="mode-grid">Grid</button>
-              <button type="button" data-mode="list" class="mode" id="mode-list">List</button>
-              <button type="button" data-mode="table" class="mode" id="mode-table">Table</button>
+            <div class="results-status">
+              <span id="results-meta" role="status">Loading cards…</span>
+              <button type="button" id="reset-filters" class="linklike">Clear all filters</button>
+            </div>
+            <div class="results-controls">
+              <div class="inline-field">
+                <label for="sort">Sort</label>
+                <select id="sort" name="sort">
+                  <option value="">Name (ascending)</option>
+                  <option value="relevance">Relevance</option>
+                  <option value="name">Name</option>
+                  <option value="rating">Rating</option>
+                  <option value="color">Colour</option>
+                  <option value="cmc">CMC</option>
+                  <option value="number">Card number</option>
+                  <option value="paper_price">Paper price</option>
+                  <option value="mtgo_price">MTGO price</option>
+                </select>
+              </div>
+              <div class="inline-field">
+                <label for="order">Order</label>
+                <select id="order" name="order">
+                  <option value="">Auto</option>
+                  <option value="asc">Ascending</option>
+                  <option value="desc">Descending</option>
+                </select>
+              </div>
+              <div class="inline-field">
+                <label for="limit">Page size</label>
+                <select id="limit" name="limit">
+                  <option value="12">12</option>
+                  <option value="24">24</option>
+                  <option value="48">48</option>
+                  <option value="96">96</option>
+                </select>
+              </div>
+              <div class="viewswitch" role="group" aria-label="Result view">
+                <button type="button" data-mode="grid" class="mode active" id="mode-grid">Grid</button>
+                <button type="button" data-mode="list" class="mode" id="mode-list">List</button>
+                <button type="button" data-mode="table" class="mode" id="mode-table">Table</button>
+              </div>
             </div>
           </div>
           <div id="results" class="results grid" aria-live="polite"></div>
@@ -173,8 +196,18 @@
     </div>
   </div>
 
+  <div id="about-dialog" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="about-title">
+    <div class="modal-panel about-panel">
+      <button type="button" id="about-close" class="secondary close" aria-label="Close about dialog">Close</button>
+      <h2 id="about-title">About MtG:Hunter</h2>
+      <p>MtG:Hunter is a searchable Magic: The Gathering card database: full-text and faceted card search, card detail with printings/legalities/rulings, local deal quotes, saved hunter alerts and batch card import.</p>
+      <p>This is a clean-room, single-binary local parity port inspired by <a href="https://github.com/PAK90/mtg-hunter" rel="noreferrer">PAK90/mtg-hunter</a> (MIT reference). No upstream code, stylesheet, markup, index dump or artwork is bundled; all data comes from the embedded fixture or user imports and nothing is fetched from the network.</p>
+      <p>Card names, rules text and legality/format information are public game facts. Prices, artists and fixture values are deterministically authored fixture data, not live market data. Magic: The Gathering is a trademark of Wizards of the Coast; this port is unaffiliated.</p>
+    </div>
+  </div>
+
   <footer>
-    <p id="attribution">Clean-room local parity port inspired by PAK90/mtg-hunter (MIT reference). No Wizards artwork or live market data is bundled. Magic: The Gathering is a trademark of Wizards of the Coast; this port is unaffiliated.</p>
+    <p id="attribution">MtG Hunter (clean-room local parity port) is inspired by PAK90/mtg-hunter (MIT reference). No Wizards artwork or live market data is bundled. Magic: The Gathering is a trademark of Wizards of the Coast; this port is unaffiliated.</p>
   </footer>
   <script src="/static/app.js"></script>
 </body>

@@ -901,6 +901,10 @@ pub struct SearchQuery {
     pub color_identities: Vec<String>,
     pub identity_op: String,
     pub identity_only: bool,
+    pub powers: Vec<String>,
+    pub power_op: String,
+    pub toughnesses: Vec<String>,
+    pub toughness_op: String,
     pub rarities: Vec<String>,
     pub rarity_op: String,
     pub sets: Vec<String>,
@@ -952,6 +956,10 @@ impl Default for SearchQuery {
             color_identities: Vec::new(),
             identity_op: "and".to_string(),
             identity_only: false,
+            powers: Vec::new(),
+            power_op: "and".to_string(),
+            toughnesses: Vec::new(),
+            toughness_op: "and".to_string(),
             rarities: Vec::new(),
             rarity_op: "and".to_string(),
             sets: Vec::new(),
@@ -1027,6 +1035,8 @@ fn normalize_list_in_place(list: &mut Vec<String>, lower: bool) {
 pub fn validate_search_query(query: &mut SearchQuery) -> Result<(), String> {
     normalize_list_in_place(&mut query.colors, false);
     normalize_list_in_place(&mut query.color_identities, false);
+    normalize_list_in_place(&mut query.powers, true);
+    normalize_list_in_place(&mut query.toughnesses, true);
     normalize_list_in_place(&mut query.rarities, true);
     normalize_list_in_place(&mut query.sets, true);
     normalize_list_in_place(&mut query.formats, true);
@@ -1045,6 +1055,8 @@ pub fn validate_search_query(query: &mut SearchQuery) -> Result<(), String> {
         (&query.type_op_q, "type_op_q"),
         (&query.color_op, "color_op"),
         (&query.identity_op, "identity_op"),
+        (&query.power_op, "power_op"),
+        (&query.toughness_op, "toughness_op"),
         (&query.rarity_op, "rarity_op"),
         (&query.set_op, "set_op"),
         (&query.format_op, "format_op"),
@@ -1200,6 +1212,20 @@ fn card_identity_for_facet(card: &Card) -> Vec<String> {
     }
 }
 
+fn card_power_values(card: &Card) -> Vec<String> {
+    card.power
+        .as_ref()
+        .map(|p| vec![p.to_ascii_lowercase()])
+        .unwrap_or_default()
+}
+
+fn card_toughness_values(card: &Card) -> Vec<String> {
+    card.toughness
+        .as_ref()
+        .map(|t| vec![t.to_ascii_lowercase()])
+        .unwrap_or_default()
+}
+
 fn price_in_range(value: Option<f64>, min: Option<f64>, max: Option<f64>) -> bool {
     if min.is_none() && max.is_none() {
         return true;
@@ -1262,6 +1288,14 @@ pub fn card_matches_query(card: &Card, query: &SearchQuery) -> bool {
         selected_op(&query.identity_op),
         query.identity_only,
     ) {
+        return false;
+    }
+    let powers_card = card_power_values(card);
+    if !multi_match(&powers_card, &query.powers, selected_op(&query.power_op), false) {
+        return false;
+    }
+    let toughness_card = card_toughness_values(card);
+    if !multi_match(&toughness_card, &query.toughnesses, selected_op(&query.toughness_op), false) {
         return false;
     }
     let rarities = printing_values(card, |p| Some(p.rarity.clone()));
@@ -1624,6 +1658,8 @@ pub fn compute_facets(cards: &[Card]) -> Value {
     let mut colors = BTreeMap::new();
     let mut identities = BTreeMap::new();
     let mut colour_counts = BTreeMap::new();
+    let mut powers = BTreeMap::new();
+    let mut toughnesses = BTreeMap::new();
     let mut rarities = BTreeMap::new();
     let mut sets = BTreeMap::new();
     let mut set_codes = BTreeMap::new();
@@ -1644,6 +1680,12 @@ pub fn compute_facets(cards: &[Card]) -> Value {
             bump(&mut identities, c);
         }
         bump(&mut colour_counts, card.colors.len().to_string());
+        for p in card_power_values(card) {
+            bump(&mut powers, p);
+        }
+        for t in card_toughness_values(card) {
+            bump(&mut toughnesses, t);
+        }
         for r in printing_values(card, |p| Some(p.rarity.clone())) {
             bump(&mut rarities, r);
         }
@@ -1684,6 +1726,8 @@ pub fn compute_facets(cards: &[Card]) -> Value {
         "colors": buckets(colors),
         "color_identity": buckets(identities),
         "colour_count": buckets(colour_counts),
+        "powers": buckets(powers),
+        "toughnesses": buckets(toughnesses),
         "rarities": buckets(rarities),
         "sets": buckets(sets),
         "set_codes": buckets(set_codes),
@@ -1939,10 +1983,24 @@ pub fn diff_new_matches(
 // Storage
 // ---------------------------------------------------------------------------
 
+/// SQLite creates `-wal` and `-shm` sidecars lazily with the process umask;
+/// tighten them to 0600 so the data directory never contains world-readable
+/// copies of card/alert rows next to the 0600 database file.
+fn harden_sqlite_sidecars(data_dir: &Path) {
+    use std::os::unix::fs::PermissionsExt;
+    for name in ["port.sqlite3-wal", "port.sqlite3-shm"] {
+        let path = data_dir.join(name);
+        if path.exists() {
+            let _ = std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600));
+        }
+    }
+}
+
 pub fn open_store(data_dir: &Path) -> Result<Connection> {
     let conn = port_core::open_db(data_dir, &[("0001_init", MIGRATION_SQL)])
         .context("open port-p30-mtg-hunter store")?;
     seed_if_empty(&conn, data_dir)?;
+    harden_sqlite_sidecars(data_dir);
     Ok(conn)
 }
 

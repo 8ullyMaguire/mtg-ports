@@ -6,25 +6,30 @@ const state = {
   pages: 0,
   mode: "grid",
   selected: {},
+  only: {},
+  openFacets: {},
+  facetOpenDefault: true,
   facets: null,
   deals: [],
   alerts: []
 };
 
 const FACET_CONFIG = [
-  { key: "colors", param: "color", opParam: "color_op", title: "Colours" },
-  { key: "color_identity", param: "identity", opParam: "identity_op", title: "Colour identity" },
+  { key: "colors", param: "color", opParam: "color_op", title: "Colours", only: { id: "color-only", label: "Only selected colours" } },
+  { key: "color_identity", param: "identity", opParam: "identity_op", title: "Colour Identity", only: { id: "identity-only", label: "Only selected colour identity" } },
+  { key: "powers", param: "power", opParam: "power_op", title: "Power" },
+  { key: "toughnesses", param: "toughness", opParam: "toughness_op", title: "Toughness" },
   { key: "rarities", param: "rarity", opParam: "rarity_op", title: "Rarity" },
   { key: "sets", param: "set", opParam: "set_op", title: "Set" },
   { key: "formats", param: "format", opParam: "format_op", title: "Formats" },
   { key: "banned_restricted", param: "banned_restricted", opParam: "banned_op", title: "Banned / restricted" },
-  { key: "types", param: "types", opParam: "types_op", title: "Type" },
   { key: "supertypes", param: "supertype", opParam: "supertype_op", title: "Supertype" },
+  { key: "types", param: "types", opParam: "types_op", title: "Type" },
   { key: "subtypes", param: "subtype", opParam: "subtype_op", title: "Subtype" },
-  { key: "symbols", param: "symbol", opParam: "symbol_op", title: "Mana symbols" },
-  { key: "mana_costs", param: "mana_cost", opParam: "mana_cost_op", title: "Mana cost" },
-  { key: "artists", param: "artist", opParam: "artist_op", title: "Artist" },
-  { key: "colour_count", param: "colour_count", opParam: "colour_count_op", title: "Colour count" }
+  { key: "symbols", param: "symbol", opParam: "symbol_op", title: "Symbols" },
+  { key: "mana_costs", param: "mana_cost", opParam: "mana_cost_op", title: "Mana Cost" },
+  { key: "colour_count", param: "colour_count", opParam: "colour_count_op", title: "Colour Count" },
+  { key: "artists", param: "artist", opParam: "artist_op", title: "Artist name" }
 ];
 
 const $ = (id) => document.getElementById(id);
@@ -75,10 +80,9 @@ function baseSearchParams() {
   add("paper_max", $("paper-max").value);
   add("mtgo_min", $("mtgo-min").value);
   add("mtgo_max", $("mtgo-max").value);
-  if ($("color-only").checked) p.set("color_only", "1");
-  if ($("identity-only").checked) p.set("identity_only", "1");
+  if (state.only.colors) p.set("color_only", "1");
+  if (state.only.color_identity) p.set("identity_only", "1");
   for (const cfg of FACET_CONFIG) {
-    if (cfg.key === "cmc") continue;
     const chosen = Array.from(state.selected[cfg.key] || []);
     if (chosen.length) p.set(cfg.param, chosen.join(","));
     const op = document.querySelector(`select[data-op="${cfg.key}"]`);
@@ -87,9 +91,9 @@ function baseSearchParams() {
   return p;
 }
 
-function facetParamFor(key) {
-  const cfg = FACET_CONFIG.find((c) => c.key === key);
-  return cfg ? cfg.param : key;
+function facetIsOpen(key) {
+  if (Object.prototype.hasOwnProperty.call(state.openFacets, key)) return state.openFacets[key];
+  return state.facetOpenDefault;
 }
 
 function renderFacets(facets) {
@@ -98,28 +102,44 @@ function renderFacets(facets) {
   for (const cfg of FACET_CONFIG) {
     const buckets = (facets && facets[cfg.key]) || [];
     if (!buckets.length) continue;
-    const currentOp = (document.querySelector(`select[data-op="${cfg.key}"]`) || {}).value || "and";
-    parts.push(`<div class="facet-group" data-key="${esc(cfg.key)}">
-      <div class="facet-head"><h3>${esc(cfg.title)}</h3>
-        <select data-op="${esc(cfg.key)}" aria-label="${esc(cfg.title)} operator">
-          <option value="and" ${currentOp === "and" ? "selected" : ""}>And</option>
-          <option value="or" ${currentOp === "or" ? "selected" : ""}>Or</option>
-        </select>
-      </div>`);
+    const existingOp = document.querySelector(`select[data-op="${cfg.key}"]`);
+    const currentOp = (existingOp && existingOp.value) || "and";
+    const open = facetIsOpen(cfg.key) ? " open" : "";
+    parts.push(`<details class="facet-group" data-key="${esc(cfg.key)}"${open}>
+      <summary><h3>${esc(cfg.title)}</h3></summary>
+      <div class="facet-body">
+        <div class="facet-op">
+          <label for="op-${esc(cfg.key)}">Match</label>
+          <select id="op-${esc(cfg.key)}" data-op="${esc(cfg.key)}" aria-label="${esc(cfg.title)} operator">
+            <option value="and" ${currentOp === "and" ? "selected" : ""}>And</option>
+            <option value="or" ${currentOp === "or" ? "selected" : ""}>Or</option>
+          </select>
+        </div>
+        ${cfg.only ? `<label class="check"><input type="checkbox" data-only="${esc(cfg.key)}" id="${esc(cfg.only.id)}" ${state.only[cfg.key] ? "checked" : ""}> ${esc(cfg.only.label)}</label>` : ""}`);
     for (const bucket of buckets) {
       const val = String(bucket.value);
       const checked = (state.selected[cfg.key] && state.selected[cfg.key].has(val)) ? "checked" : "";
       parts.push(`<label class="facet-item"><input type="checkbox" data-facet="${esc(cfg.key)}" data-value="${esc(val)}" ${checked}> ${esc(val)} <span class="count">${esc(bucket.count)}</span></label>`);
     }
-    parts.push("</div>");
+    parts.push("</div></details>");
   }
   container.innerHTML = parts.join("");
+  container.querySelectorAll("details.facet-group").forEach((d) => {
+    d.addEventListener("toggle", () => { state.openFacets[d.dataset.key] = d.open; });
+  });
   container.querySelectorAll("input[data-facet]").forEach((input) => {
     input.addEventListener("change", () => {
       const key = input.dataset.facet;
       const val = input.dataset.value;
       if (!state.selected[key]) state.selected[key] = new Set();
       if (input.checked) state.selected[key].add(val); else state.selected[key].delete(val);
+      state.page = 1;
+      runSearch();
+    });
+  });
+  container.querySelectorAll("input[data-only]").forEach((input) => {
+    input.addEventListener("change", () => {
+      state.only[input.dataset.only] = input.checked;
       state.page = 1;
       runSearch();
     });
@@ -138,11 +158,12 @@ function cardTitle(source) {
   return `<button type="button" class="card-title" data-card="${esc(source.id)}">${esc(source.name)}</button>`;
 }
 
-function renderResults(payload) {
+function renderResults(payload, tookMs) {
   const results = $("results");
   results.className = "results " + state.mode;
   const hits = payload.hits || [];
-  $("results-meta").textContent = `${payload.total} card${payload.total === 1 ? "" : "s"} · page ${payload.page}${payload.pages ? " of " + payload.pages : ""} · limit ${payload.limit}`;
+  const ms = Math.max(0, Math.round(Number.isFinite(tookMs) ? tookMs : 0));
+  $("results-meta").textContent = `${payload.total} result${payload.total === 1 ? "" : "s"} found in ${ms}ms · page ${payload.page}${payload.pages ? " of " + payload.pages : ""} · limit ${payload.limit}`;
   $("page-meta").textContent = `Page ${payload.page}${payload.pages ? " / " + payload.pages : " / 0"}`;
   $("prev-page").disabled = payload.page <= 1;
   $("next-page").disabled = payload.pages === 0 || payload.page >= payload.pages;
@@ -161,7 +182,7 @@ function renderResults(payload) {
         <td>${esc((s.sets || s.multiverseids.map((p) => p.setCode).join(", ")) || "")}</td>
         <td>${price === null ? "—" : "$" + price.toFixed(2)}</td></tr>`;
     }).join("");
-    results.innerHTML = `<table class="data-table"><thead><tr><th>Name</th><th>Mana cost</th><th>Type</th><th>Sets</th><th>Paper from</th></tr></thead><tbody>${rows}</tbody></table>`;
+    results.innerHTML = `<div class="table-wrap"><table class="data-table"><thead><tr><th>Name</th><th>Mana cost</th><th>Type</th><th>Sets</th><th>Paper from</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   } else {
     results.innerHTML = hits.map((hit) => {
       const s = hit._source;
@@ -187,17 +208,34 @@ async function runSearch() {
   try {
     const params = baseSearchParams();
     params.set("page", String(state.page));
+    const started = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
     const [payload, facetPayload] = await Promise.all([
       api("/api/search?" + params.toString()),
       api("/api/facets?" + params.toString())
     ]);
+    const finished = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
     state.facets = facetPayload.facets;
     renderFacets(facetPayload.facets);
-    renderResults(payload);
+    renderResults(payload, finished - started);
   } catch (err) {
     $("results-meta").textContent = "Search error: " + err.message;
     $("results").innerHTML = `<p class="error">${esc(err.message)}</p>`;
   }
+}
+
+function resetFilters() {
+  state.selected = {};
+  state.only = {};
+  state.openFacets = {};
+  $("search-form").reset();
+  ["search-oracle", "search-type", "search-flavor", "cmc-min", "cmc-max", "paper-min", "paper-max", "mtgo-min", "mtgo-max"].forEach((id) => {
+    const el = $(id);
+    if (el) el.value = "";
+  });
+  ["sort", "order"].forEach((id) => { $(id).value = ""; });
+  $("limit").value = "12";
+  state.page = 1;
+  runSearch();
 }
 
 async function openCard(id) {
@@ -225,7 +263,7 @@ async function openCard(id) {
         <dt>Rating</dt><dd>${card.rating === null ? "—" : esc(card.rating)}</dd>
       </dl>
       <h3>Printings</h3>
-      <table class="data-table"><thead><tr><th>Set</th><th>Rarity</th><th>Number</th><th>Artist</th><th>Paper</th><th>MTGO</th></tr></thead><tbody>${printingRows}</tbody></table>
+      <div class="table-wrap"><table class="data-table"><thead><tr><th>Set</th><th>Rarity</th><th>Number</th><th>Artist</th><th>Paper</th><th>MTGO</th></tr></thead><tbody>${printingRows}</tbody></table></div>
       <h3>Legalities</h3><div>${legalityRows || "—"}</div>
       <h3>Rulings</h3><ul>${rulingItems || "<li>No rulings in fixture.</li>"}</ul>`;
     const modal = $("card-detail");
@@ -238,6 +276,15 @@ async function openCard(id) {
 
 function closeDetail() {
   $("card-detail").hidden = true;
+}
+
+function openAbout() {
+  $("about-dialog").hidden = false;
+  $("about-close").focus();
+}
+
+function closeAbout() {
+  $("about-dialog").hidden = true;
 }
 
 async function runDeals() {
@@ -254,11 +301,11 @@ async function runDeals() {
     const data = await api("/api/deals?" + p.toString());
     state.deals = data.deals || [];
     $("deals-results").innerHTML = `<p class="hint">${data.count} of ${data.total} printing quote(s), mode ${esc(data.mode)}${data.foil ? " foil" : ""}.</p>` +
-      `<table class="data-table"><thead><tr><th>Card</th><th>Set</th><th>Rarity</th><th>Price</th><th>Median</th><th>High</th><th>Savings</th></tr></thead><tbody>` +
+      `<div class="table-wrap"><table class="data-table"><thead><tr><th>Card</th><th>Set</th><th>Rarity</th><th>Price</th><th>Median</th><th>High</th><th>Savings</th></tr></thead><tbody>` +
       state.deals.map((d) => `<tr><td>${esc(d.name)}</td><td>${esc(d.set_code)}</td><td>${esc(d.rarity)}</td>
         <td>$${Number(d.price).toFixed(2)}</td><td>${d.med_price === null ? "—" : "$" + Number(d.med_price).toFixed(2)}</td>
         <td>${d.hi_price === null ? "—" : "$" + Number(d.hi_price).toFixed(2)}</td><td>${Number(d.savings_pct).toFixed(1)}%</td></tr>`).join("") +
-      `</tbody></table>`;
+      `</tbody></table></div>`;
   } catch (err) {
     $("deals-results").innerHTML = `<p class="error">${esc(err.message)}</p>`;
   }
@@ -294,18 +341,23 @@ async function loadAlerts() {
 }
 
 function init() {
+  state.facetOpenDefault = window.innerWidth >= 900;
+  if ($("filters-disclosure")) $("filters-disclosure").open = state.facetOpenDefault;
+  if (!state.facetOpenDefault && $("facets")) {
+    $("facets").querySelectorAll("details.panel").forEach((d) => { d.open = false; });
+  }
   document.querySelectorAll(".tab").forEach((tab) => tab.addEventListener("click", () => setView(tab.dataset.view)));
   $("search-form").addEventListener("submit", (e) => { e.preventDefault(); state.page = 1; runSearch(); });
-  $("reset-filters").addEventListener("click", () => {
-    state.selected = {};
-    $("search-form").reset();
-    ["cmc-min","cmc-max","paper-min","paper-max","mtgo-min","mtgo-max"].forEach((id) => { $(id).value = ""; });
-    $("color-only").checked = false;
-    $("identity-only").checked = false;
-    state.page = 1;
-    runSearch();
+  $("reset-filters").addEventListener("click", resetFilters);
+  document.querySelectorAll("#facets input").forEach((input) => {
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); state.page = 1; runSearch(); }
+    });
   });
-  for (const id of ["color-only", "identity-only"]) $(id).addEventListener("change", () => { state.page = 1; runSearch(); });
+  ["sort", "order", "limit"].forEach((id) => {
+    const el = $(id);
+    if (el) el.addEventListener("change", () => { state.page = 1; runSearch(); });
+  });
   document.querySelectorAll(".mode").forEach((btn) => btn.addEventListener("click", () => {
     state.mode = btn.dataset.mode;
     document.querySelectorAll(".mode").forEach((b) => b.classList.toggle("active", b === btn));
@@ -315,7 +367,14 @@ function init() {
   $("next-page").addEventListener("click", () => { if (state.page < state.pages) { state.page += 1; runSearch(); } });
   $("detail-close").addEventListener("click", closeDetail);
   $("card-detail").addEventListener("click", (e) => { if (e.target === $("card-detail")) closeDetail(); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("card-detail").hidden) closeDetail(); });
+  $("about-btn").addEventListener("click", openAbout);
+  $("about-close").addEventListener("click", closeAbout);
+  $("about-dialog").addEventListener("click", (e) => { if (e.target === $("about-dialog")) closeAbout(); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (!$("card-detail").hidden) closeDetail();
+    if (!$("about-dialog").hidden) closeAbout();
+  });
   $("deals-form").addEventListener("submit", (e) => { e.preventDefault(); runDeals(); });
   $("alert-form").addEventListener("submit", async (e) => {
     e.preventDefault();

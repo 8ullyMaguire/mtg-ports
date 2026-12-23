@@ -300,6 +300,66 @@ fn facets_aggregate_all_matching_cards() {
 }
 
 #[test]
+fn power_and_toughness_filters_and_facets() {
+    let cards = fixture();
+    let power_two = search(&cards, |q| q.powers = vec!["2".to_string()]);
+    assert_eq!(power_two["total"], 1);
+    assert_eq!(ids(&power_two), vec!["grizzly-bears"]);
+    let toughness_two = search(&cards, |q| q.toughnesses = vec!["2".to_string()]);
+    assert_eq!(toughness_two["total"], 2);
+    let t2 = ids(&toughness_two);
+    assert!(t2.contains(&"grizzly-bears".to_string()));
+    assert!(t2.contains(&"ornithopter".to_string()));
+    let both = search(&cards, |q| {
+        q.powers = vec!["0".to_string()];
+        q.toughnesses = vec!["2".to_string()];
+    });
+    assert_eq!(ids(&both), vec!["ornithopter"]);
+    let or_power = search(&cards, |q| {
+        q.powers = vec!["1".to_string(), "2".to_string()];
+        q.power_op = "or".to_string();
+    });
+    assert_eq!(or_power["total"], 2);
+    let and_power = search(&cards, |q| {
+        q.powers = vec!["1".to_string(), "2".to_string()];
+        q.power_op = "and".to_string();
+    });
+    assert_eq!(and_power["total"], 0);
+    let toughness_one = search(&cards, |q| q.toughnesses = vec!["1".to_string()]);
+    assert_eq!(ids(&toughness_one), vec!["llanowar-elves"]);
+    // Facets expose the same buckets the filter panel renders.
+    let facets = compute_facets(&cards);
+    assert_eq!(facet_count(&facets, "powers", "2"), 1);
+    assert_eq!(facet_count(&facets, "powers", "1"), 1);
+    assert_eq!(facet_count(&facets, "powers", "0"), 1);
+    assert_eq!(facet_count(&facets, "toughnesses", "2"), 2);
+    assert_eq!(facet_count(&facets, "toughnesses", "1"), 1);
+    assert_eq!(facet_count(&facets, "powers", "*"), 0);
+    // Invalid operators are rejected like every other facet.
+    let mut q = SearchQuery::default();
+    q.power_op = "xor".to_string();
+    assert!(search_cards(&cards, q).unwrap_err().starts_with("bad_query"));
+    let mut q = SearchQuery::default();
+    q.toughness_op = "xor".to_string();
+    assert!(search_cards(&cards, q).unwrap_err().starts_with("bad_query"));
+}
+
+#[test]
+fn sqlite_sidecar_files_are_private() {
+    use std::os::unix::fs::PermissionsExt;
+    let tmp = tempfile::tempdir().unwrap();
+    let dir = tmp.path().join("data");
+    fs::create_dir_all(&dir).unwrap();
+    let _conn = open_store(&dir).unwrap();
+    for name in ["port.sqlite3-wal", "port.sqlite3-shm"] {
+        let path = dir.join(name);
+        assert!(path.exists(), "expected WAL sidecar {name}");
+        let mode = fs::metadata(&path).unwrap().permissions().mode() & 0o777;
+        assert_eq!(mode, 0o600, "{name} mode {mode:o}");
+    }
+}
+
+#[test]
 fn card_lookup_and_detail_json() {
     let cards = fixture();
     let card = find_card(&cards, "Lightning Bolt").unwrap();

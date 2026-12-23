@@ -80,6 +80,8 @@ cmp "$SMOKE_DIR/search_bolt.json" "$FIXTURE_SEARCH"
 "$BIN" --headless --data-dir "$DATA" search --oracle '~ deals 3' > "$SMOKE_DIR/search_oracle.json"
 "$BIN" --headless --data-dir "$DATA" search --q bolt --colors R --color-only > "$SMOKE_DIR/search_only.json"
 "$BIN" --headless --data-dir "$DATA" facets --color R --color-only > "$SMOKE_DIR/facets_red.json"
+"$BIN" --headless --data-dir "$DATA" search --power 2 --toughness 2 > "$SMOKE_DIR/search_pt.json"
+"$BIN" --headless --data-dir "$DATA" facets --power 2 > "$SMOKE_DIR/facets_power.json"
 "$BIN" --headless --data-dir "$DATA" card Counterspell > "$SMOKE_DIR/card_counterspell.json"
 "$BIN" --headless --data-dir "$DATA" deals --max-price 0.25 > "$SMOKE_DIR/deals_cheap.json"
 "$BIN" --headless --data-dir "$DATA" deals --min-savings 75 > "$SMOKE_DIR/deals_savings.json"
@@ -114,6 +116,12 @@ facets = load("facets_red.json")
 assert facets["total"] == 1
 red = next(b for b in facets["facets"]["colors"] if b["value"] == "R")
 assert red["count"] == 1
+pt = load("search_pt.json")
+assert pt["total"] == 1 and pt["hits"][0]["_id"] == "grizzly-bears", pt
+fp = load("facets_power.json")
+assert fp["total"] == 1, fp
+assert next(b for b in fp["facets"]["powers"] if b["value"] == "2")["count"] == 1
+assert next(b for b in fp["facets"]["toughnesses"] if b["value"] == "2")["count"] == 1
 card = load("card_counterspell.json")
 assert card["object"] == "card_detail" and card["name"] == "Counterspell"
 assert len(card["printings"]) == 2 and card["legalities"]["modern"] == "legal"
@@ -279,6 +287,9 @@ assert len(health["fixture_hashes"]) == 3
 status, html, headers = req("GET", "/")
 assert status == 200 and b"MtG Hunter" in html and b'id="search-form"' in html
 assert b'id="facets"' in html and b'id="card-detail"' in html and b'/static/style.css' in html
+assert b'id="about-btn"' in html and b'id="about-dialog"' in html and b'id="facet-groups"' in html
+assert b"Clear all filters" in html and b'id="panel-cmc"' in html and b'id="panel-paper"' in html
+assert b'id="search-oracle"' in html and b'id="search-type"' in html and b'id="search-flavor"' in html
 assert "text/html" in headers.get("content-type", "")
 for asset, needle in [("/static/app.js", b"/api/search"), ("/assets/app.js", b"/api/deals"), ("/static/style.css", b"@media")]:
     st, raw, headers = req("GET", asset)
@@ -289,6 +300,8 @@ for asset, needle in [("/static/app.js", b"/api/search"), ("/assets/app.js", b"/
 st, js, _ = req("GET", "/static/app.js")
 for endpoint in [b"/api/search", b"/api/facets", b"/api/cards/", b"/api/deals", b"/api/alerts", b"/api/import"]:
     assert endpoint in js, endpoint
+for ui_hook in [b"about-btn", b"about-dialog", b"clear", b"powers", b"toughnesses", b"data-only"]:
+    assert ui_hook in js, ui_hook
 
 status, s = jreq("GET", "/api/status")
 assert status == 200 and s["cards"] == 12 and s["routes"] == 19 and s["network"] == "disabled"
@@ -305,6 +318,17 @@ assert status == 400 and r["code"] == "bad_query"
 status, f = jreq("GET", "/api/facets?color=R&color_only=1")
 assert status == 200 and f["total"] == 1
 assert next(b for b in f["facets"]["colors"] if b["value"] == "R")["count"] == 1
+
+status, hp = jreq("GET", "/api/search?power=2&toughness=2")
+assert status == 200 and hp["total"] == 1 and hp["hits"][0]["_id"] == "grizzly-bears", hp
+status, ht = jreq("GET", "/api/search?toughness=2")
+assert status == 200 and ht["total"] == 2, ht
+status, hbad = jreq("GET", "/api/search?power=2&power_op=xor")
+assert status == 400 and hbad["code"] == "bad_query", hbad
+status, pf = jreq("GET", "/api/facets")
+assert status == 200 and pf["total"] == 12
+assert {b["value"]: b["count"] for b in pf["facets"]["powers"]} == {"0": 1, "1": 1, "2": 1}
+assert {b["value"]: b["count"] for b in pf["facets"]["toughnesses"]} == {"1": 1, "2": 2}
 
 status, c = jreq("GET", "/api/cards/Counterspell")
 assert status == 200 and c["object"] == "card_detail" and len(c["printings"]) == 2
@@ -364,6 +388,10 @@ assert status == 400 and bad["code"] == "bad_request"
 
 assert os.stat(f"{smoke}/server-data").st_mode & 0o777 == 0o700
 assert os.stat(f"{smoke}/server-data/port.sqlite3").st_mode & 0o777 == 0o600
+for side in ("port.sqlite3-wal", "port.sqlite3-shm"):
+    side_path = f"{smoke}/server-data/{side}"
+    assert os.path.exists(side_path), side
+    assert os.stat(side_path).st_mode & 0o777 == 0o600, (side, oct(os.stat(side_path).st_mode & 0o777))
 print("HTTP health/UI/search/facets/card/deals/alerts/import/export/provenance/errors smoke PASS")
 PY
 kill "$SERVER_PID" 2>/dev/null || true
