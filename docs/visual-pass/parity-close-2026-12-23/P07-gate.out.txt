@@ -1,0 +1,17 @@
+parity rows: 21; pass=16 blocked=0 out=5
+
+running 19 tests
+...................
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.79s
+
+   Compiling port-p07-forge v0.1.0 (/home/alvaro/code-local/rust/mtg-ports-parity-wt/p07-forge/crates/port-p07-forge)
+    Finished `release` profile [optimized] target(s) in 6.77s
+smoke walk: p07-forge CLI + HTTP + WebSocket + /healthz + UI + profile import + restart restore PASS
+mutation killed: damage life sign flip
+mutation killed: pump power sign flip
+mutation killed: sealed nonland cap off-by-eight
+mutation killed: quest prerequisite bypass
+mutation killed: shop unlock check bypass
+mutation killed: planar adjacency bypass
+mutation kills: 6/6
+P07 gate: PASS
