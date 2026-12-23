@@ -1,0 +1,41 @@
+[
+ {
+  "name": "port-p38-wordpress-mtg-tooltips",
+  "port": 38438,
+  "desktop": {
+   "title": "Playground",
+   "sw": 1280,
+   "cw": 1280,
+   "bg": "rgb(238, 241, 245)",
+   "color": "rgb(28, 36, 48)",
+   "font": "system-ui, -apple-system, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+   "sheets": 2,
+   "styles": 0,
+   "links": 2,
+   "vp": "width=device-width, initial-scale=1",
+   "h1": "MTG Tooltips",
+   "text": "Skip to content\nMTG\nMTG Tooltips\n\nP38 wordpress_mtg_tooltips local port\n\nPlayground\nCards\nShortcode reference\nSettings\nS",
+   "bad": [],
+   "inputs": 11,
+   "tables": 0
+  },
+  "mobile": {
+   "title": "Playground",
+   "sw": 390,
+   "cw": 390,
+   "bg": "rgb(238, 241, 245)",
+   "color": "rgb(28, 36, 48)",
+   "font": "system-ui, -apple-system, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+   "sheets": 2,
+   "styles": 0,
+   "links": 2,
+   "vp": "width=device-width, initial-scale=1",
+   "h1": "MTG Tooltips",
+   "text": "Skip to content\nMTG\nMTG Tooltips\n\nP38 wordpress_mtg_tooltips local port\n\nPlayground\nCards\nShortcode reference\nSettings\nS",
+   "bad": [],
+   "inputs": 11,
+   "tables": 0
+  },
+  "ok": true
+ }
+]

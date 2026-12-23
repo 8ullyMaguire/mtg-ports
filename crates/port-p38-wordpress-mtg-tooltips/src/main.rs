@@ -858,21 +858,45 @@ async fn alias_tooltip_css() -> Response {
 }
 
 fn page_shell(title: &str, body: &str) -> String {
+    let current = |label: &str| {
+        if title == label {
+            " aria-current=\"page\""
+        } else {
+            ""
+        }
+    };
+    let play_cur = current("Playground");
+    let cards_cur = current("Local card index");
+    let docs_cur = current("Shortcode reference");
+    let settings_cur = current("Deckbox tooltip settings");
     format!(
         "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">\
 <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\
-<title>{}</title>\
+<title>{title}</title>\
 <link rel=\"stylesheet\" href=\"/assets/app.css\">\
 <link rel=\"stylesheet\" href=\"/assets/wp_deckbox_mtg.css\"></head>\
-<body><header><h1>P38 wordpress_mtg_tooltips local port</h1>\
-<nav><a href=\"/\">Playground</a> <a href=\"/cards\">Cards</a> \
-<a href=\"/docs\">Shortcode reference</a> <a href=\"/settings\">Settings</a> \
-<a href=\"/api/status\">Status API</a></nav></header>\
-<main>{}</main>\
+<body><a class=\"skip-link\" href=\"#main\">Skip to content</a>\
+<header class=\"site-header\"><div class=\"header-inner\">\
+<div class=\"brand\"><span class=\"brand-mark\" aria-hidden=\"true\">MTG</span><div>\
+<h1>MTG Tooltips</h1><p class=\"brand-sub\">P38 wordpress_mtg_tooltips local port</p>\
+</div></div>\
+<nav class=\"site-nav\" aria-label=\"Primary\">\
+<a href=\"/\"{play_cur}>Playground</a> \
+<a href=\"/cards\"{cards_cur}>Cards</a> \
+<a href=\"/docs\"{docs_cur}>Shortcode reference</a> \
+<a href=\"/settings\"{settings_cur}>Settings</a> \
+<a href=\"/api/status\">Status API</a></nav>\
+</div></header>\
+<main id=\"main\">{body}</main>\
+<footer class=\"site-footer\"><p><code>P38 wordpress_mtg_tooltips local port</code> · clean-room parity port · local fixtures only, no PHP/WordPress runtime and no network calls.</p></footer>\
 <script src=\"/assets/tooltip.js\"></script>\
 <script src=\"/assets/app.js\"></script></body></html>",
-        esc_html(title),
-        body
+        title = esc_html(title),
+        body = body,
+        play_cur = play_cur,
+        cards_cur = cards_cur,
+        docs_cur = docs_cur,
+        settings_cur = settings_cur
     )
 }
 
@@ -887,35 +911,86 @@ fn examples_payload_script() -> String {
     )
 }
 
-async fn ui_index(State(_state): State<Shared>) -> Response {
-    let body = r##"<h2>Shortcode playground</h2>
-<p class="muted">Clean-room standalone replacement for the WordPress <code>[card]</code> and <code>[deck]</code> shortcodes. No PHP/WordPress runtime, no network, fixture data only.</p>
-<section class="card">
-  <label for="shortcodeInput">Post content with shortcodes</label>
-  <textarea id="shortcodeInput" rows="8" placeholder="Check out [card]Lightning Bolt[/card] or paste a [deck] listing"></textarea>
-  <p><button type="button" id="renderBtn">Render shortcodes</button> <span class="muted">Ctrl/Cmd+Enter also renders.</span></p>
-  <h3>Rendered HTML preview</h3>
-  <div id="renderResult" class="preview" aria-live="polite"></div>
-  <h3>Rendered HTML source</h3>
-  <pre id="renderSource" aria-live="polite"></pre>
+async fn ui_index(State(state): State<Shared>) -> Response {
+    let result = (|| -> Result<String> {
+        let app = lock_app(&state)?;
+        let status = app.status_summary()?;
+        let cards = status["cards"].as_i64().unwrap_or(0);
+        let sets = status["sets"].as_i64().unwrap_or(0);
+        let with_image = status["cards_with_image"].as_i64().unwrap_or(0);
+        let example_count = examples()
+            .ok()
+            .and_then(|v| v.as_array().map(|a| a.len()))
+            .unwrap_or(0);
+        let style = app.settings.effective_style();
+        let body = format!(r##"<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow">WordPress shortcodes · clean-room parity</p>
+    <h2>Magic card tooltips &amp; deck lists without the WordPress runtime.</h2>
+    <p class="hero-lead">Write <code>[card]</code> and <code>[deck]</code> shortcodes, preview the exact HTML a WordPress post would receive, and hover rendered links for local card metadata. Everything is served from one Rust binary using committed fixtures — no PHP, no network, no invented cards.</p>
+  </div>
+  <div class="stat-row">
+    <div class="stat"><strong>{cards}</strong><span>cards in local index</span></div>
+    <div class="stat"><strong>{sets}</strong><span>sets represented</span></div>
+    <div class="stat"><strong>{with_image}</strong><span>with fixture images</span></div>
+    <div class="stat"><strong>{examples}</strong><span>shortcode examples</span></div>
+  </div>
 </section>
-<section class="card">
-  <h2>Examples from the fixture set</h2>
-  <p class="muted">Click an example to load it into the textarea, then render. Rendered links keep the upstream <code>https://deckbox.org/mtg/...</code> hrefs; hovering/focusing shows local tooltip metadata from the fixture index.</p>
+<section class="panel">
+  <div class="panel-head">
+    <h2>Shortcode playground</h2>
+    <p class="muted">Type or paste post content, then render it. The default deck style is currently <strong>{style}</strong>; change it under Settings.</p>
+  </div>
+  <form id="renderForm" method="get" action="/" class="playground-form">
+    <label for="shortcodeInput">Post content with shortcodes</label>
+    <textarea id="shortcodeInput" rows="8" placeholder="Check out [card]Lightning Bolt[/card] or paste a [deck] listing"></textarea>
+    <div class="actions">
+      <button type="button" id="renderBtn">Render shortcodes</button>
+      <span class="muted">Ctrl/Cmd+Enter also renders.</span>
+    </div>
+  </form>
+  <div class="preview-grid">
+    <div>
+      <h3>Rendered HTML preview</h3>
+      <div id="renderResult" class="preview preview-output" aria-live="polite"></div>
+    </div>
+    <div>
+      <h3>Rendered HTML source</h3>
+      <pre id="renderSource" aria-live="polite"></pre>
+    </div>
+  </div>
+</section>
+<section class="panel">
+  <div class="panel-head">
+    <h2>Examples from the fixture set</h2>
+    <p class="muted">Click an example to load it into the textarea and render it. Links keep the upstream <code>https://deckbox.org/mtg/...</code> hrefs; hovering or focusing shows local tooltip metadata from the fixture index.</p>
+  </div>
   <ul id="exampleList" class="examples"></ul>
 </section>
-<section class="card">
+<section class="panel">
   <h2>Local card lookup</h2>
-  <p class="muted">Tooltip data comes from committed fixtures (29 P27 cards with type/oracle text, 11 P01 printings with image references + set names). Unknown cards return <code>found:false</code> and never invent data.</p>
-  <p><a href="/cards">Browse / search local cards</a> · <a href="/settings">Deck settings</a> · <a href="/docs">Shortcode reference</a></p>
+  <p class="muted">Tooltip data comes from committed fixtures (29 P27 cards with type/oracle text, 11 P01 printings with image references and set names). Unknown cards return <code>found:false</code> and never invent data.</p>
   <p class="demo">Hover or click: <a class="deckbox_link" target="_blank" href="https://deckbox.org/mtg/Abrupt Decay?set=GK1&amp;nr=57">Abrupt Decay</a> · <a class="deckbox_link" target="_blank" href="https://deckbox.org/mtg/Lightning Bolt">Lightning Bolt</a> · <a class="deckbox_link" target="_blank" href="https://deckbox.org/mtg/Nonexistent Card">Nonexistent Card</a></p>
+  <p class="link-row"><a class="button-link" href="/cards">Browse all cards</a> <a href="/settings">Deck settings</a> <a href="/docs">Shortcode reference</a></p>
 </section>
-<section class="card">
+<section class="panel">
   <h2>API quick links</h2>
-  <p><a href="/api/status">/api/status</a> · <a href="/api/cards?q=damage">/api/cards?q=damage</a> · <a href="/api/tooltip?name=Abrupt%20Decay&amp;set=GK1&amp;nr=57">/api/tooltip?name=Abrupt Decay&amp;set=GK1&amp;nr=57</a> · <a href="/api/settings">/api/settings</a> · <a href="/assets/tooltip.js">/assets/tooltip.js</a> · <a href="/assets/wp_deckbox_mtg.css">/assets/wp_deckbox_mtg.css</a></p>
-</section>"##;
-    let body = format!("{body}{}", examples_payload_script());
-    (StatusCode::OK, Html(page_shell("Playground", &body))).into_response()
+  <ul class="api-links">
+    <li><a href="/api/status"><code>/api/status</code></a></li>
+    <li><a href="/api/cards?q=damage"><code>/api/cards?q=damage</code></a></li>
+    <li><a href="/api/tooltip?name=Abrupt%20Decay&amp;set=GK1&amp;nr=57"><code>/api/tooltip?name=Abrupt Decay&amp;set=GK1&amp;nr=57</code></a></li>
+    <li><a href="/api/settings"><code>/api/settings</code></a></li>
+    <li><a href="/assets/tooltip.js"><code>/assets/tooltip.js</code></a></li>
+    <li><a href="/assets/wp_deckbox_mtg.css"><code>/assets/wp_deckbox_mtg.css</code></a></li>
+  </ul>
+</section>"##, cards = cards, sets = sets, with_image = with_image, examples = example_count, style = style);
+        let body = format!("{body}{}", examples_payload_script());
+        Ok(page_shell("Playground", &body))
+    })();
+    match result {
+        Ok(html) => (StatusCode::OK, Html(html)).into_response(),
+        Err(err) => error_response(err),
+    }
 }
 
 async fn ui_cards(
@@ -933,6 +1008,15 @@ async fn ui_cards(
             let name = card["name"].as_str().unwrap_or("");
             let url = card["deckbox_url"].as_str().unwrap_or("");
             let oracle = card["oracle_text"].as_str().unwrap_or("");
+            let image_cell = if card["image"]["available"].as_bool().unwrap_or(false) {
+                let uri = card["image_uri"].as_str().unwrap_or("#");
+                format!(
+                    "<a href=\"{}\" target=\"_blank\" rel=\"noopener\">fixture image</a>",
+                    esc_attr(uri)
+                )
+            } else {
+                "<span class=\"muted\">none</span>".to_string()
+            };
             rows.push_str(&format!(
                 "<tr><td><a class=\"deckbox_link\" target=\"_blank\" href=\"{}\">{}</a></td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
                 esc_attr(url),
@@ -941,22 +1025,26 @@ async fn ui_cards(
                 esc_html(card["collector_number"].as_str().unwrap_or("—")),
                 esc_html(card["type_line"].as_str().unwrap_or("")),
                 esc_html(&oracle.replace('\n', " ")),
-                if card["image"]["available"].as_bool().unwrap_or(false) {
-                    "<a href=\"#\" onclick=\"return false\">fixture image</a>"
-                } else {
-                    "none"
-                }
+                image_cell
             ));
         }
+        let empty_note = if list["count"].as_i64().unwrap_or(0) == 0 {
+            "<p class=\"muted\">No local cards match this filter.</p>"
+        } else {
+            ""
+        };
         let body = format!(
-            "<h2>Local card index</h2>\
+            "<section class=\"panel\"><h2>Local card index</h2>\
 <form method=\"get\" action=\"/cards\" class=\"filters\">\
 <div><label for=\"q\">Text</label><input id=\"q\" name=\"q\" value=\"{}\" placeholder=\"damage / instant\"></div>\
 <div><label for=\"set\">Set</label><input id=\"set\" name=\"set\" value=\"{}\" placeholder=\"GK1\"></div>\
 <div><label for=\"nr\">Collector number</label><input id=\"nr\" name=\"nr\" value=\"{}\" placeholder=\"57\"></div>\
 <button type=\"submit\">Search cards</button></form>\
-<p class=\"muted\">Showing {} of {} local cards (committed fixtures + user imports only). Hover/focus card links for local tooltip metadata.</p>\
-<table><thead><tr><th>Name</th><th>Set</th><th>Number</th><th>Type line</th><th>Oracle text</th><th>Image</th></tr></thead><tbody>{}</tbody></table>",
+<p class=\"muted\">Showing {} of {} local cards (committed fixtures + user imports only). Hover or focus card links for local tooltip metadata.</p>\
+{empty_note}\
+<div class=\"table-wrap\" tabindex=\"0\" role=\"region\" aria-label=\"Card results\">\
+<table class=\"data-table\"><thead><tr><th scope=\"col\">Name</th><th scope=\"col\">Set</th><th scope=\"col\">Number</th><th scope=\"col\">Type line</th><th scope=\"col\">Oracle text</th><th scope=\"col\">Image</th></tr></thead><tbody>{}</tbody></table>\
+</div></section>",
             esc_attr(q.unwrap_or("")),
             esc_attr(set.unwrap_or("")),
             esc_attr(nr.unwrap_or("")),
@@ -987,26 +1075,26 @@ fn render_settings_page(app: &App, message: Option<&str>) -> String {
     let body = format!(
         "<h2>Deckbox MtG Card Tooltips Settings</h2>\
 {banner}\
-<section class=\"card\"><h3>General Settings</h3>\
-<form action=\"/admin/settings\" method=\"post\" class=\"deckbox_form\">\
+<section class=\"panel\"><h3>General Settings</h3>\
+<form action=\"/admin/settings\" method=\"post\" class=\"deckbox_form settings-form\">\
 <input type=\"hidden\" name=\"deckbox_settings_nonce\" value=\"{}\" />\
 <input type=\"hidden\" name=\"isPostback\" value=\"1\" />\
 <table class=\"form-table\">\
-<tr><th><label for=\"tooltip_style\">Default Deck Display Style:</label></th><td>\
+<tr><th scope=\"row\"><label for=\"tooltip_style\">Default Deck Display Style:</label></th><td>\
 <select id=\"tooltip_style\" name=\"tooltip_style\">\
 <option value=\"1\"{sel1}>tooltip</option><option value=\"2\"{sel2}>embedded</option>\
 </select></td></tr>\
-<tr><th><label for=\"tooltip_deck_width\">Maximum deck width:</label></th><td>\
+<tr><th scope=\"row\"><label for=\"tooltip_deck_width\">Maximum deck width:</label></th><td>\
 <input id=\"tooltip_deck_width\" type=\"text\" size=\"3\" name=\"tooltip_deck_width\" value=\"{width}\" /> px</td></tr>\
-<tr><th><label for=\"tooltip_font_size\">Font size:</label></th><td>\
+<tr><th scope=\"row\"><label for=\"tooltip_font_size\">Font size:</label></th><td>\
 <input id=\"tooltip_font_size\" type=\"text\" size=\"3\" name=\"tooltip_font_size\" value=\"{font}\" /> %</td></tr>\
-<tr><th><label for=\"tooltip_line_height\">Line height:</label></th><td>\
+<tr><th scope=\"row\"><label for=\"tooltip_line_height\">Line height:</label></th><td>\
 <input id=\"tooltip_line_height\" type=\"text\" size=\"3\" name=\"tooltip_line_height\" value=\"{line}\" /> %</td></tr>\
 </table>\
-<p class=\"submit\"><input type=\"submit\" value=\"Save Changes\" class=\"button\" /></p>\
+<p class=\"submit\"><input type=\"submit\" value=\"Save Changes\" class=\"button button-primary\" /></p>\
 </form>\
-<p class=\"muted\">Option name: <code>deckbox_tooltip_options</code>. Effective default style: <strong>{effective}</strong>. Values are sanitized like WordPress <code>absint()</code>; empty/zero size values fall back to 510px / 100% / 140%.</p>\
-<p><a href=\"/\">← Back to playground</a> · <a href=\"/api/settings\">Settings JSON API</a></p>\
+<p class=\"form-help\">Option name: <code>deckbox_tooltip_options</code>. Effective default style: <strong>{effective}</strong>. Values are sanitized like WordPress <code>absint()</code>; empty/zero size values fall back to 510px / 100% / 140%.</p>\
+<p class=\"link-row\"><a href=\"/\">← Back to playground</a> <a href=\"/api/settings\">Settings JSON API</a></p>\
 </section>",
         esc_attr(&app.nonce),
         sel1 = sel(1),
@@ -1073,29 +1161,29 @@ async fn ui_settings_post(
 
 async fn ui_docs() -> Response {
     let body = r##"<h2>Shortcode reference (clean-room parity)</h2>
-<section class="card">
+<section class="panel">
 <h3>Card shortcodes</h3>
 <p>Aliases: <code>[mtg_card]...[/mtg_card]</code>, <code>[card]...[/card]</code>, <code>[c]...[/c]</code>.</p>
-<ul>
+<ul class="doc-list">
 <li><code>[card]Lightning Bolt[/card]</code> → link to <code>https://deckbox.org/mtg/Lightning Bolt</code>.</li>
 <li><code>[card]Lightning Bolt (M10) 146[/card]</code> → printing link <code>?set=M10&amp;nr=146</code>; display text is only the card name.</li>
 <li><code>[card]Mountain (FIN)[/card]</code> → set code without collector number; set codes are case-insensitive and upper-cased.</li>
 <li><code>[card style="embedded"]Lightning Bolt[/card]</code> → embedded image markup instead of tooltip link text.</li>
 </ul>
 </section>
-<section class="card">
+<section class="panel">
 <h3>Deck shortcodes</h3>
 <p>Aliases: <code>[mtg_deck]...[/mtg_deck]</code>, <code>[deck]...[/deck]</code>, <code>[d]...[/d]</code>.</p>
 <p>Attributes: <code>title="..."</code> (HTML-escaped heading) and <code>style="tooltip|embedded"</code> (explicit style wins; otherwise the saved default style applies).</p>
 <p>Lines starting with a count are cards (<code>4 Lightning Bolt</code>, Arena format <code>4 Lightning Bolt (M10) 146</code>); all other non-empty lines are category headers. Category totals are computed automatically; a column break is inserted before the first <code>Sideboard</code> or <code>Lands</code> category. The embedded style shows the first card image in a <code>.card_box</code> cell.</p>
 </section>
-<section class="card">
+<section class="panel">
 <h3>Settings</h3>
 <p>WordPress option <code>deckbox_tooltip_options</code>: default style (1 tooltip / 2 embedded), maximum deck width (default 510px), font size (100%), line height (140%). Admin form POST requires <code>deckbox_settings_nonce</code> and rejects invalid/missing nonces with HTTP 403 <code>Security check failed!</code>.</p>
 </section>
-<section class="card">
+<section class="panel">
 <h3>HTTP API</h3>
-<ul>
+<ul class="doc-list">
 <li><code>GET /healthz</code>, <code>GET /api/status</code>, <code>GET /api/fixtures</code></li>
 <li><code>GET /api/cards?q=&amp;set=&amp;nr=&amp;limit=&amp;offset=</code>, <code>GET /api/cards/{name}?set=&amp;nr=</code></li>
 <li><code>GET /api/tooltip?name=&amp;set=&amp;nr=&amp;href=&amp;format=json|html</code></li>
@@ -1124,13 +1212,13 @@ async fn fallback(uri: Uri) -> Response {
         )
             .into_response()
     } else {
+        let body = format!(
+            "<section class=\"panel\"><h2>404 not found</h2><p>No route for <code>{}</code>.</p><p><a href=\"/\">Back to playground</a></p></section>",
+            esc_html(path)
+        );
         (
             StatusCode::NOT_FOUND,
-            Html(format!(
-                "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>404 not found</title></head>\
-<body><h1>404 not found</h1><p>No route for {}</p><p><a href=\"/\">Back to playground</a></p></body></html>",
-                esc_html(path)
-            )),
+            Html(page_shell("404 not found", &body)),
         )
             .into_response()
     }
