@@ -114,6 +114,24 @@ fn escape_html(s: &str) -> String {
         .replace('\'', "&#39;")
 }
 
+/// Clean-room segmented mana-colour bar rendered from an archetype's colour letters.
+fn mana_bar(colors: &[String]) -> String {
+    let mut out = String::from(r#"<span class="mana-bar" aria-hidden="true">"#);
+    for c in colors {
+        let cls = match c.as_str() {
+            "W" => "mana-w",
+            "U" => "mana-u",
+            "B" => "mana-b",
+            "R" => "mana-r",
+            "G" => "mana-g",
+            _ => continue,
+        };
+        out.push_str(&format!(r#"<span class="{cls}"></span>"#));
+    }
+    out.push_str("</span>");
+    out
+}
+
 pub fn today_iso() -> String {
     let secs = SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -2728,17 +2746,390 @@ impl App {
 
     // ------------------------------------------------------------------- UI
 
-    fn page(&self, title: &str, body: &str) -> String {
-        let nav = r#"<nav class="side-nav" aria-label="Primary">
-<div class="nav-group"><h2>Explore</h2><a href="/seasons">Seasons</a><a href="/rotation">Rotation</a><a href="/formats">Formats</a></div>
-<div class="nav-group"><h2>Play</h2><a href="/league">Leagues</a><a href="/leaderboard">Leaderboard</a><a href="/metagame">Metagame</a><a href="/archetypes">Archetypes</a><a href="/matchups">Matchups</a></div>
-<div class="nav-group"><h2>Community</h2><a href="/people">People</a><a href="/achievements">Achievements</a></div>
-<div class="nav-group"><h2>Decks</h2><a href="/decks">Decks</a><a href="/submit">Submit</a><a href="/search">Search</a></div>
-<div class="nav-group"><h2>System</h2><a href="/logs">Logs</a><a href="/bot">Bot</a><a href="/admin">Admin</a></div>
-</nav>"#;
+    /// Home dashboard modelled on the original's section order (top decks,
+    /// tournament top 8, latest decks, metagame, top cards, competitions,
+    /// activity, season and community stats) using only local fixture data.
+    fn render_home(&self) -> Result<String> {
+        let status = self.status_summary()?;
+        let rotation = self.rotation(None)?;
+        let comps_doc = self.competitions()?;
+        let comps = comps_doc["competitions"].as_array().cloned().unwrap_or_default();
+        let mut comp_names: HashMap<i64, String> = HashMap::new();
+        for c in &comps {
+            comp_names.insert(
+                c["id"].as_i64().unwrap_or(0),
+                c["name"].as_str().unwrap_or("").to_string(),
+            );
+        }
+        let meta = self.metagame(None)?;
+        let mut arch_names: HashMap<String, String> = HashMap::new();
+        for a in meta["archetypes"].as_array().cloned().unwrap_or_default() {
+            arch_names.insert(
+                a["id"].as_str().unwrap_or("").to_string(),
+                a["name"].as_str().unwrap_or("").to_string(),
+            );
+        }
+        let mut html = String::new();
+        html.push_str(r##"<section class="intro-card" id="intro-card" aria-label="Introduction to this Penny Dreadful port">
+<button class="intro-close" type="button" aria-label="Close introduction" onclick="dismissIntro(event)">×</button>
+<p class="intro-lead"><strong>Penny Dreadful.</strong> A budget Magic Online format with a rotating legal card pool, free weekly leagues and tournaments, deck sharing, and a community-run metagame.</p>
+<ul class="intro-faq">
+<li><a href="/formats/penny-dreadful">Which cards are legal this season?</a></li>
+<li><a href="/search">How do I search cards, decks and people?</a></li>
+<li><a href="/metagame">How do I find or brew a decklist?</a></li>
+<li><a href="/league">How do I enter the league?</a></li>
+<li><a href="/logs">How do MTGO log imports work?</a></li>
+<li><a href="/rotation">What happens when the format rotates?</a></li>
+</ul>
+<div class="intro-actions"><a class="intro-more" href="/formats/penny-dreadful">Learn more</a><a class="intro-again" href="#" onclick="dismissIntro(event)">Don't show me this again</a></div>
+</section>"##);
+
+        // Recent Top League Decks (5-0 trophy runs recorded in this snapshot).
+        html.push_str(r#"<section class="section"><div class="section-head"><h2>Recent Top League Decks</h2><a class="section-more" href="/league">Current league…</a></div><div class="table-wrap"><table><thead><tr><th>Deck</th><th>Person</th><th>Competition</th><th>Record</th><th>Points</th></tr></thead><tbody>"#);
+        let trophies = self.trophies(None, None, None)?;
+        let trophy_entries = trophies["entries"].as_array().cloned().unwrap_or_default();
+        if trophy_entries.is_empty() {
+            html.push_str(r#"<tr><td colspan="5">No 5-0 league runs recorded yet.</td></tr>"#);
+        }
+        for e in trophy_entries {
+            let cid = e["competition_id"].as_i64().unwrap_or(0);
+            html.push_str(&format!(
+                r#"<tr><td><a href="/deck/{deck_id}">{deck}</a></td><td><a href="/person/{person}">{person}</a></td><td><a href="/league/{cid}">{comp}</a></td><td class="num">{record}</td><td class="num">{points}</td></tr>"#,
+                deck_id = e["deck_id"],
+                deck = escape_html(e["deck"].as_str().unwrap_or("")),
+                person = escape_html(e["person"].as_str().unwrap_or("")),
+                cid = cid,
+                comp = escape_html(comp_names.get(&cid).map(|s| s.as_str()).unwrap_or("Competition")),
+                record = escape_html(e["record"].as_str().unwrap_or("")),
+                points = e["points"],
+            ));
+        }
+        html.push_str("</tbody></table></div></section>");
+
+        // Latest tournament top 8.
+        if let Some(t) = comps
+            .iter()
+            .filter(|c| c["type"].as_str() == Some("tournament"))
+            .max_by_key(|c| c["id"].as_i64().unwrap_or(0))
+        {
+            let tid = t["id"].as_i64().unwrap_or(0);
+            let tname = escape_html(t["name"].as_str().unwrap_or(""));
+            let detail = self.competition_detail(tid)?;
+            let mut entries = detail["entries"].as_array().cloned().unwrap_or_default();
+            entries.sort_by(|a, b| {
+                let pa = a["points"].as_i64().unwrap_or(0);
+                let pb = b["points"].as_i64().unwrap_or(0);
+                let wa = a["wins"].as_i64().unwrap_or(0);
+                let wb = b["wins"].as_i64().unwrap_or(0);
+                pb.cmp(&pa).then(wb.cmp(&wa))
+            });
+            html.push_str(&format!(
+                r#"<section class="section"><div class="section-head"><h2>Latest Tournament Top 8<span class="section-sub">{tname}</span></h2><a class="section-more" href="/league/{tid}">View tournament…</a></div><div class="table-wrap"><table><thead><tr><th>Rank</th><th>Deck</th><th>Person</th><th>Record</th><th>Points</th></tr></thead><tbody>"#,
+                tname = tname,
+                tid = tid
+            ));
+            if entries.is_empty() {
+                html.push_str(r#"<tr><td colspan="5">No tournament entries recorded yet.</td></tr>"#);
+            }
+            for (i, e) in entries.iter().take(8).enumerate() {
+                html.push_str(&format!(
+                    r#"<tr><td class="num">{rank}</td><td><a href="/deck/{id}">{name}</a></td><td><a href="/person/{person}">{person}</a></td><td class="num">{record}</td><td class="num">{points}</td></tr>"#,
+                    rank = i + 1,
+                    id = e["id"],
+                    name = escape_html(e["name"].as_str().unwrap_or("")),
+                    person = escape_html(e["person"].as_str().unwrap_or("")),
+                    record = escape_html(e["record"].as_str().unwrap_or("")),
+                    points = e["points"],
+                ));
+            }
+            html.push_str("</tbody></table></div></section>");
+        }
+
+        // Latest decks.
+        let decks_doc = self.list_decks()?;
+        let decks = decks_doc["decks"].as_array().cloned().unwrap_or_default();
+        html.push_str(r#"<section class="section"><div class="section-head"><h2>Latest Decks</h2><a class="section-more" href="/decks">More decks…</a></div><div class="table-wrap"><table><thead><tr><th>Deck</th><th>Person</th><th>Archetype</th><th>Competition</th><th>Votes</th><th>Status</th></tr></thead><tbody>"#);
+        if decks.is_empty() {
+            html.push_str(r#"<tr><td colspan="6">No decks recorded yet.</td></tr>"#);
+        }
+        for d in decks.iter().take(8) {
+            let did = d["id"].as_i64().unwrap_or(0);
+            let cid = d["competition_id"].as_i64().unwrap_or(0);
+            let arch_id = d["archetype_id"].as_str().unwrap_or("unclassified");
+            let arch_name = arch_names.get(arch_id).cloned().unwrap_or_else(|| arch_id.to_string());
+            html.push_str(&format!(
+                r#"<tr><td><a href="/deck/{did}">{name}</a></td><td><a href="/person/{person}">{person}</a></td><td><a href="/archetype/{arch_id}">{arch_name}</a></td><td>{comp}</td><td class="num">{votes}</td><td>{status}</td></tr>"#,
+                did = did,
+                name = escape_html(d["name"].as_str().unwrap_or("")),
+                person = escape_html(d["person"].as_str().unwrap_or("")),
+                arch_id = escape_html(arch_id),
+                arch_name = escape_html(&arch_name),
+                comp = escape_html(comp_names.get(&cid).map(|s| s.as_str()).unwrap_or("—")),
+                votes = d["votes"],
+                status = escape_html(d["status"].as_str().unwrap_or("")),
+            ));
+        }
+        html.push_str("</tbody></table></div></section>");
+
+        // Metagame shares.
+        html.push_str(r#"<section class="section"><div class="section-head"><h2>Metagame</h2><a class="section-more" href="/metagame">More metagame…</a></div><div class="table-wrap"><table class="meta-table"><thead><tr><th>Colors</th><th>Archetype</th><th>Meta share</th><th>Decks</th><th>Description</th></tr></thead><tbody>"#);
+        let archetypes = meta["archetypes"].as_array().cloned().unwrap_or_default();
+        if archetypes.is_empty() {
+            html.push_str(r#"<tr><td colspan="5">No archetypes classified yet.</td></tr>"#);
+        }
+        for a in archetypes {
+            let colors: Vec<String> = a["colors"]
+                .as_array()
+                .cloned()
+                .unwrap_or_default()
+                .iter()
+                .filter_map(|v| v.as_str().map(|s| s.to_string()))
+                .collect();
+            html.push_str(&format!(
+                r#"<tr><td>{}<span class="sr-only">Colors: {}</span></td><td><a href="/archetype/{id}">{name}</a></td><td class="num">{share:.1}%</td><td class="num">{decks}</td><td>{desc}</td></tr>"#,
+                mana_bar(&colors),
+                escape_html(&colors.join("")),
+                id = escape_html(a["id"].as_str().unwrap_or("")),
+                name = escape_html(a["name"].as_str().unwrap_or("")),
+                share = a["share"].as_f64().unwrap_or(0.0) * 100.0,
+                decks = a["decks"],
+                desc = escape_html(a["description"].as_str().unwrap_or("")),
+            ));
+        }
+        html.push_str("</tbody></table></div></section>");
+
+        // Top cards, derived from deck card lists and recorded match results.
+        let matches_doc = self.matches(None, None)?;
+        let matches = matches_doc["matches"].as_array().cloned().unwrap_or_default();
+        let mut deck_cards: HashMap<i64, Vec<String>> = HashMap::new();
+        let mut card_stats: BTreeMap<String, (BTreeSet<i64>, i64, i64)> = BTreeMap::new();
+        for d in &decks {
+            let did = d["id"].as_i64().unwrap_or(0);
+            let cards: Vec<String> = d["cards"]
+                .as_array()
+                .cloned()
+                .unwrap_or_default()
+                .iter()
+                .filter_map(|v| v.as_str().map(|s| s.to_string()))
+                .collect();
+            for c in &cards {
+                card_stats.entry(c.clone()).or_insert_with(|| (BTreeSet::new(), 0, 0)).0.insert(did);
+            }
+            deck_cards.insert(did, cards);
+        }
+        for m in &matches {
+            let lg = m["left_games"].as_i64().unwrap_or(0);
+            let rg = m["right_games"].as_i64().unwrap_or(0);
+            if lg == rg {
+                continue;
+            }
+            let (win_id, lose_id) = if lg > rg {
+                (m["left_deck_id"].as_i64(), m["right_deck_id"].as_i64())
+            } else {
+                (m["right_deck_id"].as_i64(), m["left_deck_id"].as_i64())
+            };
+            if let Some(id) = win_id {
+                if let Some(cards) = deck_cards.get(&id) {
+                    for c in cards {
+                        if let Some(stats) = card_stats.get_mut(c) {
+                            stats.1 += 1;
+                        }
+                    }
+                }
+            }
+            if let Some(id) = lose_id {
+                if let Some(cards) = deck_cards.get(&id) {
+                    for c in cards {
+                        if let Some(stats) = card_stats.get_mut(c) {
+                            stats.2 += 1;
+                        }
+                    }
+                }
+            }
+        }
+        let mut top_cards: Vec<(String, usize, i64, i64)> = card_stats
+            .into_iter()
+            .map(|(card, (dids, w, l))| (card, dids.len(), w, l))
+            .collect();
+        top_cards.sort_by(|a, b| {
+            b.1.cmp(&a.1)
+                .then(b.2.cmp(&a.2))
+                .then(a.0.cmp(&b.0))
+        });
+        html.push_str(r#"<section class="section"><div class="section-head"><h2>Top Cards</h2><a class="section-more" href="/search">More cards…</a></div><div class="table-wrap"><table><thead><tr><th>Card</th><th># decks</th><th>Win %</th></tr></thead><tbody>"#);
+        if top_cards.is_empty() {
+            html.push_str(r#"<tr><td colspan="3">No card records yet.</td></tr>"#);
+        }
+        for (card, count, wins, losses) in top_cards.iter().take(8) {
+            let pct = if wins + losses > 0 {
+                format!("{:.1}", (*wins as f64 / (*wins + *losses) as f64) * 100.0)
+            } else {
+                "—".to_string()
+            };
+            let q = card.replace(' ', "%20");
+            html.push_str(&format!(
+                r#"<tr><td><a href="/search?q={q}">{card}</a></td><td class="num">{count}</td><td class="num">{pct}</td></tr>"#,
+                q = escape_html(&q),
+                card = escape_html(card),
+                count = count,
+                pct = pct,
+            ));
+        }
+        html.push_str("</tbody></table></div></section>");
+
+        // Competitions (league and tournament schedule in this snapshot).
+        html.push_str(r#"<section class="section"><div class="section-head"><h2>League &amp; Tournaments</h2><a class="section-more" href="/league">All competitions…</a></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Competition</th><th>Type</th><th>Season</th></tr></thead><tbody>"#);
+        if comps.is_empty() {
+            html.push_str(r#"<tr><td colspan="4">No competitions recorded yet.</td></tr>"#);
+        }
+        for c in &comps {
+            html.push_str(&format!(
+                r#"<tr><td class="num">{starts}</td><td><a href="/league/{id}">{name}</a></td><td>{ctype}</td><td>Season {season}</td></tr>"#,
+                starts = escape_html(c["starts"].as_str().unwrap_or("")),
+                id = c["id"],
+                name = escape_html(c["name"].as_str().unwrap_or("")),
+                ctype = escape_html(c["type"].as_str().unwrap_or("")),
+                season = c["season_id"],
+            ));
+        }
+        html.push_str("</tbody></table></div></section>");
+
+        // Recent activity from recorded matches.
+        let mut recent = matches.clone();
+        recent.sort_by(|a, b| {
+            b["played_at"]
+                .as_str()
+                .unwrap_or("")
+                .cmp(a["played_at"].as_str().unwrap_or(""))
+        });
+        html.push_str(r#"<section class="section"><div class="section-head"><h2>Recent Activity</h2><a class="section-more" href="/leaderboard">Leaderboard</a></div><ul class="stat-list">"#);
+        if recent.is_empty() {
+            html.push_str(r#"<li class="muted">No matches recorded yet.</li>"#);
+        }
+        for m in recent.iter().take(6) {
+            let left = escape_html(m["left_person"].as_str().unwrap_or(""));
+            let right = escape_html(m["right_person"].as_str().unwrap_or(""));
+            let lg = m["left_games"].as_i64().unwrap_or(0);
+            let rg = m["right_games"].as_i64().unwrap_or(0);
+            let cid = m["competition_id"].as_i64().unwrap_or(0);
+            let comp = escape_html(comp_names.get(&cid).map(|s| s.as_str()).unwrap_or("Competition"));
+            let date = escape_html(m["played_at"].as_str().unwrap_or("").split('T').next().unwrap_or(""));
+            let line = if lg > rg {
+                format!(r#"<strong>{left}</strong> defeated {right} {lg}–{rg}"#)
+            } else if rg > lg {
+                format!(r#"<strong>{right}</strong> defeated {left} {rg}–{lg}"#)
+            } else {
+                format!(r#"<strong>{left}</strong> drew with {right} {lg}–{rg}"#)
+            };
+            html.push_str(&format!(
+                r#"<li>{line} <span class="muted">· {comp} · {date}</span></li>"#,
+                line = line,
+                comp = comp,
+                date = date,
+            ));
+        }
+        html.push_str("</ul></section>");
+
+        // Season summary and community stats.
+        let cur = &rotation["current"];
+        let cur_id = cur["id"].as_i64().unwrap_or(0);
+        let cur_number = cur["number"].as_i64().unwrap_or(0);
+        let cur_code = escape_html(cur["code"].as_str().unwrap_or(""));
+        let sets: Vec<String> = cur["legal_sets"]
+            .as_array()
+            .cloned()
+            .unwrap_or_default()
+            .iter()
+            .filter_map(|v| v.as_str().map(|s| escape_html(s)))
+            .collect();
+        let people_count = self.people()?["count"].as_i64().unwrap_or(0);
+        let trophy_count = trophies["count"].as_i64().unwrap_or(0);
+        html.push_str(&format!(
+            r#"<div class="grid-2"><section class="info-card"><h2>Season {cur_number} · {cur_code}</h2><p class="muted">{starts} → {ends}</p><ul class="stat-list"><li><strong>{legal}</strong> legal cards in the current pool</li><li><strong>{days}</strong> days until next rotation ({next})</li><li>Legal sets: {sets}</li><li>Hash: <code>{hash}</code></li></ul><p><a href="/season/{cur_id}">Season page</a> · <a href="/rotation/changes">Rotation changes</a> · <a href="/formats/penny-dreadful">Format page</a></p></section>"#,
+            cur_number = cur_number,
+            cur_code = cur_code,
+            starts = escape_html(cur["starts"].as_str().unwrap_or("")),
+            ends = escape_html(cur["ends"].as_str().unwrap_or("")),
+            legal = rotation["legal_count"],
+            days = rotation["days_until_next"],
+            next = escape_html(rotation["next_rotation"].as_str().unwrap_or("")),
+            sets = escape_html(&sets.join(", ")),
+            hash = escape_html(rotation["hash"].as_str().unwrap_or("")),
+            cur_id = cur_id,
+        ));
+        html.push_str(&format!(
+            r#"<section class="info-card"><h2>Community Stats</h2><ul class="stat-list"><li><strong>{seasons}</strong> seasons in this snapshot</li><li><strong>{decks}</strong> decks submitted</li><li><strong>{matches}</strong> league and tournament matches</li><li><strong>{logs}</strong> imported MTGO log matches</li><li><strong>{people}</strong> players</li><li><strong>{trophies}</strong> trophies awarded</li></ul><p><a href="/leaderboard">Leaderboard</a> · <a href="/trophies">Trophies</a> · <a href="/achievements">Achievements</a></p></section></div>"#,
+            seasons = status["seasons"],
+            decks = status["decks"],
+            matches = status["matches"],
+            logs = status["log_matches"],
+            people = people_count,
+            trophies = trophy_count,
+        ));
+        Ok(html)
+    }
+
+    fn page(&self, title: &str, body: &str, path: &str) -> String {
+        let trimmed = path.trim_matches('/');
+        let first = trimmed.split('/').next().unwrap_or("");
+        let active = match first {
+            "" => "home",
+            "metagame" | "archetypes" | "archetype" | "decks" | "deck" | "people" | "person"
+            | "matchups" | "seasons" | "season" | "rotation" => "metagame",
+            "league" | "submit" => "league",
+            "leaderboard" | "trophies" => "competitions",
+            "formats" | "search" | "logs" | "bot" => "resources",
+            "achievements" | "admin" => "about",
+            _ => "home",
+        };
+        let item = |id: &str| if active == id { "nav-item current" } else { "nav-item" };
+        let cur = |id: &str| if active == id { r#" aria-current="page""# } else { "" };
+        let nav = format!(
+            r#"<nav class="side-nav" id="primary-nav" aria-label="Primary">
+<button class="close-menu" id="nav-close" type="button" aria-label="Close menu">✕</button>
+<ul class="menu">
+<li class="nav-entry"><a class="{c_home}" href="/"{a_home}><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></span><span class="nav-label">Home</span></a></li>
+<li class="nav-entry"><a class="{c_meta}" href="/metagame"{a_meta}><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l9 18H3z"/></svg></span><span class="nav-label">Metagame</span></a>
+<div class="submenu"><ul><li><a href="/metagame">Meta</a></li><li><a href="/decks">Decks</a></li><li><a href="/archetypes">Archetypes</a></li><li><a href="/people">People</a></li><li><a href="/matchups">Matchups</a></li><li><a href="/seasons">Past Seasons</a></li><li><a href="/rotation">Rotation</a></li></ul></div></li>
+<li class="nav-entry"><a class="{c_league}" href="/league"{a_league}><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></span><span class="nav-label">League</span></a>
+<div class="submenu"><ul><li><a href="/league">League Info</a></li><li><a href="/submit">Submit Deck</a></li><li><a href="/leaderboard">Leaderboard</a></li><li><a href="/trophies">Trophies</a></li></ul></div></li>
+<li class="nav-entry"><a class="{c_comp}" href="/trophies"{a_comp}><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M12 13v4M8 21h8M7 6H4a3 3 0 0 0 3 3M17 6h3a3 3 0 0 1-3 3"/></svg></span><span class="nav-label">Competitions</span></a>
+<div class="submenu"><ul><li><a href="/leaderboard">Leaderboard</a></li><li><a href="/trophies">Trophies</a></li><li><a href="/matchups">Matchups</a></li><li><a href="/achievements">Achievements</a></li></ul></div></li>
+<li class="nav-entry"><a class="{c_res}" href="/formats"{a_res}><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20V4M5 11l7-7 7 7"/></svg></span><span class="nav-label">Resources</span></a>
+<div class="submenu"><ul><li><a href="/formats">Formats</a></li><li><a href="/rotation">Rotation</a></li><li><a href="/rotation/changes">Rotation Changes</a></li><li><a href="/logs">MTGO Logs</a></li><li><a href="/search">Search</a></li><li><a href="/bot">Bot</a></li></ul></div></li>
+<li class="nav-entry"><a class="{c_about}" href="/achievements"{a_about}><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v.01"/></svg></span><span class="nav-label">About</span></a>
+<div class="submenu"><ul><li><a href="/achievements">Achievements</a></li><li><a href="/admin">Admin</a></li></ul></div></li>
+</ul>
+<button class="theme-toggle" id="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg></span><span class="nav-label">Dark mode</span></button>
+</nav>"#,
+            c_home = item("home"), a_home = cur("home"),
+            c_meta = item("metagame"), a_meta = cur("metagame"),
+            c_league = item("league"), a_league = cur("league"),
+            c_comp = item("competitions"), a_comp = cur("competitions"),
+            c_res = item("resources"), a_res = cur("resources"),
+            c_about = item("about"), a_about = cur("about"),
+        );
+        let footer = r#"<footer class="site-footer">
+<div class="footer-grid">
+<div class="footer-col"><h2>Home</h2><p><a class="footer-top" href="/">Home</a></p><p><a href="/formats/penny-dreadful">Format</a></p><p><a href="/search">Search</a></p></div>
+<div class="footer-col"><h2>Metagame</h2><p><a href="/metagame">Meta</a></p><p><a href="/decks">Decks</a></p><p><a href="/archetypes">Archetypes</a></p><p><a href="/people">People</a></p><p><a href="/matchups">Matchups</a></p><p><a href="/seasons">Past Seasons</a></p></div>
+<div class="footer-col"><h2>League</h2><p><a href="/league">League Info</a></p><p><a href="/submit">Submit Deck</a></p><p><a href="/leaderboard">Leaderboard</a></p><p><a href="/trophies">Trophies</a></p></div>
+<div class="footer-col"><h2>Competitions</h2><p><a href="/league">Competitions</a></p><p><a href="/trophies">Trophy Runs</a></p><p><a href="/matchups">Matchups</a></p><p><a href="/achievements">Achievements</a></p></div>
+<div class="footer-col"><h2>Resources</h2><p><a href="/rotation">Rotation</a></p><p><a href="/rotation/changes">Rotation Changes</a></p><p><a href="/formats">Formats</a></p><p><a href="/logs">MTGO Logs</a></p><p><a href="/bot">Bot</a></p><p><a href="/admin">Admin</a></p></div>
+</div>
+<div class="footer-note">
+<p>Clean-room, local-first Penny Dreadful Tools port. Data comes only from committed fixtures and imports recorded with SHA-256 provenance in <code>provenance.jsonl</code>; nothing is fetched from the network at runtime.</p>
+<p>Unofficial fan project. Not affiliated with or endorsed by Wizards of the Coast or the original Penny Dreadful site operators.</p>
+</div>
+</footer>"#;
+        let lead = if title == "Penny Dreadful Magic" {
+            r#"<p class="hero-lead">Seasons, legality, league results and deck tools from the local Penny Dreadful snapshot.</p>"#
+        } else {
+            ""
+        };
         format!(
-            "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>{title} — Penny Dreadful Tools port</title><link rel=\"stylesheet\" href=\"/static/app.css\"></head><body><header class=\"banner\"><div class=\"banner-inner\"><div><a class=\"wordmark\" href=\"/\">Penny Dreadful</a><p class=\"tagline\">Clean-room local tools for the Penny Dreadful format</p></div><form class=\"banner-search\" action=\"/search\" method=\"get\"><label class=\"sr-only\" for=\"topq\">Search cards, decks, people</label><input id=\"topq\" name=\"q\" type=\"search\" placeholder=\"Search cards, decks, people\"><button type=\"submit\">Search</button></form></div></header><div class=\"shell\"><aside class=\"sidebar\">{nav}</aside><main><section class=\"hero\"><h1>{title}</h1><p class=\"hero-lead\">Seasons, legality, league results and deck tools from the local Penny Dreadful snapshot.</p></section>{body}</main></div></body></html>",
-            title = title, body = body, nav = nav
+            r#"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{title} — Penny Dreadful Tools port</title><script>try{{var t=localStorage.getItem('pd-theme');if(t)document.documentElement.setAttribute('data-theme',t);if(localStorage.getItem('pd-intro-dismissed')==='1')document.documentElement.classList.add('intro-dismissed');}}catch(e){{}}</script><link rel="stylesheet" href="/static/app.css"><script src="/static/app.js" defer></script></head><body><div class="app"><aside class="sidebar" id="primary-sidebar">{nav}</aside><div class="scrim" id="nav-scrim"></div><div class="main-col"><div class="utility-bar"><div class="utility-inner"><span><span class="utility-strong">Local snapshot</span> · clean-room port</span><span>Penny Dreadful</span></div></div><header class="banner"><div class="banner-inner"><button class="nav-toggle" id="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="primary-sidebar">☰</button><div><a class="wordmark" href="/">Penny Dreadful Magic</a><p class="tagline">Clean-room local tools for the Penny Dreadful format</p></div><div class="banner-art" aria-hidden="true"><span></span><span></span><span></span></div><form class="banner-search" action="/search" method="get"><label class="sr-only" for="topq">Search cards, decks, people</label><input id="topq" name="q" type="search" placeholder="Search"><button type="submit">Search</button></form></div></header><main><section class="hero"><h1>{title}</h1>{lead}</section>{body}</main>{footer}</div></div></body></html>"#,
+            title = title, body = body, nav = nav, footer = footer, lead = lead
         )
     }
 
@@ -2746,23 +3137,7 @@ impl App {
         let trimmed = path.trim_matches('/');
         let parts: Vec<&str> = if trimmed.is_empty() { vec![] } else { trimmed.split('/').collect() };
         let html = match parts.as_slice() {
-            [] => {
-                let status = self.status_summary()?;
-                let rotation = self.rotation(None)?;
-                let form = "<form method=\"get\" action=\"/search\"><label for=\"q\">Search cards, decks, people</label><input id=\"q\" name=\"q\" required> <button type=\"submit\">Search</button></form>";
-                format!(
-                    "<div class=\"card\"><p>{seasons} seasons, {decks} decks, {matches} matches, {logs} imported MTGO log matches.</p><p>Current season: <strong>{code}</strong> ({name}), {legal} legal cards, hash <code>{hash}</code>. Next rotation: {next}.</p></div>{form}<p><a href=\"/rotation\">Rotation</a> · <a href=\"/seasons\">Seasons</a> · <a href=\"/metagame\">Metagame</a> · <a href=\"/leaderboard\">Leaderboard</a> · <a href=\"/bot\">Bot commands</a></p>",
-                    seasons = status["seasons"],
-                    decks = status["decks"],
-                    matches = status["matches"],
-                    logs = status["log_matches"],
-                    code = status["current_season"].as_str().unwrap_or(""),
-                    name = rotation["current"]["name"].as_str().unwrap_or(""),
-                    legal = rotation["legal_count"],
-                    hash = rotation["hash"].as_str().unwrap_or(""),
-                    next = rotation["next_rotation"].as_str().unwrap_or("none"),
-                )
-            }
+            [] => self.render_home()?,
             ["seasons"] => {
                 let doc = self.seasons_summary()?;
                 let mut rows = String::new();
@@ -2902,18 +3277,39 @@ impl App {
             }
             ["metagame"] => {
                 let doc = self.metagame(None)?;
-                let mut rows = String::new();
+                let mut cards = String::new();
                 for a in doc["archetypes"].as_array().cloned().unwrap_or_default() {
-                    rows.push_str(&format!(
-                        "<tr><td><a href=\"/archetype/{id}\">{name}</a></td><td>{decks}</td><td>{share:.1}%</td><td>{desc}</td></tr>",
+                    let colors: Vec<String> = a["colors"]
+                        .as_array()
+                        .cloned()
+                        .unwrap_or_default()
+                        .iter()
+                        .filter_map(|v| v.as_str().map(|s| s.to_string()))
+                        .collect();
+                    let keys: Vec<String> = a["key_cards"]
+                        .as_array()
+                        .cloned()
+                        .unwrap_or_default()
+                        .iter()
+                        .filter_map(|v| v.as_str().map(|s| escape_html(s)))
+                        .collect();
+                    let color_label = escape_html(&colors.join(""));
+                    cards.push_str(&format!(
+                        r#"<a class="archetype-card" href="/archetype/{id}"><h2>{name}</h2><p class="share">{share:.1}%<small> meta share</small></p><p>{bar}<span class="sr-only">Colors: {color_label}</span></p><p class="stats">{decks} decks</p><p class="desc">{desc}</p><p class="keys">Key cards: {keys}</p></a>"#,
                         id = escape_html(a["id"].as_str().unwrap_or("")),
                         name = escape_html(a["name"].as_str().unwrap_or("")),
-                        decks = a["decks"],
                         share = a["share"].as_f64().unwrap_or(0.0) * 100.0,
+                        bar = mana_bar(&colors),
+                        color_label = color_label,
+                        decks = a["decks"],
                         desc = escape_html(a["description"].as_str().unwrap_or("")),
+                        keys = escape_html(&keys.join(", ")),
                     ));
                 }
-                format!("<p>{} decks across {} archetypes. <a href=\"/matchups\">Matchup matrix</a>.</p><table><thead><tr><th>Archetype</th><th>Decks</th><th>Share</th><th>Description</th></tr></thead><tbody>{rows}</tbody></table>", doc["decks_total"], doc["count"])
+                format!(
+                    r#"<p class="muted">{} decks across {} archetypes. <a href="/matchups">Matchup matrix</a>.</p><div class="archetype-grid">{cards}</div>"#,
+                    doc["decks_total"], doc["count"], cards = cards
+                )
             }
             ["archetypes"] => {
                 let doc = self.archetypes()?;
@@ -2982,7 +3378,7 @@ impl App {
                     }
                     rows.push_str("</tr>");
                 }
-                format!("<table><thead><tr><th>Archetype</th>{head}</tr></thead><tbody>{rows}</tbody></table>")
+                format!("<div class=\"table-wrap\"><table class=\"matchup-table\"><thead><tr><th>Archetype</th>{head}</tr></thead><tbody>{rows}</tbody></table></div>")
             }
             ["people"] => {
                 let doc = self.people()?;
@@ -3228,7 +3624,7 @@ impl App {
             }
             _ => return Ok(None),
         };
-        Ok(Some(self.page(&path_title(path), &html)))
+        Ok(Some(self.page(&path_title(path), &html, path)))
     }
 
     fn render_rotation_changes(&self, season_ref: Option<&str>) -> Result<Option<String>> {
@@ -3256,13 +3652,39 @@ impl App {
             added = escape_html(&added),
             removed = escape_html(&removed),
         );
-        Ok(Some(self.page("Rotation changes", &body)))
+        let page_path = match season_ref {
+            Some(id) => format!("/season/{id}/changes"),
+            None => "/rotation/changes".to_string(),
+        };
+        Ok(Some(self.page("Rotation changes", &body, &page_path)))
     }
 }
 
 fn path_title(path: &str) -> &str {
-    match path.trim_matches('/') {
-        "" => "Home",
+    let trimmed = path.trim_matches('/');
+    if trimmed.starts_with("deck/") {
+        return "Deck";
+    }
+    if let Some(rest) = trimmed.strip_prefix("season/") {
+        return if rest.ends_with("/changes") { "Rotation changes" } else { "Season" };
+    }
+    if trimmed.starts_with("league/") {
+        return "Competition";
+    }
+    if trimmed.starts_with("archetype/") {
+        return "Archetype";
+    }
+    if trimmed.starts_with("person/") {
+        return "Person";
+    }
+    if trimmed.starts_with("logs/") {
+        return "MTGO log match";
+    }
+    if trimmed.starts_with("formats/") {
+        return "Format";
+    }
+    match trimmed {
+        "" => "Penny Dreadful Magic",
         "seasons" => "Seasons",
         "rotation" => "Rotation",
         "rotation/changes" => "Rotation changes",
@@ -3890,5 +4312,59 @@ mod tests {
         let s = app.render_page("/search", &sq).unwrap().unwrap();
         assert!(s.contains("Lightning Bolt"));
         assert!(app.render_page("/no-such-page", &q).unwrap().is_none());
+    }
+
+    #[test]
+    fn ui_shell_home_sections_and_controls() {
+        let (_dir, app) = app();
+        let q = HashMap::new();
+        let home = app.render_page("/", &q).unwrap().unwrap();
+        for marker in [
+            r#"class="sidebar""#,
+            r#"aria-label="Primary""#,
+            r#"class="banner""#,
+            r#"class="banner-search""#,
+            r#"placeholder="Search""#,
+            r#"class="hero""#,
+            r#"id="theme-toggle""#,
+            r#"id="nav-toggle""#,
+            r#"/static/app.js"#,
+            r#"class="site-footer""#,
+            r#"class="intro-card""#,
+            r#"onclick="dismissIntro(event)""#,
+            "Don't show me this again",
+            r#"class="mana-bar""#,
+            "Recent Top League Decks",
+            "Latest Tournament Top 8",
+            "Latest Decks",
+            "Top Cards",
+            "League &amp; Tournaments",
+            "Recent Activity",
+            "Community Stats",
+            "Season 44",
+            "Mono Black Control",
+            "JakeAlmighty",
+            "Duress",
+        ] {
+            assert!(home.contains(marker), "home missing marker: {marker}");
+        }
+        for href in [
+            "/seasons", "/decks", "/archetypes", "/people", "/matchups", "/rotation",
+            "/formats", "/logs", "/search", "/bot", "/achievements", "/admin",
+            "/submit", "/leaderboard", "/trophies", "/league",
+        ] {
+            assert!(home.contains(&format!(r#"href="{href}""#)), "home missing link: {href}");
+        }
+        let meta = app.render_page("/metagame", &q).unwrap().unwrap();
+        assert!(meta.contains(r#"class="archetype-grid""#), "metagame grid missing");
+        assert!(meta.contains(r#"class="archetype-card""#), "metagame card missing");
+        assert!(meta.contains(r#"class="mana-bar""#), "metagame colour bar missing");
+        assert!(meta.contains(r#"href="/archetype/mono-black-control""#), "archetype link missing");
+        let decks = app.render_page("/decks", &q).unwrap().unwrap();
+        assert!(decks.contains("Submit a deck"), "decks submit link missing");
+        assert!(decks.contains("Mono Black Control"), "decks rows missing");
+        let admin = app.render_page("/admin", &q).unwrap().unwrap();
+        assert!(admin.contains(r#"class="site-footer""#), "shared footer missing on inner page");
+        assert!(admin.contains(r#"aria-current="page""#), "active nav state missing");
     }
 }
