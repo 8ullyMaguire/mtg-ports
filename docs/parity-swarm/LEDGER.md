@@ -72,6 +72,10 @@ Rules: 1 port per isolated git worktree; originals observed strictly as black bo
 - P08 Phase — agent-9 (parity/p08-phase; live phase-rs.dev)
 - P03 CubeCobra — agent-10 (parity/p03-cubecobra; live cubecobra.com)
 - P19 MTG Desktop Companion — agent-11 (parity/p19-mtgdesktopcompanion; desktop original best effort)
+- P04 Draftmancer — agent-12 (parity/p04-draftmancer; live draftmancer.com)
+- P26 Landlord — agent-13 (parity/p26-landlord; live mtgoncurve.com)
+- P29 Magic Search Engine — agent-14 (parity/p29-magic-search-engine; live mtg.wtf)
+- P33 What's in Standard — agent-15 (parity/p33-whatsinstandard; live whatsinstandard.com)
 
 ## Turn log (append one line per turn with commit/gate; do not rewrite history)
 
