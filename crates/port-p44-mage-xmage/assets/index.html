@@ -3,18 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Clean-room local oracle-vs-engine snapshot harness for Mage/XMage reference comparisons.">
   <title>P44 — Mage/XMage Oracle Harness</title>
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
   <header>
     <h1>P44 — Mage/XMage Reference Oracle Harness</h1>
     <p class="sub">Clean-room local-first parity harness for <code>magefree/mage</code> (XMage). Reference/test oracle only; no Java runtime, no copied code or card corpus.</p>
   </header>
-  <main>
+  <main id="main-content" tabindex="-1">
     <section aria-labelledby="status-heading">
       <h2 id="status-heading">Status</h2>
-      <div id="status" role="status" aria-live="polite">Loading…</div>
+      <div id="status" role="status" aria-live="polite"><p class="muted">Loading…</p></div>
       <button id="refresh" type="button">Refresh status and lists</button>
     </section>
 
@@ -25,54 +27,74 @@
 
     <section aria-labelledby="import-heading">
       <h2 id="import-heading">Import snapshots</h2>
-      <form id="oracle-form">
+      <p class="hint">Snapshots are validated against the embedded contracts, hashed into provenance and stored in local SQLite. Nothing is fetched from the network.</p>
+      <form id="oracle-form" aria-describedby="oracle-status">
         <label for="oracle-json">Oracle snapshot JSON (<code>p44-oracle-snapshot-v1</code>)</label>
-        <textarea id="oracle-json" name="oracle_json" rows="6" required placeholder='{"schema":"p44-oracle-snapshot-v1","name":"my-oracle","cases":[{"id":"case-1","surface":"rules_text","expected":"text"}]}'></textarea>
+        <textarea id="oracle-json" name="oracle_json" rows="6" required spellcheck="false" autocomplete="off" placeholder='{"schema":"p44-oracle-snapshot-v1","name":"my-oracle","cases":[{"id":"case-1","surface":"rules_text","expected":"text"}]}'></textarea>
         <button type="submit">Import oracle snapshot</button>
+        <p class="form-status" id="oracle-status" role="status" aria-live="polite"></p>
       </form>
-      <form id="engine-form">
+      <form id="engine-form" aria-describedby="engine-status">
         <label for="engine-json">Engine snapshot JSON (<code>p44-engine-snapshot-v1</code>)</label>
-        <textarea id="engine-json" name="engine_json" rows="6" required placeholder='{"schema":"p44-engine-snapshot-v1","name":"my-engine","cases":[{"id":"case-1","surface":"rules_text","actual":"text"}]}'></textarea>
+        <textarea id="engine-json" name="engine_json" rows="6" required spellcheck="false" autocomplete="off" placeholder='{"schema":"p44-engine-snapshot-v1","name":"my-engine","cases":[{"id":"case-1","surface":"rules_text","actual":"text"}]}'></textarea>
         <button type="submit">Import engine snapshot</button>
+        <p class="form-status" id="engine-status" role="status" aria-live="polite"></p>
       </form>
     </section>
 
     <section aria-labelledby="lists-heading">
       <h2 id="lists-heading">Stored snapshots</h2>
+      <p class="hint">Expand a snapshot to review its stored cases.</p>
       <div class="grid">
         <div>
           <h3>Oracle</h3>
-          <ul id="oracle-list"><li>Loading…</li></ul>
+          <ul id="oracle-list" class="snapshot-list"><li>Loading…</li></ul>
         </div>
         <div>
           <h3>Engine</h3>
-          <ul id="engine-list"><li>Loading…</li></ul>
+          <ul id="engine-list" class="snapshot-list"><li>Loading…</li></ul>
         </div>
       </div>
     </section>
 
     <section aria-labelledby="compare-heading">
       <h2 id="compare-heading">Compare oracle vs engine</h2>
-      <form id="compare-form">
-        <label for="oracle-id">Oracle snapshot ID</label>
-        <input id="oracle-id" name="oracle_id" type="number" min="1" required>
-        <label for="engine-id">Engine snapshot ID</label>
-        <input id="engine-id" name="engine_id" type="number" min="1" required>
-        <label for="surface">Surface filter</label>
-        <select id="surface" name="surface">
-          <option value="">all surfaces</option>
-          <option value="card_interaction">card_interaction</option>
-          <option value="rules_text">rules_text</option>
-          <option value="rules_behavior">rules_behavior</option>
-        </select>
+      <form id="compare-form" aria-describedby="compare-status">
+        <div class="fields">
+          <div>
+            <label for="oracle-id">Oracle snapshot ID</label>
+            <input id="oracle-id" name="oracle_id" type="number" min="1" required>
+          </div>
+          <div>
+            <label for="engine-id">Engine snapshot ID</label>
+            <input id="engine-id" name="engine_id" type="number" min="1" required>
+          </div>
+          <div>
+            <label for="surface">Surface filter</label>
+            <select id="surface" name="surface">
+              <option value="">all surfaces</option>
+              <option value="card_interaction">card_interaction</option>
+              <option value="rules_text">rules_text</option>
+              <option value="rules_behavior">rules_behavior</option>
+            </select>
+          </div>
+        </div>
         <button type="submit">Run comparison</button>
+        <p class="form-status" id="compare-status" role="status" aria-live="polite"></p>
       </form>
-      <pre id="compare-result" aria-live="polite">No comparison yet.</pre>
+      <h3>Last comparison result</h3>
+      <div id="compare-result" class="result" tabindex="-1"><p class="muted">No comparison yet.</p></div>
     </section>
 
     <section aria-labelledby="history-heading">
       <h2 id="history-heading">Comparison history</h2>
-      <ul id="comparison-list"><li>Loading…</li></ul>
+      <ul id="comparison-list" class="snapshot-list"><li>Loading…</li></ul>
+    </section>
+
+    <section aria-labelledby="provenance-heading">
+      <h2 id="provenance-heading">Provenance</h2>
+      <p class="hint">SHA-256 record for every embedded fixture and imported snapshot.</p>
+      <ul id="provenance-list" class="provenance-list"><li>Loading…</li></ul>
     </section>
   </main>
   <script src="/static/app.js"></script>
