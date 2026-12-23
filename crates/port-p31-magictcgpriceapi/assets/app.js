@@ -19,6 +19,59 @@ function clearMessage(targetId) {
   el.textContent = "";
 }
 
+function emptyRow(tbody, cols, text) {
+  const tr = document.createElement("tr");
+  tr.className = "empty-row";
+  const td = document.createElement("td");
+  td.colSpan = cols;
+  td.textContent = text;
+  tr.appendChild(td);
+  tbody.appendChild(tr);
+  return tr;
+}
+
+function renderQuote(data, provider, cache) {
+  const out = $("quote-result");
+  out.textContent = "";
+  const values = Array.isArray(data) ? data : [String(data)];
+  const labels = provider === "tcgplayer"
+    ? ["Low", "Mid", "High"]
+    : provider === "imageurl"
+      ? ["Image URL"]
+      : ["Lowest buy-it-now"];
+  const list = document.createElement("div");
+  list.className = "price-list";
+  values.forEach((value, index) => {
+    const item = document.createElement("div");
+    item.className = "price-item";
+    const label = document.createElement("span");
+    label.className = "price-label";
+    label.textContent = labels[index] || "Price";
+    const amount = document.createElement("span");
+    amount.className = "price-value";
+    amount.textContent = value ? value : "—";
+    item.appendChild(label);
+    item.appendChild(amount);
+    list.appendChild(item);
+  });
+  out.appendChild(list);
+  if (cache) {
+    const chip = document.createElement("span");
+    chip.className = "cache-chip";
+    chip.textContent = "cache " + cache;
+    out.appendChild(chip);
+  }
+  const details = document.createElement("details");
+  details.className = "raw";
+  const summary = document.createElement("summary");
+  summary.textContent = "Raw JSON";
+  const code = document.createElement("code");
+  code.textContent = JSON.stringify(data);
+  details.appendChild(summary);
+  details.appendChild(code);
+  out.appendChild(details);
+}
+
 async function requestJson(url, options) {
   const response = await fetch(url, options);
   const text = await response.text();
@@ -46,10 +99,9 @@ async function runQuote(event) {
   params.set("cardname", cardname);
   if (cardset) params.set("cardset", cardset);
   const url = quoteEndpoints[provider] + "?" + params.toString();
-  const out = $("quote-result");
   try {
     const { data, cache } = await requestJson(url);
-    out.textContent = JSON.stringify(data) + (cache ? `\nCache: ${cache}` : "");
+    renderQuote(data, provider, cache);
   } catch (error) {
     showError("quote-result", error);
   }
@@ -68,6 +120,9 @@ async function runHistory(event) {
   try {
     const { data } = await requestJson("/api/history/price.json?" + params.toString());
     $("history-result").textContent = `${data.cardname} — ${data.count} observation(s)`;
+    if (!data.series.length) {
+      emptyRow(tbody, 7, "No observations for that card and set.");
+    }
     for (const row of data.series) {
       const tr = document.createElement("tr");
       const cells = [
@@ -103,6 +158,9 @@ async function runCards(event) {
   try {
     const { data } = await requestJson("/api/cards" + (suffix ? "?" + suffix : ""));
     $("cards-result").textContent = `${data.count} printing(s)`;
+    if (!data.cards.length) {
+      emptyRow(tbody, 7, "No printings match that filter.");
+    }
     for (const card of data.cards) {
       const tr = document.createElement("tr");
       const latest = card.latest || {};
@@ -180,6 +238,9 @@ async function refreshStatus() {
     const snaps = await requestJson("/api/snapshots");
     const tbody = $("snapshots-table").querySelector("tbody");
     tbody.textContent = "";
+    if (!snaps.data.snapshots.length) {
+      emptyRow(tbody, 6, "No snapshots loaded yet.");
+    }
     for (const snap of snaps.data.snapshots) {
       const tr = document.createElement("tr");
       const cells = [

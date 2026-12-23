@@ -1,0 +1,48 @@
+== parity matrix ==
+parity rows: 13; pass=12 blocked=0 out=1
+  out-of-scope: P31-08 -> No live fetch or scraping is performed; upstream scrapers are replaced by user-supplied local price books. Exact missing input: written permission/ter
+== fixture hashes ==
+ae76cebd1c69800c0142f7ea7ac76fb17437d38f07dd6bd3bca99122f43f4211  crates/port-p31-magictcgpriceapi/fixtures/price-book.json
+41062d4fd2f9f2c3720e66cca93bdaa07e77318320f428240fd6f4df5915f434  crates/port-p31-magictcgpriceapi/fixtures/expected-tcgplayer.json
+dd2d564033997f601a8d3d34cad4e7173eeff892ba93b3853dc708d61d2e6f96  crates/port-p31-magictcgpriceapi/fixtures/expected-ebay.json
+5d5db4e855fe17c5cb10d818b1cdea1f19ac20e2a3cf20daf1f5f9a7fe290cd9  crates/port-p31-magictcgpriceapi/fixtures/expected-cfb.json
+d268d17229816b7e0b1508f647cfbad251fee1dd509b69826b4142d73b2cea39  crates/port-p31-magictcgpriceapi/fixtures/expected-image.json
+805bd7542804cd18f2d43f3211e62457bd1a417652f6d441ab8a72ed24322cd1  crates/port-p31-magictcgpriceapi/migrations/0001_init.sql
+== unit tests ==
+
+running 14 tests
+..............
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+== release build ==
+   Compiling port-p31-magictcgpriceapi v0.1.0 (/home/alvaro/code-local/rust/mtg-ports-parity-wt/p31-magictcgpriceapi/crates/port-p31-magictcgpriceapi)
+    Finished `release` profile [optimized] target(s) in 5.73s
+prepared custom price book 23b338023d6e001988c4e3c0ae86047765f6dfe1537b109f1c98f0593733b0b3
+== CLI smoke (actual release binary) ==
+imported /home/alvaro/.hermes/profiles/coding/cache/scratch/mtg-ports-p31-smoke.kdpPVW/custom-book.json
+exported state to /home/alvaro/.hermes/profiles/coding/cache/scratch/mtg-ports-p31-smoke.kdpPVW/global_state.json
+CLI smoke PASS (status, legacy quotes, history, cards, import/export, state round-trip, provenance, exit codes)
+== HTTP smoke (actual release binary) ==
+HTTP smoke PASS (UI, legacy byte parity, cache MISS/HIT, history, import/export, state, errors, provenance)
+HTTP restart persistence PASS
+== mutation battery ==
+mutation killed: dollar formatting adds a whole dollar
+mutation killed: legacy JSON array loses python separator space
+mutation killed: set code matching disabled
+mutation killed: latest quote picks oldest observation
+mutation killed: history sorted newest first
+mutation killed: cache entries never expire
+mutation killed: empty cardname legacy array loses original slot count
+restored source sha256: 322554d1b96778485f7a01f0452a326d07139b30fe51270fc8def09ddd91a3da
+mutation battery: 7/7 killed
+P31 gate: PASS

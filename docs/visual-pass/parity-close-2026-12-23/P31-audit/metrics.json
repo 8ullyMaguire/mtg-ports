@@ -1,0 +1,41 @@
+[
+ {
+  "name": "port-p31-magictcgpriceapi",
+  "port": 18931,
+  "desktop": {
+   "title": "MagicTCGPriceAPI — local price book",
+   "sw": 1280,
+   "cw": 1280,
+   "bg": "rgb(244, 241, 232)",
+   "color": "rgb(29, 35, 48)",
+   "font": "system-ui, -apple-system, \"Segoe UI\", sans-serif",
+   "sheets": 1,
+   "styles": 0,
+   "links": 1,
+   "vp": "width=device-width, initial-scale=1",
+   "h1": "MagicTCGPriceAPI",
+   "text": "Skip to main content\nMagicTCGPriceAPI\n\nClean-room local price book port · no live fetch, no scraping\n\nQuote lookup\nPrice",
+   "bad": [],
+   "inputs": 13,
+   "tables": 3
+  },
+  "mobile": {
+   "title": "MagicTCGPriceAPI — local price book",
+   "sw": 390,
+   "cw": 390,
+   "bg": "rgb(244, 241, 232)",
+   "color": "rgb(29, 35, 48)",
+   "font": "system-ui, -apple-system, \"Segoe UI\", sans-serif",
+   "sheets": 1,
+   "styles": 0,
+   "links": 1,
+   "vp": "width=device-width, initial-scale=1",
+   "h1": "MagicTCGPriceAPI",
+   "text": "Skip to main content\nMagicTCGPriceAPI\n\nClean-room local price book port · no live fetch, no scraping\n\nQuote lookup\nPrice",
+   "bad": [],
+   "inputs": 13,
+   "tables": 3
+  },
+  "ok": true
+ }
+]

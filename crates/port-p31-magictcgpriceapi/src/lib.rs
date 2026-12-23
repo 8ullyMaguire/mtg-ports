@@ -91,6 +91,17 @@ pub fn require_cardname(raw: &str) -> Result<String, QueryError> {
     Ok(trimmed.to_string())
 }
 
+/// Original App Engine behavior for a legacy request without `cardname`:
+/// HTTP 200 `application/json` with empty-string placeholders instead of an
+/// error envelope. Observed black-box via Wayback captures of the live API
+/// (TCGPlayer -> three slots, eBay/CFB/images -> one slot).
+pub fn legacy_empty_payload(endpoint: LegacyEndpoint) -> &'static str {
+    match endpoint {
+        LegacyEndpoint::Tcgplayer => "[\"\", \"\", \"\"]",
+        _ => "[\"\"]",
+    }
+}
+
 // ---------------------------------------------------------------------------
 // Money and legacy JSON formatting
 // ---------------------------------------------------------------------------

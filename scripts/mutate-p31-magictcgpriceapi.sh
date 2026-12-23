@@ -83,6 +83,10 @@ run_mutation "cache entries never expire" \
   'if now_ms >= entry.expires_at_ms {' \
   'if now_ms >= u64::MAX {'
 
+run_mutation "empty cardname legacy array loses original slot count" \
+  'LegacyEndpoint::Tcgplayer => "[\"\", \"\", \"\"]",' \
+  'LegacyEndpoint::Tcgplayer => "[\"\", \"\"]",'
+
 restore
 trap - EXIT
 AFTER_SHA="$(sha256sum "$SRC" | awk '{print $1}')"
