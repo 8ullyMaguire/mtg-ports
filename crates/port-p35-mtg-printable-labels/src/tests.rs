@@ -147,7 +147,7 @@ fn p35_layout_geometry_and_divider_labels() {
     assert_eq!(json["symbol_source"]["available"], false);
     assert!(json["symbol_source"]["asset"].is_null());
     assert_eq!(json["external_font_cdn"], false);
-    assert_eq!(json["accent"], "#2b2f36");
+    assert_eq!(json["accent"], "#111111");
 }
 
 #[test]
@@ -211,7 +211,7 @@ fn p35_page_size_margins_and_orientation() {
         LayoutOptions { cols: Some(0), ..LayoutOptions::default() },
         LayoutOptions { cols: Some(9), ..LayoutOptions::default() },
         LayoutOptions { rows: Some(0), ..LayoutOptions::default() },
-        LayoutOptions { rows: Some(13), ..LayoutOptions::default() },
+        LayoutOptions { rows: Some(17), ..LayoutOptions::default() },
         LayoutOptions { label_width_in: Some(0.0), ..LayoutOptions::default() },
         LayoutOptions { label_width_in: Some(10.0), ..LayoutOptions::default() },
         LayoutOptions { label_height_in: Some(2.0), ..LayoutOptions::default() },
@@ -293,9 +293,9 @@ fn p35_pagination_single_and_multiple_sets() {
 fn p35_variants_and_layout_modes() {
     let (_dir, app) = temp_app();
     for (variant, expected_hex) in [
-        ("default", "#2b2f36"),
-        ("uncommon", "#6b7280"),
-        ("rare", "#a8791a"),
+        ("default", "#111111"),
+        ("uncommon", "#707883"),
+        ("rare", "#a48f4c"),
     ] {
         let opts = LayoutOptions { variant: variant.into(), ..LayoutOptions::default() };
         let (layout, bytes) = app.generate_bytes(&req_set("uma", opts), "svg").unwrap();
@@ -325,11 +325,74 @@ fn p35_variants_and_layout_modes() {
     assert_ne!(divider_bytes, card_bytes);
     let card_svg = String::from_utf8(card_bytes).unwrap();
     assert!(card_svg.contains("data-layout=\"card\""));
-    assert!(card_svg.contains("fill=\"#6b7280\""));
+    assert!(card_svg.contains("fill=\"#707883\""));
     assert!(card_svg.contains("fill=\"#ffffff\""));
     assert!(card_svg.contains(">UMA</text>"));
     assert!(card_svg.contains(">Ultimate Masters</text>"));
     assert_eq!((card.cols, card.rows, card.per_page), (2, 3, 6));
+}
+
+#[test]
+fn p35_sheet_layout_matches_observed_compact_grid() {
+    let (_dir, app) = temp_app();
+    let opts = LayoutOptions {
+        layout: "sheet".into(),
+        ..LayoutOptions::default()
+    };
+    let (layout, svg_bytes) = app
+        .generate_bytes(&req_set("uma", opts.clone()), "svg")
+        .unwrap();
+    assert_eq!(
+        (layout.cols, layout.rows, layout.per_page, layout.pages),
+        (4, 15, 60, 1)
+    );
+    assert!((layout.label_width_pt - 178.92).abs() < 0.01, "{}", layout.label_width_pt);
+    assert!((layout.label_height_pt - 29.376).abs() < 0.01, "{}", layout.label_height_pt);
+    assert_eq!(layout.labels[0].detail_line, "UMA \u{2022} December 2018");
+    let svg = String::from_utf8(svg_bytes).unwrap();
+    assert!(svg.contains("data-layout=\"sheet\""));
+    assert!(svg.contains("UMA \u{2022} December 2018"));
+    // Borderless: only the page background + reserved symbol slot rects.
+    assert_eq!(svg.matches("<rect ").count(), 2);
+    // 16 row boundaries x 2 side ticks + 5 column boundaries x 2 = 42 cut ticks.
+    assert_eq!(svg.matches("stroke-width=\"0.75\"").count(), 42);
+
+    let (all, _) = app
+        .generate_bytes(
+            &GenerateRequest {
+                all: true,
+                options: opts.clone(),
+                ..GenerateRequest::default()
+            },
+            "pdf",
+        )
+        .unwrap();
+    assert_eq!(all.labels.len(), fixture_count());
+    assert_eq!(all.pages, 1, "51 fixture sets fit the 60-label compact sheet");
+
+    for (variant, hex) in [
+        ("default", "#111111"),
+        ("uncommon", "#707883"),
+        ("rare", "#a48f4c"),
+    ] {
+        let opts2 = LayoutOptions {
+            layout: "sheet".into(),
+            variant: variant.into(),
+            ..LayoutOptions::default()
+        };
+        let (_, bytes) = app.generate_bytes(&req_set("uma", opts2), "svg").unwrap();
+        let s = String::from_utf8(bytes).unwrap();
+        assert!(s.contains(&format!("stroke=\"{hex}\"")), "{variant} tick ink");
+        assert!(s.contains(&format!("fill=\"{hex}\"")), "{variant} text ink");
+    }
+
+    let (_, pdf) = app
+        .generate_bytes(&req_set("uma", opts.clone()), "pdf")
+        .unwrap();
+    let txt = String::from_utf8_lossy(&pdf);
+    assert!(txt.contains("(UMA \\225 December 2018)"), "WinAnsi bullet in PDF");
+    let (_, png) = app.generate_bytes(&req_set("uma", opts), "png").unwrap();
+    assert_eq!(&png[..8], b"\x89PNG\r\n\x1a\n");
 }
 
 fn pdf_xref_offset(pdf: &[u8]) -> usize {
@@ -566,7 +629,7 @@ fn p35_sheet_records_and_status() {
     assert_eq!(health["sets"], fixture_count() as i64);
     assert_eq!(health["sheets"], 2);
     assert_eq!(health["sheet_labels"], 9);
-    assert_eq!(health["layouts"], 2);
+    assert_eq!(health["layouts"], 3);
     assert_eq!(health["variants"], 3);
     assert_eq!(health["symbol_available"], false);
     assert_eq!(health["api"], "/api");

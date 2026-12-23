@@ -3,27 +3,36 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>P35 mtg-printable-labels local port</title>
+  <title>MTG Printable Labels — Label sheets (P35 local port)</title>
   <link rel="stylesheet" href="/assets/app.css">
 </head>
 <body>
-  <header>
-    <h1>P35 mtg-printable-labels local port</h1>
-    <nav>
-      <a href="/">Label sheets</a>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="brand">
+      <h1>MTG Printable Labels</h1>
+      <p class="tagline">Printable set label sheets for card dividers <span class="port-badge">P35 mtg-printable-labels local port</span></p>
+    </div>
+    <nav aria-label="Primary">
+      <a href="/" aria-current="page">Label sheets</a>
       <a href="/sets">Sets</a>
       <a href="/sheets">Generated sheets</a>
       <a href="/api/status">Status API</a>
     </nav>
   </header>
-  <main>
-    <h2>Printable set label sheets</h2>
-    <form id="labelForm" method="get" action="/" class="filters">
-      <div><label for="sets">Sets (comma-separated codes)</label><input id="sets" name="sets" placeholder="uma,grn" value="uma"></div>
+  <main id="main">
+    <section class="hero">
+      <h2>Printable set label sheets</h2>
+      <p class="lead">Choose sets, a layout and a variant, then preview the sheet or download PDF, SVG or PNG. Clean-room fixtures and local imports only; no network, no CDN, no external fonts.</p>
+    </section>
+    <form id="labelForm" method="get" action="/" class="filters" aria-label="Label sheet options">
+      <div><label for="sets">Sets (comma-separated codes)</label><input id="sets" name="sets" value="uma" placeholder="uma,grn" autocomplete="off"></div>
+      <div class="check"><input type="checkbox" id="all" name="all" value="1"><label for="all">All sets</label></div>
       <div><label for="layout">Layout</label>
         <select id="layout" name="layout">
           <option value="divider" selected>divider</option>
           <option value="card">card</option>
+          <option value="sheet">sheet</option>
         </select>
       </div>
       <div><label for="page_size">Page size</label>
@@ -39,8 +48,12 @@
           <option value="portrait">portrait</option>
         </select>
       </div>
-      <div><label for="margin">Margin (in)</label><input id="margin" name="margin" value="0.35"></div>
-      <div><label for="gutter">Gutter (in)</label><input id="gutter" name="gutter" value="0.12"></div>
+      <div><label for="margin">Margin (in)</label><input id="margin" name="margin" value="0.35" inputmode="decimal"></div>
+      <div><label for="gutter">Gutter (in)</label><input id="gutter" name="gutter" value="0.12" inputmode="decimal"></div>
+      <div><label for="cols">Columns</label><input id="cols" name="cols" value="2" inputmode="numeric"></div>
+      <div><label for="rows">Rows</label><input id="rows" name="rows" value="5" inputmode="numeric"></div>
+      <div><label for="label_width">Label width (in)</label><input id="label_width" name="label_width" placeholder="auto" inputmode="decimal"></div>
+      <div><label for="label_height">Label height (in)</label><input id="label_height" name="label_height" placeholder="auto" inputmode="decimal"></div>
       <div><label for="variant">Variant</label>
         <select id="variant" name="variant">
           <option value="default" selected>default</option>
@@ -48,17 +61,42 @@
           <option value="rare">rare</option>
         </select>
       </div>
-      <button type="submit">Preview labels</button>
+      <div class="form-action"><button type="submit">Preview labels</button></div>
     </form>
-    <p class="muted" id="formSummary">Select sets and a layout, then preview or download PDF / SVG / PNG. Clean-room fixtures only; no external fonts or CDN.</p>
+    <p class="summary" id="formSummary" role="status" aria-live="polite">Preview the live sheet from the server-rendered page; symbol slots reserved, glyphs not bundled.</p>
+    <p class="actions">
+      <a href="/api/sheet?set=uma&amp;format=pdf" data-dl="pdf">Download PDF</a>
+      <a href="/api/sheet?set=uma&amp;format=svg" data-dl="svg">Download SVG</a>
+      <a href="/api/sheet?set=uma&amp;format=png" data-dl="png">Download PNG</a>
+      <a href="/api/layout?set=uma">Layout JSON</a>
+    </p>
+    <section class="card">
+      <h2>Save a generated sheet</h2>
+      <div class="inline-form">
+        <div><label for="generateFormat">Format</label>
+          <select id="generateFormat" name="format">
+            <option value="pdf" selected>pdf</option>
+            <option value="svg">svg</option>
+            <option value="png">png</option>
+          </select>
+        </div>
+        <button type="button" id="generateBtn">Generate sheet</button>
+      </div>
+      <p id="generateResult" class="muted" role="status" aria-live="polite"></p>
+    </section>
     <section class="card">
       <h2>Import sets JSON</h2>
+      <p class="muted">Paste a JSON array of set objects (code, name, group, release_date) or {"sets":[...]}. Imports are hashed into provenance.jsonl.</p>
       <label for="importSets">Sets JSON payload</label>
       <textarea id="importSets" rows="7" cols="80" placeholder="[{&quot;code&quot;:&quot;zz1&quot;,&quot;name&quot;:&quot;My Set&quot;}]"></textarea>
       <button type="button" id="importSetsBtn">Import sets into local DB</button>
       <pre id="opResult" aria-live="polite"></pre>
     </section>
   </main>
+  <footer class="site-footer">
+    <p>Clean-room parity port of mariofmachado/MTG-Printable-Labels; no upstream PDF/PSD/font/Keyrune bytes embedded</p>
+    <p class="muted">Runs offline: embedded SQLite, embedded UI assets, no external fonts or CDN.</p>
+  </footer>
   <script src="/assets/app.js"></script>
 </body>
 </html>

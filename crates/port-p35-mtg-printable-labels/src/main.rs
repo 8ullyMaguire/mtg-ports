@@ -32,7 +32,7 @@ struct OwnAssets;
 #[command(
     name = "port-p35-mtg-printable-labels",
     version,
-    about = "Local clean-room mtg-printable-labels parity port (set label sheets: divider/card layouts, PDF/SVG/PNG, CLI + HTTP)"
+    about = "Local clean-room mtg-printable-labels parity port (set label sheets: divider/card/sheet layouts, PDF/SVG/PNG, CLI + HTTP)"
 )]
 struct Cli {
     #[arg(long, global = true)]
@@ -774,15 +774,36 @@ fn select_options(values: &[&str], current: &str) -> String {
         .collect::<String>()
 }
 
-fn page_shell(title: &str, body: &str) -> String {
+fn page_shell(title: &str, active: &str, body: &str) -> String {
+    let nav_link = |href: &str, label: &str, key: &str| {
+        format!(
+            "<a href=\"{href}\"{}>{label}</a>",
+            if active == key {
+                " aria-current=\"page\""
+            } else {
+                ""
+            }
+        )
+    };
     format!(
         "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">\
 <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\
 <title>{title}</title><link rel=\"stylesheet\" href=\"/assets/app.css\"></head>\
-<body><header><h1>P35 mtg-printable-labels local port</h1>\
-<nav><a href=\"/\">Label sheets</a> <a href=\"/sets\">Sets</a> \
-<a href=\"/sheets\">Generated sheets</a> <a href=\"/api/status\">Status API</a></nav></header>\
-<main>{body}</main><script src=\"/assets/app.js\"></script></body></html>"
+<body><a class=\"skip-link\" href=\"#main\">Skip to content</a>\
+<header class=\"site-header\"><div class=\"brand\"><h1>MTG Printable Labels</h1>\
+<p class=\"tagline\">Printable set label sheets for card dividers \
+<span class=\"port-badge\">P35 mtg-printable-labels local port</span></p></div>\
+<nav aria-label=\"Primary\">{}{}{}{}</nav></header>\
+<main id=\"main\">{body}</main>\
+<footer class=\"site-footer\"><p>{attribution}</p>\
+<p class=\"muted\">Runs offline: embedded SQLite, embedded UI assets, no external fonts or CDN. \
+Set catalog and output files live under <code>--data-dir</code> with SHA-256 provenance.</p></footer>\
+<script src=\"/assets/app.js\"></script></body></html>",
+        nav_link("/", "Label sheets", "labels"),
+        nav_link("/sets", "Sets", "sets"),
+        nav_link("/sheets", "Generated sheets", "sheets"),
+        nav_link("/api/status", "Status API", "status"),
+        attribution = escape_html(ATTRIBUTION),
     )
 }
 
@@ -849,33 +870,49 @@ async fn ui_index(
             .map(|v| v.to_string())
             .unwrap_or_default();
         let body = format!(
-            "<h2>Printable set label sheets</h2>\
-<p class=\"muted\">{attribution} · Sets come from committed clean-room fixtures and local imports only; no network, no CDN, no external fonts. Symbol glyphs are not bundled.</p>\
-<form method=\"get\" action=\"/\" class=\"filters\">\
-<div><label for=\"sets\">Sets (comma-separated codes)</label><input id=\"sets\" name=\"sets\" value=\"{sets_val}\" placeholder=\"uma,grn\"></div>\
-<div><label for=\"all\">All sets</label><input type=\"checkbox\" id=\"all\" name=\"all\" value=\"1\"{all_checked}></div>\
+            "<section class=\"hero\"><h2>Printable set label sheets</h2>\
+<p class=\"lead\">Choose sets, a layout and a variant, then preview the sheet or download PDF, SVG or PNG. \
+Clean-room fixtures and local imports only; no network, no CDN, no external fonts.</p></section>\
+<form id=\"labelForm\" method=\"get\" action=\"/\" class=\"filters\" aria-label=\"Label sheet options\">\
+<div><label for=\"sets\">Sets (comma-separated codes)</label><input id=\"sets\" name=\"sets\" value=\"{sets_val}\" placeholder=\"uma,grn\" autocomplete=\"off\"></div>\
+<div class=\"check\"><input type=\"checkbox\" id=\"all\" name=\"all\" value=\"1\"{all_checked}><label for=\"all\">All sets</label></div>\
 <div><label for=\"layout\">Layout</label><select id=\"layout\" name=\"layout\">{layout_opts}</select></div>\
 <div><label for=\"page_size\">Page size</label><select id=\"page_size\" name=\"page_size\">{page_opts}</select></div>\
 <div><label for=\"orientation\">Orientation</label><select id=\"orientation\" name=\"orientation\">{orient_opts}</select></div>\
-<div><label for=\"margin\">Margin (in)</label><input id=\"margin\" name=\"margin\" value=\"{margin}\"></div>\
-<div><label for=\"gutter\">Gutter (in)</label><input id=\"gutter\" name=\"gutter\" value=\"{gutter}\"></div>\
-<div><label for=\"cols\">Columns</label><input id=\"cols\" name=\"cols\" value=\"{cols_val}\"></div>\
-<div><label for=\"rows\">Rows</label><input id=\"rows\" name=\"rows\" value=\"{rows_val}\"></div>\
-<div><label for=\"label_width\">Label width (in)</label><input id=\"label_width\" name=\"label_width\" value=\"{lw_val}\"></div>\
-<div><label for=\"label_height\">Label height (in)</label><input id=\"label_height\" name=\"label_height\" value=\"{lh_val}\"></div>\
+<div><label for=\"margin\">Margin (in)</label><input id=\"margin\" name=\"margin\" value=\"{margin}\" inputmode=\"decimal\"></div>\
+<div><label for=\"gutter\">Gutter (in)</label><input id=\"gutter\" name=\"gutter\" value=\"{gutter}\" inputmode=\"decimal\"></div>\
+<div><label for=\"cols\">Columns</label><input id=\"cols\" name=\"cols\" value=\"{cols_val}\" inputmode=\"numeric\"></div>\
+<div><label for=\"rows\">Rows</label><input id=\"rows\" name=\"rows\" value=\"{rows_val}\" inputmode=\"numeric\"></div>\
+<div><label for=\"label_width\">Label width (in)</label><input id=\"label_width\" name=\"label_width\" value=\"{lw_val}\" placeholder=\"auto\" inputmode=\"decimal\"></div>\
+<div><label for=\"label_height\">Label height (in)</label><input id=\"label_height\" name=\"label_height\" value=\"{lh_val}\" placeholder=\"auto\" inputmode=\"decimal\"></div>\
 <div><label for=\"variant\">Variant</label><select id=\"variant\" name=\"variant\">{variant_opts}</select></div>\
-<button type=\"submit\">Preview labels</button></form>\
-<p class=\"muted\">Layout <strong>{layout_name}</strong> · page <strong>{pw:.2}x{ph:.2} pt</strong> ({page_size} {orientation}) · {cols}x{rows} grid ({per_page}/page) · {pages} page(s), {label_count} label(s) · variant <strong>{variant}</strong> · symbol slots reserved, glyphs not bundled.</p>\
-<p><a href=\"/api/sheet?{qs}&amp;format=pdf\">Download PDF</a> · <a href=\"/api/sheet?{qs}&amp;format=svg\">Download SVG</a> · <a href=\"/api/sheet?{qs}&amp;format=png\">Download PNG</a> · <a href=\"/api/layout?{qs}\">Layout JSON</a></p>\
-<div class=\"preview\">{inline_svg}</div>\
-<table><thead><tr><th>#</th><th>Page</th><th>Code</th><th>Set name</th><th>Col/Row (x, y pt)</th><th>Symbol</th></tr></thead><tbody>{rows}</tbody></table>\
+<div class=\"form-action\"><button type=\"submit\">Preview labels</button></div></form>\
+<p class=\"summary\" id=\"formSummary\" role=\"status\" aria-live=\"polite\">Layout <strong>{layout_name}</strong> · page <strong>{pw:.2}x{ph:.2} pt</strong> ({page_size} {orientation}) · {cols}x{rows} grid ({per_page}/page) · {pages} page(s), {label_count} label(s) · variant <strong>{variant}</strong> · symbol slots reserved, glyphs not bundled.</p>\
+<p class=\"actions\"><a id=\"dlPdf\" data-dl=\"pdf\" href=\"/api/sheet?{qs}&amp;format=pdf\">Download PDF</a>\
+<a id=\"dlSvg\" data-dl=\"svg\" href=\"/api/sheet?{qs}&amp;format=svg\">Download SVG</a>\
+<a id=\"dlPng\" data-dl=\"png\" href=\"/api/sheet?{qs}&amp;format=png\">Download PNG</a>\
+<a href=\"/api/layout?{qs}\">Layout JSON</a></p>\
+<section class=\"preview-card\" aria-label=\"Sheet preview\"><div class=\"preview-head\"><h3>Sheet preview</h3>\
+<p class=\"muted\">Layout {layout_name} · {cols}×{rows} grid · {pages} page(s)</p></div>\
+<div class=\"preview\">{inline_svg}</div></section>\
+<section class=\"card\"><h2>Labels on this sheet</h2>\
+<div class=\"table-wrap\"><table><thead><tr><th>#</th><th>Page</th><th>Code</th><th>Set name</th><th>Col/Row (x, y pt)</th><th>Symbol</th></tr></thead><tbody>{rows}</tbody></table></div></section>\
+<section class=\"card\" id=\"generateForm\"><h2>Save a generated sheet</h2>\
+<p class=\"muted\">Render the current selection and store the artifact in this local port's sheet history (SQLite + SHA-256 provenance).</p>\
+<div class=\"inline-form\"><div><label for=\"generateFormat\">Format</label><select id=\"generateFormat\" name=\"format\">\
+<option value=\"pdf\" selected>pdf</option><option value=\"svg\">svg</option><option value=\"png\">png</option></select></div>\
+<button type=\"button\" id=\"generateBtn\">Generate sheet</button></div>\
+<p id=\"generateResult\" class=\"muted\" role=\"status\" aria-live=\"polite\"></p></section>\
+<section class=\"card\"><h2>Printing tips</h2><ul class=\"tips\">\
+<li>Print at 100% scale on US Letter sticker paper (8.5 × 11 in) for the default layout.</li>\
+<li>For <strong>sheet</strong> layout, cut along the tick marks in the page margins; divider and card layouts draw boxed labels.</li>\
+<li>Label plastic card dividers and file cards in set order; symbol glyph artwork is not bundled (reserved slots only).</li></ul></section>\
 <section class=\"card\"><h2>Import sets JSON</h2>\
 <p class=\"muted\">Paste a JSON array of set objects (code, name, group, release_date) or {{\"sets\":[...]}}. Imports are hashed into provenance.jsonl.</p>\
 <label for=\"importSets\">Sets JSON payload</label>\
 <textarea id=\"importSets\" rows=\"7\" cols=\"80\" placeholder=\"[{{&quot;code&quot;:&quot;zz1&quot;,&quot;name&quot;:&quot;My Set&quot;}}]\"></textarea>\
 <button type=\"button\" id=\"importSetsBtn\">Import sets into local DB</button>\
 <pre id=\"opResult\" aria-live=\"polite\"></pre></section>",
-            attribution = escape_html(ATTRIBUTION),
             sets_val = escape_html(&sets_val),
             all_checked = if req.all { " checked" } else { "" },
             margin = req.options.margin_in,
@@ -891,9 +928,12 @@ async fn ui_index(
             pages = layout.pages,
             label_count = layout.labels.len(),
             variant = escape_html(&layout.variant),
+            qs = qs,
+            inline_svg = inline_svg,
         );
         Ok(page_shell(
-            "P35 mtg-printable-labels local port — labels",
+            "MTG Printable Labels — Label sheets (P35 local port)",
+            "labels",
             &body,
         ))
     })();
@@ -918,34 +958,60 @@ async fn ui_sets(
             offset,
         )?;
         let q_val = escape_html(query.get("q").map(String::as_str).unwrap_or(""));
-        let group_val = escape_html(query.get("group").map(String::as_str).unwrap_or(""));
+        let raw_group = query.get("group").map(String::as_str).unwrap_or("");
+        let mut group_opts = format!(
+            "<option value=\"\"{}>All groups</option>",
+            if raw_group.is_empty() { " selected" } else { "" }
+        );
+        {
+            let mut stmt = app
+                .conn
+                .prepare("SELECT DISTINCT group_name FROM sets ORDER BY group_name")?;
+            let groups = stmt
+                .query_map([], |r| r.get::<_, String>(0))?
+                .collect::<std::result::Result<Vec<_>, _>>()?;
+            for g in groups {
+                let selected = if g == raw_group { " selected" } else { "" };
+                group_opts.push_str(&format!(
+                    "<option value=\"{}\"{}>{}</option>",
+                    escape_html(&g),
+                    selected,
+                    escape_html(&g)
+                ));
+            }
+        }
         let mut rows = String::new();
         for s in list["sets"].as_array().cloned().unwrap_or_default() {
+            let code = escape_html(s["code"].as_str().unwrap_or(""));
             rows.push_str(&format!(
-                "<tr><td>{}</td><td><a href=\"/api/sets/{}\">{}</a></td><td>{}</td><td>{}</td><td>{}</td><td>not bundled</td></tr>",
-                escape_html(s["code"].as_str().unwrap_or("")),
-                escape_html(s["code"].as_str().unwrap_or("")),
+                "<tr><td>{code}</td><td><a href=\"/api/sets/{code}\">{}</a></td><td>{}</td><td>{}</td><td>{}</td><td>not bundled</td><td><a href=\"/?sets={code}\">Preview labels</a></td></tr>",
                 escape_html(s["name"].as_str().unwrap_or("")),
                 escape_html(s["group"].as_str().unwrap_or("")),
                 escape_html(s["release_date"].as_str().unwrap_or("")),
                 escape_html(s["origin"].as_str().unwrap_or("")),
             ));
         }
+        if rows.is_empty() {
+            rows.push_str(
+                "<tr><td colspan=\"7\">No sets match this filter. <a href=\"/sets\">Clear filters</a></td></tr>",
+            );
+        }
         let note = list["symbol_source"]["note"].as_str().unwrap_or("");
         let body = format!(
-            "<h2>Sets &amp; label text</h2>\
-<p class=\"muted\">Showing {} of {} sets. {}</p>\
-<form method=\"get\" action=\"/sets\" class=\"filters\">\
-<div><label for=\"q\">Search</label><input id=\"q\" name=\"q\" value=\"{q_val}\" placeholder=\"name or code\"></div>\
-<div><label for=\"group\">Group</label><input id=\"group\" name=\"group\" value=\"{group_val}\" placeholder=\"expansion\"></div>\
-<button type=\"submit\">Filter sets</button></form>\
-<table><thead><tr><th>Code</th><th>Name</th><th>Group</th><th>Release date</th><th>Origin</th><th>Symbol asset</th></tr></thead><tbody>{rows}</tbody></table>",
+            "<section class=\"hero\"><h2>Sets &amp; label text</h2>\
+<p class=\"lead\">Showing {} of {} sets. {}</p></section>\
+<form method=\"get\" action=\"/sets\" class=\"filters\" aria-label=\"Filter sets\">\
+<div><label for=\"q\">Search</label><input id=\"q\" name=\"q\" value=\"{q_val}\" placeholder=\"name or code\" autocomplete=\"off\"></div>\
+<div><label for=\"group\">Group</label><select id=\"group\" name=\"group\">{group_opts}</select></div>\
+<div class=\"form-action\"><button type=\"submit\">Filter sets</button></div></form>\
+<section class=\"card\"><div class=\"table-wrap\"><table><thead><tr><th>Code</th><th>Name</th><th>Group</th><th>Release date</th><th>Origin</th><th>Symbol asset</th><th>Labels</th></tr></thead><tbody>{rows}</tbody></table></div></section>",
             list["count"].as_i64().unwrap_or(0),
             list["total"].as_i64().unwrap_or(0),
             escape_html(note),
         );
         Ok(page_shell(
-            "Sets & label text — P35 mtg-printable-labels local port",
+            "Sets & label text — MTG Printable Labels (P35 local port)",
+            "sets",
             &body,
         ))
     })();
@@ -968,7 +1034,7 @@ async fn ui_sheets(
         for s in list["sheets"].as_array().cloned().unwrap_or_default() {
             let id = s["id"].as_i64().unwrap_or(0);
             rows.push_str(&format!(
-                "<tr><td><a href=\"/sheets/{id}\">{id}</a></td><td>{}</td><td>{}</td><td>{} / {}</td><td>{} {}</td><td>{}</td><td>{}</td><td><a href=\"/api/sheets/{id}\">JSON</a></td></tr>",
+                "<tr><td><a href=\"/sheets/{id}\">{id}</a></td><td>{}</td><td>{}</td><td>{} / {}</td><td>{} {}</td><td>{}</td><td><code>{}</code></td><td><a href=\"/sheets/{id}/download\">Download</a> · <a href=\"/api/sheets/{id}\">JSON</a></td></tr>",
                 escape_html(s["name"].as_str().unwrap_or("")),
                 escape_html(s["format"].as_str().unwrap_or("")),
                 escape_html(s["layout"].as_str().unwrap_or("")),
@@ -979,15 +1045,23 @@ async fn ui_sheets(
                 escape_html(s["sha256"].as_str().unwrap_or("")),
             ));
         }
+        let table = if rows.is_empty() {
+            "<p class=\"empty\">No generated sheets yet. Open <a href=\"/\">Label sheets</a>, choose a selection and use <strong>Generate sheet</strong> to save one here.</p>".to_string()
+        } else {
+            format!(
+                "<div class=\"table-wrap\"><table><thead><tr><th>ID</th><th>Name</th><th>Format</th><th>Layout / Variant</th><th>Pages Labels</th><th>Bytes</th><th>SHA-256</th><th>Artifact</th></tr></thead><tbody>{rows}</tbody></table></div>"
+            )
+        };
         let body = format!(
-            "<h2>Generated label sheets</h2>\
-<p class=\"muted\">Showing {} of {} generated sheets (metadata + artifact hashes stored in SQLite under --data-dir).</p>\
-<table><thead><tr><th>ID</th><th>Name</th><th>Format</th><th>Layout / Variant</th><th>Pages Labels</th><th>Bytes</th><th>SHA-256</th><th>API</th></tr></thead><tbody>{rows}</tbody></table>",
+            "<section class=\"hero\"><h2>Generated label sheets</h2>\
+<p class=\"lead\">Showing {} of {} generated sheets (metadata and artifact hashes stored in SQLite under <code>--data-dir</code>).</p></section>{}",
             list["count"].as_i64().unwrap_or(0),
             list["total"].as_i64().unwrap_or(0),
+            table,
         );
         Ok(page_shell(
-            "Generated sheets — P35 mtg-printable-labels local port",
+            "Generated sheets — MTG Printable Labels (P35 local port)",
+            "sheets",
             &body,
         ))
     })();
@@ -1023,15 +1097,32 @@ async fn ui_sheet_detail(
                 l["y_pt"].as_f64().unwrap_or(0.0),
             ));
         }
+        let fmt_val = sheet["format"].as_str().unwrap_or("").to_string();
+        let mut preview_block = String::new();
+        if fmt_val == "svg" {
+            if let Some(path) = sheet["file"].as_str() {
+                if let Ok(svg) = fs::read_to_string(path) {
+                    let inline = svg
+                        .find("?>")
+                        .map(|i| svg[i + 2..].trim().to_string())
+                        .unwrap_or(svg);
+                    preview_block = format!(
+                        "<section class=\"preview-card\" aria-label=\"Saved sheet preview\"><div class=\"preview-head\"><h3>Saved SVG preview</h3></div><div class=\"preview\">{inline}</div></section>"
+                    );
+                }
+            }
+        }
         let body = format!(
-            "<p><a href=\"/sheets\">← Back to generated sheets</a></p>\
-<h2>Sheet #{id} — {name}</h2>\
+            "<p class=\"crumbs\"><a href=\"/sheets\">← Back to generated sheets</a></p>\
+<section class=\"hero\"><h2>Sheet #{id} — {name}</h2>\
 <p class=\"meta\">Format <strong>{format}</strong> · Layout <strong>{layout}</strong> · Variant <strong>{variant}</strong> · Page <strong>{page_size} {orientation}</strong> · {pages} page(s) · {labels} label(s) · {bytes} bytes</p>\
 <p class=\"muted\">SHA-256 <code>{sha}</code> · File: <code>{file}</code> · Created: {created}</p>\
-<table><thead><tr><th>#</th><th>Page</th><th>Col/Row</th><th>Code</th><th>Set name</th><th>Detail</th><th>X, Y (pt)</th></tr></thead><tbody>{rows}</tbody></table>",
+<p class=\"actions\"><a href=\"/sheets/{id}/download\">Download {format}</a> · <a href=\"/api/sheets/{id}\">Sheet JSON</a> · <a href=\"/sheets\">All sheets</a></p></section>\
+{preview_block}\
+<section class=\"card\"><h2>Label rows</h2><div class=\"table-wrap\"><table><thead><tr><th>#</th><th>Page</th><th>Col/Row</th><th>Code</th><th>Set name</th><th>Detail</th><th>X, Y (pt)</th></tr></thead><tbody>{rows}</tbody></table></div></section>",
             id = sheet["id"],
             name = escape_html(sheet["name"].as_str().unwrap_or("")),
-            format = escape_html(sheet["format"].as_str().unwrap_or("")),
+            format = escape_html(&fmt_val),
             layout = escape_html(sheet["layout"].as_str().unwrap_or("")),
             variant = escape_html(sheet["variant"].as_str().unwrap_or("")),
             page_size = escape_html(sheet["page_size"].as_str().unwrap_or("")),
@@ -1042,14 +1133,60 @@ async fn ui_sheet_detail(
             sha = escape_html(sheet["sha256"].as_str().unwrap_or("")),
             file = escape_html(sheet["file"].as_str().unwrap_or("")),
             created = escape_html(sheet["created_at"].as_str().unwrap_or("")),
+            preview_block = preview_block,
         );
         Ok(page_shell(
-            &format!("Sheet #{id} — P35 mtg-printable-labels local port"),
+            &format!("Sheet #{id} — MTG Printable Labels (P35 local port)"),
+            "sheets",
             &body,
         ))
     })();
     match result {
         Ok(html) => (StatusCode::OK, Html(html)).into_response(),
+        Err(err) => error_response(err),
+    }
+}
+
+async fn ui_sheet_download(
+    State(state): State<Shared>,
+    AxPath(id): AxPath<String>,
+) -> Response {
+    let result = (|| -> Result<(i64, String, Vec<u8>)> {
+        let app = lock_app(&state)?;
+        let id = id
+            .trim()
+            .parse::<i64>()
+            .map_err(|_| anyhow!("bad_query: sheet id must be an integer"))?;
+        let sheet = app.sheet_detail(id)?;
+        let fmt = sheet["format"].as_str().unwrap_or("pdf").to_string();
+        let path = sheet["file"]
+            .as_str()
+            .ok_or_else(|| anyhow!("not_found: sheet {id} has no stored artifact"))?;
+        let bytes = fs::read(path)
+            .map_err(|_| anyhow!("not_found: artifact for sheet {id} is missing"))?;
+        Ok((id, fmt, bytes))
+    })();
+    match result {
+        Ok((id, fmt, bytes)) => {
+            let mime = match fmt.as_str() {
+                "pdf" => "application/pdf",
+                "svg" => "image/svg+xml",
+                "png" => "image/png",
+                _ => "application/octet-stream",
+            };
+            let mut resp = (StatusCode::OK, bytes).into_response();
+            resp.headers_mut().insert(
+                header::CONTENT_TYPE,
+                header::HeaderValue::from_static(mime),
+            );
+            if let Ok(value) = header::HeaderValue::from_str(&format!(
+                "attachment; filename=\"sheet-{id}.{fmt}\""
+            )) {
+                resp.headers_mut()
+                    .insert(header::CONTENT_DISPOSITION, value);
+            }
+            resp
+        }
         Err(err) => error_response(err),
     }
 }
@@ -1092,6 +1229,7 @@ fn build_router(state: Shared) -> Router {
         .route("/sets", get(ui_sets))
         .route("/sheets", get(ui_sheets))
         .route("/sheets/{id}", get(ui_sheet_detail))
+        .route("/sheets/{id}/download", get(ui_sheet_download))
         .route("/assets/{*path}", get(static_asset))
         .fallback(fallback)
         .with_state(state)

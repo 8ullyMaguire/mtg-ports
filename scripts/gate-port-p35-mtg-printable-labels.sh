@@ -25,8 +25,8 @@ for r in rows:
         sys.exit(f'bad status in {r["id"]}: {r["status"]}')
     if 'todo' in r.values():
         sys.exit(f'todo row remains: {r["id"]}')
-if len(rows) != 10:
-    sys.exit(f'expected 10 P35 inventory rows, got {len(rows)}')
+if len(rows) != 11:
+    sys.exit(f'expected 11 P35 inventory rows, got {len(rows)}')
 print(f'parity rows: {len(rows)}; pass={sum(r["status"]=="pass" for r in rows)} blocked={sum(r["status"]=="blocked" for r in rows)} out={sum(r["status"]=="out-of-scope" for r in rows)}')
 PY
 
@@ -67,10 +67,10 @@ for fmt in ['svg', 'pdf', 'png']:
     golden[fmt] = b
     golden_sha[fmt] = hashlib.sha256(b).hexdigest()
 multi_svg = open(os.path.join(crate, 'fixtures', 'golden', 'multi_card.svg'), 'rb').read()
-assert golden_sha['svg'] == '02434f64654cbeb96ac65fa984bfcb3c4e026ee4c86a835f69772d2b2345d83f'
-assert golden_sha['pdf'] == 'ae154311ae6276ec31b213b8eb113abaffb036cbbacbd08a445a364f5ca76a2f'
-assert golden_sha['png'] == '5df73aff66406545041742cc87f9993b85c63786c7ab0e12dee13c34352b68cc'
-assert hashlib.sha256(multi_svg).hexdigest() == '280d1e087504f84b3ec1db6690ffb07433410b4fb5104fe907131bd2c70ceb60'
+assert golden_sha['svg'] == '438d294b40afdf24cddef8db63eae16373c6578d82a72ff3b79ec7c243b3f888'
+assert golden_sha['pdf'] == 'de43fb4c3c1bcd4faba41d64519002a479ee1833ae2a241d65377f03a0ad50f3'
+assert golden_sha['png'] == 'fbf0bf7119883e56da7978e183847194dc03dd6af0276d9e1ea61674676191b9'
+assert hashlib.sha256(multi_svg).hexdigest() == '702efae7a343066202fcd48076092a475616271df7c85faf6b7f63fab3be77c7'
 fixture_file_hashes = {
     'fixtures/sets.json': hashlib.sha256(open(os.path.join(crate, 'fixtures', 'sets.json'), 'rb').read()).hexdigest(),
     'fixtures/upstream_reference.json': hashlib.sha256(open(os.path.join(crate, 'fixtures', 'upstream_reference.json'), 'rb').read()).hexdigest(),
@@ -134,7 +134,7 @@ st = cli_json('status')
 assert st['port'] == 'p35-mtg-printable-labels' and st['version'] == '0.1.0', st
 assert st['sets_count'] == set_count and st['sheets'] == 0 and st['sheet_labels'] == 0 and st['imports'] == 0, st
 assert len(st['fixtures']) == 6, st['fixtures']
-assert st['layouts'] == ['divider', 'card'] and st['variants'] == ['default', 'uncommon', 'rare']
+assert st['layouts'] == ['divider', 'card', 'sheet'] and st['variants'] == ['default', 'uncommon', 'rare']
 assert st['symbol_source']['available'] is False and st['symbol_source']['asset'] is None
 assert 'Keyrune' in st['symbol_source']['note'] and 'not copied' in st['symbol_source']['note']
 sp = st['source_policy']
@@ -164,7 +164,7 @@ assert uma['label'] == {
 assert uma['symbol_source']['available'] is False and uma['symbol_source']['asset'] is None
 
 lay = cli_json('layout', '--set', 'uma')
-assert lay['layout'] == 'divider' and lay['variant'] == 'default' and lay['accent'] == '#2b2f36'
+assert lay['layout'] == 'divider' and lay['variant'] == 'default' and lay['accent'] == '#111111'
 assert lay['page_width_pt'] == 792.0 and lay['page_height_pt'] == 612.0
 assert lay['margin_pt'] == 25.2 and lay['gutter_pt'] == 8.64
 assert (lay['cols'], lay['rows'], lay['per_page'], lay['pages']) == (2, 5, 10, 1)
@@ -183,7 +183,7 @@ a4 = cli_json('layout', '--set', 'uma', '--page-size', 'a4', '--orientation', 'p
               '--label-width', '4', '--label-height', '1', '--variant', 'rare')
 assert a4['page_width_pt'] == 595.28 and a4['page_height_pt'] == 841.89
 assert a4['label_width_pt'] == 288.0 and a4['label_height_pt'] == 72.0
-assert a4['accent'] == '#a8791a' and a4['labels'][0]['x_pt'] == 36.0 and a4['labels'][0]['y_pt'] == 36.0
+assert a4['accent'] == '#a48f4c' and a4['labels'][0]['x_pt'] == 36.0 and a4['labels'][0]['y_pt'] == 36.0
 legal = cli_json('layout', '--set', 'uma', '--page-size', 'legal')
 assert legal['page_width_pt'] == 1008.0 and legal['page_height_pt'] == 612.0
 
@@ -201,6 +201,18 @@ assert all_lay['labels'][0]['code_line'] == 'TMP'
 small7 = ','.join([s['code'] for s in all_sets[:7]])
 card7 = cli_json('layout', '--sets', small7, '--layout', 'card')
 assert card7['per_page'] == 6 and card7['pages'] == 2 and card7['labels'][6]['page'] == 2
+
+# Compact 4x15 sheet layout matching the rendered upstream PDF grid arrangement.
+sh = cli_json('layout', '--set', 'uma', '--layout', 'sheet')
+assert (sh['cols'], sh['rows'], sh['per_page'], sh['pages']) == (4, 15, 60, 1), sh
+assert abs(sh['label_width_pt'] - 178.92) < 0.01 and abs(sh['label_height_pt'] - 29.376) < 0.01
+assert sh['labels'][0]['detail_line'] == 'UMA \u2022 December 2018', sh['labels'][0]
+sh_all = cli_json('layout', '--all', '--layout', 'sheet')
+assert sh_all['labels_count'] == set_count and sh_all['pages'] == 1, sh_all
+assert sh['accent'] == '#111111'
+sh_uncommon = cli_json('layout', '--set', 'uma', '--layout', 'sheet', '--variant', 'uncommon')
+sh_rare = cli_json('layout', '--set', 'uma', '--layout', 'sheet', '--variant', 'rare')
+assert sh_uncommon['accent'] == '#707883' and sh_rare['accent'] == '#a48f4c'
 
 for args, token in [
     (('layout',), 'bad_query'),
@@ -272,6 +284,25 @@ assert multi_detail['format'] == 'svg' and multi_detail['pages'] == 2 and len(mu
 assert multi_detail['label_rows'][6]['page'] == 2 and multi_detail['label_rows'][0]['set_code'] == 'grn'
 proc = cli_run('sheet', '9999', expect=1)
 assert b'not_found' in proc.stderr
+
+# Compact sheet artifact checks: borderless labels, 42 cut ticks, bullet detail.
+sheet_svg_out = os.path.join(smoke, 'uma_sheet.svg')
+sheet_svg_sum = cli_json('generate', '--set', 'uma', '--layout', 'sheet', '--variant', 'rare',
+                         '--format', 'svg', '--out', sheet_svg_out)
+assert sheet_svg_sum['layout'] == 'sheet' and sheet_svg_sum['variant'] == 'rare', sheet_svg_sum
+sheet_svg_text = open(sheet_svg_out).read()
+assert 'data-layout="sheet"' in sheet_svg_text and 'UMA \u2022 December 2018' in sheet_svg_text
+assert sheet_svg_text.count('<rect ') == 2, sheet_svg_text.count('<rect ')
+assert sheet_svg_text.count('stroke-width="0.75"') == 42
+assert 'stroke="#a48f4c"' in sheet_svg_text and 'fill="#a48f4c"' in sheet_svg_text
+sheet_pdf_out = os.path.join(smoke, 'uma_sheet.pdf')
+sheet_pdf_sum = cli_json('generate', '--set', 'uma', '--layout', 'sheet', '--format', 'pdf', '--out', sheet_pdf_out)
+sheet_pdf_bytes = open(sheet_pdf_out, 'rb').read()
+assert sheet_pdf_bytes.startswith(b'%PDF-1.4') and b'(UMA \\225 December 2018)' in sheet_pdf_bytes
+sheet_png_out = os.path.join(smoke, 'uma_sheet.png')
+cli_json('generate', '--set', 'uma', '--layout', 'sheet', '--format', 'png', '--out', sheet_png_out)
+w, h, non_white = decode_png(open(sheet_png_out, 'rb').read())
+assert (w, h) == (792, 612) and non_white > 100, (w, h, non_white)
 
 # Export / import round-trip (sets JSON), provenance and error handling.
 export_file = os.path.join(smoke, 'sets_export.json')
@@ -379,7 +410,7 @@ try:
     assert health['port'] == 'p35-mtg-printable-labels' and health['status'] == 'ok', health
     assert health['runtime'] == 'rust-single-binary' and health['version'] == '0.1.0'
     assert health['sets'] == set_count and health['sheets'] == 0 and health['sheet_labels'] == 0, health
-    assert health['layouts'] == 2 and health['variants'] == 3 and health['symbol_available'] is False
+    assert health['layouts'] == 3 and health['variants'] == 3 and health['symbol_available'] is False
     assert health['api'] == '/api' and health['ui_assets'] >= 3, health
 
     status = http('GET', '/api/status')
@@ -406,7 +437,10 @@ try:
     assert http('GET', '/api/layout?sets=uma,grn')['labels'][0]['code_line'] == 'GRN'
     assert http('GET', '/api/layout?all=1')['pages'] == 6
     lctrl = http('GET', '/api/layout?set=uma&page_size=a4&orientation=portrait&margin=0.5&cols=1&rows=2&label_width=4&label_height=1&variant=rare')
-    assert lctrl['page_width_pt'] == 595.28 and lctrl['label_width_pt'] == 288.0 and lctrl['accent'] == '#a8791a'
+    assert lctrl['page_width_pt'] == 595.28 and lctrl['label_width_pt'] == 288.0 and lctrl['accent'] == '#a48f4c'
+    lsheet = http('GET', '/api/layout?set=uma&layout=sheet&variant=uncommon')
+    assert (lsheet['cols'], lsheet['rows'], lsheet['per_page']) == (4, 15, 60)
+    assert lsheet['accent'] == '#707883' and lsheet['labels'][0]['detail_line'] == 'UMA \u2022 December 2018'
     assert http('GET', '/api/layout', expect=400)['error'] == 'bad_query'
     assert http('GET', '/api/layout?set=zzz', expect=404)['error'] == 'not_found'
     assert http('GET', '/api/layout?set=uma&margin=-1', expect=400)['error'] == 'bad_query'
@@ -434,6 +468,11 @@ try:
     assert sd['layout'] == 'divider' and len(sd['label_rows']) == 1 and sd['label_rows'][0]['set_code'] == 'grn'
     assert http('GET', '/api/sheets/9999', expect=404)['error'] == 'not_found'
     assert http('GET', '/api/sheets/abc', expect=400)['error'] == 'bad_query'
+    dl_status, dl_body, dl_hdr = http_raw('GET', f'/sheets/{gen_sum["id"]}/download')
+    assert dl_status == 200 and dl_body == gen_bytes
+    assert dl_hdr.get('Content-Type', '').startswith('application/pdf')
+    assert f'attachment; filename="sheet-{gen_sum["id"]}.pdf"' in dl_hdr.get('Content-Disposition', ''), dl_hdr
+    assert http('GET', '/sheets/9999/download', expect=404)['error'] == 'not_found'
 
     exp_http = http('GET', '/api/export?format=json')
     assert isinstance(exp_http, list) and len(exp_http) == set_count
@@ -450,24 +489,38 @@ try:
     for needle in ['label for="sets"', 'label for="layout"', 'label for="page_size"', 'label for="orientation"',
                    'label for="margin"', 'label for="gutter"', 'label for="variant"', 'label for="importSets"',
                    'id="importSetsBtn"', 'Ultimate Masters', 'Download PDF', 'Download SVG', 'Download PNG',
-                   'symbol slots reserved, glyphs not bundled', '<svg']:
+                   'symbol slots reserved, glyphs not bundled', '<svg',
+                   'label for="cols"', 'label for="rows"', 'label for="label_width"', 'label for="label_height"',
+                   'id="generateForm"', 'id="generateBtn"', 'id="generateFormat"',
+                   'aria-current="page"', 'Printing tips', '<option value="sheet"']:
         assert needle in ui, f'UI missing {needle}'
     filtered = http('GET', '/?sets=grn&layout=card&variant=rare').decode()
     assert 'Guilds of Ravnica' in filtered and 'data-layout="card"' in filtered
     assert '<option value="card" selected>' in filtered and '<option value="rare" selected>' in filtered
+    sheet_filtered = http('GET', '/?sets=uma&all=0&layout=sheet&variant=uncommon').decode()
+    assert 'data-layout="sheet"' in sheet_filtered and '<option value="sheet" selected>' in sheet_filtered
+    assert '<option value="uncommon" selected>' in sheet_filtered and 'data-variant="uncommon"' in sheet_filtered
     sets_html = http('GET', '/sets').decode()
     assert 'Sets &amp; label text' in sets_html and 'Ultimate Masters' in sets_html
     assert 'Bloomburrow' in sets_html and 'not bundled' in sets_html and 'label for="q"' in sets_html
+    assert 'label for="group"' in sets_html and '<select id="group"' in sets_html and 'Preview labels' in sets_html
+    sets_filter = http('GET', '/sets?group=ftv').decode()
+    assert 'From the Vault' in sets_filter and '<option value="ftv" selected>' in sets_filter
     sheets_html = http('GET', '/sheets').decode()
     assert 'Generated label sheets' in sheets_html and f'/sheets/{gen_sum["id"]}' in sheets_html
+    assert f'/sheets/{gen_sum["id"]}/download' in sheets_html
     sheet_html = http('GET', f'/sheets/{gen_sum["id"]}').decode()
     assert f'Sheet #{gen_sum["id"]}' in sheet_html and 'Guilds of Ravnica' in sheet_html and 'GRN' in sheet_html
+    assert f'/sheets/{gen_sum["id"]}/download' in sheet_html
     assert b'P35 mtg-printable-labels local port' in http('GET', '/assets/index.html')
     assert b'<form' in http('GET', '/assets/index.html') and b'label for="sets"' in http('GET', '/assets/index.html')
+    assert b'<option value="sheet"' in http('GET', '/assets/index.html')
     p35css = http('GET', '/assets/app.css')
     assert b':root' in p35css and b'@media' in p35css and b'overflow-wrap' in p35css
+    assert b'color-scheme: dark' in p35css and b'.skip-link' in p35css
     assert b'fetch("/api/layout?' in http('GET', '/assets/app.js')
     assert b'fetch("/api/import' in http('GET', '/assets/app.js')
+    assert b'fetch("/api/generate' in http('GET', '/assets/app.js')
     assert b'Static assets for mtg-ports are embedded' in http('GET', '/assets/README.txt')
     assert http('GET', '/assets/missing.js', expect=404)['error'] == 'not_found'
     assert http('GET', '/api/nope', expect=404)['error'] == 'not_found'
