@@ -4,7 +4,7 @@ State list for the /goal swarm. Read this file first each turn. Reach rank is th
 
 Rules: 1 port per isolated git worktree; originals observed strictly as black boxes via rendered UI/user workflows (never inspect/copy upstream source); build, launch, drive both UIs via browser/CDP (desktop computer_use unavailable: X11 not reachable), paired screenshots, diff matrix, plan/fix, gate + mutation + a11y/visual, merge passing branches; record blocked with exact evidence.
 
-## Open (5/46 closed)
+## Open (8/46 closed)
 
 | Rank | Port | Crate | Worktree status | Gate | Matrix |
 |---:|---|---|---|---|---|
@@ -13,9 +13,9 @@ Rules: 1 port per isolated git worktree; originals observed strictly as black bo
 | 3 | P02 | `port-p02-archidekt` | CLOSED (merge 9058f10; gate PASS 25 tests, 5/5 mutations, a11y/visual PASS) | `scripts/gate-port-p02-archidekt.sh` | parity/P02-*.csv |
 | 4 | P15 | `port-p15-goldfishscrape` | CLOSED (merge 0ab97a5; gate PASS 8/8 mutations, a11y/visual PASS) | `scripts/gate-port-p15-goldfishscrape.sh` | parity/P15-*.csv |
 | 5 | P36 | `port-p36-cardconjurer` | CLOSED (merge 441cdfb; gate PASS 6/6 mutations, a11y/visual PASS) | `scripts/gate-port-p36-cardconjurer.sh` | parity/P36-*.csv |
-| 6 | P07 | `port-p07-forge` | OPEN | `scripts/gate-port-p07-forge.sh` | parity/P07-*.csv |
-| 7 | P44 | `port-p44-mage-xmage` | OPEN | `scripts/gate-port-p44-mage-xmage.sh` | parity/P44-*.csv |
-| 8 | P06 | `port-p06-cockatrice` | OPEN | `scripts/gate-port-p06-cockatrice.sh` | parity/P06-*.csv |
+| 6 | P07 | `port-p07-forge` | CLOSED (merge 188ad9a; gate PASS 19 tests, 6/6 mutations, a11y/visual PASS; +1 row P07-21) | `scripts/gate-port-p07-forge.sh` | parity/P07-*.csv |
+| 7 | P44 | `port-p44-mage-xmage` | CLOSED (merge 6f5f679; gate PASS 7 tests, 5/5 mutations, a11y/visual PASS) | `scripts/gate-port-p44-mage-xmage.sh` | parity/P44-*.csv |
+| 8 | P06 | `port-p06-cockatrice` | CLOSED (merge 0d75eca; gate PASS 19 tests, 5/5 mutations, a11y/visual PASS) | `scripts/gate-port-p06-cockatrice.sh` | parity/P06-*.csv |
 | 9 | P37 | `port-p37-mana-suite` | OPEN | `scripts/gate-port-p37-mana-suite.sh` | parity/P37-*.csv |
 | 10 | P08 | `port-p08-phase` | OPEN | `scripts/gate-port-p08-phase.sh` | parity/P08-*.csv |
 | 11 | P03 | `port-p03-cubecobra` | OPEN | `scripts/gate-port-p03-cubecobra.sh` | parity/P03-*.csv |
@@ -57,6 +57,9 @@ Rules: 1 port per isolated git worktree; originals observed strictly as black bo
 
 ## Done
 
+- P07 Forge — closed 2026-12-23 (agent-5 5bc5ddc, merge 188ad9a); Xvfb packaged Forge 2.0.16 black-box; lobby shell/Constructed UI/a11y; reports/agent-5.*
+- P44 XMage — closed 2026-12-23 (agent-6 a2b6fe5, merge 6f5f679); Xvfb packaged XMage 1.4.63V2 black-box; inline status/structured comparison/history/provenance/a11y; reports/agent-6.*
+- P06 Cockatrice — closed 2026-12-23 (agent-7 fc60e2d, merge 0d75eca); Flatpak Cockatrice 3.1.2 black-box under Xvfb; tabbed dark/green UI + full API workflow coverage; reports/agent-7.*
 - P05 EDHREC — closed 2026-12-23 (agent-1 5af5c7f, merge 46b247a); SPA routes/panels, filters, palette; reports/agent-1.*
 - P02 Archidekt — closed 2026-12-23 (agent-2 f9c435e, merge 9058f10); editor/home redesign, playtest/stats/legality, session-owner auth; reports/agent-2.*
 - P15 MTGGoldfish — closed 2026-12-23 (agent-3 6c03541, merge 0ab97a5); light theme, landmarks, headings, mobile tables, labels; reports/agent-3.*
@@ -65,9 +68,6 @@ Rules: 1 port per isolated git worktree; originals observed strictly as black bo
 
 ## In flight (isolated worktrees, background subagents; report in scratch parity-close-2026-12-23/reports/)
 
-- P07 Forge — agent-5 (parity/p07-forge; native Java original, black-box best effort)
-- P44 XMage — agent-6 (parity/p44-mage-xmage; native Java original, black-box best effort)
-- P06 Cockatrice — agent-7 (parity/p06-cockatrice; Qt original, black-box best effort)
 - P37 Mana — agent-8 (parity/p37-mana-suite; live andrewgioia.github.io/mana)
 - P08 Phase — agent-9 (parity/p08-phase; live phase-rs.dev)
 - P03 CubeCobra — agent-10 (parity/p03-cubecobra; live cubecobra.com)
@@ -79,3 +79,5 @@ Rules: 1 port per isolated git worktree; originals observed strictly as black bo
 - Turn 1: P01 closed (b5f88f3), gate PASS, 6/6 mutations, a11y 0 issues; wave 1 agents P05/P02/P15/P36 running in isolated worktrees; P01 merged main.
 
 - Turn 2: wave 1 verified independently (all 4 gates rerun PASS) and merged: P05 46b247a, P02 9058f10, P15 0ab97a5, P36 441cdfb; parity 814 rows, pass=676 blocked=2 out=136; reports committed docs/parity-swarm/reports/; native wave P07/P44/P06 still in flight.
+
+- Turn 3: native wave verified independently (P07/P44/P06 gates rerun PASS) and merged: P07 188ad9a, P44 6f5f679, P06 0d75eca; parity 815 rows, pass=677 blocked=2 out=136; reports agent-5..7 committed.

@@ -1,0 +1,138 @@
+{
+  "agent": 7,
+  "port": "P06",
+  "crate": "port-p06-cockatrice",
+  "branch": "parity/p06-cockatrice",
+  "commit": "fc60e2df06d04fa57dba6e4fb92d51bd5806bd83",
+  "status": "done",
+  "original_method": "Packaged Flatpak desktop original io.github.Cockatrice.cockatrice 2026-10-25-Release-3.1.2 (commit f9031a2a) run as a black box under Xvfb :97 (1280x900) and driven/captured with xdotool + ImageMagick import; vision_analyze used on screenshots. X11 desktop computer_use unavailable, so browser_exec headless Chromium session swarm-p06 was used for the local port. Upstream source was never inspected/read/grepped/copied.",
+  "url": "flatpak:io.github.Cockatrice.cockatrice (packaged Qt desktop app; no live web UI exists for the desktop client)",
+  "build": "CARGO_TARGET_DIR=$PWD/target cargo build --release -p port-p06-cockatrice",
+  "launch": "./target/release/port-p06-cockatrice --data-dir /tmp/p06-data --headless serve --addr 127.0.0.1:18106 (polled /healthz -> status ok, port p06-cockatrice, cards 11, ui_assets 1, websocket /ws)",
+  "surfaces_walked": [
+    "orig Home desktop 1280x900 and mobile 390x844 (dark textured home, light menu bar, light tab strip, green rounded emblem, 8 green gradient buttons; captured before/after)",
+    "orig Cockatrice menu (Connect Ctrl+L, Disconnect disabled, Register to server..., Restore password..., Start local game Ctrl+Shift+L, Watch replay..., Full screen Ctrl+F, Settings Ctrl+Shift+P, Exit)",
+    "orig Card Database menu (Manage sets..., Edit custom tokens..., Open custom image folder, Open custom sets folder, Add custom sets/cards, Reload card database)",
+    "orig Tabs and Help menus, Tips of the Day modal, first-run onboarding wizard",
+    "orig Connect to Server dialog (Server: Known Hosts/New Host, Rooster Ranges, server.cockatrice.us:443, Auto connect; Server Contact; Login player/password/Save password/Forgot password; Connect/Cancel)",
+    "orig Settings dialog (Application/Cards & Data/Chat & Sound/Advanced categories, General fields, Language, Updates, Crash reporting, Card database, Startup settings, Paths)",
+    "orig Visual Deck Storage, Deck Storage, Game Replays and Visual Deck editor tabs (all reached; card DB unavailable in flatpak so storage/editor showed Loading database / placeholder state)",
+    "local / before: flat dark page with one h1, 8 forms, 18 inputs, blue buttons, raw JSON pre outputs (desktop and mobile)",
+    "local / after: Home desktop/mobile, Rooms create/join/leave/allow-spectator + room list table, Table desktop/mobile/lower (seats, life, poison, seat colour/assign, permanents, tokens, attach/detach, update, counters, dice, coin, chat history), Sideboard, Game Replays (share/view/log + JSONL), Admin (MOTD, role, bans, audit, buddies, ignores, notifications, card search/import), Connect modal (register/login/disconnect), Settings modal",
+    "local workflow re-drive through the browser UI: register alice+bob, login alice, create room room-1, join bob seat 1, life 20->18, poison 1, create Grizzly Bears perm-1 and Golem Token perm-2, update perm-1 to 4/4, attach perm-2->perm-1, add +1/+1 counter, tap perm-1, roll 2d6, flip 3 coins, chat, sideboard The Darkhold x2, share replay (14 events), open replay, load room log, register first admin root, set MOTD, add IP ban, add buddy, load audit, search Darkhold card",
+    "local mobile overflow checks: document scrollWidth 390 == clientWidth 390 on Home and Table"
+  ],
+  "gaps": [
+    {
+      "id": "P06-G1",
+      "severity": "P2",
+      "type": "visual",
+      "evidence": "Original screenshot P06-before-orig-home-desktop.png shows light desktop menu/tab chrome over a dark textured Home with a green rounded emblem and a vertical stack of wide green gradient buttons; local before P06-before-local-home-desktop.png was a flat dark document with no header, no tabs, no brand mark, blue #3157a6 buttons and only a plain h1.",
+      "files": ["crates/port-p06-cockatrice/assets/index.html", "crates/port-p06-cockatrice/src/main.rs"],
+      "fix": "Clean-room embedded UI assets/index.html with light menubar (Cockatrice/Card Database/Tabs/Help popovers), light tab strip (Home/Rooms/Table/Sideboard/Game Replays/Admin), dark textured home stage, CSS green rounded emblem with chess-knight glyph, green gradient home action stack, connected-state chip and settings gear; served via include_str! UI_HTML from GET / (retains required gate substrings).",
+      "status": "fixed"
+    },
+    {
+      "id": "P06-G2",
+      "severity": "P2",
+      "type": "functional/UX",
+      "evidence": "Local before exposed only 8 forms (roomForm, roomListForm, chatForm, diceForm, joinForm, historyForm, replayForm, replayViewForm) and raw JSON <pre>; no navigation, no seat/life/counter, permanent/token, sideboard, ban/role/audit, buddy or card-search controls, despite those HTTP endpoints and parity rows existing. Original has tab/menu navigation and dedicated storage/replay/settings dialogs.",
+      "files": ["crates/port-p06-cockatrice/assets/index.html", "crates/port-p06-cockatrice/src/main.rs"],
+      "fix": "Added tabbed workspace and wired every existing endpoint to an accessible form/button with status outputs: register/login/logout, room create/list/join/leave/allow-spectator, seats/life/color/assign, permanents/tokens create/update/counter/attach/detach, dice/coin/chat, sideboard add/remove, replay share/view/room log + JSONL download, MOTD/roles/bans/audit/buddies/ignores/notifications/card search/import. Browser workflow verified room-1 with 1 seat bob, life 18, poison 1, perm-1 4/4 tapped with +1/+1 and perm-2 attached, 14-event replay and 2-card sideboard.",
+      "status": "fixed"
+    },
+    {
+      "id": "P06-G3",
+      "severity": "P3",
+      "type": "visual/UX",
+      "evidence": "Original has dedicated Connect to Server, Settings and Tips of the Day dialogs, a Home status/path context and a visible connected/disconnected window state; local before had no session UI, no settings persistence, no connection modal, no status area and no health display outside a raw API call.",
+      "files": ["crates/port-p06-cockatrice/assets/index.html"],
+      "fix": "Added Connect modal (register, first-admin bootstrap hint, login, disconnect, role select), Settings modal with localStorage defaults for player/room/startup tab/tip card, About modal fed by /healthz, Home session-status feature cards (live /healthz, tip card, server address), session chip and header gear. Verified register/login gives 'Connected: alice' and homeUser 'Signed in as alice (user). Default room room-1.'.",
+      "status": "fixed"
+    },
+    {
+      "id": "P06-G4",
+      "severity": "P2",
+      "type": "a11y/visual",
+      "evidence": "Local before had no custom focus indicator (baseline a11y report showed outlineStyle auto, outlineWidth 1 on first 8 tab stops), no tab roles, no mobile grid/table wrapping, and an unlabeled inline concede input in the first draft; original Qt UI has labeled dialogs and keyboard shortcuts.",
+      "files": ["crates/port-p06-cockatrice/assets/index.html", "crates/port-p06-cockatrice/src/main.rs"],
+      "fix": "Added :focus 2px solid #7ee2a8 outline, labels for every control (visible inline label for Concede player), aria-labels on hidden-menu buttons, single h1 + h2/h3 hierarchy, tablist/tab/tabpanel semantics with arrow-key navigation, table-wrap overflow containers, responsive 2/1-column seat grid and mobile 390px no-overflow rules. Added Rust test p06_embedded_ui_shell_contract checking structure, no remote assets and no https:// URLs.",
+      "status": "fixed"
+    },
+    {
+      "id": "P06-G5",
+      "severity": "P3",
+      "type": "functional",
+      "evidence": "Original Home exposes Create New Deck, Browse Decks, Browse Card Database, Browse EDHRec, Browse Archidekt and a Visual Deck Storage/Deck Storage/Visual Deck editor workspace; local port intentionally ships only the lobby/table/sideboard/replay/admin scope recorded in parity/P06-cockatrice.csv out-of-scope rows (P06b-05/06/13/15 etc.). Original flatpak also could not load a card database (cards.xml Cards = 0 Sets = 0), so deck editor visuals were only observable in placeholder state.",
+      "files": [],
+      "fix": "Not attempted: desktop deck-storage/visual-deck-editor/EDHRec/Archidekt are tracked out-of-scope parity rows; port keeps single-binary embedded SQLite and 11 synthetic fixture cards. Local Home instead maps the available P06 server workflows (Rooms/Table/Sideboard/Replays/Admin/Card Registry) clean-room.",
+      "status": "left-out-of-scope"
+    }
+  ],
+  "screenshots": {
+    "before": {
+      "dir": "docs/visual-pass/parity-close-2026-12-23/",
+      "orig": [
+        "P06-before-orig-home-desktop.png",
+        "P06-before-orig-home-mobile.png",
+        "P06-before-orig-connect-desktop.png",
+        "P06-before-orig-settings-desktop.png",
+        "P06-before-orig-visualdeck-desktop.png",
+        "P06-before-orig-deckstorage-desktop.png",
+        "P06-before-orig-replays-desktop.png",
+        "P06-before-orig-deckeditor-desktop.png",
+        "P06-before-orig-menu-cockatrice-desktop.png",
+        "P06-before-orig-menu-carddb-desktop.png",
+        "P06-before-orig-menu-tabs-desktop.png",
+        "P06-before-orig-menu-help-desktop.png"
+      ],
+      "local": ["P06-before-local-home-desktop.png", "P06-before-local-home-mobile.png"]
+    },
+    "after": {
+      "dir": "docs/visual-pass/parity-close-2026-12-23/",
+      "orig": ["P06-after-orig-home-desktop.png", "P06-after-orig-home-mobile.png"],
+      "local": [
+        "P06-after-local-home-desktop.png",
+        "P06-after-local-home-mobile.png",
+        "P06-after-local-lobby-desktop.png",
+        "P06-after-local-table-desktop.png",
+        "P06-after-local-table-lower-desktop.png",
+        "P06-after-local-table-mobile.png",
+        "P06-after-local-sideboard-desktop.png",
+        "P06-after-local-replays-desktop.png",
+        "P06-after-local-admin-desktop.png",
+        "P06-after-local-connect-desktop.png",
+        "P06-after-local-settings-desktop.png"
+      ]
+    },
+    "workspace_shots": "/home/alvaro/.hermes/profiles/coding/cache/scratch/parity-close-2026-12-23/shots/P06-*.png (27 files copied)"
+  },
+  "scores": {
+    "visual": "8/10 — local Home/Table now mirror the observed light menu+tab chrome, dark/green brand palette and green action stack with clean-room emblem and styling; original proprietary cockatrice logo art and Qt desktop deck-storage/editor surfaces are not copied or implemented.",
+    "functional": "9/10 — all existing P06 HTTP endpoints reachable through the embedded UI and exercised in a browser workflow (room, seat/life/counters, permanents/tokens/attach, dice/coin/chat, sideboard, replays/JSONL, admin/bans/audit/social/cards); desktop deck storage/editor/EDHRec/Archidekt remain out-of-scope parity rows.",
+    "a11y": "10/10 — scripts/visual-audit/a11y.js PASS port-p06-cockatrice issues=0; single h1, h1->h2->h3 hierarchy, custom 2px focus ring, labels/aria-labels, tab semantics, no mobile overflow (390/390).",
+    "notes": "Original was executed as a packaged Flatpak under Xvfb; its packaged card database failed to load (Cards=0 Sets=0), so Visual Deck Storage/editor were only observed in Loading database/placeholder state. No upstream source or assets were inspected or copied; local UI is clean-room HTML/CSS/JS embedded in the Rust binary."
+  },
+  "parity_rows_added_or_changed": [],
+  "gates": {
+    "gate": "bash scripts/gate-port-p06-cockatrice.sh -> parity rows: 39; pass=27 blocked=0 out=12; cargo test 19 passed; cargo build --release port-p06-cockatrice Finished; smoke walk: p06-cockatrice CLI + HTTP + WebSocket + /healthz + UI + restart restore PASS; mutation killed 5 cases; mutation kills: 5/5; P06 gate: PASS",
+    "mutation": "bash scripts/mutate-p06-cockatrice.sh -> mutation killed: dice range off-by-one; life delta sign flip; ignore filter inversion; ban expiry comparison flip; allow self-attach; mutation kills: 5/5 (exit 0)",
+    "a11y": "SERVERS=/tmp/p06-servers.json OUT_DIR=docs/visual-pass/parity-close-2026-12-23/gate-a11y node scripts/visual-audit/a11y.js -> PASS port-p06-cockatrice issues=0; AUDITED 1 passed=1 failed=0",
+    "visual": "SERVERS=/tmp/p06-servers.json OUT_DIR=docs/visual-pass/parity-close-2026-12-23/gate-audit node scripts/visual-audit/audit.js -> PASS port-p06-cockatrice; AUDITED 1 passed=1 failed=0; desktop 1280x900 and mobile 390x844, metrics bad=[]",
+    "check_parity": "bash scripts/check-parity.sh -> parity ok: 46 files, 812 rows, pass=674 blocked=2 out-of-scope=136"
+  },
+  "blocked": [
+    {
+      "item": "Original Cockatrice card database under packaged Flatpak",
+      "command": "DISPLAY=:97 XDG_RUNTIME_DIR=/tmp/p06-runtime97 flatpak run io.github.Cockatrice.cockatrice",
+      "output": "flatpak log showed 'Card Database Loading Failed' and 'cards.xml ... Status = 4 Cards = 0 Sets = 0'; Visual Deck Storage displayed 'Loading database ...' and Visual Deck editor showed placeholder card back/empty tables",
+      "impact": "Original deck storage/editor visual states could only be observed in placeholder state; not filled with downloaded card data because the brief forbids adding/copying upstream card data and no live sign-in was used."
+    },
+    {
+      "item": "X11 desktop computer_use tool",
+      "reason": "X11 desktop computer_use unavailable in this environment",
+      "workaround": "Original driven black-box with Xvfb + xdotool + ImageMagick import; local port driven with browser_exec headless Chromium session swarm-p06."
+    }
+  ],
+  "escalation": []
+}

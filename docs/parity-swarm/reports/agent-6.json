@@ -1,0 +1,117 @@
+{
+  "agent": 6,
+  "port": "P44",
+  "crate": "port-p44-mage-xmage",
+  "branch": "parity/p44-mage-xmage",
+  "commit": "a2b6fe5368179290454eb1ad13f0433e4cef2644",
+  "status": "done",
+  "original_method": "packaged XMage Java desktop release run as a black box under Xvfb (X11 computer_use unavailable); upstream source never inspected; xmage.today checked reachable (HTTP 200) and the official packaged release downloaded from GitHub release tag xmage_1.4.63V2",
+  "original_url": "https://xmage.today/ ; https://github.com/magefree/mage/releases/tag/xmage_1.4.63V2 (mage-full_1.4.63-dev_2026-11-17_18-06.zip)",
+  "original_method/url": "packaged release mage-full_1.4.63-dev_2026-11-17_18-06.zip run under Xvfb :99 1280x900x24 via java -Xmx2000m -Dfile.encoding=UTF-8 -jar lib/mage-client-1.4.63.jar; client startup 33s, JavaFX 'No toolkit found' warning but Swing client and Deck Editor/Card Viewer worked",
+  "build": "CARGO_TARGET_DIR=$PWD/target cargo build --release -p port-p44-mage-xmage",
+  "launch": "./target/release/port-p44-mage-xmage --headless --data-dir <tmp> serve --addr 127.0.0.1:18544 (polled /healthz -> status ok, port p44-mage-xmage, runtime rust-single-binary)",
+  "surfaces_walked": [
+    "orig XMage client: Connect to server dialog (desktop 1280x900 Xvfb root capture)",
+    "orig XMage client: Deck Editor panel (New/Generate/Load/Import/Save/Export/Lands/Validate/Exit, card table, filters, Main deck/Sideboard)",
+    "orig XMage client: Card Viewer panel (format dropdown, Cards/Tokens, Prev/Next, card grid)",
+    "orig XMage client: no mobile viewport (fixed-size Swing desktop app; N/A)",
+    "orig xmage.today HTTP reachability check",
+    "local before: / dashboard 1280x900 + 390x844, import oracle/engine, compare, read history, invalid JSON error path",
+    "local after: / dashboard 1280x900 + 390x844, inline import status, structured compare result, expandable history, expandable snapshot cases, provenance list, skip-link focus, populated DOM a11y check"
+  ],
+  "gaps": [
+    {
+      "id": "P44-G1",
+      "severity": "P2",
+      "type": "functional/UX",
+      "evidence": "Before: submit feedback from both import forms was written to #compare-result at the bottom of the page; measured compareTop=1357px below the viewport at scrollY=160 after an import, so the user saw no confirmation or error next to the form.",
+      "files": ["crates/port-p44-mage-xmage/assets/index.html", "crates/port-p44-mage-xmage/assets/app.js", "crates/port-p44-mage-xmage/assets/style.css", "scripts/gate-port-p44-mage-xmage.sh"],
+      "fix": "Added inline role=status aria-live=polite regions #oracle-status, #engine-status and #compare-status with contextual JSON/HTTP errors and disabled+aria-busy buttons while requests run; verified 'Imported oracle snapshot #1 (audit-oracle) — 3 cases.' appears under the form and invalid JSON reports inline.",
+      "status": "fixed"
+    },
+    {
+      "id": "P44-G2",
+      "severity": "P2",
+      "type": "functional/UX",
+      "evidence": "Before: comparison result was only a pretty-printed JSON blob in <pre> and history was a one-line summary list; case-level status/diff/missing/extra results could not be reviewed after reload.",
+      "files": ["crates/port-p44-mage-xmage/assets/index.html", "crates/port-p44-mage-xmage/assets/app.js", "crates/port-p44-mage-xmage/assets/style.css", "scripts/gate-port-p44-mage-xmage.sh"],
+      "fix": "Added renderComparison() with verdict badge, counts, a captioned/scoped case table (Case, Surface, Status, Difference) showing diff paths and expected vs actual details, raw JSON kept in a details block; history entries expand to the same case table from the existing /api/comparisons report.",
+      "status": "fixed"
+    },
+    {
+      "id": "P44-G3",
+      "severity": "P2",
+      "type": "functional",
+      "evidence": "Before: stored snapshots were name/hash/case-count text only and provenance (required by P44-06 evidence) had no UI surface even though /api/oracle/{id}, /api/engine/{id} and /api/provenance exist.",
+      "files": ["crates/port-p44-mage-xmage/assets/index.html", "crates/port-p44-mage-xmage/assets/app.js", "scripts/gate-port-p44-mage-xmage.sh"],
+      "fix": "Snapshot list items are expandable details that lazily load /api/oracle/{id} or /api/engine/{id} and render the stored cases plus raw snapshot; added Provenance section rendering source, SHA-256 and bytes from /api/provenance. No new routes or assets (still 16 routes, 3 UI assets).",
+      "status": "fixed"
+    },
+    {
+      "id": "P44-G4",
+      "severity": "P2",
+      "type": "a11y",
+      "evidence": "Before: no skip link, status was raw unlabelled key=value text, no table semantics existed, and the first provenance implementation produced document scrollWidth 583 at 390px viewport from a long unwrapped sha256 span.",
+      "files": ["crates/port-p44-mage-xmage/assets/index.html", "crates/port-p44-mage-xmage/assets/style.css", "crates/port-p44-mage-xmage/assets/app.js"],
+      "fix": "Added skip link to <main id=main-content>, semantic dl/dt/dd status tiles, captioned tables with th scope=col, focus-visible outline for links/summaries/details, visually-hidden caption helper, and overflow-wrap/word-break on provenance hashes; re-drive measured scrollWidth 390 at 390px on dashboard, results and history.",
+      "status": "fixed"
+    },
+    {
+      "id": "P44-G5",
+      "severity": "P3",
+      "type": "UX",
+      "evidence": "Before: refresh() caught errors by only overwriting #status text and left lists showing 'Loading…' forever; mobile status text wrapped mid-token ('rust-single-binary').",
+      "files": ["crates/port-p44-mage-xmage/assets/index.html", "crates/port-p44-mage-xmage/assets/app.js", "crates/port-p44-mage-xmage/assets/style.css"],
+      "fix": "refresh() now renders a labelled stat grid and, on failure, marks any still-loading list with 'Could not load this list. Use Refresh to retry.'; status values use overflow-wrap:anywhere.",
+      "status": "fixed"
+    },
+    {
+      "id": "P44-G6",
+      "severity": "P3",
+      "type": "scope",
+      "evidence": "XMage's user-facing Swing client/server (Connect dialog, Deck Editor, Card Viewer) is explicitly out of scope per parity row P44-01 and the roadmap; P44 is a reference/test-oracle harness and does not clone that UI, and the desktop app has no mobile layout.",
+      "files": [],
+      "fix": "Not attempted by design; original captured as black-box reference-only screenshots and no upstream art/code copied.",
+      "status": "left-out-of-scope"
+    }
+  ],
+  "screenshots": {
+    "before": {
+      "dir": "docs/visual-pass/parity-close-2026-12-23/",
+      "orig": ["P44-before-orig-connect-desktop.png", "P44-before-orig-deck-editor-desktop.png", "P44-before-orig-card-viewer-desktop.png"],
+      "local": ["P44-before-local-dashboard-desktop.png", "P44-before-local-dashboard-mobile.png"],
+      "note": "XMage is a desktop Swing app; mobile original screenshots are N/A by design"
+    },
+    "after": {
+      "dir": "docs/visual-pass/parity-close-2026-12-23/",
+      "orig": ["P44-after-orig-connect-desktop.png", "P44-after-orig-deck-editor-desktop.png", "P44-after-orig-card-viewer-desktop.png"],
+      "local": [
+        "P44-after-local-dashboard-desktop.png", "P44-after-local-dashboard-mobile.png",
+        "P44-after-local-results-desktop.png", "P44-after-local-results-mobile.png",
+        "P44-after-local-history-desktop.png", "P44-after-local-history-mobile.png"
+      ]
+    },
+    "workspace_shots": "/home/alvaro/.hermes/profiles/coding/cache/scratch/parity-close-2026-12-23/shots/P44-*.png",
+    "aux": ["docs/visual-pass/parity-close-2026-12-23/a11y-latest.json", "docs/visual-pass/parity-close-2026-12-23/visual-metrics.json", "docs/visual-pass/parity-close-2026-12-23/README.md"]
+  },
+  "scores": {
+    "visual": "7/10 — harness UI is a clean internal tool (brand header, stat tiles, badges, structured tables, captions); it is intentionally not a visual clone of the XMage Swing client which is out-of-scope per P44-01",
+    "functional": "9/10 — full import/compare/history/snapshot/provenance workflow now exercised in-browser with inline confirmations and per-case results; CLI/API/gates unchanged and passing; XMage client/server emulation intentionally absent",
+    "a11y": "10/10 — Playwright a11y gate PASS issues=0 (11 headings, 12 focusables, solid 2px outlines), populated DOM check found no duplicate ids, skipped heading levels, dangling ARIA refs, unlabelled controls or empty buttons; no mobile horizontal overflow",
+    "notes": "Original observed as packaged black-box release under Xvfb (computer_use X11 unavailable); P44-03/P44-05 XMage corpora remain blocked-out-of-scope inputs not supplied in workspace; no upstream source read, no upstream art/code copied, no network scraping added."
+  },
+  "parity_rows_added_or_changed": [
+    "P44-04 evidence updated with browser walk and UI contract markers",
+    "P44-06 evidence updated with provenance UI and skip-link/aria-live controls",
+    "No rows added; total remains 6 rows (P44-01..P44-06)"
+  ],
+  "gates": {
+    "gate": "CARGO_TARGET_DIR=$PWD/target bash scripts/gate-port-p44-mage-xmage.sh -> parity rows: 6; pass=2 blocked=0 out=4; fixture hashes; 7 unit tests pass; release build; CLI smoke assertions: PASS; HTTP + UI smoke assertions: PASS; mutation battery: 5/5 killed; restored source sha256 54069512344d16fa784007f9ed79c5476388f7094ca827a0d2bfb402919f70fe; PASS (exit 0)",
+    "mutation": "mutation battery: 5/5 killed (unknown surface validation disabled; case equality comparison returns true; duplicate case id check disabled; missing_engine status relabeled mismatch; parity verdict relabeled divergent)",
+    "a11y": "SERVERS=servers-p44.json node scripts/visual-audit/a11y.js -> PASS port-p44-mage-xmage issues=0; AUDITED 1 passed=1 failed=0",
+    "visual": "SERVERS=servers-p44.json node scripts/visual-audit/audit.js -> PASS port-p44-mage-xmage; AUDITED 1 passed=1 failed=0; desktop sw=1280/cw=1280, mobile sw=390/cw=390",
+    "check_parity": "bash scripts/check-parity.sh -> parity ok: 46 files, 812 rows, pass=674 blocked=2 out-of-scope=136"
+  },
+  "blocked": [],
+  "escalation": []
+}

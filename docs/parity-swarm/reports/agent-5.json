@@ -1,0 +1,180 @@
+{
+  "agent": 5,
+  "port": "P07",
+  "crate": "port-p07-forge",
+  "branch": "parity/p07-forge",
+  "commit": "5bc5ddc1404d25508529d63228351d7a85eaf03b",
+  "status": "done",
+  "original_method": "Black-box run of official packaged release https://github.com/Card-Forge/forge/releases/tag/forge-2.0.16: downloaded forge-installer-2.0.16.jar (313659309 bytes), installed under Xvfb 1400x900 via xdotool/import, then ran DISPLAY=:101 java -Xmx2048m -jar forge-gui-desktop-2.0.16-jar-with-dependencies.jar (window 'Forge: 2.0.16-SNAPSHOT-11.11') and drove the Swing UI at 1280x900 with xdotool + ImageMagick import. Live https://cardforge.org/ was unreachable (curl exit 28 timeout after 8003ms) and Wayback CDX timed out after 30s; desktop computer_use unavailable, so Xvfb + xdotool + import were used. Upstream source was never inspected, read or copied; no sign-in/pay.",
+  "url": "https://github.com/Card-Forge/forge/releases/tag/forge-2.0.16",
+  "build": "CARGO_TARGET_DIR=$PWD/target cargo build --release -p port-p07-forge",
+  "launch": "Before: ./target/release/port-p07-forge --data-dir /tmp/p07-before-data --headless serve --addr 127.0.0.1:8077. After/final: ./target/release/port-p07-forge --data-dir /tmp/p07-final-data --headless serve --addr 127.0.0.1:8079. /healthz: {\"cards\":34,\"fixtures\":11,\"game_runs\":0,\"java_runtime\":false,\"port\":\"p07-forge\",\"rules_core\":\"rust-rules-core\",\"runtime\":\"rust-single-binary\",\"status\":\"ok\",\"ui_assets\":1,\"version\":\"0.1.0\",\"websocket\":\"/ws\"}.",
+  "surfaces_walked": [
+    "orig Constructed setup (1280x900): dark shard background, cyan/accent top bar, grouped Play Mode/Online Multiplayer/Quests/Puzzles/Gauntlets sidebar, title banner, Format/players/decks panel and primary Start button",
+    "orig Booster Draft setup (1280x900): Play Mode: Booster Draft banner, Build or select a deck, New Booster Draft Game, opponent options",
+    "orig Sealed Deck setup (1280x900): Play Mode: Sealed Deck banner, Build New Sealed Deck, sealed deck list",
+    "orig Online Multiplayer (1280x900): HERE BE EL DRAZI host/join dialog",
+    "orig Quests (1280x900): Start Quest setup (mode/fantasy/world/Embark) with expanded sidebar",
+    "orig Puzzles (1280x900): Puzzle Mode: Create panel",
+    "orig Gauntlets (1280x900): Quick Gauntlet Builder with OPTIONS checkboxes, Random Color Decks list and Start",
+    "orig Deck Editor (1280x900): Forge/Home/Deck Editor top tabs, card catalog/filter tabs, deck list and card detail pane",
+    "local before (1280x900 + 390x844): default profile panel with Shop tab wrongly active, Shop, Quest, Puzzle, Tutorial, Gauntlet, Planar Conquest, Variants, AI & Decks, Limited, Replay, Net, Profile panels; DOM headings/controls/labels/overflow",
+    "local after (1280x900 + 390x844): all 13 tabs Constructed/Limited/Variants/Planar Conquest/Quests/Shop/Tutorials/Profile/Puzzles/Gauntlets/AI & Decks/Replay/Net Rooms; default Constructed panel; keyboard ArrowDown tab roving",
+    "local after workflow re-drive via UI: duel run/result (bolt_kill), shop buy/open, quest win (and 409 repeat), puzzle check, tutorial start/steps, gauntlet start/win with auto-filled run id, planar start/win/move with auto-filled run id and adjacent plane, variant start, card search/AI difficulties/deck generate+stats auto-fill, sealed pool, draft create/pick auto-fill, replay create/show auto-fill, net create/join/chat auto-fill"
+  ],
+  "gaps": [
+    {
+      "id": "P07-G1",
+      "severity": "P1",
+      "type": "functional/visual",
+      "evidence": "Before DOM at 1280x900: activePanel='panel-profile' while activeNav button text was 'Shop'; Shop tab carried primary highlight on load. After DOM: default activePanel='panel-constructed', active tab 'Constructed' with aria-selected=true, exactly one active panel.",
+      "files": ["crates/port-p07-forge/src/ui.rs", "crates/port-p07-forge/src/tests.rs", "scripts/gate-port-p07-forge.sh"],
+      "fix": "Added explicit selectTab() state machine with aria-selected roving tabindex; initial selectTab('constructed') keeps nav highlight, aria-selected and visible panel in sync. Unit test asserts exactly one aria-selected=true and one active panel.",
+      "status": "fixed"
+    },
+    {
+      "id": "P07-G2",
+      "severity": "P1",
+      "type": "a11y",
+      "evidence": "Before DOM: 35 form controls (inputs/selects/textareas), only puzzleActions had an associated label; all others including shopKind, questEvent, deckQ, draftCard, netMessage, planarTo had no label or aria-label. After: all 38 form controls have explicit label[for]; browser audit unlabelled=[]; Playwright a11y gate issues=0.",
+      "files": ["crates/port-p07-forge/src/ui.rs", "crates/port-p07-forge/src/tests.rs", "scripts/gate-port-p07-forge.sh"],
+      "fix": "Wrapped every control in .field with a visible <label for=...>; added unit test p07_constructed_lobby_ui that scans every input/select/textarea id and asserts a matching label[for]. Added gate assertion for for=\"shopKind\".",
+      "status": "fixed"
+    },
+    {
+      "id": "P07-G3",
+      "severity": "P2",
+      "type": "a11y",
+      "evidence": "Before: no focus styling, no skip link, no landmark/tab semantics; tab buttons were plain click targets. After: :focus-visible outline in CSS, skip link to #main, nav role=tablist, buttons role=tab with aria-controls/aria-selected, panels role=tabpanel+aria-labelledby, output pre role=status aria-live=polite tabindex=0, prefers-reduced-motion rule; keyboard ArrowDown moved focus and selection from Constructed to Limited.",
+      "files": ["crates/port-p07-forge/src/ui.rs", "crates/port-p07-forge/src/tests.rs", "scripts/gate-port-p07-forge.sh"],
+      "fix": "Added ARIA tab pattern, roving tabindex, ArrowUp/Down/Left/Right/Home/End handling, skip link, focus-visible outlines, aria-live outputs and reduced-motion support; unit test verifies every tab controls an existing panel.",
+      "status": "fixed"
+    },
+    {
+      "id": "P07-G4",
+      "severity": "P2",
+      "type": "visual",
+      "evidence": "Original Forge lobby renders a near-black shard-pattern canvas, cyan accents, a persistent grouped sidebar (Play Mode, Online Multiplayer, Quests, Puzzles, Gauntlets), top Forge/Home/Deck Editor tabs, content title banners and cyan primary Start buttons. Before local was a flat top-tab dev console with black background, plain h1 and JSON pre blocks; after local uses dark shard gradient, cyan palette, brand mark, Home/Deck Editor top tabs, grouped sidebar with active left-accent state, banner + card panels and cyan primary actions.",
+      "files": ["crates/port-p07-forge/src/ui.rs", "crates/port-p07-forge/src/tests.rs"],
+      "fix": "Clean-room re-shell of embedded INDEX_HTML in the original's structural language: CSS geometric brand mark, dark shard background, grouped 13-item nav, content banners, card sections, uppercase section labels, cyan gradient primary CTA (contrast-safe #1b96b5 bottom, 5.35:1 with ink #03161d). No upstream art/fonts/CSS/markup copied.",
+      "status": "fixed"
+    },
+    {
+      "id": "P07-G5",
+      "severity": "P1",
+      "type": "functional",
+      "evidence": "Original renders Play Mode: Constructed as the default lobby screen (format, players, deck list, Start). Before local had no Constructed panel although /api/duels and /api/duels/run existed; after local adds Constructed with scenario select (starter_duel/bolt_kill/deck_duel), seed, Run duel, Refresh scenarios; browser drove bolt_kill and got a duel result in #duelOut; new unit test passes.",
+      "files": ["crates/port-p07-forge/src/ui.rs", "crates/port-p07-forge/src/tests.rs", "parity/P07-forge.csv", "scripts/gate-port-p07-forge.sh"],
+      "fix": "Added default Play Mode: Constructed panel wired to GET /api/duels and POST /api/duels/run with deterministic scenario/seed; added parity row P07-21 and test p07_constructed_lobby_ui; gate now expects 21 P07 rows and asserts duelRun/tablist/aria-live/focus-visible.",
+      "status": "fixed"
+    },
+    {
+      "id": "P07-G6",
+      "severity": "P2",
+      "type": "functional/UX",
+      "evidence": "Before: starting a gauntlet/planar campaign, generating a deck, creating a draft/replay/net room returned IDs only in JSON and left the follow-up id input empty, forcing manual copy/paste. After browser re-drive: gauntlet start filled #gauntletRun, planar start filled #planarRun and #planarTo with adjacent plane, deck generate filled #deckId, draft create filled #draftId, replay create filled #replayId, net create filled #netRoom; subsequent actions succeeded.",
+      "files": ["crates/port-p07-forge/src/ui.rs"],
+      "fix": "Auto-populate generated run/deck/draft/replay/room ids and first adjacent plane from API responses; planar move refreshes adjacent plane. No API or schema change.",
+      "status": "fixed"
+    },
+    {
+      "id": "P07-G7",
+      "severity": "P2",
+      "type": "visual/responsive",
+      "evidence": "Before vision audit: JSON pre clipped with no scroll affordance, mobile nav wrapped to 3 rows and footer clipped; contrast/focus concerns. After CSS: pre overflow:auto + overflow-wrap:anywhere + max-height, 820px single-column breakpoint with 2-col nav and full-width fields, layout min-height avoids spurious page scroll. Browser DOM at 390x844 for all 13 tabs: scrollWidth==390, clientWidth==390, no overflowing descendants; key contrast measured: muted #b6c2d6 on panel #151c28 = 9.50:1, label/muted on card, accent #9fe8ff on #151c28 = 12.58:1, primary ink #03161d on #1b96b5 = 5.35:1, placeholder #a9b6ca on #0e141d = 9.00:1.",
+      "files": ["crates/port-p07-forge/src/ui.rs", "docs/visual-pass/parity-close-2026-12-23/P07-a11y.json", "docs/visual-pass/parity-close-2026-12-23/P07-audit-metrics.json"],
+      "fix": "Responsive grid rules, pre scroll/wrap, min-width:0 on flex/grid children, contrast-tuned palette and brighter gradient secondary stop; verified via browser overflow checks and Playwright visual audit.",
+      "status": "fixed"
+    },
+    {
+      "id": "P07-G8",
+      "severity": "P3",
+      "type": "scope/asset-boundary",
+      "evidence": "Original Forge ships desktop Swing art/anvil logo, full card corpus/scripts, online multiplayer/Quest download and account-like settings; original has no mobile 390x844 UI (desktop-only; parity P07-19 out-of-scope). Local port intentionally uses clean-room fixture cards (34 cards, 11 fixtures), no JVM, no runtime scraping/network sync and a CSS geometric mark; mobile responsive support is local-only.",
+      "files": [],
+      "fix": "Not copied by design; existing out-of-scope rows P07-01/P07-18/P07-19 and the port's clean-room fixture boundary remain. Local equivalents verified with 34 fixture cards and no Java runtime.",
+      "status": "left-out-of-scope"
+    }
+  ],
+  "screenshots": {
+    "before": {
+      "dir": "docs/visual-pass/parity-close-2026-12-23/",
+      "orig": [
+        "P07-before-orig-constructed-desktop.png",
+        "P07-before-orig-draft-desktop.png",
+        "P07-before-orig-sealed-desktop.png",
+        "P07-before-orig-sealed-expanded-desktop.png",
+        "P07-before-orig-online-desktop.png",
+        "P07-before-orig-quests-desktop.png",
+        "P07-before-orig-quests-expanded-desktop.png",
+        "P07-before-orig-puzzle-create-desktop.png",
+        "P07-before-orig-gauntlet-builder-desktop.png",
+        "P07-before-orig-deckeditor-desktop.png"
+      ],
+      "local": [
+        "P07-before-local-home-desktop.png",
+        "P07-before-local-home-mobile.png",
+        "P07-before-local-shop-desktop.png",
+        "P07-before-local-shop-mobile.png",
+        "P07-before-local-quest-desktop.png",
+        "P07-before-local-puzzle-desktop.png",
+        "P07-before-local-tutorial-desktop.png",
+        "P07-before-local-gauntlet-desktop.png",
+        "P07-before-local-planar-desktop.png",
+        "P07-before-local-variants-desktop.png",
+        "P07-before-local-decks-desktop.png",
+        "P07-before-local-limited-desktop.png",
+        "P07-before-local-replay-desktop.png",
+        "P07-before-local-net-desktop.png",
+        "P07-before-local-profile-desktop.png",
+        "P07-before-local-profile-mobile.png"
+      ]
+    },
+    "after": {
+      "dir": "docs/visual-pass/parity-close-2026-12-23/",
+      "orig": ["P07-after-orig-gauntlet-builder-desktop.png"],
+      "local": [
+        "P07-after-local-constructed-desktop.png",
+        "P07-after-local-constructed-mobile.png",
+        "P07-after-local-duel-result-desktop.png",
+        "P07-after-local-limited-desktop.png",
+        "P07-after-local-limited-mobile.png",
+        "P07-after-local-variants-desktop.png",
+        "P07-after-local-planar-desktop.png",
+        "P07-after-local-quest-desktop.png",
+        "P07-after-local-shop-desktop.png",
+        "P07-after-local-shop-mobile.png",
+        "P07-after-local-tutorial-desktop.png",
+        "P07-after-local-profile-desktop.png",
+        "P07-after-local-puzzle-desktop.png",
+        "P07-after-local-puzzle-mobile.png",
+        "P07-after-local-gauntlet-desktop.png",
+        "P07-after-local-decks-desktop.png",
+        "P07-after-local-decks-mobile.png",
+        "P07-after-local-replay-desktop.png",
+        "P07-after-local-net-desktop.png",
+        "P07-after-local-net-mobile.png"
+      ]
+    },
+    "workspace_shots": "/home/alvaro/.hermes/profiles/coding/cache/scratch/parity-close-2026-12-23/shots/P07-*.png"
+  },
+  "scores": {
+    "visual": "8/10 — dark shard canvas, cyan accent, grouped Forge-style sidebar, top Home/Deck Editor tabs, title banners, cards and cyan primary CTA now match the original's structure; original Swing art/anvil logo/card imagery are not copied by clean-room policy, and local is a fixture web UI rather than a 3D table",
+    "functional": "9/10 — all 13 panels driven successfully through the UI (duel result, shop buy/open, quest win/unlock, puzzle check, tutorial steps, gauntlet run/win, planar start/win/move, variants, card search, AI deck generate/stats, sealed, draft create/pick, replay create/show, net create/join/chat), with generated ids auto-filled; offline single-binary boundary leaves online accounts/downloads/full corpus out of scope",
+    "a11y": "10/10 — scripts/visual-audit a11y.js PASS issues=0; all 38 form controls explicitly labelled; ARIA tabs/panels consistent; focus-visible/skip link/aria-live/reduced-motion present; keyboard arrow navigation verified; contrast ratios 5.35:1–15.34:1 for key text; zero horizontal overflow at 1280x900 and 390x844",
+    "notes": "Original observed as a black-box packaged desktop release under Xvfb/xdotool/import at 1280x900 (desktop computer_use unavailable; live cardforge.org and Wayback unreachable). Original is desktop-only so 390x844 original screenshots are N/A (P07-19 out-of-scope); local responsive layout verified at 390x844 on all 13 tabs. Browser session swarm-p07; Playwright visual-audit used playwright-core installed in scratch (/tmp/p07-pw) against local port 8079."
+  },
+  "parity_rows_added_or_changed": [
+    "P07-21 added (Constructed play-mode lobby + Forge-style grouped navigation UI; status pass; test p07_constructed_lobby_ui + smoke:ui; evidence browser audit 2026-12-23)",
+    "P07 total 20 -> 21 rows; check-parity total 812 -> 813 rows"
+  ],
+  "gates": {
+    "gate": "bash scripts/gate-port-p07-forge.sh -> parity rows: 21; pass=16 blocked=0 out=5; running 19 tests; test result: ok. 19 passed; 0 failed; release build Finished; smoke walk: p07-forge CLI + HTTP + WebSocket + /healthz + UI + profile import + restart restore PASS; mutation kills: 6/6; P07 gate: PASS",
+    "mutation": "mutation battery: 6/6 killed (damage life sign flip; pump power sign flip; sealed nonland cap off-by-eight; quest prerequisite bypass; shop unlock check bypass; planar adjacency bypass)",
+    "a11y": "SERVERS=/tmp/p07-servers.json OUT_DIR=/tmp/p07-a11y NODE_PATH=/tmp/p07-pw/node_modules node scripts/visual-audit/a11y.js -> PASS port-p07-forge issues=0; AUDITED 1 passed=1 failed=0",
+    "visual": "SERVERS=/tmp/p07-servers.json OUT_DIR=/tmp/p07-audit NODE_PATH=/tmp/p07-pw/node_modules node scripts/visual-audit/audit.js -> PASS port-p07-forge; AUDITED 1 passed=1 failed=0 (desktop 1280x900 + mobile 390x844); browser DOM checks: 13/13 tabs active-state matched, scrollWidth==clientWidth 390/390, all controls labelled, keyboard ArrowDown Constructed->Limited",
+    "check_parity": "bash scripts/check-parity.sh -> parity ok: 46 files, 813 rows, pass=675 blocked=2 out-of-scope=136"
+  },
+  "blocked": [],
+  "escalation": []
+}
