@@ -104,6 +104,8 @@ Rules: 1 port per isolated git worktree; originals observed strictly as black bo
 - P42 MTG Card Analyzer — agent-41 (parity/p42-mtg-card-analyzer; black-box CLI/Wayback best effort)
 - P46 MTG to XMage — agent-42 (parity/p46-mtg-to-xmage; black-box CLI/docs best effort)
 - P11 Legality Checker — agent-43 (parity/p11-legality-checker; black-box CLI/Wayback best effort)
+- P12 Heirloom — agent-44 (parity/p12-heirloom; black-box CLI/Wayback best effort)
+- P14 Deck Migration Tool — agent-45 (parity/p14-deck-migration-tool; black-box CLI/Wayback best effort)
 
 ## Turn log (append one line per turn with commit/gate; do not rewrite history)
 
