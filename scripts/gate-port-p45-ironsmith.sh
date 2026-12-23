@@ -34,11 +34,11 @@ for r in rows:
     ids.add(r['id'])
     if r['status'] == 'blocked' and not r['evidence'].startswith('grep'):
         sys.exit(f'blocked row {r["id"]} evidence must start with a measured grep')
-inventory_ids = {f'P45-{i:02d}' for i in range(1, 34)}
+inventory_ids = {f'P45-{i:02d}' for i in range(1, 38)}
 if not inventory_ids.issubset(ids):
     sys.exit(f'missing inventory rows: {sorted(inventory_ids - ids)}')
-if len(rows) != 33:
-    sys.exit(f'expected 33 P45 rows, got {len(rows)}')
+if len(rows) != 37:
+    sys.exit(f'expected 37 P45 rows, got {len(rows)}')
 counts = {s: sum(r['status'] == s for r in rows) for s in ['pass','blocked','out-of-scope']}
 print(f"parity rows: {len(rows)}; pass={counts['pass']} blocked={counts['blocked']} out={counts['out-of-scope']}")
 
@@ -79,7 +79,7 @@ sha256sum crates/port-p45-ironsmith/fixtures/*.json \
 echo "unit tests:"
 TEST_OUT="$(cargo test -p port-p45-ironsmith --quiet 2>&1)"
 echo "$TEST_OUT" | grep -E "test result:" | head -4
-echo "$TEST_OUT" | grep -q "28 passed"
+echo "$TEST_OUT" | grep -q "29 passed"
 
 echo "release build:"
 cargo build --release -p port-p45-ironsmith
@@ -190,6 +190,11 @@ assert 'prefers-reduced-motion' in assets['style.css'] and 'focus-visible' in as
 assert 'data-theme' in assets['style.css'] and 'data-animations' in assets['style.css']
 assert 'color: #e8eef4' in assets['style.css'] and '--accent: #1f5fa8' in assets['style.css']
 assert 'keydown' in assets['app.js'] and 'fetch(' in assets['app.js'] and 'applySettings' in assets['app.js']
+assert 'menuDialog' in assets['index.html'] and 'role="tab"' in assets['index.html']
+assert 'endTurnButton' in assets['index.html'] and 'cardPreview' in assets['index.html'] and 'phaseExplain' in assets['index.html']
+assert '.game-card' in assets['style.css'] and '.seat-hud' in assets['style.css'] and '.zone-pile' in assets['style.css']
+assert 'buildCardEl' in assets['app.js'] and 'buildHandBacks' in assets['app.js'] and 'showPreview' in assets['app.js']
+assert 'onEndTurn' in assets['app.js'] and 'cycleStop' in assets['app.js'] and 'showZone' in assets['app.js']
 for name, text in assets.items():
     assert not re.search(r'https?://', text), f'external URL in {name}'
 

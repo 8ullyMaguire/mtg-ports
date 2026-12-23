@@ -38,15 +38,17 @@ scraper, no bundled Scryfall/Oracle dump and no telemetry.
 
 `GPL-3.0-only`, matching the workspace.
 
-## Deliberately not ported (recorded as `blocked` parity rows)
+## Deliberately not ported (recorded as `blocked` / `out-of-scope` parity rows)
 
-- Playing-as selector and goldfish mode (`P45-07`)
-- Auto-pass and hold-priority toggles (`P45-10`)
-- Drag-and-drop casting and alternative-cost / adventure faces (`P45-11`)
-- Targeting arrow overlay and multi-target picker (`P45-12`)
-- Objects decision panel (targets are chosen at cast time) (`P45-15`)
+- Drag-and-drop casting and alternative-cost / adventure faces (`P45-11`,
+  out-of-scope: the authored 36-card set has no adventure or alternative-cost
+  cards)
 - WebRTC P2P and LAN discovery transports — only the local HTTP long-poll relay
-  exists (`P45-25`)
+  exists (`P45-25`, blocked)
 - Verified mode: mental-poker shuffle, zero-knowledge proofs and signed
-  tournament evidence (`P45-30`). Timeout certificates are plain SHA-256
+  tournament evidence (`P45-30`, blocked). Timeout certificates are plain SHA-256
   digests over canonical JSON and are not cryptographic proofs of fair play.
+
+The table UI is a clean-room dark game-table shell with authored card faces,
+zone piles, a Play/Table/Settings/Developer menu dialog and per-phase stop
+cycling; no upstream art, fonts, CSS, markup or card data is copied.

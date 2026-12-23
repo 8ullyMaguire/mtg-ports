@@ -1,0 +1,41 @@
+[
+ {
+  "name": "port-p45-ironsmith",
+  "port": 18745,
+  "desktop": {
+   "title": "Ironsmith P45 — deterministic MTG rules engine",
+   "sw": 1280,
+   "cw": 1280,
+   "bg": "rgb(8, 9, 10)",
+   "color": "rgb(232, 238, 244)",
+   "font": "\"Avenir Next\", \"Segoe UI\", system-ui, -apple-system, sans-serif",
+   "sheets": 1,
+   "styles": 0,
+   "links": 1,
+   "vp": "width=device-width, initial-scale=1",
+   "h1": "IRONSMITH P45",
+   "text": "Skip to game table\nIRONSMITH P45\n\nClean-room single-binary rules engine: Oracle compiler · deterministic stack/priority/",
+   "bad": [],
+   "inputs": 81,
+   "tables": 0
+  },
+  "mobile": {
+   "title": "Ironsmith P45 — deterministic MTG rules engine",
+   "sw": 390,
+   "cw": 390,
+   "bg": "rgb(8, 9, 10)",
+   "color": "rgb(232, 238, 244)",
+   "font": "\"Avenir Next\", \"Segoe UI\", system-ui, -apple-system, sans-serif",
+   "sheets": 1,
+   "styles": 0,
+   "links": 1,
+   "vp": "width=device-width, initial-scale=1",
+   "h1": "IRONSMITH P45",
+   "text": "Skip to game table\nIRONSMITH P45\n\nClean-room single-binary rules engine: Oracle compiler · deterministic stack/priority/",
+   "bad": [],
+   "inputs": 81,
+   "tables": 0
+  },
+  "ok": true
+ }
+]
