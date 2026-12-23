@@ -92,6 +92,10 @@ Rules: 1 port per isolated git worktree; originals observed strictly as black bo
 - P22 MTG SSM — agent-29 (parity/p22-mtg-ssm; black-box API/CLI best effort)
 - P23 Macaco — agent-30 (parity/p23-macaco; black-box API/CLI best effort)
 - P27 Manabase — agent-31 (parity/p27-manabase; black-box app/CLI best effort)
+- P39 Decker — agent-32 (parity/p39-decker; black-box CLI/Wayback best effort)
+- P24 MTG Analysis Suite — agent-33 (parity/p24-mtg-analysis-suite; black-box app/Wayback best effort)
+- P43 MTG Scanner — agent-34 (parity/p43-mtg-scanner; black-box app/Wayback best effort)
+- P13 Best MTG Deck — agent-35 (parity/p13-best-mtg-deck; black-box app/Wayback best effort)
 
 ## Turn log (append one line per turn with commit/gate; do not rewrite history)
 
