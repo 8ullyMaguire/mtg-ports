@@ -9,8 +9,8 @@ use axum::{Json, Router};
 use clap::{Args as ClapArgs, Parser as ClapParser, Subcommand};
 use port_core::{health_payload, open_db, record_provenance, resolve_data_dir, sha256_hex};
 use port_p27_manabase::{
-    benchmarks_json, benchmarks_text, build_benchmarks, card_report, fixture_hashes,
-    normalize_run_input, parse_cards_json, parse_decklist, render_report_html,
+    benchmarks_json, benchmarks_text, build_benchmarks, card_report, compare_decks,
+    fixture_hashes, normalize_run_input, parse_cards_json, parse_decklist, render_report_html,
     render_report_reddit, render_report_text, run_simulation, sort_card_reports, sources_report,
     Card, CardDb, ReportView, RunInput, RunOutput, FIXTURE_DECK, FIXTURE_FETCH_DECK, MIGRATION_SQL,
     PORT_ID, ATTRIBUTION, ASSUMPTIONS,
@@ -23,7 +23,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
-const ROUTE_COUNT: usize = 25;
+const ROUTE_COUNT: usize = 26;
 
 type Db = Arc<Mutex<Connection>>;
 
@@ -107,6 +107,15 @@ enum Command {
         #[arg(long)]
         name: String,
         #[arg(long, default_value = "text")]
+        format: String,
+        #[arg(long)]
+        out: Option<PathBuf>,
+    },
+    Compare {
+        /// Comma-separated deck names to compare.
+        #[arg(long)]
+        names: String,
+        #[arg(long, default_value = "reddit")]
         format: String,
         #[arg(long)]
         out: Option<PathBuf>,
@@ -207,6 +216,25 @@ fn code_from(args: &DeckArgs) -> Result<String> {
         return Ok(code.clone());
     }
     bail!("bad_query: provide --code <decklist> or --file <path>")
+}
+
+fn split_compare_names(raw: &str) -> Result<Vec<String>> {
+    let names: Vec<String> = raw
+        .split(',')
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty())
+        .collect();
+    if names.len() < 2 {
+        bail!("bad_query: provide at least two comma-separated deck names");
+    }
+    let mut seen: Vec<String> = Vec::new();
+    for n in &names {
+        if seen.contains(n) {
+            bail!("bad_query: duplicate deck name {n}");
+        }
+        seen.push(n.clone());
+    }
+    Ok(names)
 }
 
 fn deck_source_name(args: &DeckArgs) -> Option<String> {
@@ -350,6 +378,26 @@ fn run() -> Result<()> {
                 "reddit" => render_report_reddit(&view),
                 "json" => serde_json::to_string_pretty(&view)?,
                 other => bail!("bad_query: unknown report format {other}"),
+            };
+            write_text(out.as_deref().unwrap_or(Path::new("-")), &text)?;
+            Ok(())
+        }
+        Command::Compare {
+            names,
+            format,
+            out,
+        } => {
+            let db = load_db(&conn)?;
+            let list = split_compare_names(&names)?;
+            let mut reports = Vec::new();
+            for name in &list {
+                reports.push(load_report_view(&conn, &db, name)?);
+            }
+            let cmp = compare_decks(&reports);
+            let text = match format.as_str() {
+                "reddit" => cmp.reddit.clone(),
+                "json" => serde_json::to_string_pretty(&cmp)?,
+                other => bail!("bad_query: unknown compare format {other}"),
             };
             write_text(out.as_deref().unwrap_or(Path::new("-")), &text)?;
             Ok(())
@@ -1426,6 +1474,7 @@ fn build_router(state: AppState) -> Router {
         .route("/api/run", post(http_run))
         .route("/api/lines", post(http_lines))
         .route("/api/report", get(http_report))
+        .route("/api/compare", get(http_compare))
         .route("/api/benchmarks", get(http_benchmarks))
         .route("/api/decks", get(http_decks))
         .route("/api/simulations", get(http_simulations))
@@ -1637,6 +1686,27 @@ async fn http_report(
         value["html"] = json!(html);
         value["reddit"] = json!(reddit);
         Ok(value)
+    })();
+    api_response(result)
+}
+
+async fn http_compare(
+    State(state): State<AppState>,
+    Query(query): Query<HashMap<String, String>>,
+) -> Response {
+    let result: Result<Value> = (|| {
+        let raw = query
+            .get("names")
+            .or_else(|| query.get("decks"))
+            .ok_or_else(|| anyhow!("bad_query: names query parameter is required"))?;
+        let list = split_compare_names(raw)?;
+        let conn = state.db.lock().map_err(|_| anyhow!("lock_poisoned"))?;
+        let db = load_db(&conn)?;
+        let mut reports = Vec::new();
+        for name in &list {
+            reports.push(load_report_view(&conn, &db, name)?);
+        }
+        serde_json::to_value(compare_decks(&reports)).map_err(|e| anyhow!("internal_error: {e}"))
     })();
     api_response(result)
 }

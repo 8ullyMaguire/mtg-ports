@@ -26,14 +26,16 @@ for r in rows:
     if r['status'] == 'pass' and ('todo' in r['test'].lower() or 'todo' in r['evidence'].lower()):
         sys.exit(f'todo marker in pass row {r["id"]}')
 ids = [r['id'] for r in rows]
-expected = [f'P27-{i:02d}' for i in range(1, 15)]
+expected = [f'P27-{i:02d}' for i in range(1, 17)]
 if ids != expected:
-    sys.exit(f'expected 14 inventory rows P27-01..P27-14, got {ids}')
+    sys.exit(f'expected 16 inventory rows P27-01..P27-16, got {ids}')
 status_by_id = {r['id']: r['status'] for r in rows}
 if status_by_id['P27-14'] != 'out-of-scope':
     sys.exit(f'P27-14 expected out-of-scope, got {status_by_id["P27-14"]}')
-if sum(r['status'] == 'pass' for r in rows) < 13:
-    sys.exit('expected at least 13 pass rows')
+if status_by_id['P27-15'] != 'pass' or status_by_id['P27-16'] != 'pass':
+    sys.exit('P27-15/P27-16 must be pass (comparison + benchmarks surfaces)')
+if sum(r['status'] == 'pass' for r in rows) < 15:
+    sys.exit('expected at least 15 pass rows')
 print(f'parity rows: {len(rows)}; pass={sum(r["status"]=="pass" for r in rows)} blocked={sum(r["status"]=="blocked" for r in rows)} out={sum(r["status"]=="out-of-scope" for r in rows)}')
 for r in rows:
     if r['status'] != 'pass':
@@ -97,6 +99,8 @@ cmp "$SMOKE_DIR/run1.json" "$SMOKE_DIR/run2.json"
 "$BIN" --headless --data-dir "$DATA" report --name sample --format reddit > "$SMOKE_DIR/report.md"
 "$BIN" --headless --data-dir "$DATA" report --name sample --format json --out "$SMOKE_DIR/report_out.json" > /dev/null
 cmp "$SMOKE_DIR/report.json" "$SMOKE_DIR/report_out.json"
+"$BIN" --headless --data-dir "$DATA" compare --names sample,fetch > "$SMOKE_DIR/compare.md"
+"$BIN" --headless --data-dir "$DATA" compare --names sample,fetch --format json > "$SMOKE_DIR/compare.json"
 "$BIN" --headless --data-dir "$DATA" cards > "$SMOKE_DIR/cards.json"
 "$BIN" --headless --data-dir "$DATA" cards --query bolt > "$SMOKE_DIR/cards_q.json"
 "$BIN" --headless --data-dir "$DATA" decks > "$SMOKE_DIR/decks.json"
@@ -145,6 +149,9 @@ set +e
 "$BIN" --headless --data-dir "$DATA" run --code '4 Lightning Bolt' --trials 0 > /dev/null 2> "$SMOKE_DIR/err_trials.txt"; rc_trials=$?
 "$BIN" --headless --data-dir "$DATA" run --code '4 Lightning Bolt' --on-the-play --on-the-draw > /dev/null 2> "$SMOKE_DIR/err_order.txt"; rc_order=$?
 "$BIN" --headless --data-dir "$DATA" report --name nope > /dev/null 2> "$SMOKE_DIR/err_report.txt"; rc_report=$?
+"$BIN" --headless --data-dir "$DATA" compare --names sample > /dev/null 2> "$SMOKE_DIR/err_compare_one.txt"; rc_compare_one=$?
+"$BIN" --headless --data-dir "$DATA" compare --names sample,nope > /dev/null 2> "$SMOKE_DIR/err_compare_missing.txt"; rc_compare_missing=$?
+"$BIN" --headless --data-dir "$DATA" compare --names sample,sample > /dev/null 2> "$SMOKE_DIR/err_compare_dup.txt"; rc_compare_dup=$?
 "$BIN" --headless --data-dir "$DATA" benchmarks --lands 61 > /dev/null 2> "$SMOKE_DIR/err_bench.txt"; rc_bench=$?
 printf 'not json\n' > "$SMOKE_DIR/bad-cards.json"
 "$BIN" --headless --data-dir "$DATA" import-cards "$SMOKE_DIR/bad-cards.json" > /dev/null 2> "$SMOKE_DIR/err_import.txt"; rc_import=$?
@@ -155,6 +162,9 @@ test "$rc_missing" -eq 1
 test "$rc_trials" -eq 1
 test "$rc_order" -eq 1
 test "$rc_report" -eq 1
+test "$rc_compare_one" -eq 1
+test "$rc_compare_missing" -eq 1
+test "$rc_compare_dup" -eq 1
 test "$rc_bench" -eq 1
 test "$rc_import" -eq 1
 test "$rc_usage" -eq 2
@@ -163,6 +173,9 @@ grep -q 'card not found' "$SMOKE_DIR/err_bad_card.txt"
 grep -q 'bad_query' "$SMOKE_DIR/err_trials.txt"
 grep -q 'bad_query' "$SMOKE_DIR/err_order.txt"
 grep -q 'deck_not_found' "$SMOKE_DIR/err_report.txt"
+grep -q 'bad_query' "$SMOKE_DIR/err_compare_one.txt"
+grep -q 'deck_not_found' "$SMOKE_DIR/err_compare_missing.txt"
+grep -q 'bad_query' "$SMOKE_DIR/err_compare_dup.txt"
 grep -q 'bad_query' "$SMOKE_DIR/err_import.txt"
 
 python3 - "$SMOKE_DIR" "$FIXTURE_CARDS" "$FIXTURE_BENCH" "$CUSTOM_SHA" <<'PY'
@@ -178,7 +191,7 @@ cards_sha = sha(fixture_cards)
 st = load("status0.json")
 assert st["port"] == "p27-manabase" and st["runtime"] == "rust-single-binary", st
 assert st["cards"] == 29 and st["card_snapshots"] == 1 and st["simulations"] == 0, st
-assert st["routes"] == 25 and st["ui_assets"] == 3 and st["shared_ui_assets"] >= 1, st
+assert st["routes"] == 26 and st["ui_assets"] == 3 and st["shared_ui_assets"] >= 1, st
 assert st["active_snapshot"]["version"] == "embedded-fixture-1"
 assert st["active_snapshot"]["sha256"] == cards_sha
 assert len(st["fixture_hashes"]) == 5
@@ -232,10 +245,25 @@ assert any(c["card"] == "Siege Rhino" for c in rep["cards"])
 reptxt = open(f"{smoke}/report.txt").read()
 assert "Finished running sample - On the Play. Ran 500 trials." in reptxt
 assert "Kept " in reptxt and "Siege Rhino" in reptxt and "Cast by 1:" in reptxt
+assert "???" not in reptxt, "placeholder CI marker must never be emitted"
 rephtml = open(f"{smoke}/report.html").read()
 assert "<table>" in rephtml and "Siege Rhino" in rephtml and "Turn1" in rephtml
+assert "&plusmn;" in rephtml and "lang=\"en\"" in rephtml, "HTML report must carry CI markers"
 repmd = open(f"{smoke}/report.md").read()
 assert "| Turn 1" in repmd and "Siege Rhino" in repmd
+assert "±" in repmd, "Reddit report must carry CI markers"
+cmp_md = open(f"{smoke}/compare.md").read()
+assert "The following percentages are for casts **on curve**" in cmp_md
+assert "Spell | sample | fetch" in cmp_md
+assert "Lightning Bolt | " in cmp_md and "Siege Rhino | " in cmp_md
+assert "%±" in cmp_md, cmp_md
+assert "Wingmate Roc" not in cmp_md and "Mantis Rider" not in cmp_md, "comparison must intersect shared spells"
+cmp_json = load("compare.json")
+assert cmp_json["object"] == "comparison" and cmp_json["decks"] == ["sample", "fetch"]
+cmp_names = [s["card"] for s in cmp_json["spells"]]
+assert "Lightning Bolt" in cmp_names and "Siege Rhino" in cmp_names
+bolt_cmp = next(s for s in cmp_json["spells"] if s["card"] == "Lightning Bolt")
+assert len(bolt_cmp["values"]) == 2 and all(v is None or 0.0 <= v <= 1.0 for v in bolt_cmp["values"])
 
 cards = load("cards.json")
 assert cards["count"] == 29 and len(cards["cards"]) == 29
@@ -338,7 +366,7 @@ health, ct = req("/healthz")
 assert health["status"] == "ok" and health["port"] == "p27-manabase", health
 assert health["runtime"] == "rust-single-binary" and health["ui_assets"] == 3 and health["shared_ui_assets"] >= 1
 assert health["cards"] == 29 and health["card_snapshots"] == 1 and health["simulations"] == 0
-assert health["routes"] == 25 and len(health["fixture_hashes"]) == 5
+assert health["routes"] == 26 and len(health["fixture_hashes"]) == 5
 
 status, _ = req("/api/status")
 assert status["cards"] == 29 and status["active_snapshot"]["version"] == "embedded-fixture-1"
@@ -348,6 +376,8 @@ index_bytes, index_ct = req("/", raw=True)
 assert "text/html" in index_ct
 index = index_bytes.decode()
 assert "Manabase" in index and 'id="deck-code"' in index and 'id="run-btn"' in index
+assert 'id="bench-lands"' in index and 'id="compare-btn"' in index and 'id="report-tab-html"' in index
+assert 'class="skip-link"' in index and 'id="results-empty"' in index
 assert 'href="/about"' in index and "http://" not in index and "https://" not in index
 about_bytes, _ = req("/about", raw=True)
 about = about_bytes.decode()
@@ -401,6 +431,20 @@ assert rep["object"] == "report" and rep["trials"] == 240 and rep["maxturns"] ==
 assert sum(rep["hand_sizes"].values()) == 240 and len(rep["cards"]) == 10
 assert "Finished running http-smoke - On the Play. Ran 240 trials." in rep["text"]
 assert "<table>" in rep["html"] and "| Turn 1" in rep["reddit"]
+assert "???" not in rep["text"], "text report must not emit placeholder CI markers"
+assert "&plusmn;" in rep["html"] and "±" in rep["reddit"], "report formats must carry CI markers"
+cmp, _ = req("/api/compare?names=http-smoke,http-draw")
+assert cmp["object"] == "comparison" and cmp["decks"] == ["http-smoke", "http-draw"]
+assert cmp["spells"] and "The following percentages are for casts **on curve**" in cmp["reddit"]
+assert "Spell | http-smoke | http-draw" in cmp["reddit"] and "%±" in cmp["reddit"]
+bolt_cmp = next(s for s in cmp["spells"] if s["card"] == "Lightning Bolt")
+assert len(bolt_cmp["values"]) == 2
+bad, _ = req("/api/compare?names=http-smoke", code=400)
+assert bad["error"] == "bad_query"
+bad, _ = req("/api/compare", code=400)
+assert bad["error"] == "bad_query"
+bad, _ = req("/api/compare?names=http-smoke,nope", code=404)
+assert bad["error"] == "deck_not_found"
 bad, _ = req("/api/report?name=nope", code=404)
 assert bad["error"] == "deck_not_found"
 bad, _ = req("/api/report", code=400)
