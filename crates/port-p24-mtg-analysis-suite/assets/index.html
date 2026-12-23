@@ -3,25 +3,51 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#251941">
+  <meta name="description" content="Clean-room local port of mtgas, mtgnode and senseis-top: shared rooms, life counter, tabletop zones, lobby, deck builder and game log.">
   <title>P24 MTG Analysis Suite — local port</title>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <header>
-    <h1>P24 MTG Analysis Suite local port</h1>
-    <p class="note">Clean-room single-binary port of mtgas + mtgnode + senseis-top over one shared room protocol. Fixtures only; no scraping, no remote data, no PHP/Node/Socket.IO/React runtime.</p>
-    <nav aria-label="Primary">
-      <a href="#life">Life counter</a>
-      <a href="#tabletop">Tabletop</a>
-      <a href="#lobby">Lobby</a>
-      <a href="#deckbuilder">Deck builder</a>
-      <a href="/provenance">Provenance</a>
-      <a href="/api/rooms">Rooms JSON</a>
-    </nav>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="brand-row">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">&#9822;</span>
+        <div>
+          <p class="eyebrow">Clean-room suite &middot; fixtures only</p>
+          <h1>P24 MTG Analysis Suite local port</h1>
+          <p class="note">Clean-room single-binary port of mtgas + mtgnode + senseis-top over one shared room protocol. Fixtures only; no scraping, no remote data, no PHP/Node/Socket.IO/React runtime.</p>
+        </div>
+      </div>
+      <nav class="tab-bar" aria-label="Primary">
+        <a href="#room-panel">Room</a>
+        <a href="#life">Life counter</a>
+        <a href="#tabletop">Tabletop</a>
+        <a href="#lobby">Lobby</a>
+        <a href="#deckbuilder">Deck builder</a>
+        <a class="nav-utility" href="/provenance">Provenance</a>
+        <a class="nav-utility" href="/api/rooms">Rooms JSON</a>
+      </nav>
+    </div>
+    <ul class="chips" aria-label="Session summary">
+      <li class="chip" id="chip-room">No room</li>
+      <li class="chip" id="chip-seats">0 seats</li>
+      <li class="chip" id="chip-cards">17 cards</li>
+      <li class="chip" id="chip-log">0 events</li>
+      <li class="chip chip-live" id="chip-live">offline</li>
+    </ul>
   </header>
-  <main>
-    <section id="room-panel" aria-labelledby="room-heading">
-      <h2 id="room-heading">Shared room</h2>
+
+  <main id="main">
+    <section id="room-panel" class="panel panel-primary" aria-labelledby="room-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="room-heading">Shared room</h2>
+          <p class="note">Create a room, join by code, share the link, or reconnect to your last table.</p>
+        </div>
+        <span class="pill">mtgas &middot; mtgnode &middot; senseis-top</span>
+      </div>
       <form id="room-form" aria-label="Create or join a shared room">
         <div class="grid">
           <div>
@@ -66,35 +92,63 @@
         </div>
         <div class="row">
           <button type="submit" id="create-room">Create room</button>
-          <button type="button" id="join-room">Join room</button>
-          <button type="button" id="leave-room">Leave room</button>
-          <button type="button" id="reset-game">Reset / restart game</button>
-          <button type="button" id="refresh-rooms">Refresh lobby</button>
+          <button type="button" id="join-room" class="secondary">Join room</button>
+          <button type="button" id="leave-room" class="secondary">Leave room</button>
+          <button type="button" id="reset-game" class="danger">Reset / restart game</button>
+          <button type="button" id="refresh-rooms" class="secondary">Refresh lobby</button>
         </div>
-        <div class="row">
+        <div class="share-row">
           <label for="share-link">Share room link</label>
-          <input id="share-link" type="text" readonly placeholder="Created room link appears here">
-          <button type="button" id="copy-share">Copy link</button>
+          <div class="inline-copy">
+            <input id="share-link" type="text" readonly placeholder="Created room link appears here">
+            <button type="button" id="copy-share" class="secondary">Copy link</button>
+          </div>
         </div>
-        <p id="status" aria-live="polite" class="status">Not connected.</p>
-        <p id="presence" aria-live="polite">Presence: offline</p>
+        <div class="status-row">
+          <p id="status" aria-live="polite" class="status">Not connected.</p>
+          <p id="presence" aria-live="polite" class="presence">Presence: offline</p>
+        </div>
       </form>
     </section>
 
-    <section id="life" aria-labelledby="life-heading">
-      <h2 id="life-heading">Shared life counter (senseis-top)</h2>
-      <p class="note">Each seat controls its own life total; +/- controls sync through the shared room protocol. Includes spectators, turn/player name/colour customization, reset, general table counters and a mobile-friendly layout.</p>
-      <div class="row">
-        <button type="button" id="next-turn">Next turn</button>
-        <span id="turn-indicator" aria-live="polite">Turn: —</span>
-        <a id="spectator-link" href="/spectate/">Open spectator page</a>
+    <section id="life" class="panel" aria-labelledby="life-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="life-heading">Shared life counter (senseis-top)</h2>
+          <p class="note">Each seat controls its own life total; +/- controls sync through the shared room protocol. Includes spectators, turn/player name/colour customization, reset, general table counters and a mobile-friendly layout.</p>
+        </div>
+        <div class="row tight">
+          <button type="button" id="next-turn" class="secondary">Next turn</button>
+          <button type="button" id="join-spectator" class="secondary">Join as spectator</button>
+          <a id="spectator-link" class="button-link" href="/spectate/">Open spectator page</a>
+        </div>
       </div>
-      <div id="seats" class="seats" aria-live="polite"></div>
+      <p class="turn-line"><span id="turn-indicator" aria-live="polite">Turn: —</span></p>
+      <div id="seats" class="seats" aria-live="polite">
+        <p class="empty-state">Create or join a room to see player life totals.</p>
+      </div>
+
+      <div class="toolbar">
+        <form id="set-life-form" aria-label="Set exact life total" class="inline-form">
+          <div>
+            <label for="set-life-seat">Seat</label>
+            <select id="set-life-seat" name="seat"></select>
+          </div>
+          <div>
+            <label for="set-life-value">Life total</label>
+            <input id="set-life-value" name="value" type="number" min="-9999" max="9999" value="20">
+          </div>
+          <button type="submit" id="set-life-button">Set life</button>
+        </form>
+        <p id="history-summary" class="note" aria-live="polite">History: no events yet.</p>
+      </div>
+
       <form id="seat-form" aria-label="Customize seat">
+        <h3>Seat and counter controls</h3>
         <div class="grid">
           <div>
             <label for="seat-select">Seat</label>
-            <select id="seat-select" name="seat"></select>
+            <select id="seat-select" name="seat" aria-label="Seat to customize"></select>
           </div>
           <div>
             <label for="seat-name">Player name</label>
@@ -115,76 +169,126 @@
         </div>
         <div class="row">
           <button type="submit" id="seat-update">Update seat</button>
-          <button type="button" id="add-counter">Add counter</button>
-          <button type="button" id="remove-counter">Remove counter</button>
+          <button type="button" id="add-counter" class="secondary">Add counter</button>
+          <button type="button" id="remove-counter" class="secondary">Remove counter</button>
         </div>
       </form>
     </section>
 
-    <section id="tabletop" aria-labelledby="tabletop-heading">
-      <h2 id="tabletop-heading">Browser tabletop &amp; zones (mtgas / mtgnode)</h2>
-      <p class="note">Import a deck, shuffle, draw, play cards to the battlefield, tap, attack another seat, and drag cards between hand/battlefield/graveyard/exile. Local card images only; no remote image fetches.</p>
+    <section id="tabletop" class="panel" aria-labelledby="tabletop-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="tabletop-heading">Browser tabletop &amp; zones (mtgas / mtgnode)</h2>
+          <p class="note">Import a deck, shuffle, draw, play cards to the battlefield, tap, attack another seat, and move cards between hand/battlefield/graveyard/exile by drag or with the card action buttons. Local card images only; no remote image fetches.</p>
+        </div>
+        <label class="inline-select" for="deck-pick">Seat deck
+          <select id="deck-pick" name="deck_id"></select>
+        </label>
+      </div>
       <form id="deck-search-form" aria-label="Card search">
         <label for="card-query">Card search (name, t:instant, c:r, set:ELD, cmc&lt;=1)</label>
-        <input id="card-query" name="query" type="text" placeholder="t:instant c:r">
-        <div class="row">
+        <div class="search-row">
+          <input id="card-query" name="query" type="text" placeholder="t:instant c:r">
           <button type="submit">Search cards</button>
-          <button type="button" id="load-deck">Load deck into seat</button>
-          <button type="button" id="shuffle-seat">Shuffle seat library</button>
+        </div>
+        <div class="row">
+          <button type="button" id="load-deck" class="secondary">Load deck into seat</button>
+          <button type="button" id="shuffle-seat" class="secondary">Shuffle seat library</button>
           <button type="button" id="draw-card">Draw card</button>
         </div>
       </form>
-      <ul id="card-results" aria-live="polite"></ul>
-      <div id="card-image-wrap" class="card-image">
+      <ul id="card-results" class="result-list" aria-live="polite"></ul>
+      <div id="card-image-wrap" class="card-image-card">
         <img id="card-image" src="" alt="Local card image preview" hidden>
-        <p id="image-note" class="note">Local card images only; remote fetch disabled.</p>
+        <p id="image-note" class="note">Select a card to preview its local image.</p>
       </div>
+
       <div class="zones">
-        <div>
-          <h3>Hand</h3>
-          <ul id="zone-hand" class="zone" data-zone="hand"></ul>
+        <div class="zone-panel">
+          <h3>Hand <span class="zone-count" data-count-zone="hand">0</span></h3>
+          <ul id="zone-hand" class="zone dropzone" data-zone="hand" aria-label="Hand cards"></ul>
         </div>
-        <div>
-          <h3>Battlefield</h3>
-          <ul id="zone-battlefield" class="zone dropzone" data-zone="battlefield"></ul>
+        <div class="zone-panel">
+          <h3>Battlefield <span class="zone-count" data-count-zone="battlefield">0</span></h3>
+          <ul id="zone-battlefield" class="zone dropzone" data-zone="battlefield" aria-label="Battlefield cards"></ul>
         </div>
-        <div>
-          <h3>Graveyard</h3>
-          <ul id="zone-graveyard" class="zone dropzone" data-zone="graveyard"></ul>
+        <div class="zone-panel">
+          <h3>Graveyard <span class="zone-count" data-count-zone="graveyard">0</span></h3>
+          <ul id="zone-graveyard" class="zone dropzone" data-zone="graveyard" aria-label="Graveyard cards"></ul>
         </div>
-        <div>
-          <h3>Exile</h3>
-          <ul id="zone-exile" class="zone dropzone" data-zone="exile"></ul>
+        <div class="zone-panel">
+          <h3>Exile <span class="zone-count" data-count-zone="exile">0</span></h3>
+          <ul id="zone-exile" class="zone dropzone" data-zone="exile" aria-label="Exile cards"></ul>
         </div>
       </div>
-      <div class="row">
-        <label for="target-seat">Attack target seat</label>
-        <input id="target-seat" type="number" min="1" max="5" value="2">
-        <label for="deck-text">Deck list</label>
+      <p class="hint">Card buttons: Play (hand), Tap/Untap, Attack target, To graveyard, To exile, To hand. Drag and drop also moves cards between zones.</p>
+
+      <div class="row split-row">
+        <div class="field-inline">
+          <label for="target-seat">Attack target seat</label>
+          <input id="target-seat" type="number" min="1" max="5" value="2">
+        </div>
+        <div class="field-inline grow">
+          <label for="deck-text">Deck list</label>
+          <textarea id="deck-text" rows="6" aria-label="Deck list for import" placeholder="4 Lightning Bolt&#10;2x Shock&#10;1 Sol Ring"></textarea>
+        </div>
       </div>
-      <textarea id="deck-text" rows="6" aria-label="Deck list for import" placeholder="4 Lightning Bolt&#10;2x Shock&#10;1 Sol Ring"></textarea>
       <div class="row">
         <label for="deck-name">Deck name</label>
         <input id="deck-name" type="text" placeholder="My deck">
         <button type="button" id="save-deck">Save deck</button>
       </div>
+
+      <div class="image-import">
+        <h3>Local card images</h3>
+        <p class="note">Import a local SVG, PNG, JPG, WEBP or GIF up to 4 MiB for a card name. Files stay under the data directory; remote fetching is disabled.</p>
+        <form id="image-import-form" aria-label="Import local card image">
+          <div class="grid">
+            <div>
+              <label for="image-name">Card name</label>
+              <input id="image-name" name="name" type="text" placeholder="Sol Ring">
+            </div>
+            <div>
+              <label for="image-file">Image file</label>
+              <input id="image-file" name="file" type="file" accept=".svg,.png,.jpg,.jpeg,.webp,.gif,image/svg+xml,image/png,image/jpeg,image/webp,image/gif">
+            </div>
+          </div>
+          <div class="row">
+            <button type="button" id="import-image">Import image</button>
+            <button type="button" id="refresh-images" class="secondary">Refresh image list</button>
+          </div>
+          <p id="image-import-status" class="status" aria-live="polite">No local images imported yet.</p>
+        </form>
+        <ul id="image-list" class="image-list" aria-live="polite"></ul>
+      </div>
+
       <form id="chat-form" aria-label="Room chat">
         <label for="chat-text">Chat / presence message</label>
-        <input id="chat-text" type="text" placeholder="Say something to the room">
-        <button type="submit">Send chat</button>
+        <div class="search-row">
+          <input id="chat-text" type="text" placeholder="Say something to the room">
+          <button type="submit">Send chat</button>
+        </div>
       </form>
-      <h3>Game log &amp; history</h3>
-      <ol id="game-log" aria-live="polite"></ol>
+      <div class="log-head">
+        <h3>Game log &amp; history</h3>
+        <button type="button" id="refresh-log" class="secondary">Refresh log</button>
+      </div>
+      <ol id="game-log" class="game-log" aria-live="polite"></ol>
     </section>
 
-    <section id="lobby" aria-labelledby="lobby-heading">
-      <h2 id="lobby-heading">Main lobby (mtgnode)</h2>
-      <p class="note">Hosted games list, create/join room, self-play/debug zone and local accounts.</p>
-      <div class="row">
-        <button type="button" id="self-play-button">Open self-play debug zone</button>
+    <section id="lobby" class="panel" aria-labelledby="lobby-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="lobby-heading">Main lobby (mtgnode)</h2>
+          <p class="note">Hosted games list, create/join room, self-play/debug zone and local accounts.</p>
+        </div>
+        <button type="button" id="self-play-button" class="secondary">Open self-play debug zone</button>
       </div>
-      <ul id="lobby-list" aria-live="polite"></ul>
+      <ul id="lobby-list" class="lobby-list" aria-live="polite">
+        <li class="empty-state">No hosted games yet.</li>
+      </ul>
       <form id="account-form" aria-label="Local player account">
+        <h3>Local account</h3>
         <div class="grid">
           <div>
             <label for="account-username">Username</label>
@@ -197,23 +301,55 @@
         </div>
         <div class="row">
           <button type="button" id="register-user">Register</button>
-          <button type="button" id="login-user">Login</button>
-          <button type="button" id="refresh-decks">Load my decks</button>
+          <button type="button" id="login-user" class="secondary">Login</button>
+          <button type="button" id="logout-user" class="secondary">Sign out</button>
+          <button type="button" id="refresh-decks" class="secondary">Load my decks</button>
         </div>
         <p id="account-status" aria-live="polite">Not signed in.</p>
       </form>
-      <ul id="deck-list" aria-live="polite"></ul>
+      <h3>Saved decks</h3>
+      <ul id="deck-list" class="deck-list" aria-live="polite"></ul>
     </section>
 
-    <section id="deckbuilder" aria-labelledby="deckbuilder-heading">
-      <h2 id="deckbuilder-heading">Deck builder (mtgnode)</h2>
-      <p class="note">Search the embedded fixture card catalogue, parse deck lists and store user decks in SQLite.</p>
+    <section id="deckbuilder" class="panel" aria-labelledby="deckbuilder-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="deckbuilder-heading">Deck builder (mtgnode)</h2>
+          <p class="note">Search the embedded fixture card catalogue, browse sets, parse deck lists and store user decks in SQLite.</p>
+        </div>
+      </div>
       <form id="builder-search-form" aria-label="Deck builder card search">
         <label for="builder-query">Search cards by name or type</label>
-        <input id="builder-query" type="text" placeholder="Goblin">
-        <button type="submit">Search</button>
+        <div class="search-row">
+          <input id="builder-query" type="text" placeholder="Goblin">
+          <button type="submit">Search</button>
+        </div>
       </form>
-      <ul id="builder-results" aria-live="polite"></ul>
+      <ul id="builder-results" class="result-list" aria-live="polite"></ul>
+
+      <div class="two-col">
+        <div>
+          <h3>Sets</h3>
+          <ul id="sets-list" class="set-list" aria-live="polite"></ul>
+        </div>
+        <div>
+          <h3>Deck list parser</h3>
+          <form id="parse-form" aria-label="Parse a deck list">
+            <label for="parse-text">Deck list text</label>
+            <textarea id="parse-text" rows="5" placeholder="4 Lightning Bolt&#10;2x Shock&#10;Sideboard&#10;1 Sol Ring"></textarea>
+            <div class="row">
+              <button type="submit" id="parse-deck">Parse deck</button>
+              <button type="button" id="use-sample-deck" class="secondary">Use sample deck</button>
+            </div>
+          </form>
+          <p id="parse-status" class="status" aria-live="polite">No deck parsed yet.</p>
+        </div>
+      </div>
+
+      <h3>Deck detail</h3>
+      <div id="deck-detail" class="deck-detail" aria-live="polite">
+        <p class="empty-state">Choose View on a saved deck to inspect its cards.</p>
+      </div>
     </section>
   </main>
   <footer>

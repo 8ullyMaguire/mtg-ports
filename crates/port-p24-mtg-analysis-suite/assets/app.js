@@ -1,7 +1,7 @@
 // P24 MTG Analysis Suite local UI — clean-room, relative APIs, no external URLs.
 // Shared room protocol actions used by this UI include INCREMENT_LIFE,
-// DECREMENT_LIFE, RESET_GAME, SET_LIFE_REQUEST, SEAT_UPDATE, COUNTER, CHAT,
-// DRAW, LOAD_DECK, SHUFFLE, PLAY_CARD, MOVE_CARD, TAP, ATTACK and NEXT_TURN.
+// DECREMENT_LIFE, SET_LIFE_REQUEST, RESET_GAME, SEAT_UPDATE, COUNTER, CHAT,
+// DRAW, LOAD_DECK, SHUFFLE, PLAY_CARD, MOVE_CARD, TAP, UNTAP, ATTACK and NEXT_TURN.
 (function () {
   'use strict';
 
@@ -44,15 +44,34 @@
     if ($('status')) $('status').textContent = text;
   }
 
+  function setPresence(text) {
+    if ($('presence')) $('presence').textContent = 'Presence: ' + text;
+  }
+
   function currentSeat() {
     const sel = $('seat-select');
-    return sel && sel.value ? Number(sel.value) : 1;
+    return sel && sel.value ? Number(sel.value) : 0;
   }
 
   function shareUrl(room) {
     const code = room && (room.code || room.roomId);
     if (!code) return '';
     return location.origin + '/r/' + encodeURIComponent(code);
+  }
+
+  function updateChips() {
+    const room = state.room;
+    if ($('chip-room')) $('chip-room').textContent = room ? ('Room ' + (room.code || room.roomId) + ' · ' + room.kind) : 'No room';
+    if ($('chip-seats')) $('chip-seats').textContent = room ? ((room.seats || []).length + '/' + room.max_seats + ' seats') : '0 seats';
+    if ($('chip-log')) $('chip-log').textContent = room ? ((room.log_seq || 0) + ' events') : '0 events';
+  }
+
+  function connectedPresence(room) {
+    const seats = (room && room.seats) || [];
+    const specs = (room && room.spectators) || [];
+    const online = seats.filter((s) => s.connected).length;
+    const watching = specs.filter((s) => s.connected).length;
+    return online + ' online · ' + watching + ' spectator' + (watching === 1 ? '' : 's');
   }
 
   function renderRoom(room) {
@@ -64,6 +83,7 @@
     if ($('share-link')) $('share-link').value = shareUrl(room);
     if ($('spectator-link')) $('spectator-link').href = '/spectate/' + encodeURIComponent(room.code || room.roomId || '');
     if ($('turn-indicator')) $('turn-indicator').textContent = 'Turn: seat ' + room.turn_seat + ' · round ' + room.round + ' · resets ' + room.reset_count;
+    if ($('chip-live')) $('chip-live').textContent = 'live · ' + connectedPresence(room);
     if (($('room-code')) && !$('room-code').value) $('room-code').value = room.code || room.roomId || '';
 
     const seats = room.seats || [];
@@ -71,19 +91,21 @@
     if (seatsEl) {
       seatsEl.innerHTML = seats.map((seat) => {
         const counters = Object.entries(seat.counters || {}).map(([k, v]) => '<li>' + esc(k) + ': ' + esc(v) + '</li>').join('');
+        const statusText = seat.connected ? 'online' : 'disconnected';
         return '<article class="seat' + (seat.seat === room.turn_seat ? ' active' : '') + '" style="--seat-color:' + esc(seat.color) + '" data-seat="' + seat.seat + '">' +
-          '<h3>Seat ' + seat.seat + ' · ' + esc(seat.name) + '</h3>' +
-          '<p class="note">' + (seat.connected ? 'online' : 'disconnected') + ' · ' + esc(seat.user_id) + '</p>' +
+          '<header class="seat-head"><h3>Seat ' + seat.seat + ' · ' + esc(seat.name) + '</h3>' +
+          '<span class="seat-status' + (seat.connected ? ' online' : '') + '">' + statusText + '</span></header>' +
+          '<p class="note">' + esc(seat.user_id) + '</p>' +
           '<div class="life-total" aria-label="Life total seat ' + seat.seat + '">' + seat.life + '</div>' +
           '<div class="life-controls">' +
           '<button type="button" data-life-seat="' + seat.seat + '" data-life-delta="1" aria-label="Increase life for seat ' + seat.seat + '">+</button>' +
           '<button type="button" data-life-seat="' + seat.seat + '" data-life-delta="-1" aria-label="Decrease life for seat ' + seat.seat + '">-</button>' +
           '</div>' +
-          '<p class="note">hand ' + seat.hand_count + ' · battlefield ' + seat.battlefield_count + ' · library ' + seat.library_count + '</p>' +
+          '<p class="note seat-counts">hand ' + seat.hand_count + ' · battlefield ' + seat.battlefield_count + ' · library ' + seat.library_count + '</p>' +
           '<ul class="counter-list">' + counters + '</ul>' +
           '</article>';
-      }).join('');
-      document.querySelectorAll('[data-life-seat]').forEach((btn) => {
+      }).join('') || '<p class="empty-state">No seats yet.</p>';
+      seatsEl.querySelectorAll('[data-life-seat]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const seat = Number(btn.getAttribute('data-life-seat'));
           const delta = Number(btn.getAttribute('data-life-delta'));
@@ -94,19 +116,74 @@
     const sel = $('seat-select');
     if (sel) {
       const prev = sel.value;
-      sel.innerHTML = seats.map((s) => '<option value="' + s.seat + '">Seat ' + s.seat + ' — ' + esc(s.name) + ' (' + s.life + ')</option>').join('') +
-        (room.spectators || []).map((s, i) => '<option value="0">Spectator — ' + esc(s.name) + '</option>').slice(0, 0).join('');
+      sel.innerHTML = seats.map((s) => '<option value="' + s.seat + '">Seat ' + s.seat + ' — ' + esc(s.name) + ' (' + s.life + ')</option>').join('');
       if (prev && Array.from(sel.options).some((o) => o.value === prev)) sel.value = prev;
     }
+    const lifeSel = $('set-life-seat');
+    if (lifeSel) {
+      const prev = lifeSel.value;
+      lifeSel.innerHTML = seats.map((s) => '<option value="' + s.seat + '">Seat ' + s.seat + ' — ' + esc(s.name) + '</option>').join('');
+      if (prev && Array.from(lifeSel.options).some((o) => o.value === prev)) lifeSel.value = prev;
+    }
+    setPresence(connectedPresence(room));
+    updateChips();
     renderZones();
   }
 
   function mySeat() {
-    const seat = currentSeat();
-    if (seat) return seat;
+    const selected = currentSeat();
+    if (selected) return selected;
     const seats = (state.room && state.room.seats) || [];
     const mine = seats.find((s) => s.user_id === state.userId);
     return mine ? mine.seat : 1;
+  }
+
+  function zoneButton(action, label, card, zone) {
+    return '<button type="button" class="mini" data-card-action="' + action + '" data-card-id="' + card.id +
+      '" data-card-name="' + esc(card.name) + '" data-card-zone="' + zone +
+      '" aria-label="' + esc(label + ' ' + card.name) + '">' + esc(label) + '</button>';
+  }
+
+  function cardActionButtons(card, zone) {
+    const buttons = [];
+    if (zone === 'hand') {
+      buttons.push(zoneButton('play', 'Play', card, zone));
+      buttons.push(zoneButton('move-graveyard', 'To graveyard', card, zone));
+      buttons.push(zoneButton('move-exile', 'To exile', card, zone));
+    } else if (zone === 'battlefield') {
+      buttons.push(zoneButton(card.tapped ? 'untap' : 'tap', card.tapped ? 'Untap' : 'Tap', card, zone));
+      buttons.push(zoneButton('attack', 'Attack target', card, zone));
+      buttons.push(zoneButton('move-hand', 'To hand', card, zone));
+      buttons.push(zoneButton('move-graveyard', 'To graveyard', card, zone));
+      buttons.push(zoneButton('move-exile', 'To exile', card, zone));
+    } else if (zone === 'graveyard') {
+      buttons.push(zoneButton('move-hand', 'To hand', card, zone));
+      buttons.push(zoneButton('move-exile', 'To exile', card, zone));
+    } else if (zone === 'exile') {
+      buttons.push(zoneButton('move-hand', 'To hand', card, zone));
+      buttons.push(zoneButton('move-graveyard', 'To graveyard', card, zone));
+    }
+    return buttons.join('');
+  }
+
+  function handleCardAction(btn, targetZone) {
+    const action = btn.getAttribute('data-card-action');
+    const cardId = Number(btn.getAttribute('data-card-id'));
+    const cardName = btn.getAttribute('data-card-name');
+    const seat = mySeat();
+    if (action === 'play') { sendAction('PLAY_CARD', { seat: seat, card_id: cardId }); return; }
+    if (action === 'tap') { sendAction('TAP', { seat: seat, card_id: cardId }); return; }
+    if (action === 'untap') { sendAction('UNTAP', { seat: seat, card_id: cardId }); return; }
+    if (action === 'attack') {
+      const target = Number($('target-seat') && $('target-seat').value);
+      if (!target) { status('Choose an attack target seat first.'); return; }
+      sendAction('ATTACK', { seat: seat, card_id: cardId, card: cardName, target: target });
+      return;
+    }
+    if (action.indexOf('move-') === 0) {
+      const zone = action.slice(5);
+      sendAction('MOVE_CARD', { seat: seat, card_id: cardId, card: cardName, zone: zone || targetZone });
+    }
   }
 
   function renderZones() {
@@ -114,30 +191,48 @@
     const seatNo = mySeat();
     const seat = (state.room.seats || []).find((s) => s.seat === seatNo) || (state.room.seats || [])[0];
     if (!seat) return;
-    ['hand', 'battlefield', 'graveyard', 'exile', 'library'].forEach((zone) => {
+    ['hand', 'battlefield', 'graveyard', 'exile'].forEach((zone) => {
       const el = $('zone-' + zone);
       if (!el) return;
-      el.innerHTML = (seat[zone] || []).map((card) => {
+      const cards = seat[zone] || [];
+      el.innerHTML = cards.map((card) => {
         const cls = [card.tapped ? 'tapped' : '', card.attacking ? 'attacking' : ''].filter(Boolean).join(' ');
-        return '<li draggable="true" data-card-id="' + card.id + '" data-card-name="' + esc(card.name) + '" data-zone="' + zone + '" class="' + cls + '">' +
-          esc(card.name) + (card.tapped ? ' (tapped)' : '') + (card.attacking ? ' → seat ' + card.attacking_target : '') + '</li>';
+        const suffix = (card.tapped ? ' (tapped)' : '') + (card.attacking ? ' → seat ' + card.attacking_target : '');
+        return '<li draggable="true" data-card-id="' + card.id + '" data-card-name="' + esc(card.name) +
+          '" data-zone="' + zone + '" class="' + cls + '">' +
+          '<span class="card-name">' + esc(card.name) + esc(suffix) + '</span>' +
+          '<span class="card-buttons">' + cardActionButtons(card, zone) + '</span></li>';
       }).join('');
-    });
-    document.querySelectorAll('.zone li').forEach((li) => {
-      li.addEventListener('dragstart', (ev) => {
-        ev.dataTransfer.setData('text/plain', JSON.stringify({
-          card_id: Number(li.getAttribute('data-card-id')),
-          card: li.getAttribute('data-card-name'),
-          from: li.getAttribute('data-zone')
-        }));
+      el.querySelectorAll('li').forEach((li) => {
+        li.addEventListener('dragstart', (ev) => {
+          ev.dataTransfer.setData('text/plain', JSON.stringify({
+            card_id: Number(li.getAttribute('data-card-id')),
+            card: li.getAttribute('data-card-name'),
+            from: li.getAttribute('data-zone')
+          }));
+        });
+        li.addEventListener('click', (ev) => {
+          if (ev.target && ev.target.closest && ev.target.closest('button')) return;
+          const cardZone = li.getAttribute('data-zone');
+          const cardId = Number(li.getAttribute('data-card-id'));
+          if (cardZone === 'hand') sendAction('PLAY_CARD', { seat: mySeat(), card_id: cardId });
+          else if (cardZone === 'battlefield') sendAction('TAP', { seat: mySeat(), card_id: cardId });
+        });
       });
-      li.addEventListener('click', () => {
-        const zone = li.getAttribute('data-zone');
-        if (zone === 'hand') sendAction('PLAY_CARD', { seat: mySeat(), card_id: Number(li.getAttribute('data-card-id')) });
-        else if (zone === 'battlefield') sendAction('TAP', { seat: mySeat(), card_id: Number(li.getAttribute('data-card-id')) });
+      el.querySelectorAll('[data-card-action]').forEach((btn) => {
+        btn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          handleCardAction(btn, zone);
+        });
       });
     });
-    document.querySelectorAll('.zone.dropzone').forEach((zoneEl) => {
+    document.querySelectorAll('[data-count-zone]').forEach((badge) => {
+      const zone = badge.getAttribute('data-count-zone');
+      badge.textContent = String(((seat && seat[zone]) || []).length);
+    });
+    document.querySelectorAll('.zone').forEach((zoneEl) => {
+      if (zoneEl.dataset.wiredDrop) return;
+      zoneEl.dataset.wiredDrop = '1';
       zoneEl.addEventListener('dragover', (ev) => ev.preventDefault());
       zoneEl.addEventListener('drop', (ev) => {
         ev.preventDefault();
@@ -176,6 +271,9 @@
       else if (e.kind === 'game_reset') text = 'game reset to ' + payload.starting_life + ' life';
       else if (e.kind === 'library_shuffled') text = 'seat ' + payload.seat + ' shuffled library (seed ' + payload.seed + ')';
       else if (e.kind === 'deck_loaded') text = 'seat ' + payload.seat + ' loaded deck ' + (payload.deck_id == null ? '' : payload.deck_id) + ' (' + payload.count + ' cards)';
+      else if (e.kind === 'player_joined' || e.kind === 'player_left' || e.kind === 'player_reconnected') {
+        text = e.kind.replace(/_/g, ' ') + (payload.name ? ' — ' + payload.name : '') + (payload.spectator ? ' (spectator)' : '');
+      }
       return '<li data-seq="' + e.seq + '">' + esc(text) + '</li>';
     }).join('');
   }
@@ -185,20 +283,36 @@
     try {
       const log = await api('/api/rooms/' + encodeURIComponent(state.room.code || state.room.roomId) + '/log');
       renderLog(log.entries || log.events || []);
+      if ($('chip-log')) $('chip-log').textContent = (log.total != null ? log.total : ((log.entries || []).length)) + ' events';
+    } catch (_) {}
+    refreshHistory();
+  }
+
+  async function refreshHistory() {
+    if (!state.room) return;
+    try {
+      const code = encodeURIComponent(state.room.code || state.room.roomId);
+      const history = await api('/api/rooms/' + code + '/history');
+      if ($('history-summary')) {
+        $('history-summary').textContent = 'History: ' + history.kind + ' · ' + history.total + ' events · ' + history.chats +
+          ' chats · ' + history.resets + ' resets · round ' + history.round;
+      }
     } catch (_) {}
   }
 
   function sendAction(type, fields) {
-    if (!state.room) { status('Create or join a room first.'); return; }
+    if (!state.room) { status('Create or join a room first.'); return Promise.resolve(null); }
     const code = state.room.code || state.room.roomId;
     const body = Object.assign({ type: type, user_id: state.userId }, fields || {});
-    api('/api/rooms/' + encodeURIComponent(code) + '/action', { method: 'POST', body: body })
+    if (type === 'SET_LIFE_REQUEST' && !body.value) body.type = 'SET_LIFE_REQUEST';
+    return api('/api/rooms/' + encodeURIComponent(code) + '/action', { method: 'POST', body: body })
       .then((res) => {
         renderRoom(res.room);
         if (res.events) appendLocalEvents(res.events);
         refreshLog();
+        return res;
       })
-      .catch((err) => status('Action error: ' + err.message));
+      .catch((err) => { status('Action error: ' + err.message); return null; });
   }
 
   function appendLocalEvents(events) {
@@ -211,8 +325,6 @@
       el.appendChild(li);
     });
   }
-
-  async function postRoomActionNoThrow() {}
 
   // Create / join / leave / reset / share
   async function createRoom() {
@@ -256,6 +368,39 @@
     } catch (err) { status('Join error: ' + err.message); }
   }
 
+  async function joinSpectator() {
+    const code = (state.room && (state.room.code || state.room.roomId)) || ($('room-code').value || '').trim().toUpperCase();
+    if (!code) { status('Create or join a room before spectating.'); return; }
+    const attempt = async (userId) => {
+      const joined = await api('/api/rooms/' + encodeURIComponent(code) + '/join', {
+        method: 'POST',
+        body: {
+          user_id: userId,
+          name: $('player-name').value.trim() || null,
+          spectator: true,
+          password: $('room-password').value || null
+        }
+      });
+      return joined;
+    };
+    try {
+      let joined;
+      try {
+        joined = await attempt(state.userId);
+      } catch (err) {
+        if (err.code === 'USER_EXISTS') {
+          const alt = state.userId + '-spectator' + Math.floor(Math.random() * 9000 + 1000);
+          joined = await attempt(alt);
+        } else {
+          throw err;
+        }
+      }
+      renderRoom(joined.room);
+      status('Spectating room ' + code + (joined.reconnect ? ' (reconnected)' : '') + ' — read-only overview.');
+      refreshLog();
+    } catch (err) { status('Spectator error: ' + err.message); }
+  }
+
   async function leaveRoom() {
     if (!state.room) return;
     const code = state.room.code || state.room.roomId;
@@ -264,17 +409,35 @@
         method: 'POST', body: { user_id: state.userId, seat: currentSeat() || null }
       });
       status('Left room ' + code);
+      refreshLobby();
     } catch (err) { status('Leave error: ' + err.message); }
   }
 
   function connectWs(initialCode) {
-    if (state.ws && (state.ws.readyState === WebSocket.OPEN || state.ws.readyState === WebSocket.CONNECTING)) return;
+    if (state.ws && (state.ws.readyState === WebSocket.OPEN || state.ws.readyState === WebSocket.CONNECTING)) {
+      const code = initialCode || (state.room && (state.room.code || state.room.roomId));
+      if (state.ws.readyState === WebSocket.OPEN && code) {
+        state.ws.send(JSON.stringify({
+          type: 'JOIN_ROOM_REQUEST',
+          roomId: code,
+          userId: state.userId,
+          name: $('player-name').value.trim() || null,
+          life: Number($('starting-life').value) || 20,
+          password: $('room-password').value || null
+        }));
+      }
+      return;
+    }
     const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
     const ws = new WebSocket(proto + '//' + location.host + '/ws');
     state.ws = ws;
     ws.onopen = () => {
       state.wsRetries = 0;
       if ($('presence')) $('presence').textContent = 'Presence: connected';
+      if ($('chip-live') && !state.room) $('chip-live').textContent = 'live · idle';
+      if ($('status') && $('status').textContent === 'Not connected.') {
+        status('WebSocket connected — create or join a room.');
+      }
       const code = initialCode || (state.room && (state.room.code || state.room.roomId));
       if (code) {
         ws.send(JSON.stringify({
@@ -298,8 +461,10 @@
         if (msg.room) renderRoom(msg.room);
         status('Synced room ' + msg.roomId + ' live.');
       } else if (msg.type === 'UPDATE_USERS') {
-        if (msg.room) renderRoom(msg.room);
-        if ($('presence')) $('presence').textContent = 'Presence: ' + ((msg.users || []).length + 1) + ' in room';
+        if (msg.room) {
+          renderRoom(msg.room);
+          if (msg.room.code === (state.room && state.room.code)) refreshLog();
+        }
       } else if (msg.type === 'WS_ERROR') {
         status('Room error: ' + msg.error);
       }
@@ -310,7 +475,7 @@
         state.wsRetries += 1;
         setTimeout(() => {
           state.ws = null;
-          if (state.room) connectWs(state.room.code || state.room.roomId);
+          connectWs(state.room ? (state.room.code || state.room.roomId) : undefined);
         }, 2000);
       }
     };
@@ -322,13 +487,25 @@
     if (!el) return;
     el.innerHTML = (rooms || []).map((r) => {
       const code = r.roomId || r.code;
-      return '<li><strong>' + esc(r.name || code) + '</strong> (' + esc(code) + ') — ' + esc(r.kind) +
+      const share = r.sharePath || ('/r/' + code);
+      return '<li class="lobby-item"><div><strong>' + esc(r.name || code) + '</strong> (' + esc(code) + ') — ' + esc(r.kind) +
         ' · seats ' + r.seatCount + '/' + r.maxSeats + ' · online ' + r.userCount +
-        (r.isPrivate ? ' · password' : '') + (r.full ? ' · full' : '') +
-        ' <button type="button" class="secondary" data-join-code="' + esc(code) + '">Join</button></li>';
-    }).join('') || '<li>No hosted games yet.</li>';
+        ' · spectators ' + (r.spectatorCount || 0) +
+        (r.isPrivate ? ' · password' : '') + (r.full ? ' · full' : '') + (r.selfPlay ? ' · self-play' : '') +
+        '<br><a href="' + esc(share) + '">' + esc(share) + '</a></div>' +
+        '<div class="item-actions"><button type="button" class="secondary" data-join-code="' + esc(code) + '"' + (r.full ? ' disabled' : '') +
+        ' aria-label="Join room ' + esc(code) + '">Join</button>' +
+        '<button type="button" class="secondary" data-spec-code="' + esc(code) + '" aria-label="Spectate room ' + esc(code) + '">Spectate</button></div></li>';
+    }).join('') || '<li class="empty-state">No hosted games yet.</li>';
     document.querySelectorAll('[data-join-code]').forEach((btn) => {
-      btn.addEventListener('click', () => { $('room-code').value = btn.getAttribute('data-join-code'); joinRoom(); });
+      btn.addEventListener('click', () => { if ($('room-code')) $('room-code').value = btn.getAttribute('data-join-code'); joinRoom(); });
+    });
+    document.querySelectorAll('[data-spec-code]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const code = btn.getAttribute('data-spec-code');
+        if ($('room-code')) $('room-code').value = code;
+        joinSpectator();
+      });
     });
   }
 
@@ -377,13 +554,61 @@
       const path = state.username ? '/api/users/' + encodeURIComponent(state.username) + '/decks' : '/api/decks';
       const res = await api(path);
       if (el) el.innerHTML = (res.decks || []).map((d) =>
-        '<li>#' + d.id + ' <strong>' + esc(d.name) + '</strong> (' + d.total_cards + ' cards)' +
-        ' <button type="button" class="secondary" data-load-deck-id="' + d.id + '">Load in seat</button></li>'
-      ).join('') || '<li>No decks yet.</li>';
+        '<li class="deck-item"><div><strong>#' + d.id + ' ' + esc(d.name) + '</strong> — ' + d.total_cards + ' cards' +
+        (d.main_count != null ? ' (' + d.main_count + ' main, ' + d.sideboard_count + ' sideboard)' : '') +
+        (d.user ? ' · ' + esc(d.user) : '') + '</div>' +
+        '<div class="item-actions">' +
+        '<button type="button" class="secondary" data-load-deck-id="' + d.id + '" aria-label="Load deck ' + esc(d.name) + ' in seat">Load in seat</button>' +
+        '<button type="button" class="secondary" data-view-deck-id="' + d.id + '" aria-label="View deck ' + esc(d.name) + '">View</button>' +
+        '<button type="button" class="secondary danger-outline" data-delete-deck-id="' + d.id + '" aria-label="Delete deck ' + esc(d.name) + '">Delete</button>' +
+        '</div></li>'
+      ).join('') || '<li class="empty-state">No decks yet.</li>';
+      const pick = $('deck-pick');
+      if (pick) {
+        const prev = pick.value;
+        pick.innerHTML = (res.decks || []).map((d) => '<option value="' + d.id + '">#' + d.id + ' ' + esc(d.name) + ' (' + d.total_cards + ')</option>').join('');
+        if (prev && Array.from(pick.options).some((o) => o.value === prev)) pick.value = prev;
+      }
       document.querySelectorAll('[data-load-deck-id]').forEach((btn) => {
         btn.addEventListener('click', () => sendAction('LOAD_DECK', { seat: mySeat(), deck_id: Number(btn.getAttribute('data-load-deck-id')), seed: 42 }));
       });
+      document.querySelectorAll('[data-view-deck-id]').forEach((btn) => {
+        btn.addEventListener('click', () => viewDeck(Number(btn.getAttribute('data-view-deck-id'))));
+      });
+      document.querySelectorAll('[data-delete-deck-id]').forEach((btn) => {
+        btn.addEventListener('click', () => deleteDeck(Number(btn.getAttribute('data-delete-deck-id'))));
+      });
     } catch (err) { if (el) el.innerHTML = '<li>Deck error: ' + esc(err.message) + '</li>'; }
+  }
+
+  async function viewDeck(id) {
+    const wrap = $('deck-detail');
+    if (!wrap) return;
+    try {
+      const deck = await api('/api/decks/' + id);
+      const cards = deck.cards || [];
+      const rows = cards.map((c) =>
+        '<tr><td>' + esc(c.qty) + '</td><td>' + esc(c.name) + '</td><td>' + esc(c.section || 'main') + '</td><td>' +
+        esc([c.set_code, c.collector_number].filter(Boolean).join(' ') || '—') + '</td></tr>'
+      ).join('');
+      wrap.innerHTML = '<p><strong>#' + deck.id + ' ' + esc(deck.name) + '</strong> · ' + deck.total_cards + ' cards (' +
+        deck.main_count + ' main, ' + deck.sideboard_count + ' sideboard' + (deck.commander_count ? ', ' + deck.commander_count + ' commander' : '') + ')' +
+        (deck.shuffle_seed != null ? ' · shuffle seed ' + esc(deck.shuffle_seed) : '') + '</p>' +
+        (deck.unresolved && deck.unresolved.length ? '<p class="note">Unresolved: ' + esc(deck.unresolved.join(', ')) + '</p>' : '') +
+        '<div class="table-wrap" tabindex="0" role="region" aria-label="Deck cards table"><table><caption>Cards in ' + esc(deck.name) + '</caption>' +
+        '<thead><tr><th scope="col">Qty</th><th scope="col">Card</th><th scope="col">Section</th><th scope="col">Set / number</th></tr></thead>' +
+        '<tbody>' + (rows || '<tr><td colspan="4">No cards in this deck.</td></tr>') + '</tbody></table></div>';
+    } catch (err) {
+      wrap.innerHTML = '<p class="status">Deck error: ' + esc(err.message) + '</p>';
+    }
+  }
+
+  async function deleteDeck(id) {
+    try {
+      await api('/api/decks/' + id, { method: 'DELETE' });
+      status('Deleted deck #' + id + '.');
+      refreshDecks();
+    } catch (err) { status('Delete deck error: ' + err.message); }
   }
 
   async function saveDeck() {
@@ -395,6 +620,95 @@
       status('Saved deck #' + res.id + ' (' + res.total_cards + ' cards' + ((res.unresolved || []).length ? ', unresolved: ' + res.unresolved.join(', ') : '') + ')');
       refreshDecks();
     } catch (err) { status('Save deck error: ' + err.message); }
+  }
+
+  async function resolveCatalog() {
+    try {
+      const stats = await api('/api/stats');
+      if ($('chip-cards')) $('chip-cards').textContent = stats.cards + ' cards · ' + stats.sets + ' sets';
+      if ($('chip-decks')) $('chip-decks').textContent = stats.decks + ' decks';
+    } catch (_) {}
+    try {
+      const sets = await api('/api/sets');
+      const el = $('sets-list');
+      if (el) {
+        el.innerHTML = (sets.sets || []).map((s) =>
+          '<li><button type="button" class="secondary set-button" data-set-code="' + esc(s.code) + '" aria-label="Search cards in set ' + esc(s.code) + '">' +
+          '<strong>' + esc(s.code) + '</strong> · ' + esc(s.name || '') + ' (' + (s.card_count != null ? s.card_count : s.cards || 0) + ')</button></li>'
+        ).join('') || '<li class="empty-state">No sets in the fixture catalogue.</li>';
+        el.querySelectorAll('[data-set-code]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const code = btn.getAttribute('data-set-code');
+            if ($('builder-query')) $('builder-query').value = 'set:' + code;
+            searchCards('set:' + code, 'builder-results');
+          });
+        });
+      }
+    } catch (_) {}
+  }
+
+  async function refreshImages(skipStatus) {
+    const el = $('image-list');
+    try {
+      const res = await api('/api/images');
+      if (el) {
+        el.innerHTML = (res.images || []).map((img) =>
+          '<li class="image-item"><img src="' + esc(img.image_url) + '" alt="Local card image for ' + esc(img.name) + '" loading="lazy">' +
+          '<div><strong>' + esc(img.name) + '</strong><br><span class="note">' + esc(img.path) + ' · ' + img.bytes + ' bytes</span><br>' +
+          '<a href="' + esc(img.image_url) + '" target="_blank" rel="noopener">Open local image</a></div></li>'
+        ).join('') || '<li class="empty-state">No local images imported yet.</li>';
+      }
+      if ($('image-import-status') && !skipStatus) {
+        $('image-import-status').textContent = (res.total || 0) + ' local image(s) · ' + res.source_mode + ' · remote fetch disabled';
+      }
+    } catch (err) { if ($('image-import-status')) $('image-import-status').textContent = 'Image list error: ' + err.message; }
+  }
+
+  async function importImage() {
+    const name = ($('image-name') && $('image-name').value.trim()) || '';
+    const file = $('image-file') && $('image-file').files && $('image-file').files[0];
+    const out = $('image-import-status');
+    if (!name) { if (out) out.textContent = 'Enter a card name for the local image.'; return; }
+    if (!file) { if (out) out.textContent = 'Choose a local SVG/PNG/JPG/WEBP/GIF file.'; return; }
+    if (file.size > 4 * 1024 * 1024) { if (out) out.textContent = 'Image file must be at most 4 MiB.'; return; }
+    try {
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('could not read local file'));
+        reader.readAsDataURL(file);
+      });
+      const base64 = dataUrl.indexOf(',') >= 0 ? dataUrl.slice(dataUrl.indexOf(',') + 1) : dataUrl;
+      const res = await api('/api/images', { method: 'POST', body: { name: name, filename: file.name, content_base64: base64 } });
+      await refreshImages(true);
+      if (out) out.textContent = 'Imported ' + res.name + ' -> ' + res.image_url + ' (' + res.bytes + ' bytes, local only · remote fetch disabled).';
+      showLocalImage({ name: res.name, image_url: res.image_url });
+      if ($('card-query')) searchCards($('card-query').value, 'card-results');
+    } catch (err) { if (out) out.textContent = 'Image import error: ' + err.message; }
+  }
+
+  async function parseDeck() {
+    const text = ($('parse-text') && $('parse-text').value) || '';
+    const out = $('parse-status');
+    if (!text.trim()) { if (out) out.textContent = 'Paste a deck list to parse.'; return; }
+    try {
+      const res = await api('/api/deck/parse', { method: 'POST', body: { text: text } });
+      if (out) {
+        out.textContent = 'Parsed ' + res.total_cards + ' cards (' + res.main_count + ' main, ' + res.sideboard_count +
+          ' sideboard' + (res.commander_count ? ', ' + res.commander_count + ' commander' : '') + ')' +
+          ((res.unresolved || []).length ? ' · unresolved: ' + res.unresolved.join(', ') : ' · no unresolved cards');
+      }
+    } catch (err) { if (out) out.textContent = 'Parse error: ' + err.message; }
+  }
+
+  async function useSampleDeck() {
+    try {
+      const res = await fetch('/api/sample-deck');
+      const text = await res.text();
+      if ($('parse-text')) $('parse-text').value = text;
+      if ($('deck-text')) $('deck-text').value = text;
+      if ($('parse-status')) $('parse-status').textContent = 'Loaded the committed sample deck fixture.';
+    } catch (err) { if ($('parse-status')) $('parse-status').textContent = 'Sample deck error: ' + err.message; }
   }
 
   async function registerUser() {
@@ -423,38 +737,71 @@
     } catch (err) { if ($('account-status')) $('account-status').textContent = 'Login error: ' + err.message; }
   }
 
+  function logoutUser() {
+    state.token = null;
+    state.username = null;
+    try { localStorage.removeItem('p24.token'); localStorage.removeItem('p24.username'); } catch (_) {}
+    if ($('account-status')) $('account-status').textContent = 'Signed out of the local session.';
+    if ($('account-password')) $('account-password').value = '';
+    refreshDecks();
+  }
+
   function wire() {
     if (!document.body) return;
     const on = (id, ev, fn) => { const el = $(id); if (el) el.addEventListener(ev, fn); };
     on('room-form', 'submit', (ev) => { ev.preventDefault(); createRoom(); });
     on('join-room', 'click', () => joinRoom());
+    on('join-spectator', 'click', joinSpectator);
     on('leave-room', 'click', leaveRoom);
     on('reset-game', 'click', () => sendAction('RESET_GAME', {}));
     on('refresh-rooms', 'click', refreshLobby);
     on('copy-share', 'click', () => {
       const input = $('share-link');
-      if (input && input.value) { input.select(); try { document.execCommand('copy'); } catch (_) {} status('Share link copied: ' + input.value); }
+      if (input && input.value) {
+        input.select();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(input.value).then(() => status('Share link copied: ' + input.value)).catch(() => status('Share link: ' + input.value));
+        } else {
+          try { document.execCommand('copy'); } catch (_) {}
+          status('Share link copied: ' + input.value);
+        }
+      }
     });
     on('next-turn', 'click', () => sendAction('NEXT_TURN', {}));
+    on('set-life-form', 'submit', (ev) => {
+      ev.preventDefault();
+      const seat = Number(($('set-life-seat') && $('set-life-seat').value) || 0);
+      const value = Number($('set-life-value') && $('set-life-value').value);
+      if (!seat || !Number.isFinite(value)) { status('Choose a seat and numeric life total.'); return; }
+      sendAction('SET_LIFE_REQUEST', { seat: seat, value: value });
+    });
     on('seat-form', 'submit', (ev) => {
       ev.preventDefault();
       const fields = { seat: currentSeat() };
       if ($('seat-name').value.trim()) fields.name = $('seat-name').value.trim();
       if ($('seat-color').value.trim()) fields.color = $('seat-color').value.trim();
+      if (!fields.name && !fields.color) { status('Enter a player name or colour to update the seat.'); return; }
       sendAction('SEAT_UPDATE', fields);
     });
-    on('add-counter', 'click', () => sendAction('COUNTER', { seat: currentSeat(), name: $('counter-name').value.trim(), delta: Number($('counter-delta').value) || 1 }));
-    on('remove-counter', 'click', () => sendAction('COUNTER', { seat: currentSeat(), name: $('counter-name').value.trim(), delta: -(Math.abs(Number($('counter-delta').value) || 1)) }));
+    on('add-counter', 'click', () => sendAction('COUNTER', { seat: currentSeat() || 1, name: $('counter-name').value.trim(), delta: Number($('counter-delta').value) || 1 }));
+    on('remove-counter', 'click', () => sendAction('COUNTER', { seat: currentSeat() || 1, name: $('counter-name').value.trim(), delta: -(Math.abs(Number($('counter-delta').value) || 1)) }));
     on('deck-search-form', 'submit', (ev) => { ev.preventDefault(); searchCards($('card-query').value, 'card-results'); });
     on('builder-search-form', 'submit', (ev) => { ev.preventDefault(); searchCards($('builder-query').value, 'builder-results'); });
-    on('load-deck', 'click', () => sendAction('LOAD_DECK', { seat: mySeat(), deck_id: 1, seed: 42 }));
+    on('load-deck', 'click', () => {
+      const pick = $('deck-pick');
+      sendAction('LOAD_DECK', { seat: mySeat(), deck_id: Number(pick && pick.value) || 1, seed: 42 });
+    });
     on('shuffle-seat', 'click', () => sendAction('SHUFFLE', { seat: mySeat(), seed: Math.floor(Math.random() * 100000) }));
     on('draw-card', 'click', () => sendAction('DRAW', { seat: mySeat(), n: 1 }));
     on('chat-form', 'submit', (ev) => { ev.preventDefault(); const text = $('chat-text').value.trim(); if (text) { sendAction('CHAT', { seat: mySeat(), text: text }); $('chat-text').value = ''; } });
     on('save-deck', 'click', saveDeck);
+    on('parse-form', 'submit', (ev) => { ev.preventDefault(); parseDeck(); });
+    on('use-sample-deck', 'click', useSampleDeck);
     on('register-user', 'click', registerUser);
     on('login-user', 'click', loginUser);
+    on('logout-user', 'click', logoutUser);
     on('refresh-decks', 'click', refreshDecks);
+    on('refresh-log', 'click', refreshLog);
     on('self-play-button', 'click', async () => {
       try {
         const room = await api('/api/rooms', { method: 'POST', body: {
@@ -463,8 +810,11 @@
         renderRoom(room);
         connectWs(room.code);
         status('Self-play/debug room ' + room.code + ' ready (two mirrored seats).');
+        refreshLog();
       } catch (err) { status('Self-play error: ' + err.message); }
     });
+    on('import-image', 'click', importImage);
+    on('refresh-images', 'click', refreshImages);
     on('seat-select', 'change', renderZones);
     on('user-id', 'change', () => { state.userId = $('user-id').value.trim() || 'local'; });
 
@@ -497,18 +847,23 @@
         if (saved && saved.code) {
           if ($('room-code')) $('room-code').value = saved.code;
           status('Reconnecting to last room ' + saved.code + '…');
-          const room = api('/api/rooms/' + encodeURIComponent(saved.code)).then((room) => {
+          api('/api/rooms/' + encodeURIComponent(saved.code)).then((room) => {
             renderRoom(room);
             connectWs(saved.code);
             refreshLog();
             return room;
-          }).catch(() => {});
-          void room;
+          }).catch(() => {
+            try { localStorage.removeItem('p24.lastRoom'); } catch (_) {}
+            status('No saved room found — create or join a room.');
+          });
         }
       } catch (_) {}
     }
+    connectWs();
     refreshLobby();
     refreshDecks();
+    refreshImages();
+    resolveCatalog();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire);

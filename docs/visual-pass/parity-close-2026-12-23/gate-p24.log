@@ -1,0 +1,158 @@
+== parity matrix ==
+parity rows: 36; pass=32 blocked=0 out=4
+  out-of-scope: P24a-10 -> Blocked on captured upstream mtgas page/DOM/CSS asset snapshot and a licence-compatible fixture for pixel/DOM comparison; upstream PHP templ
+  out-of-scope: P24b-11 -> Blocked on a captured upstream Socket.IO/engine.io protocol transcript and licensed DOM/asset snapshot; this port serves a documented JSON W
+  out-of-scope: P24c-04 -> Upstream senseis-top README explicitly lists commander damage/poison/dice/coins/tokens as unsupported; inventory feature is not implemented 
+  out-of-scope: P24c-13 -> Blocked on a captured upstream senseis-top DOM/CSS/screenshot snapshot and compatible fixture; upstream React components/assets are not copi
+== source / policy checks ==
+source/policy PASS (no upstream runtime artifacts, no network/client code, no external asset URLs, NOTICE attribution)
+== fixture hashes ==
+8619df5c9624918f4a27f16b44f37a91eda177dae3afc0570867a1a6434ea591  crates/port-p24-mtg-analysis-suite/fixtures/cards.json
+6922cd1adaf7c7d69a6ac4920b8e66c70a63927949e661e3d06179c66b7e13d1  crates/port-p24-mtg-analysis-suite/fixtures/decks.json
+4fd34f01e6b440271bf9ec476ce4f62998621d0e96e4a326e0c3cc9989be39f7  crates/port-p24-mtg-analysis-suite/fixtures/sample-deck.txt
+a22232082eb373994c180e346fdf761de2ebd3f87bc237f33bd79eb6ef315d8e  crates/port-p24-mtg-analysis-suite/fixtures/local-card.svg
+8dd7c89c4a13e90f8558f99c48acd55c2e51bce1fdf9d0908fd63511f30a2537  crates/port-p24-mtg-analysis-suite/migrations/0001_init.sql
+1e89e4b36e83e6855869cf6cfcad16611d79ee80b4b36ccff86f5abb40ce13e3  crates/port-p24-mtg-analysis-suite/NOTICE.md
+== unit tests ==
+warning: unused imports: `CARDS_SCHEMA`, `DECKS_SCHEMA`, `DeckCard`, and `DeckFixture`
+ --> crates/port-p24-mtg-analysis-suite/src/store.rs:6:29
+  |
+6 |     ActionRequest, Catalog, DeckCard, DeckFixture, ExportSnapshot, LogEntry, ParsedDeck, RoomError,
+  |                             ^^^^^^^^  ^^^^^^^^^^^
+7 |     RoomKind, RoomState, CResult, ATTRIBUTION, CARDS_SCHEMA, DECKS_SCHEMA, EXPORT_SCHEMA,
+  |                                                ^^^^^^^^^^^^  ^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `bail`
+ --> crates/port-p24-mtg-analysis-suite/src/store.rs:9:22
+  |
+9 | use anyhow::{anyhow, bail, Context, Result};
+  |                      ^^^^
+
+warning: unused import: `delete`
+  --> crates/port-p24-mtg-analysis-suite/src/main.rs:24:26
+   |
+24 | use axum::routing::{any, delete, get, post};
+   |                          ^^^^^^
+
+warning: unused imports: `ActionRequest`, `Catalog`, `canonical_name`, `deck_expanded_names`, and `shuffle_names`
+  --> crates/port-p24-mtg-analysis-suite/src/main.rs:28:5
+   |
+28 |     canonical_name, deck_expanded_names, shuffle_names, ActionRequest, Catalog, RoomError, RoomKind,
+   |     ^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^  ^^^^^^^^^^^^^  ^^^^^^^
+
+warning: unused import: `record_provenance`
+  --> crates/port-p24-mtg-analysis-suite/src/main.rs:31:33
+   |
+31 | use port_core::{health_payload, record_provenance, resolve_data_dir, sha256_hex};
+   |                                 ^^^^^^^^^^^^^^^^^
+
+warning: unused import: `rusqlite::OptionalExtension`
+  --> crates/port-p24-mtg-analysis-suite/src/main.rs:32:5
+   |
+32 | use rusqlite::OptionalExtension;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `std::net::SocketAddr`
+  --> crates/port-p24-mtg-analysis-suite/src/main.rs:36:5
+   |
+36 | use std::net::SocketAddr;
+   |     ^^^^^^^^^^^^^^^^^^^^
+
+warning: unused variable: `meta`
+    --> crates/port-p24-mtg-analysis-suite/src/store.rs:1001:26
+     |
+1001 |             .map(|(_, _, meta)| format!("/api/images/{}", slugify(card_name)))
+     |                          ^^^^ help: if this is intentional, prefix it with an underscore: `_meta`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `store2`
+   --> crates/port-p24-mtg-analysis-suite/src/tests.rs:723:17
+    |
+723 |     let (_tmp2, store2) = temp_store();
+    |                 ^^^^^^ help: if this is intentional, prefix it with an underscore: `_store2`
+
+
+running 32 tests
+................................
+test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+== release build ==
+warning: unused imports: `CARDS_SCHEMA`, `DECKS_SCHEMA`, `DeckCard`, and `DeckFixture`
+ --> crates/port-p24-mtg-analysis-suite/src/store.rs:6:29
+  |
+6 |     ActionRequest, Catalog, DeckCard, DeckFixture, ExportSnapshot, LogEntry, ParsedDeck, RoomError,
+  |                             ^^^^^^^^  ^^^^^^^^^^^
+7 |     RoomKind, RoomState, CResult, ATTRIBUTION, CARDS_SCHEMA, DECKS_SCHEMA, EXPORT_SCHEMA,
+  |                                                ^^^^^^^^^^^^  ^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `bail`
+ --> crates/port-p24-mtg-analysis-suite/src/store.rs:9:22
+  |
+9 | use anyhow::{anyhow, bail, Context, Result};
+  |                      ^^^^
+
+warning: unused import: `delete`
+  --> crates/port-p24-mtg-analysis-suite/src/main.rs:24:26
+   |
+24 | use axum::routing::{any, delete, get, post};
+   |                          ^^^^^^
+
+warning: unused imports: `ActionRequest`, `Catalog`, `canonical_name`, `deck_expanded_names`, and `shuffle_names`
+  --> crates/port-p24-mtg-analysis-suite/src/main.rs:28:5
+   |
+28 |     canonical_name, deck_expanded_names, shuffle_names, ActionRequest, Catalog, RoomError, RoomKind,
+   |     ^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^  ^^^^^^^^^^^^^  ^^^^^^^
+
+warning: unused import: `record_provenance`
+  --> crates/port-p24-mtg-analysis-suite/src/main.rs:31:33
+   |
+31 | use port_core::{health_payload, record_provenance, resolve_data_dir, sha256_hex};
+   |                                 ^^^^^^^^^^^^^^^^^
+
+warning: unused import: `rusqlite::OptionalExtension`
+  --> crates/port-p24-mtg-analysis-suite/src/main.rs:32:5
+   |
+32 | use rusqlite::OptionalExtension;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `std::net::SocketAddr`
+  --> crates/port-p24-mtg-analysis-suite/src/main.rs:36:5
+   |
+36 | use std::net::SocketAddr;
+   |     ^^^^^^^^^^^^^^^^^^^^
+
+warning: unused variable: `meta`
+    --> crates/port-p24-mtg-analysis-suite/src/store.rs:1001:26
+     |
+1001 |             .map(|(_, _, meta)| format!("/api/images/{}", slugify(card_name)))
+     |                          ^^^^ help: if this is intentional, prefix it with an underscore: `_meta`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `port-p24-mtg-analysis-suite` (bin "port-p24-mtg-analysis-suite") generated 8 warnings (run `cargo fix --bin "port-p24-mtg-analysis-suite" -p port-p24-mtg-analysis-suite` to apply 8 suggestions)
+    Finished `release` profile [optimized] target(s) in 0.11s
+== CLI smoke (actual release binary) ==
+CLI smoke PASS (health, rooms/life/counters/turn/chat/share/log/reset/reconnect/spectator, self-play tabletop/zones/shuffle, decks/cards/sets, accounts/session, local images, export/import, provenance, exit codes, permissions)
+== HTTP + WebSocket smoke (actual release binary) ==
+HTTP+WS smoke PASS (health, UI/assets/aliases, rooms/life/counters/turn/chat/share/log/history/spectator/password/full, self-play/playground, deck builder/accounts, cards/sets, local images, export/import/provenance/stats/errors, WebSocket LIST/JOIN/UPDATE_USERS/LEAVE/WS_ERROR)
+HTTP restart persistence PASS
+== mutation battery ==
+mutation killed: life increment sign inverted
+mutation killed: room max-seat limit off by one
+mutation killed: draw takes bottom of library instead of top
+mutation killed: shuffle ignores requested seed
+mutation killed: self-attack guard disabled
+mutation killed: reset zeroes life instead of restoring starting life
+mutation killed: counter delta application dropped
+mutation killed: room password verification disabled
+mutation killed: deck import provenance recording dropped
+mutation killed: local image source mode misreported as remote
+restored core.rs sha256: e85c971a9f8dd6944b9c6141b546b6c68dac491f9a592d6f639d86be0c6255df
+restored store.rs sha256: 1d5a0c7b6ddf4dd47cbe14180336ea0f8add1b03e4962c48c5be1468f6e573da
+mutation battery: 10/10 killed
+P24 gate: PASS

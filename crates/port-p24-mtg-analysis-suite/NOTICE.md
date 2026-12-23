@@ -63,6 +63,35 @@ there is no network fetching, scraping or hidden telemetry.
 - mtgnode's remote image drivers (mtgimage, magiccards.info, gatherers) are
   deliberately not adopted; only local user-supplied card images are served.
 
+## Observed originals (strictly black-box)
+
+- **senseis-top**: live site `https://senseis.top` observed in headless Chromium at
+  1280x900 and 390x844: Life Totals page (large life total, -/+ pair, Reset Life),
+  Rooms list + Create room form (Room name / Your display name / Room password),
+  Settings (Default life total, Help), dark-purple theme with tab bar. No upstream
+  assets or markup are copied.
+- **mtgas**: `http://mogg.fr` responded to HTTP clients; headless Chromium could not
+  load the plain-HTTP origin directly, so rendered pages were observed through the
+  Wayback snapshot `https://web.archive.org/web/20260814183418/http://mogg.fr/` plus
+  the live HTML response: header nav, Shoutbox, Tournaments (Join/Create/Options/View),
+  Duels and Decks (New deck / From your computer / From your website) sections.
+- **mtgnode**: no live deployment was found and the upstream is a Node/Sails/socket.io
+  app; only the rendered public GitHub README (`Yomguithereal/mtgnode`, version 0.3.0)
+  was used as a visual reference — no upstream checkout or source file was read.
+
+## UI workflow coverage (clean-room embedded UI)
+
+The embedded UI exposes the parity workflows directly: create/join/leave/share rooms,
+WebSocket presence + live lobby, +/- and exact set-life controls, spectator join,
+next turn, seat rename/colour, table counters, reset, card search, deck picker/load,
+shuffle/draw, drag-and-drop plus keyboard-accessible per-card buttons for Play,
+Tap/Untap, Attack target seat, and moves between hand/battlefield/graveyard/exile,
+chat, game log and room history summary, lobby join/spectate, self-play debug zone,
+local account register/login/sign-out, saved deck list with View/Delete/load,
+set browsing, deck-list parser with unresolved reporting, and local card image
+import/gallery (SVG/PNG/JPG/WEBP/GIF via `content_base64`, local-only). No remote
+fetching is involved.
+
 ## CLI and HTTP surface
 
 The single binary supports `--version`, `--data-dir`, `--headless`, `--import`,
