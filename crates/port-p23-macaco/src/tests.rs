@@ -144,6 +144,35 @@ fn p23_add_card_writes_canonical_file_and_updates_metadata() {
 }
 
 #[test]
+fn p23_update_card_renames_preserves_image_and_noop_is_stable() {
+    let (_tmp, _conn, dir, coll, doc) = seeded_store_with_fixture();
+    let settings = Settings::default();
+    let explicit = fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/fixtures/images/sol-ring.jpg")).unwrap();
+    let mut card = base_card("c21", "263", "en", false, "Binder");
+    write_card_file(&dir, &coll, &mut card, &doc, &settings, false, false, Some(&explicit), None).unwrap();
+    let old_fsurl = card.fsurl.clone();
+    assert_eq!(card.file, "[c21.263.en](1).jpg");
+
+    let same = update_card_file(&dir, &coll, Path::new(&old_fsurl), "c21", "263", "en", false, "Binder", &doc, &settings).unwrap();
+    assert_eq!(same.fsurl, old_fsurl, "no-op update must not rename the card");
+    assert!(Path::new(&old_fsurl).is_file());
+
+    let updated = update_card_file(&dir, &coll, Path::new(&old_fsurl), "eld", "331", "de", true, "Binder/Trade", &doc, &settings).unwrap();
+    assert_eq!(updated.edition, "eld");
+    assert_eq!(updated.number, "331");
+    assert_eq!(updated.language, "de");
+    assert!(updated.foil);
+    assert_eq!(updated.folder, "Binder/Trade");
+    assert_eq!(updated.file, "[eld.331.de.f](1).jpg");
+    assert!(!Path::new(&old_fsurl).exists(), "old file should be renamed away");
+    assert_eq!(fs::read(&updated.fsurl).unwrap(), explicit, "update must preserve image bytes");
+    assert_eq!(updated.name, "Arcane Signet");
+    assert!(update_card_file(&dir, &coll, Path::new(&updated.fsurl), "eld", "331", "de", true, "../escape", &doc, &settings).is_err());
+    assert!(update_card_file(&dir, &coll, Path::new(&old_fsurl), "eld", "331", "de", true, "Binder/Trade", &doc, &settings)
+        .unwrap_err().to_string().contains("not_found"));
+}
+
+#[test]
 fn p23_duplicates_identifier_and_printing_groups() {
     let (_tmp, _conn, _dir, coll, doc) = seeded_store_with_fixture();
     let settings = Settings::default();
@@ -361,7 +390,24 @@ fn p23_settings_update_rescan_and_embed_assets() {
     assert!(html.contains("<form"));
     assert!(html.contains("aria-label"));
     assert!(html.contains("theme"));
+    assert!(html.contains("class=\"library\""));
+    assert!(html.contains("id=\"grid\""));
+    assert!(html.contains("id=\"filter-popover\""));
+    assert!(html.contains("id=\"statistics-popover\""));
+    assert!(html.contains("id=\"detail-panel\""));
     assert!(!html.contains("http://") && !html.contains("https://"));
+    let js = CrateAssets::get("app.js").unwrap();
+    let js = std::str::from_utf8(&js.data).unwrap();
+    for needle in ["/api/collection/open", "/api/cards", "/api/search", "/api/cache/import", "/api/export", "/api/settings"] {
+        assert!(js.contains(needle), "app.js must wire {needle}");
+    }
+    assert!(!js.contains("http://") && !js.contains("https://"));
+    let css = CrateAssets::get("style.css").unwrap();
+    let css = std::str::from_utf8(&css.data).unwrap();
+    for needle in ["#5a5a5a", "overflow-x: auto", "@media", "focus-visible"] {
+        assert!(css.contains(needle), "style.css must keep {needle}");
+    }
+    assert!(!css.contains("http://") && !css.contains("https://"));
 }
 
 #[test]

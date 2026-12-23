@@ -1,151 +1,354 @@
 <!doctype html>
-<html lang="en" data-theme="rounded">
+<html lang="en" data-theme="rounded" data-mode="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>P23 macaco local port</title>
+  <title>Macaco — P23 macaco local port</title>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <header class="topbar">
-    <h1>P23 macaco local port</h1>
-    <p class="tagline">File-per-card collection organiser. Local-first, no Electron or Node, no scraping; fixture and user files only.</p>
-  </header>
+  <a class="skip-link" href="#content">Skip to collection</a>
+  <h1 class="sr-only">Macaco — Magic Card Collection</h1>
 
-  <main>
-    <section id="collection-panel" aria-labelledby="collection-title">
-      <h2 id="collection-title">Collection</h2>
-      <form id="open-form">
-        <label for="collection-folder">Collection folder</label>
-        <input id="collection-folder" name="folder" type="text" placeholder="/path/to/collection" required>
-        <label class="check"><input id="remember-folder" name="remember" type="checkbox"> Remember as default collection</label>
-        <button type="submit">Open collection</button>
-      </form>
-      <form id="filter-form">
-        <label for="filter-query">Filter cards</label>
-        <input id="filter-query" name="q" type="search" placeholder="text cmc=+2 rarity=common color=w,u sort=name order=asc">
-        <button type="submit">Apply filter</button>
-      </form>
-      <div id="folders" aria-live="polite"></div>
-      <div id="cards" aria-live="polite"></div>
-    </section>
-
-    <section id="search-panel" aria-labelledby="search-title">
-      <h2 id="search-title">Card search and add</h2>
-      <form id="search-form">
-        <label for="search-query">Search printings</label>
-        <input id="search-query" name="q" type="search" placeholder="Sol Ring or set name" required>
-        <button type="submit">Search</button>
-      </form>
-      <div id="search-results" aria-live="polite"></div>
-      <form id="add-form">
-        <h3>Add or update card</h3>
-        <label for="add-edition">Edition code</label>
-        <input id="add-edition" name="edition" type="text" placeholder="c21" required>
-        <label for="add-number">Collector number</label>
-        <input id="add-number" name="number" type="text" placeholder="263" required>
-        <label for="add-language">Card language</label>
-        <select id="add-language" name="language">
-          <option value="en">English</option>
-          <option value="de">German</option>
-          <option value="fr">French</option>
-          <option value="it">Italian</option>
-          <option value="sp">Spanish</option>
-          <option value="jp">Japanese</option>
-        </select>
-        <label for="add-folder">Folder</label>
-        <input id="add-folder" name="folder" type="text" value="." required>
-        <label class="check"><input id="add-foil" name="foil" type="checkbox"> Foil</label>
-        <button type="submit">Add card</button>
-      </form>
-    </section>
-
-    <section id="sets-panel" aria-labelledby="sets-title">
-      <h2 id="sets-title">Sets and printings</h2>
-      <form id="sets-form">
-        <label for="set-edition">Edition</label>
-        <input id="set-edition" name="edition" type="text" value="C21" required>
-        <button type="submit">Show set cards</button>
-      </form>
-      <div id="set-list" aria-live="polite"></div>
-      <div id="set-cards" aria-live="polite"></div>
-    </section>
-
-    <section id="tools-panel" aria-labelledby="tools-title">
-      <h2 id="tools-title">Import, export and cache</h2>
-      <form id="import-text-form">
-        <label for="import-text">Import text</label>
-        <textarea id="import-text" name="text" rows="4" placeholder="2x Sol Ring [c21.263.en]"></textarea>
-        <label for="import-folder">Destination folder</label>
-        <input id="import-folder" name="folder" type="text" value=".">
-        <button type="submit">Import text</button>
-      </form>
-      <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Drag and drop a collection text file or Delver backup here">
-        <label for="file-input">Drag/drop or choose an import file</label>
-        <input id="file-input" type="file" accept=".txt,.dec,.sqlite,.db,.dlens">
+  <div class="app" id="app" data-view="empty">
+    <header class="toolbar" role="banner">
+      <div class="toolbar-left">
+        <button type="button" class="icon-btn" id="open-collection" aria-label="Open collection folder" title="Open collection folder">▤</button>
+        <button type="button" class="icon-btn" id="reload-collection" aria-label="Reload collection" title="Reload collection">↻</button>
+        <div class="mana-group" role="group" aria-label="Filter cards by color">
+          <button type="button" class="mana-btn mana-w" data-color="w" aria-label="Filter white cards" aria-pressed="false" title="White">W</button>
+          <button type="button" class="mana-btn mana-u" data-color="u" aria-label="Filter blue cards" aria-pressed="false" title="Blue">U</button>
+          <button type="button" class="mana-btn mana-b" data-color="b" aria-label="Filter black cards" aria-pressed="false" title="Black">B</button>
+          <button type="button" class="mana-btn mana-r" data-color="r" aria-label="Filter red cards" aria-pressed="false" title="Red">R</button>
+          <button type="button" class="mana-btn mana-g" data-color="g" aria-label="Filter green cards" aria-pressed="false" title="Green">G</button>
+          <button type="button" class="mana-btn mana-c" data-color="c" aria-label="Filter colorless cards" aria-pressed="false" title="Colorless">C</button>
+          <button type="button" class="mana-btn mana-m" data-color="m" aria-label="Filter multicolor cards" aria-pressed="false" title="Multicolor">M</button>
+        </div>
       </div>
+      <div class="search-wrap">
+        <label class="sr-only" for="search">Search collection</label>
+        <input id="search" name="q" type="search" placeholder="Search..." autocomplete="off">
+      </div>
+      <div class="toolbar-right">
+        <button type="button" class="icon-btn" id="menu-filter" aria-label="Filter, sort and group" aria-haspopup="true" aria-expanded="false" title="Filter and sort">▽</button>
+        <button type="button" class="icon-btn" id="menu-statistics" aria-label="Collection statistics" aria-haspopup="true" aria-expanded="false" title="Statistics">▥</button>
+        <button type="button" class="icon-btn" id="menu-main" aria-label="Main menu" aria-haspopup="true" aria-expanded="false" title="Menu">☰</button>
+        <button type="button" class="icon-btn" id="open-settings" aria-label="Settings and themes" title="Settings">⚙</button>
+      </div>
+    </header>
+
+    <div class="workspace" id="workspace">
+      <aside class="library" id="library" aria-label="Collection folders">
+        <form id="new-folder-form" class="new-folder-form" autocomplete="off">
+          <label class="sr-only" for="new-folder">Create new folder</label>
+          <input id="new-folder" type="text" placeholder="Create New Folder">
+        </form>
+        <nav id="folder-list" class="folder-list" aria-label="Folders"></nav>
+      </aside>
+
+      <main class="content" id="content" tabindex="-1">
+        <section id="empty-state" class="empty-state">
+          <div class="empty-mark" aria-hidden="true"><span class="mark-card"></span><span class="mark-card"></span><span class="mark-card"></span></div>
+          <p class="empty-title">Magic Card Collection</p>
+          <p class="empty-text">Open an existing collection folder or create a new folder, where your collection should be stored at.</p>
+          <form id="empty-open-form" class="empty-open" autocomplete="off">
+            <label for="collection-folder">Collection folder</label>
+            <div class="path-row">
+              <input id="collection-folder" name="folder" type="text" placeholder="Collection folder path" required>
+              <label class="check"><input id="remember-folder" name="remember" type="checkbox" checked> Remember</label>
+            </div>
+            <button type="submit" class="primary">Open collection</button>
+          </form>
+        </section>
+        <section id="grid-wrap" class="grid-wrap" hidden aria-label="Cards">
+          <div id="grid" class="card-grid" aria-live="polite"></div>
+          <p id="no-results" class="no-results" hidden>No cards match the current filter.</p>
+        </section>
+      </main>
+
+      <aside class="sidebar" id="sidebar" aria-label="Card details and add card">
+        <div id="preview" class="preview"></div>
+        <div id="detail-panel" class="detail-panel"></div>
+        <div id="multi-panel" class="multi-panel" hidden></div>
+      </aside>
+    </div>
+
+    <footer class="statusbar" id="footer" aria-live="polite">
+      <p id="status-text">No collection open.</p>
+    </footer>
+  </div>
+
+  <!-- Toolbar popovers -->
+  <div id="filter-popover" class="popover filter-popover" role="dialog" aria-label="Filter, sort and group" hidden>
+    <section class="pop-section">
+      <p class="pop-label">Filter</p>
+      <p class="pop-sublabel" id="cmc-label">Manacost</p>
+      <div class="chip-row" role="group" aria-labelledby="cmc-label" id="cmc-filter">
+        <button type="button" class="chip" data-cmc="0">0</button>
+        <button type="button" class="chip" data-cmc="1">1</button>
+        <button type="button" class="chip" data-cmc="2">2</button>
+        <button type="button" class="chip" data-cmc="3">3</button>
+        <button type="button" class="chip" data-cmc="4">4</button>
+        <button type="button" class="chip" data-cmc="5">5</button>
+        <button type="button" class="chip" data-cmc="6">6</button>
+        <button type="button" class="chip" data-cmc="7">7</button>
+        <button type="button" class="chip" data-cmc="8">8</button>
+        <button type="button" class="chip" data-cmc="9+">9+</button>
+      </div>
+      <p class="pop-sublabel" id="rarity-label">Rarity</p>
+      <div class="chip-row" role="group" aria-labelledby="rarity-label" id="rarity-filter">
+        <button type="button" class="chip" data-rarity="common">Common</button>
+        <button type="button" class="chip" data-rarity="uncommon">Uncommon</button>
+        <button type="button" class="chip" data-rarity="rare">Rare</button>
+        <button type="button" class="chip" data-rarity="mythic">Mythic</button>
+      </div>
+      <p class="pop-sublabel" id="type-label">Type</p>
+      <div class="chip-row" role="group" aria-labelledby="type-label" id="type-filter">
+        <button type="button" class="chip" data-type="Artifact">Artifact</button>
+        <button type="button" class="chip" data-type="Creature">Creature</button>
+        <button type="button" class="chip" data-type="Instant">Instant</button>
+        <button type="button" class="chip" data-type="Sorcery">Sorcery</button>
+        <button type="button" class="chip" data-type="Enchantment">Enchantment</button>
+        <button type="button" class="chip" data-type="Land">Land</button>
+        <button type="button" class="chip" data-type="Planeswalker">Planeswalker</button>
+      </div>
+    </section>
+    <section class="pop-section">
+      <p class="pop-label">Sort</p>
+      <label class="field-row" for="sort-by"><span>Sort by</span>
+        <select id="sort-by">
+          <option value="name">Name</option>
+          <option value="color">Color</option>
+          <option value="mana">Mana</option>
+          <option value="rarity">Rarity</option>
+          <option value="price">Price</option>
+          <option value="count">Count</option>
+          <option value="edition">Edition</option>
+        </select>
+      </label>
+      <label class="field-row" for="sort-order"><span>Sort order</span>
+        <select id="sort-order">
+          <option value="asc">▲ Ascending</option>
+          <option value="desc">▼ Descending</option>
+        </select>
+      </label>
+    </section>
+    <section class="pop-section">
+      <p class="pop-label">Group</p>
+      <label class="field-row" for="group-by"><span>Group by</span>
+        <select id="group-by">
+          <option value="identical">Identical Cards</option>
+          <option value="name">Same Name</option>
+        </select>
+      </label>
+    </section>
+    <button type="button" class="link-btn" id="clear-filters">Clear filters</button>
+  </div>
+
+  <div id="statistics-popover" class="popover statistics-popover" role="dialog" aria-label="Collection statistics" hidden>
+    <div class="pop-head">
+      <h2 id="stats-title">Collection</h2>
+      <button type="button" class="icon-btn small" id="stats-close" aria-label="Close statistics">✕</button>
+    </div>
+    <div id="stats-body" class="stats-body"></div>
+    <button type="button" class="wide-btn" id="draw-seven">Draw Seven</button>
+  </div>
+
+  <div id="main-menu" class="popover main-menu" role="menu" aria-label="Main menu" hidden>
+    <button type="button" role="menuitem" id="menu-update-metadata">Update Macaco Metadata</button>
+    <button type="button" role="menuitem" id="menu-import-delver">Import DelverLens Backup</button>
+    <button type="button" role="menuitem" id="menu-import-text">Import Text File</button>
+    <button type="button" role="menuitem" id="menu-export-text">Export Text File</button>
+  </div>
+
+  <!-- Open collection folder -->
+  <dialog id="open-dialog" class="sheet" aria-labelledby="open-title">
+    <div class="sheet-head">
+      <h2 id="open-title">Open collection</h2>
+      <button type="button" class="icon-btn small" data-close-dialog aria-label="Close open collection">✕</button>
+    </div>
+    <form id="open-form" class="sheet-form" autocomplete="off">
+      <label for="open-folder">Collection folder</label>
+      <input id="open-folder" name="folder" type="text" placeholder="/path/to/collection" required>
+      <label class="check-row" for="open-remember"><input id="open-remember" name="remember" type="checkbox"> Remember as default collection</label>
+      <button type="submit" class="primary">Open collection</button>
+    </form>
+    <p id="open-status" class="sheet-note" aria-live="polite"></p>
+  </dialog>
+
+  <!-- Settings and cache -->
+  <dialog id="settings-dialog" class="sheet" aria-labelledby="settings-title">
+    <div class="sheet-head">
+      <h2 id="settings-title">Settings</h2>
+      <button type="button" class="icon-btn small" data-close-dialog aria-label="Close settings">✕</button>
+    </div>
+    <form id="settings-form" class="sheet-form">
+      <label for="setting-language">Card language</label>
+      <select id="setting-language" name="language">
+        <option value="de">German (de)</option>
+        <option value="en">English (en)</option>
+        <option value="fr">French (fr)</option>
+        <option value="it">Italian (it)</option>
+        <option value="sp">Spanish (sp)</option>
+        <option value="jp">Japanese (jp)</option>
+      </select>
+      <label for="setting-currency">Currency</label>
+      <select id="setting-currency" name="currency">
+        <option value="eur">EUR (€)</option>
+        <option value="usd">USD ($)</option>
+      </select>
+      <label for="setting-theme">Theme</label>
+      <select id="setting-theme" name="theme">
+        <option value="rounded">Default</option>
+        <option value="legacy">Legacy</option>
+        <option value="glass">Glass</option>
+        <option value="cupertino">Cupertino</option>
+        <option value="oled">OLED</option>
+      </select>
+      <label for="setting-dark">Dark mode</label>
+      <select id="setting-dark" name="darkMode">
+        <option value="auto">Auto</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+      </select>
+      <label class="check-row" for="setting-empty"><input id="setting-empty" name="emptyFolders" type="checkbox" checked> Show empty folders</label>
+      <p id="settings-summary" class="sheet-note"></p>
+      <button type="submit" class="primary">Save settings</button>
+    </form>
+    <p class="section-label">Image cache</p>
+    <form id="cache-import-form" class="sheet-form">
+      <label for="cache-file">JPEG file</label>
+      <input id="cache-file" type="file" accept="image/jpeg">
+      <label for="cache-edition">Edition</label>
+      <input id="cache-edition" type="text" placeholder="c21">
+      <label for="cache-number">Number</label>
+      <input id="cache-number" type="text" placeholder="263">
+      <label for="cache-language">Language</label>
+      <input id="cache-language" type="text" value="en">
+      <button type="submit">Upload to cache</button>
+    </form>
+    <div class="row">
+      <button type="button" id="cache-check">Check cache</button>
+    </div>
+    <pre id="cache-output" class="output" aria-live="polite"></pre>
+    <p class="sheet-note">P23 macaco local port — clean-room Rust single binary. Live Scryfall image download and MTGJSON network updates are disabled; images come from user files or the bundled backside, metadata from the embedded fixture or user import.</p>
+  </dialog>
+
+  <!-- Metadata catalog: search printings and sets -->
+  <dialog id="catalog-dialog" class="sheet" aria-labelledby="catalog-title">
+    <div class="sheet-head">
+      <h2 id="catalog-title">Card catalog</h2>
+      <button type="button" class="icon-btn small" data-close-dialog aria-label="Close catalog">✕</button>
+    </div>
+    <form id="search-form" class="sheet-form inline-form">
+      <label for="search-query">Search printings</label>
+      <input id="search-query" name="q" type="search" placeholder="Sol Ring or set name">
+      <button type="submit">Search</button>
+    </form>
+    <div id="search-results" class="result-list" aria-live="polite"></div>
+    <p class="section-label">Sets and printings</p>
+    <form id="sets-form" class="sheet-form inline-form">
+      <label for="set-edition">Edition</label>
+      <input id="set-edition" name="edition" type="text" value="C21">
+      <button type="submit">Show set cards</button>
+    </form>
+    <div id="set-list" class="result-list" aria-live="polite"></div>
+    <div id="set-cards" class="result-list" aria-live="polite"></div>
+  </dialog>
+
+  <!-- Import text / drag drop -->
+  <dialog id="import-text-dialog" class="sheet" aria-labelledby="import-text-title">
+    <div class="sheet-head">
+      <h2 id="import-text-title">Import text file</h2>
+      <button type="button" class="icon-btn small" data-close-dialog aria-label="Close import text">✕</button>
+    </div>
+    <form id="import-text-form" class="sheet-form">
+      <label for="import-text">Import text</label>
+      <textarea id="import-text" name="text" rows="6" placeholder="2x Sol Ring [c21.263.en]"></textarea>
+      <label for="import-folder">Destination folder</label>
+      <input id="import-folder" name="folder" type="text" value=".">
+      <label for="import-format">Format</label>
+      <select id="import-format" name="format">
+        <option value="auto">Auto detect</option>
+        <option value="macaco">Macaco</option>
+        <option value="manabox">ManaBox</option>
+        <option value="deckstats">Deckstats</option>
+      </select>
+      <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Drag and drop a collection text file here">
+        <span>Drag/drop or choose an import file</span>
+        <label for="file-input">Text file (.txt, .dec)</label>
+        <input id="file-input" type="file" accept=".txt,.dec">
+      </div>
+      <button type="submit" class="primary">Import text</button>
+    </form>
+    <p id="import-text-status" class="sheet-note" aria-live="polite"></p>
+  </dialog>
+
+  <!-- Import DelverLens backup -->
+  <dialog id="import-delver-dialog" class="sheet" aria-labelledby="import-delver-title">
+    <div class="sheet-head">
+      <h2 id="import-delver-title">Import DelverLens Backup</h2>
+      <button type="button" class="icon-btn small" data-close-dialog aria-label="Close DelverLens import">✕</button>
+    </div>
+    <form id="import-delver-form" class="sheet-form">
+      <label for="delver-file">Backup SQLite path (server-local)</label>
+      <input id="delver-file" type="text" placeholder="/path/to/delverlens.sqlite" required>
+      <label for="delver-mapping">Mapping SQLite path (optional)</label>
+      <input id="delver-mapping" type="text" placeholder="Default mapping database">
+      <label for="delver-folder">Destination folder</label>
+      <input id="delver-folder" type="text" value=".">
+      <button type="submit" class="primary">Import DelverLens backup</button>
+    </form>
+    <p id="import-delver-status" class="sheet-note" aria-live="polite"></p>
+  </dialog>
+
+  <!-- Export text -->
+  <dialog id="export-dialog" class="sheet" aria-labelledby="export-title">
+    <div class="sheet-head">
+      <h2 id="export-title">Export Text File</h2>
+      <button type="button" class="icon-btn small" data-close-dialog aria-label="Close export">✕</button>
+    </div>
+    <form id="export-form" class="sheet-form">
+      <label for="export-format">Format</label>
+      <select id="export-format">
+        <option value="macaco">Macaco</option>
+        <option value="manabox">ManaBox</option>
+        <option value="deckstats">Deckstats</option>
+      </select>
+      <label for="export-folder">Folder (optional)</label>
+      <input id="export-folder" type="text" placeholder="All folders">
       <div class="row">
-        <button id="export-macaco" type="button">Export Macaco</button>
-        <button id="export-manabox" type="button">Export ManaBox</button>
-        <button id="export-deckstats" type="button">Export Deckstats</button>
+        <button type="button" id="export-preview">Preview</button>
+        <button type="button" id="export-download" class="primary">Download text</button>
       </div>
-      <pre id="export-output" aria-live="polite"></pre>
-      <form id="cache-import-form">
-        <h3>Import cached image</h3>
-        <label for="cache-file">JPEG file</label>
-        <input id="cache-file" type="file" accept="image/jpeg">
-        <label for="cache-edition">Edition</label>
-        <input id="cache-edition" type="text" placeholder="c21" required>
-        <label for="cache-number">Number</label>
-        <input id="cache-number" type="text" placeholder="263" required>
-        <label for="cache-language">Language</label>
-        <input id="cache-language" type="text" value="en" required>
-        <button type="submit">Upload to cache</button>
-      </form>
-      <button id="cache-check" type="button">Check cache</button>
-      <pre id="cache-output" aria-live="polite"></pre>
-    </section>
+    </form>
+    <pre id="export-output" class="output" aria-live="polite"></pre>
+  </dialog>
 
-    <section id="statistics-panel" aria-labelledby="statistics-title">
-      <h2 id="statistics-title">Statistics</h2>
-      <p id="settings-summary"></p>
-      <button id="stats-refresh" type="button">Refresh statistics</button>
-      <pre id="statistics-output" aria-live="polite"></pre>
-    </section>
+  <!-- Metadata update / import -->
+  <dialog id="metadata-dialog" class="sheet" aria-labelledby="metadata-title">
+    <div class="sheet-head">
+      <h2 id="metadata-title">Update Macaco Metadata</h2>
+      <button type="button" class="icon-btn small" data-close-dialog aria-label="Close metadata">✕</button>
+    </div>
+    <p class="sheet-note">Live MTGJSON download is disabled in this local port. Paste MTGJSON-shaped metadata JSON to import it into local SQLite (existing metadata is only replaced after validation).</p>
+    <form id="metadata-form" class="sheet-form">
+      <label for="metadata-text">Metadata JSON</label>
+      <textarea id="metadata-text" rows="10" placeholder='{"ZZZ":{"9":{"name":"Test Card","rarity":"rare","prices":[1.0,2.0,3.0,4.0]}}}'></textarea>
+      <button type="submit" class="primary">Import metadata</button>
+    </form>
+    <p id="metadata-status" class="sheet-note" aria-live="polite"></p>
+  </dialog>
 
-    <section id="settings-panel" aria-labelledby="settings-title">
-      <h2 id="settings-title">Settings and themes</h2>
-      <form id="settings-form">
-        <label for="setting-language">Card language</label>
-        <input id="setting-language" name="language" type="text" value="de">
-        <label for="setting-currency">Currency</label>
-        <select id="setting-currency" name="currency">
-          <option value="eur">EUR (€)</option>
-          <option value="usd">USD ($)</option>
-        </select>
-        <label for="setting-theme">Theme</label>
-        <select id="setting-theme" name="theme">
-          <option value="rounded">Default</option>
-          <option value="legacy">Legacy</option>
-          <option value="glass">Glass</option>
-          <option value="cupertino">Cupertino</option>
-          <option value="oled">OLED</option>
-        </select>
-        <label for="setting-dark">Dark mode</label>
-        <select id="setting-dark" name="darkMode">
-          <option value="auto">Auto</option>
-          <option value="light">Light</option>
-          <option value="dark">Dark</option>
-        </select>
-        <label class="check"><input id="setting-empty" name="emptyFolders" type="checkbox" checked> Show empty folders</label>
-        <button type="submit">Save settings</button>
-      </form>
-    </section>
-  </main>
+  <!-- Draw Seven -->
+  <dialog id="draw-dialog" class="sheet" aria-labelledby="draw-title">
+    <div class="sheet-head">
+      <h2 id="draw-title">Draw Seven</h2>
+      <button type="button" class="icon-btn small" data-close-dialog aria-label="Close draw">✕</button>
+    </div>
+    <div id="draw-result" class="result-list" aria-live="polite"></div>
+  </dialog>
 
-  <footer>
-    <p>Clean-room fixture port. Live Scryfall image download is disabled; images come from user files or fixtures.</p>
-  </footer>
   <script src="/app.js"></script>
 </body>
 </html>
