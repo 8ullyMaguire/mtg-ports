@@ -559,4 +559,142 @@ mod tests {
         assert_eq!(health["shared_ui_assets"], json!(1));
         assert_eq!(health["ui_assets"], json!(3));
     }
+
+    #[test]
+    fn p16_cardlist_validator_original_semantics() {
+        let (_dir, conn) = store();
+        let valid = core::validate_cardlist(
+            &conn,
+            "premodern",
+            "4 Lightning Bolt\n4x Swords to Plowshares\nWasteland\n# comment line\n04 Island",
+        )
+        .unwrap();
+        assert_eq!(valid["valid"], json!(true), "{valid}");
+        assert_eq!(valid["text"], json!("No errors found in this card list"));
+        assert_eq!(valid["checked_lines"], json!(4), "{valid}");
+        assert_eq!(valid["messages"], json!([]));
+
+        let mixed = core::validate_cardlist(
+            &conn,
+            "premodern",
+            "4 Brainstorm\n4 Mystery Card\n4 liliana of the veil\n5 Lightning Bolt\n4 Lightning Bolt (XYZ)\n4 Lightning Bolt (4ED) extra\n4 Brainstorm\n# ignored",
+        )
+        .unwrap();
+        assert_eq!(mixed["valid"], json!(false), "{mixed}");
+        assert_eq!(
+            mixed["text"],
+            json!(
+                "Brainstorm is banned in this format\n\
+                 Mystery Card is not part of this format\n\
+                 liliana of the veil is not part of this format\n\
+                 Lightning Bolt  extra is not part of this format\n\
+                 Brainstorm is banned in this format"
+            ),
+            "{mixed}"
+        );
+        assert_eq!(mixed["checked_lines"], json!(7), "{mixed}");
+        let cards = mixed["cards"].as_array().unwrap();
+        let bolt = cards.iter().find(|c| c["line"] == json!(4)).unwrap();
+        assert_eq!(bolt["legal"], json!(true), "quantities are ignored: {bolt}");
+        let paren = cards.iter().find(|c| c["line"] == json!(5)).unwrap();
+        assert_eq!(paren["legal"], json!(true), "parenthetical notes are ignored: {paren}");
+        let banned = cards.iter().find(|c| c["line"] == json!(7)).unwrap();
+        assert_eq!(banned["reason"], json!("banned"));
+
+        for (deck, want) in [
+            ("", "Card list is empty"),
+            ("   \n\n", "Card list is empty"),
+            ("# only comment", "Card list is empty"),
+            ("  # leading-space comment", "Card list is empty"),
+            ("4 # comment after quantity", "Card list is empty"),
+        ] {
+            let res = core::validate_cardlist(&conn, "premodern", deck).unwrap();
+            assert_eq!(res["text"], json!(want), "{deck:?}: {res}");
+            assert_eq!(res["valid"], json!(false));
+        }
+
+        let odd = core::validate_cardlist(
+            &conn,
+            "premodern",
+            "garbage line\nLightning Bolt 4\nLightning Bolt x4\n4. Lightning Bolt\n4) Lightning Bolt\n  4 Lightning Bolt\n\t4 Lightning Bolt\n4 Lightning Bolt (4ED",
+        )
+        .unwrap();
+        assert_eq!(
+            odd["text"],
+            json!(
+                "garbage line is not part of this format\n\
+                 Lightning Bolt 4 is not part of this format\n\
+                 Lightning Bolt x4 is not part of this format\n\
+                 4. Lightning Bolt is not part of this format\n\
+                 4) Lightning Bolt is not part of this format\n\
+                 4 Lightning Bolt is not part of this format\n\
+                 4 Lightning Bolt is not part of this format\n\
+                 Lightning Bolt (4ED is not part of this format"
+            ),
+            "{odd}"
+        );
+
+        let case = core::validate_cardlist(&conn, "premodern", "4 brainstorm\n4 BRAINSTORM").unwrap();
+        assert_eq!(
+            case["text"],
+            json!("brainstorm is banned in this format\nBRAINSTORM is banned in this format")
+        );
+        let old = core::validate_cardlist(&conn, "oldschool", "4 Black Lotus\n4 Brainstorm").unwrap();
+        assert_eq!(
+            old["text"],
+            json!("Brainstorm is not part of this format"),
+            "{old}"
+        );
+
+        let missing = core::validate_cardlist(&conn, "vintage", "4 Lightning Bolt").unwrap_err();
+        assert_eq!(missing.status, StatusCode::NOT_FOUND);
+        assert_eq!(missing.code, "format_not_found");
+    }
+
+    #[test]
+    fn p16_ui_original_theme_and_cardlist_tokens() {
+        let html = UiAssets::get_asset("index.html").unwrap().1;
+        let html = String::from_utf8(html).unwrap();
+        for needle in [
+            "<title>🐴 MTG Deck Validator</title>",
+            "Badaro Validator",
+            "id=\"validateForm\"",
+            "id=\"formatSelect\"",
+            "id=\"deckInput\"",
+            "for=\"deckInput\"",
+            "id=\"resultOutput\"",
+            "for=\"resultOutput\"",
+            "readonly",
+            "id=\"cardForm\"",
+            "id=\"importForm\"",
+            "Format:",
+            "Card List:",
+            "Result:",
+        ] {
+            assert!(html.contains(needle), "index.html missing {needle:?}");
+        }
+        let js = UiAssets::get_asset("app.js").unwrap().1;
+        let js = String::from_utf8(js).unwrap();
+        for needle in [
+            "/api/validate/cardlist",
+            "/api/validate",
+            "/api/formats/",
+            "cardForm",
+            "resultOutput",
+        ] {
+            assert!(js.contains(needle), "app.js missing {needle:?}");
+        }
+        let css = UiAssets::get_asset("app.css").unwrap().1;
+        let css = String::from_utf8(css).unwrap();
+        for needle in [
+            "color-scheme: light",
+            "linear-gradient",
+            "#e9ecef",
+            "max-width: 720px",
+            "overflow-wrap",
+            ":focus-visible",
+        ] {
+            assert!(css.contains(needle), "app.css missing {needle:?}");
+        }
+    }
 }

@@ -16,7 +16,7 @@ async function api(method, url, body) {
 
 function fillFormats(formats, select) {
   select.innerHTML = formats.map((f) =>
-    `<option value="${esc(f.id)}">${esc(f.name)} (${esc(f.id)})</option>`).join('');
+    `<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('');
 }
 
 async function loadFormats() {
@@ -72,14 +72,24 @@ function renderValidation(v) {
 $('formatSelect').addEventListener('change', (e) => showFormat(e.target.value).catch(showError('formatInfo')));
 $('validateForm').addEventListener('submit', async (e) => {
   e.preventDefault();
+  const out = $('resultOutput');
+  const format = $('formatSelect').value;
+  const decklist = $('deckInput').value;
+  out.value = 'Checking...';
+  out.setAttribute('aria-busy', 'true');
   try {
-    const v = await api('POST', '/api/validate', {
-      format: $('formatSelect').value,
-      decklist: $('deckInput').value,
-    });
-    renderValidation(v);
+    const r = await api('POST', '/api/validate/cardlist', {format, decklist});
+    out.value = r.text || '';
+    try {
+      const v = await api('POST', '/api/validate', {format, decklist});
+      renderValidation(v);
+    } catch (err) {
+      $('validationOut').innerHTML = `<p class="bad">${esc(err.message)}</p>`;
+    }
   } catch (err) {
-    $('validationOut').innerHTML = `<p class="bad">${esc(err.message)}</p>`;
+    out.value = err.message;
+  } finally {
+    out.removeAttribute('aria-busy');
   }
 });
 $('cardForm').addEventListener('submit', async (e) => {

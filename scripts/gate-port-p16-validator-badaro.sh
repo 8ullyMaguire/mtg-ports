@@ -24,8 +24,8 @@ for r in rows:
         sys.exit(f'bad status in {r["id"]}: {r["status"]}')
     if r['status'] == 'blocked' and not r['evidence'].strip():
         sys.exit(f'blocked row {r["id"]} lacks exact missing input/permission')
-if len(rows) != 9:
-    sys.exit(f'expected 9 P16 inventory rows, got {len(rows)}')
+if len(rows) != 10:
+    sys.exit(f'expected 10 P16 inventory rows, got {len(rows)}')
 print(f'parity rows: {len(rows)}; pass={sum(r["status"]=="pass" for r in rows)} blocked={sum(r["status"]=="blocked" for r in rows)} out-of-scope={sum(r["status"]=="out-of-scope" for r in rows)}')
 PY
 echo "fixture hashes:"
@@ -239,6 +239,15 @@ try:
     parts = jget('/api/validate', method='POST', body={'format': 'premodern', 'maindeck': '1 Lightning Bolt', 'sideboard': '16 Island'})
     assert parts['valid'] is False and parts['parsed']['maindeck_count'] == 1 and parts['parsed']['sideboard_count'] == 16, parts
     assert {'deck_too_small', 'sideboard_too_large'} <= {e['code'] for e in parts['errors']}, parts['errors']
+    cl_valid = jget('/api/validate/cardlist', method='POST', body={'format': 'premodern', 'decklist': '4 Lightning Bolt\n4x Swords to Plowshares\n# comment\nWasteland'})
+    assert cl_valid['text'] == 'No errors found in this card list' and cl_valid['valid'] is True and cl_valid['checked_lines'] == 3, cl_valid
+    cl_mixed = jget('/api/validate/cardlist', method='POST', body={'format': 'premodern', 'decklist': '4 Brainstorm\n4 Mystery Card\n5 Lightning Bolt\n4 Lightning Bolt (XYZ)\n4 Brainstorm'})
+    assert cl_mixed['text'] == 'Brainstorm is banned in this format\nMystery Card is not part of this format\nBrainstorm is banned in this format', cl_mixed
+    assert cl_mixed['valid'] is False and cl_mixed['checked_lines'] == 5, cl_mixed
+    cl_empty = jget('/api/validate/cardlist', method='POST', body={'format': 'premodern', 'decklist': '# only comment'})
+    assert cl_empty['text'] == 'Card list is empty' and cl_empty['valid'] is False, cl_empty
+    assert jget('/api/validate/cardlist', method='POST', body={'format': 'nope', 'decklist': '4 Lightning Bolt'}, expect=404)['error'] == 'format_not_found'
+    assert jget('/api/validate/cardlist', method='POST', body={'format': 'premodern'}, expect=400)['error'] == 'bad_request'
     assert jget('/api/validate', method='POST', body={'format': 'nope', 'decklist': VALID_DECK}, expect=404)['error'] == 'format_not_found'
     assert jget('/api/validate', method='POST', body={'format': 'premodern'}, expect=400)['error'] == 'bad_request'
     badline = jget('/api/validate', method='POST', body={'format': 'premodern', 'decklist': 'oops'}, expect=400)
@@ -282,11 +291,13 @@ try:
     assert 'Badaro Validator' in root_html and 'validateForm' in root_html and 'formatSelect' in root_html, root_html[:400]
     assert 'id="deckInput"' in root_html and 'for="deckInput"' in root_html and 'cardForm' in root_html and 'importForm' in root_html
     assert '/assets/app.css' in root_html and '/assets/app.js' in root_html and '<label' in root_html
+    assert '<title>🐴 MTG Deck Validator</title>' in root_html and 'id="resultOutput"' in root_html and 'readonly' in root_html
+    assert 'Format:' in root_html and 'Card List:' in root_html and 'Result:' in root_html
     css = http('GET', '/assets/app.css')[0].decode()
     assert '@media' in css and 'overflow-wrap' in css and 'max-width: 720px' in css
-    assert 'color-scheme' in css and ':focus-visible' in css
+    assert 'color-scheme' in css and ':focus-visible' in css and 'linear-gradient' in css and '#e9ecef' in css
     js = http('GET', '/assets/app.js')[0].decode()
-    assert '/api/validate' in js and '/api/formats/' in js and 'cardForm' in js
+    assert '/api/validate/cardlist' in js and '/api/validate' in js and '/api/formats/' in js and 'cardForm' in js and 'resultOutput' in js
     shared = http('GET', '/assets/README.txt')[0].decode()
     assert 'rust-embed' in shared, shared
     nope = jget('/api/nope', expect=404)

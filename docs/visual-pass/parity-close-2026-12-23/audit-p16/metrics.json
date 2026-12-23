@@ -1,0 +1,41 @@
+[
+ {
+  "name": "port-p16-validator-badaro",
+  "port": 18116,
+  "desktop": {
+   "title": "🐴 MTG Deck Validator",
+   "sw": 1280,
+   "cw": 1280,
+   "bg": "rgb(255, 255, 255)",
+   "color": "rgb(73, 80, 87)",
+   "font": "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, \"Noto Sans\", \"Liberation Sans\", sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+   "sheets": 1,
+   "styles": 0,
+   "links": 1,
+   "vp": "width=device-width, initial-scale=1",
+   "h1": "🐴 MTG Deck Validator",
+   "text": "🐴 MTG Deck Validator\nFormat:\nOld School (93/94)\nPremodern\nCard List:\nResult:\nValidate\nLocal port tools\n\nBadaro Validato",
+   "bad": [],
+   "inputs": 11,
+   "tables": 1
+  },
+  "mobile": {
+   "title": "🐴 MTG Deck Validator",
+   "sw": 390,
+   "cw": 390,
+   "bg": "rgb(255, 255, 255)",
+   "color": "rgb(73, 80, 87)",
+   "font": "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, \"Noto Sans\", \"Liberation Sans\", sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+   "sheets": 1,
+   "styles": 0,
+   "links": 1,
+   "vp": "width=device-width, initial-scale=1",
+   "h1": "🐴 MTG Deck Validator",
+   "text": "🐴 MTG Deck Validator\nFormat:\nOld School (93/94)\nPremodern\nCard List:\nResult:\nValidate\nLocal port tools\n\nBadaro Validato",
+   "bad": [],
+   "inputs": 11,
+   "tables": 1
+  },
+  "ok": true
+ }
+]

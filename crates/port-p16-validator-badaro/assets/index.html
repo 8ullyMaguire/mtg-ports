@@ -3,61 +3,77 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Badaro Validator — P16</title>
+  <meta name="description" content="Badaro Validator clean-room P16 port of the MTG Deck Validator">
+  <title>🐴 MTG Deck Validator</title>
   <link rel="stylesheet" href="/assets/app.css">
 </head>
 <body>
-  <header>
-    <h1>Badaro Validator <span class="badge">P16 clean-room parity port</span></h1>
-    <p>Static nostalgia-format decklist validator. Data comes only from the embedded fixture or user imports recorded in <code>provenance.jsonl</code>.</p>
-  </header>
-  <main>
-    <section aria-labelledby="validate-heading">
-      <h2 id="validate-heading">Validate a decklist</h2>
-      <form id="validateForm">
-        <label for="formatSelect">Format</label>
-        <select id="formatSelect" name="format" required></select>
-        <label for="deckInput">Decklist</label>
-        <textarea id="deckInput" name="decklist" rows="14" spellcheck="false" required placeholder="4 Lightning Bolt&#10;4 Swords to Plowshares&#10;20 Island&#10;Sideboard&#10;4 Duress"></textarea>
-        <button type="submit">Validate deck</button>
-      </form>
-      <div id="formatInfo" class="panel" aria-live="polite"></div>
-      <div id="validationOut" class="panel" aria-live="polite"></div>
-    </section>
+  <nav class="navbar" aria-label="MTG Deck Validator">
+    <h1 class="brand"><span class="brand-icon" aria-hidden="true">🐴</span> MTG Deck Validator</h1>
+  </nav>
+  <main class="container">
+    <form id="validateForm" class="validator-form">
+      <label class="section-label" for="formatSelect">Format:</label>
+      <select id="formatSelect" name="format" aria-label="Format Selection"></select>
 
-    <section aria-labelledby="card-heading">
-      <h2 id="card-heading">Check one card</h2>
-      <form id="cardForm">
-        <label for="cardFormat">Format</label>
-        <select id="cardFormat" name="format" required></select>
-        <label for="cardName">Card name</label>
-        <input id="cardName" name="card" required placeholder="Brainstorm">
-        <label for="cardQty">Quantity</label>
-        <input id="cardQty" name="quantity" type="number" min="1" value="1">
-        <label for="cardSet">Printing set (optional)</label>
-        <input id="cardSet" name="set" maxlength="6" placeholder="ICE">
-        <button type="submit">Check card</button>
-      </form>
-      <div id="cardOut" class="panel" aria-live="polite"></div>
-    </section>
+      <label class="section-label" for="deckInput">Card List:</label>
+      <textarea id="deckInput" name="decklist" rows="15" cols="100" spellcheck="false"></textarea>
 
-    <section aria-labelledby="import-heading">
-      <h2 id="import-heading">Import format definitions</h2>
-      <form id="importForm">
-        <label for="formatJson">Format definition JSON</label>
-        <textarea id="formatJson" rows="8" spellcheck="false" placeholder='{"id":"my-format","name":"My Format","sets":["4ED"],"banned":[],"rules":{"min_maindeck":60}}'></textarea>
-        <button type="submit">Import format</button>
-      </form>
-      <div id="importOut" class="panel" aria-live="polite"></div>
-    </section>
+      <label class="section-label" for="resultOutput">Result:</label>
+      <textarea id="resultOutput" name="result" class="result-output" rows="15" cols="100" readonly aria-live="polite"></textarea>
 
-    <section aria-labelledby="formats-heading">
-      <h2 id="formats-heading">Loaded formats</h2>
-      <table>
-        <thead><tr><th>ID</th><th>Name</th><th>Sets</th><th>Banned</th><th>Hash</th></tr></thead>
-        <tbody id="formatsBody"></tbody>
-      </table>
-      <p><a href="/api/formats">Formats JSON</a> · <a href="/api/cards">Cards JSON</a> · <a href="/api/export">Export snapshot</a> · <a href="/api/provenance">Provenance</a> · <a href="/healthz">Health</a></p>
+      <button id="validateBtn" class="validate-btn" type="submit">Validate</button>
+    </form>
+
+    <section class="local-tools" aria-labelledby="toolsHeading">
+      <h2 id="toolsHeading">Local port tools</h2>
+      <p class="port-note">Badaro Validator clean-room P16 port. The card-list check above mirrors the original page's card-name membership and banned-list messages; the tools below expose the local port's additional fixture, import and API features.</p>
+
+      <details class="tool-panel">
+        <summary>Detailed deck validation (local rules)</summary>
+        <p class="note">Full 60-card, copy-limit and sideboard validation from <code>POST /api/validate</code>.</p>
+        <div id="validationOut" class="panel" aria-live="polite"></div>
+      </details>
+
+      <details class="tool-panel">
+        <summary>Check one card</summary>
+        <form id="cardForm">
+          <h3>Card legality</h3>
+          <label for="cardFormat">Format</label>
+          <select id="cardFormat" name="format"></select>
+          <label for="cardName">Card name</label>
+          <input id="cardName" name="card" placeholder="Brainstorm">
+          <label for="cardQty">Quantity</label>
+          <input id="cardQty" name="quantity" type="number" min="1" value="1">
+          <label for="cardSet">Printing set (optional)</label>
+          <input id="cardSet" name="set" maxlength="6" placeholder="ICE">
+          <button type="submit" aria-label="Check card">Check card</button>
+        </form>
+        <div id="cardOut" class="panel" aria-live="polite"></div>
+      </details>
+
+      <details class="tool-panel">
+        <summary>Import format definitions</summary>
+        <form id="importForm">
+          <h3>Import format</h3>
+          <label for="formatJson">Format definition JSON</label>
+          <textarea id="formatJson" rows="8" spellcheck="false" placeholder='{"id":"my-format","name":"My Format","sets":["4ED"],"banned":[],"rules":{"min_maindeck":60}}'></textarea>
+          <button type="submit" aria-label="Import format">Import format</button>
+        </form>
+        <div id="importOut" class="panel" aria-live="polite"></div>
+      </details>
+
+      <details class="tool-panel" open>
+        <summary>Loaded formats and data</summary>
+        <div id="formatInfo" class="panel" aria-live="polite"></div>
+        <table>
+          <thead><tr><th>ID</th><th>Name</th><th>Sets</th><th>Banned</th><th>Hash</th></tr></thead>
+          <tbody id="formatsBody"></tbody>
+        </table>
+        <p class="endpoint-links"><a href="/api/formats">Formats JSON</a> · <a href="/api/cards">Cards JSON</a> · <a href="/api/export">Export snapshot</a> · <a href="/api/provenance">Provenance</a> · <a href="/healthz">Health</a></p>
+      </details>
+
+      <footer class="port-footer">Badaro Validator · P16 clean-room parity port · embedded fixtures recorded in <code>provenance.jsonl</code></footer>
     </section>
   </main>
   <script src="/assets/app.js"></script>

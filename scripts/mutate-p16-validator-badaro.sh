@@ -32,6 +32,8 @@ run_mutation "raise copy limit by one" '("else { format.rules.max_copies };", "e
 run_mutation "disable set-list membership check" '("if known && legal_printings.is_empty() {", "if known {")'
 run_mutation "disable basic land exemption" '("let basic_exempt = format.rules.basic_land_exempt && is_basic_land(printings, &name);", "let basic_exempt = false;")'
 run_mutation "flip deck minimum comparison" '("if main_count < format.rules.min_maindeck {", "if main_count > format.rules.min_maindeck {")'
+run_mutation "skip card-list banned precedence" '("let (legal, reason, message) = if banned {", "let (legal, reason, message) = if false {")'
+run_mutation "treat card-list unknown as legal" '("} else if printings.is_empty() || !in_format {", "} else if false {")'
 cp "$BAK" "$SRC"
 touch "$SRC"
 echo "mutation kills: $kills/$total"
