@@ -51,7 +51,7 @@ cleanup() { rm -rf "$SMOKE_DIR"; }
 trap cleanup EXIT
 
 python3 - "$BIN" "$SMOKE_DIR" <<'PY'
-import hashlib, json, os, shutil, socket, stat, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
+import hashlib, json, os, shutil, socket, stat, struct, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
 
 bin_path, smoke = sys.argv[1], sys.argv[2]
 root = os.getcwd()
@@ -210,6 +210,29 @@ ci = cli('card-image', '1', '--out', ci_out)
 assert ci['bytes'] == len(card_a) and ci['sha256'] == expected_hashes['cards/card_a.png']
 assert open(ci_out, 'rb').read() == card_a
 
+# annotated output parity (upstream-style green boxes + green name bands)
+ann1_out = os.path.join(smoke, 'annotated_one.png')
+ann1 = cli('identify', fx('scenes/scene_one.png'), '--out', ann1_out)
+assert ann1['status'] == 'matched' and ann1['annotated']['mode'] == 'identify', ann1['annotated']
+assert ann1['annotated']['width'] == 360 and ann1['annotated']['height'] == 240
+assert ann1['annotated']['boxes'] == 1 and ann1['annotated']['format'] == 'png'
+ann1_bytes = open(ann1_out, 'rb').read()
+assert ann1_bytes[:8] == b'\x89PNG\r\n\x1a\n' and len(ann1_bytes) == ann1['annotated']['bytes']
+assert ann1['annotated']['out'] == ann1_out
+assert ann1['annotated']['sha256'] == hashlib.sha256(ann1_bytes).hexdigest()
+assert ann1_bytes != scene_one
+ann2_out = os.path.join(smoke, 'annotated_two_detect.png')
+ann2 = cli('detect', fx('scenes/scene_two.png'), '--out', ann2_out)
+assert ann2['count'] == 2 and ann2['annotated']['mode'] == 'detect' and ann2['annotated']['boxes'] == 2
+assert ann2['annotated']['width'] == 460 and ann2['annotated']['height'] == 280
+ann2_bytes = open(ann2_out, 'rb').read()
+assert ann2_bytes[:8] == b'\x89PNG\r\n\x1a\n'
+assert ann2['annotated']['sha256'] == hashlib.sha256(ann2_bytes).hexdigest()
+ann_non_out = os.path.join(smoke, 'annotated_non_card.png')
+ann_non = cli('identify', fx('scenes/non_card.png'), '--out', ann_non_out)
+assert ann_non['status'] == 'refused' and ann_non['annotated']['boxes'] == 0
+assert open(ann_non_out, 'rb').read()[:8] == b'\x89PNG\r\n\x1a\n'
+
 # import/export round-trip and provenance (fresh data2)
 data2 = os.path.join(smoke, 'data2')
 g_imp = cli('--import', fx('index_manifest.json'), data_dir=data2)
@@ -353,6 +376,36 @@ try:
     assert hdr.get('Content-Type', '').startswith('image/png') and 'card-1.png' in hdr.get('Content-Disposition', '')
     assert http('GET', '/api/cards/1/image?x=1', expect=200) is not None
 
+    # demo fixture catalog + safe static fixture lookup
+    fx_cat = http('GET', '/api/fixtures')
+    assert fx_cat['scene_count'] == 6 and fx_cat['card_count'] == 5, fx_cat
+    assert [s['name'] for s in fx_cat['scenes']] == [
+        'scene_one.png', 'scene_two.png', 'scene_degraded.png', 'scene_scaled.png',
+        'scene_unknown.png', 'non_card.png']
+    assert any(c['name'] == 'card_a.png' for c in fx_cat['cards'])
+    assert fx_cat['scenes'][0]['url'] == '/api/fixtures/scenes/scene_one.png'
+    assert fx_cat['scenes'][0]['sha256'] == expected_hashes['scenes/scene_one.png']
+    fx_status, fx_scene_one, fx_hdr = http_raw('GET', '/api/fixtures/scenes/scene_one.png')
+    assert fx_status == 200 and fx_scene_one == scene_one, (fx_status, len(fx_scene_one))
+    assert fx_hdr.get('Content-Type', '').startswith('image/png')
+    assert http('GET', '/api/fixtures/cards/card_a.png') == card_a
+    assert http('GET', '/api/fixtures/index_manifest.json', expect=404)['error'] == 'not_found'
+    assert http('GET', '/api/fixtures/scenes/nope.png', expect=404)['error'] == 'not_found'
+
+    # annotated PNG endpoint mirrors the CLI --out image
+    a_status, a_png, a_hdr = http_raw('POST', '/api/annotate?mode=identify', scene_one)
+    assert a_status == 200 and a_hdr.get('Content-Type', '').startswith('image/png')
+    assert a_png[:8] == b'\x89PNG\r\n\x1a\n' and a_png != scene_one
+    assert struct.unpack('>II', a_png[16:24]) == (360, 240)
+    assert len(a_png) == ann1['annotated']['bytes'], (len(a_png), ann1['annotated']['bytes'])
+    a2_status, a2_png, a2_hdr = http_raw('POST', '/api/annotate?mode=detect', scene_two)
+    assert a2_status == 200 and a2_hdr.get('Content-Type', '').startswith('image/png')
+    assert struct.unpack('>II', a2_png[16:24]) == (460, 280)
+    a_non = http('POST', '/api/annotate?mode=identify', non_card)
+    assert a_non[:8] == b'\x89PNG\r\n\x1a\n' and struct.unpack('>II', a_non[16:24]) == (300, 300)
+    assert http('POST', '/api/annotate?mode=bogus', scene_one, expect=400)['error'] == 'bad_query'
+    assert http('POST', '/api/annotate', b'garbage', expect=400)['error'] == 'bad_png'
+
     hd = http('POST', '/api/detect', scene_one)
     assert hd['count'] == 1 and hd['detections'][0]['box'] == {'x': 40, 'y': 32, 'width': 126, 'height': 176}
     assert http('POST', '/api/detect', non_card)['count'] == 0
@@ -419,14 +472,18 @@ try:
     ui_html = http('GET', '/').decode()
     for needle in ['P40 MTG card detector local port', '<form id="identifyForm"', 'label for="image"',
                    'label for="mode"', 'id="runBtn"', '/assets/app.js', 'Known upstream limitations',
-                   'Local card index', 'No Python, OpenCV, TensorFlow']:
+                   'Local card index', 'No Python, OpenCV, TensorFlow', 'id="preview"', 'id="overlay"',
+                   'id="downloadBtn"', 'id="samples"', 'aria-live="polite"', 'aria-label="Primary"']:
         assert needle in ui_html, f'UI missing {needle!r}'
     assert b'P40 MTG card detector local port' in http('GET', '/assets/index.html')
     assert b'<form' in http('GET', '/assets/index.html')
     p40css = http('GET', '/assets/app.css')
     assert b':root' in p40css and b'@media' in p40css and b'max-width: 720px' in p40css
+    assert b'.stage' in p40css and b'.samples' in p40css and b'.hero-art' in p40css
     app_js = http('GET', '/assets/app.js')
     assert b"fetch('/api/index')" in app_js and b'fetch(`/api/${mode}`' in app_js and b'identifyForm' in app_js
+    assert b"fetch('/api/fixtures')" in app_js and b"fetch('/api/limitations')" in app_js
+    assert b'overlayFor' in app_js and b'downloadAnnotated' in app_js and b'renderResult' in app_js
     assert b'Static assets for mtg-ports are embedded' in http('GET', '/assets/README.txt')
     notfound = http('GET', '/no-such-page', expect=404)
     assert b'404 not found' in notfound and b'Back to card detector' in notfound

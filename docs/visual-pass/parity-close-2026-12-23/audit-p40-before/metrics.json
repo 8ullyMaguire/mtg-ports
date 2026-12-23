@@ -1,0 +1,41 @@
+[
+ {
+  "name": "port-p40-mtg-card-detector",
+  "port": 18140,
+  "desktop": {
+   "title": "P40 MTG card detector local port",
+   "sw": 1280,
+   "cw": 1280,
+   "bg": "rgba(0, 0, 0, 0)",
+   "color": "rgb(0, 0, 0)",
+   "font": "system-ui, -apple-system, \"Segoe UI\", sans-serif",
+   "sheets": 1,
+   "styles": 0,
+   "links": 1,
+   "vp": "width=device-width, initial-scale=1",
+   "h1": "P40 MTG card detector local port",
+   "text": "P40 MTG card detector local port\nDetect & identify Index API Limitations API Status API\nUpload a card image\n\nPure-Rust l",
+   "bad": [],
+   "inputs": 3,
+   "tables": 1
+  },
+  "mobile": {
+   "title": "P40 MTG card detector local port",
+   "sw": 390,
+   "cw": 390,
+   "bg": "rgba(0, 0, 0, 0)",
+   "color": "rgb(0, 0, 0)",
+   "font": "system-ui, -apple-system, \"Segoe UI\", sans-serif",
+   "sheets": 1,
+   "styles": 0,
+   "links": 1,
+   "vp": "width=device-width, initial-scale=1",
+   "h1": "P40 MTG card detector local port",
+   "text": "P40 MTG card detector local port\nDetect & identify\nIndex API\nLimitations API\nStatus API\nUpload a card image\n\nPure-Rust l",
+   "bad": [],
+   "inputs": 3,
+   "tables": 1
+  },
+  "ok": true
+ }
+]

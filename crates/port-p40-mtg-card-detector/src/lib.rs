@@ -6,6 +6,7 @@
 //! surfaces and provenance. No Python/OpenCV/TensorFlow runtime, no copied
 //! models or upstream code/data.
 
+pub mod annotate;
 pub mod png;
 pub mod vision;
 
@@ -18,8 +19,8 @@ use std::fs;
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use vision::{
-    compare, confidence_for, detect_cards, fingerprint, fingerprint_from_parts, fingerprint_to_json,
-    round4, Fingerprint, AMBIGUOUS_MARGIN, MAX_COMBINED_DISTANCE,
+    compare, confidence_for, detect_cards, fingerprint, fingerprint_from_parts,
+    fingerprint_to_json, round4, Fingerprint, AMBIGUOUS_MARGIN, MAX_COMBINED_DISTANCE,
 };
 
 pub const PORT_ID: &str = "p40-mtg-card-detector";
@@ -151,10 +152,7 @@ impl App {
         let _ = fs::set_permissions(data_dir, fs::Permissions::from_mode(0o700));
         let conn = port_core::open_db(
             data_dir,
-            &[(
-                "0001_init",
-                include_str!("../migrations/0001_init.sql"),
-            )],
+            &[("0001_init", include_str!("../migrations/0001_init.sql"))],
         )?;
         let mut app = App {
             data_dir: data_dir.to_path_buf(),
@@ -181,8 +179,8 @@ impl App {
         }
         let manifest_bytes = embedded_file("fixtures/index_manifest.json")
             .ok_or_else(|| anyhow!("internal_error: embedded manifest missing"))?;
-        let manifest: Value = serde_json::from_slice(manifest_bytes)
-            .context("parse embedded index manifest")?;
+        let manifest: Value =
+            serde_json::from_slice(manifest_bytes).context("parse embedded index manifest")?;
         let cards = manifest["cards"]
             .as_array()
             .ok_or_else(|| anyhow!("internal_error: manifest cards missing"))?;
@@ -229,7 +227,8 @@ impl App {
     ) -> Result<(i64, bool)> {
         let dhash = format!("{:016x}", fp.dhash);
         let ahash = format!("{:016x}", fp.ahash);
-        let color_json = serde_json::to_string(&fp.color.iter().map(|v| json!(v)).collect::<Vec<_>>())?;
+        let color_json =
+            serde_json::to_string(&fp.color.iter().map(|v| json!(v)).collect::<Vec<_>>())?;
         let existing: Option<i64> = self
             .conn
             .query_row(
@@ -342,7 +341,9 @@ impl App {
     }
 
     pub fn card_count(&self) -> Result<i64> {
-        Ok(self.conn.query_row("SELECT COUNT(*) FROM cards", [], |r| r.get(0))?)
+        Ok(self
+            .conn
+            .query_row("SELECT COUNT(*) FROM cards", [], |r| r.get(0))?)
     }
 
     pub fn health_extra(&self) -> Result<Value> {
@@ -360,10 +361,8 @@ impl App {
     pub fn status_summary(&self) -> Result<Value> {
         let cards = self.card_count()?;
         let yolo = self.yolo_status(
-            std::str::from_utf8(
-                embedded_file("fixtures/yolo_tiny.cfg").unwrap_or(b""),
-            )
-            .unwrap_or(""),
+            std::str::from_utf8(embedded_file("fixtures/yolo_tiny.cfg").unwrap_or(b""))
+                .unwrap_or(""),
         )?;
         Ok(json!({
             "port": PORT_ID,
@@ -519,6 +518,64 @@ impl App {
         }))
     }
 
+    /// Detect/identify an image and render the upstream-style annotated PNG
+    /// (green boxes + green name bands with white text). Returns the PNG bytes
+    /// plus the JSON result enriched with an `annotated` metadata object.
+    pub fn annotate_bytes(&self, bytes: &[u8], mode: &str) -> Result<(Vec<u8>, Value)> {
+        let img = decode_png(bytes).map_err(|e| anyhow!(e))?;
+        let result = match mode {
+            "identify" => self.identify_bytes(bytes)?,
+            "detect" => self.detect_bytes(bytes)?,
+            other => bail!("bad_query: mode must be identify or detect (got '{other}')"),
+        };
+        let mut annotations = Vec::new();
+        if let Some(dets) = result["detections"].as_array() {
+            for det in dets {
+                let Some(b) = det["box"].as_object() else {
+                    continue;
+                };
+                let x = b["x"].as_u64().unwrap_or(0) as usize;
+                let y = b["y"].as_u64().unwrap_or(0) as usize;
+                let width = b["width"].as_u64().unwrap_or(0) as usize;
+                let height = b["height"].as_u64().unwrap_or(0) as usize;
+                let label = if mode == "identify" {
+                    let res = &det["result"];
+                    if res["status"] == "matched" {
+                        res["card"]["name"].as_str().unwrap_or("card").to_string()
+                    } else {
+                        res["reason"].as_str().unwrap_or("card").to_string()
+                    }
+                } else {
+                    "card".to_string()
+                };
+                annotations.push(annotate::Annotation {
+                    x,
+                    y,
+                    width,
+                    height,
+                    label,
+                });
+            }
+        }
+        let annotated = annotate::draw_annotations(&img, &annotations);
+        let png_bytes = encode_png(&annotated);
+        let mut meta = result;
+        if let Some(obj) = meta.as_object_mut() {
+            obj.insert(
+                "annotated".to_string(),
+                json!({
+                    "mode": mode,
+                    "width": annotated.width,
+                    "height": annotated.height,
+                    "boxes": annotations.len(),
+                    "format": "png",
+                    "bytes": png_bytes.len()
+                }),
+            );
+        }
+        Ok((png_bytes, meta))
+    }
+
     pub fn import_manifest(
         &mut self,
         raw: &str,
@@ -558,8 +615,12 @@ impl App {
                 } else {
                     p
                 };
-                fs::read(&full)
-                    .map_err(|e| anyhow!("bad_request: cards[{idx}] cannot read {}: {e}", full.display()))?
+                fs::read(&full).map_err(|e| {
+                    anyhow!(
+                        "bad_request: cards[{idx}] cannot read {}: {e}",
+                        full.display()
+                    )
+                })?
             } else {
                 bail!("bad_request: cards[{idx}] needs image or image_png_base64");
             };
@@ -591,12 +652,7 @@ impl App {
             )?;
         }
         let manifest_sha = port_core::sha256_hex(raw.as_bytes());
-        port_core::record_provenance(
-            &self.data_dir,
-            source_label,
-            &manifest_sha,
-            raw.len(),
-        )?;
+        port_core::record_provenance(&self.data_dir, source_label, &manifest_sha, raw.len())?;
         Ok(json!({
             "ok": true,
             "cards": cards.len(),
@@ -679,10 +735,10 @@ impl App {
         let mut test_labels = Vec::new();
 
         let place = |canvas: &mut Image,
-                      labels: &mut Vec<Value>,
-                      rec: &CardRecord,
-                      ox: usize,
-                      oy: usize|
+                     labels: &mut Vec<Value>,
+                     rec: &CardRecord,
+                     ox: usize,
+                     oy: usize|
          -> Result<()> {
             let card_img = decode_png(&rec.image_png).map_err(|e| anyhow!(e))?;
             canvas.paste(&card_img, ox, oy);
@@ -885,6 +941,48 @@ fn identify_fingerprint(fp: &Fingerprint, index: &[CardRecord]) -> Value {
         "color_delta": best.color_delta,
         "threshold": MAX_COMBINED_DISTANCE
     })
+}
+
+/// List embedded clean-room PNG fixtures that the UI can offer as demo
+/// samples (scene cards and card images only; manifest/cfg are not images).
+pub fn fixture_catalog() -> Value {
+    let mut scenes = Vec::new();
+    let mut cards = Vec::new();
+    for (path, bytes) in EMBEDDED_FIXTURES {
+        if !path.ends_with(".png") {
+            continue;
+        }
+        let name = path.rsplit('/').next().unwrap_or(path).to_string();
+        let rel = path.trim_start_matches("fixtures/").to_string();
+        let item = json!({
+            "name": name,
+            "path": rel,
+            "url": format!("/api/fixtures/{rel}"),
+            "sha256": port_core::sha256_hex(bytes),
+            "bytes": bytes.len()
+        });
+        if path.starts_with("fixtures/scenes/") {
+            scenes.push(item);
+        } else if path.starts_with("fixtures/cards/") {
+            cards.push(item);
+        }
+    }
+    json!({
+        "scenes": scenes,
+        "cards": cards,
+        "scene_count": scenes.len(),
+        "card_count": cards.len()
+    })
+}
+
+/// Return an embedded clean-room PNG fixture by relative path (`scenes/...` or
+/// `cards/...`), refusing traversal or non-PNG embedded files.
+pub fn fixture_png(rel: &str) -> Option<&'static [u8]> {
+    if !(rel.starts_with("scenes/") || rel.starts_with("cards/")) || !rel.ends_with(".png") {
+        return None;
+    }
+    let key = format!("fixtures/{rel}");
+    embedded_file(&key)
 }
 
 pub fn parse_yolo_cfg(text: &str) -> Result<Value> {

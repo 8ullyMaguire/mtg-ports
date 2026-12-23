@@ -61,3 +61,86 @@ Viewports: desktop 1280x900 and mobile 390x844.
 Functional walk: create game, join, state viewer, pass-priority action, codec delta, lobby,
 replay share/open, draft contract fixture, card search/import, deck check, 24-card probe,
 load-state/settings/What's New dialogs.
+
+## P40 — mtg_card_detector (agent 22)
+
+Port: `port-p40-mtg-card-detector` (branch `parity/p40-mtg-card-detector`). Original
+`github.com/hj3yoo/mtg_card_detector` is a Python CLI (no web UI); observed strictly as a
+black box via the rendered GitHub README/figure/YouTube demo and by running the downloaded
+CLI unmodified through a thin runtime-shim launcher (`python3 opencv_dnn.py -i <scene> -o
+<dir> -hs 16`; outputs `.avi` mapped to `.png` in the shim because headless OpenCV cannot
+display `-dsp`). No upstream source was inspected/grepped and no upstream card data, art,
+weights or fonts were copied. X11 `computer_use` was unavailable; browser_exec headless
+Chromium session `swarm-p40` was used at desktop 1280x900 and mobile 390x844.
+
+### Original evidence
+
+- `P40-before-orig-readme-{desktop,mobile}.png` — rendered README (classical-CV perceptual
+  hashing, CLI usage, limitations: obscured cards, glare/lighting, skewed cards).
+- `P40-before-orig-demo-detection.png` — reference detection figure: axis-aligned boxes with
+  "card" labels, no confidence scores.
+- `P40-before-orig-demo-video.png` — YouTube demo page (skeleton only in headless capture).
+- `P40-before-orig-cli-scene-one.png`, `P40-before-orig-cli-scene-two.png` — actual original
+  CLI output on the local clean-room fixture scenes: gray background, bright-green boxes
+  (rgb 0,255,0) with green name bands and white labels. The original labels real card names
+  ("Skred"; "Skred" + "Restore the Peace") because its private corpus is not copied; the
+  local port labels its own synthetic index ("Fixture Card A/B"), which is honest but a
+  corpus identity difference (see P40-10 out-of-scope).
+
+### Local before/after pairs
+
+Captured in headless Chromium at 1280x900 and 390x844.
+
+| Surface | Before | After |
+|---|---|---|
+| Home + index + limitations | `P40-before-local-home-{desktop,mobile}.png` | `P40-after-local-home-{desktop,mobile}.png` |
+| Identify result (scene_two) | — (no preview/overlay/samples) | `P40-after-local-identify-{desktop,mobile}.png` |
+| Detect boxes (scene_two) | — | `P40-after-local-detect-desktop.png` |
+
+### Gaps closed
+
+- **P40-G1 (high, functional/visual identity)**: UI had no way to see the upstream-style
+  annotated output (green box + white name label) and no sample imagery; it was a bare
+  file input + table. Added pure-Rust annotated PNG renderer (`src/annotate.rs`, 5x7 bitmap
+  font, 3px green boxes, green label bands), CLI `identify/detect --out`, HTTP
+  `POST /api/annotate?mode=identify|detect`, and `GET /api/fixtures` + safe
+  `/api/fixtures/{*path}` embedded scene/card serving.
+- **P40-G2 (medium, functional UI)**: Added embedded sample-scene buttons, instant SVG
+  green-box/name overlay on the uploaded preview, per-detection result cards with card
+  thumbnails, combined dHash/aHash/colour distances, confidence meter, status chips,
+  filterable index with thumbnails, Download annotated PNG (client canvas), Clear result,
+  and raw JSON disclosure.
+- **P40-G3 (medium, visual polish)**: Replaced bare vertical page with a clean-room
+  black/green card-detector visual system (dark green header + hero, cream panels, card
+  artwork CSS, responsive single-column mobile layout, skip link, visible focus outlines,
+  `aria-live` results, scoped table headers/caption, labelled controls). Fixed a mobile
+  test-mode whitespace bug and a 4.44:1 label contrast issue (now 5.88:1).
+- **P40-G4 (test/gate)**: Added `p40_annotate_draws_green_boxes_and_labels` unit test
+  (green pixel counts, box corners, label text pixels, untouched outside pixels, zero-box
+  non-card, error semantics, fixture catalog/lookup) and gate smoke assertions for CLI
+  `--out`, `/api/annotate` (PNG dims/bytes), `/api/fixtures` (6 scenes/5 cards, exact bytes,
+  404 refusals), UI/JS/CSS feature needles. Parity CSV rows P40-01/P40-08 updated; still
+  exactly 10 rows.
+
+### Checks against fixed local UI
+
+- Functional browser walk (`swarm-p40`): sample `scene_one` -> matched 1 / label Fixture
+  Card A; sample `scene_two` identify -> status "Matched 2 card(s) from the local index.",
+  2 SVG boxes/labels, 2 result cards, distance 0; mode detect -> 2 generic boxes; mobile
+  no horizontal overflow (scrollWidth 390 = clientWidth 390), desktop 1265 = 1265.
+- `scripts/visual-audit/a11y.js`: before `PASS issues=0`; after `PASS issues=0`
+  (`a11y-p40-before/latest.json`, `a11y-p40/latest.json`).
+- `scripts/visual-audit/audit.js`: before PASS (`audit-p40-before`), after PASS
+  (`audit-p40`), no overflow/bad elements at both viewports.
+- Gate: `bash scripts/gate-port-p40-mtg-card-detector.sh` -> `P40 gate: PASS`, mutation
+  battery `6/6 killed`.
+- `bash scripts/check-parity.sh` -> `parity ok: 46 files, 820 rows, pass=682 blocked=2
+  out-of-scope=136`.
+
+### Blocked / out-of-scope
+
+- Exact upstream model/corpus parity remains out-of-scope (P40-10): no upstream weights,
+  `card_pool.pck`, or test corpus is present/licensed; real card names ("Skred", "Restore
+  the Peace") observed from the original CLI cannot be reproduced without copying data.
+- Original Python/OpenCV CLI video/webcam (`-dsp`) and `.avi` output were not runnable in
+  headless mode; observed via output image path only with the shim above.
