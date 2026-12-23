@@ -43,6 +43,10 @@ run_mutation "format_deck_name lowercase removed" \
   'let lowered = name.to_lowercase();' \
   'let lowered = name.to_string();'
 
+run_mutation "format_deck_name retains pre-existing underscores" \
+  "' ' | '-' => out.push('_')," \
+  "' ' | '-' | '_' => out.push('_'),"
+
 run_mutation "dck header set code not uppercased" \
   'format!("// Set: {} ({})", set_name, set_code.to_uppercase()),' \
   'format!("// Set: {} ({})", set_name, set_code.to_lowercase()),'

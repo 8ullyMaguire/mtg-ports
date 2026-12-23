@@ -10,25 +10,42 @@
       .replace(/'/g, "&#39;");
   }
 
+  function emptyRow(colspan, message) {
+    return '<tr><td data-label="Status" colspan="' + colspan + '" class="muted">' + esc(message) + "</td></tr>";
+  }
+
   async function loadDecks() {
     var rows = document.getElementById("deckRows");
     var summary = document.getElementById("deckSummary");
-    if (!rows) return;
+    if (!rows || !summary) return;
     var params = new URLSearchParams(window.location.search);
-    var res = await fetch("/api/decks?" + params.toString());
-    var data = await res.json();
-    if (!res.ok) {
-      summary.textContent = "Error: " + (data.message || data.error);
-      return;
+    try {
+      var res = await fetch("/api/decks?" + params.toString());
+      var data = await res.json();
+      if (!res.ok) {
+        summary.textContent = "Error: " + (data.message || data.error || res.status);
+        rows.innerHTML = emptyRow(8, "Could not load precon decks.");
+        return;
+      }
+      summary.textContent = "Showing " + data.count + " of " + data.total +
+        " precon decks (committed fixtures + user imports only).";
+      var decks = data.decks || [];
+      if (!decks.length) {
+        rows.innerHTML = emptyRow(8, "No precon decks match the current filters.");
+        return;
+      }
+      rows.innerHTML = decks.map(function (d) {
+        return '<tr><td data-label="ID">' + esc(d.id) + '</td><td data-label="Name"><a href="/decks/' + esc(d.id) + '">' + esc(d.name) +
+          '</a></td><td data-label="Type">' + esc(d.type) + '</td><td data-label="Set">' + esc(d.set_name) + " (" + esc(d.set_code_upper) +
+          ')</td><td data-label="Format">' + esc(d.format || "—") + '</td><td data-label="Category">' + esc(d.category || "—") +
+          '</td><td data-label="Main/SB/Cmd">' + esc(d.main_count) + "/" + esc(d.sideboard_count) + "/" + esc(d.commander_count) +
+          '</td><td data-label="Export"><a href="/api/decks/' + esc(d.id) + '/dck">.dck</a> · <a href="/api/decks/' + esc(d.id) +
+          '/json">JSON</a></td></tr>';
+      }).join("");
+    } catch (err) {
+      summary.textContent = "Error loading precon decks";
+      rows.innerHTML = emptyRow(8, "Could not load precon decks.");
     }
-    summary.textContent = "Showing " + data.count + " of " + data.total + " precon decks (committed fixtures + user imports only).";
-    rows.innerHTML = (data.decks || []).map(function (d) {
-      return "<tr><td>" + d.id + "</td><td><a href=\"/decks/" + d.id + "\">" + esc(d.name) +
-        "</a></td><td>" + esc(d.type) + "</td><td>" + esc(d.set_name) + " (" + esc(d.set_code_upper) +
-        ")</td><td>" + esc(d.format || "—") + "</td><td>" + d.main_count + "/" + d.sideboard_count + "/" +
-        d.commander_count + "</td><td><a href=\"/api/decks/" + d.id + "/dck\">.dck</a> · <a href=\"/api/decks/" +
-        d.id + "/json\">JSON</a></td></tr>";
-    }).join("");
   }
 
   async function postPayload(path, label) {

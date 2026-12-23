@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>P14 Deck Migration Tool local port</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/assets/app.css">
 </head>
 <body>
@@ -26,12 +27,13 @@
       <button type="submit">Search</button>
     </form>
     <p class="muted" id="deckSummary">Loading local precon decks…</p>
-    <table>
-      <thead><tr><th>ID</th><th>Name</th><th>Type</th><th>Set</th><th>Format</th><th>Main/SB/Cmd</th><th>Export</th></tr></thead>
+    <table class="responsive">
+      <thead><tr><th scope="col">ID</th><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Set</th><th scope="col">Format</th><th scope="col">Category</th><th scope="col">Main/SB/Cmd</th><th scope="col">Export</th></tr></thead>
       <tbody id="deckRows"></tbody>
     </table>
     <section class="card">
       <h2>Import / migrate JSON</h2>
+      <p class="muted">Paste a JSON array of precon decks (upstream <code>decks_v2.json</code> field shape: name, type, category, format, set_code, set_name, release_date, cards, sideboard, commander). Imports are hashed and recorded in provenance.jsonl.</p>
       <label for="importJson">Deck JSON payload</label>
       <textarea id="importJson" rows="8" cols="80" placeholder="[{&quot;name&quot;: ...}]"></textarea>
       <div>

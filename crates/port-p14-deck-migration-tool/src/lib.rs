@@ -38,15 +38,20 @@ pub fn fixture_hashes() -> Vec<(String, String, usize)> {
     .collect()
 }
 
-/// Upstream `format_deck_name`: lowercase, spaces and hyphens to underscores,
-/// then keep only `[a-z0-9_]`.
+/// Upstream `format_deck_name` (observed black-box): lowercase, keep only
+/// ASCII `[a-z0-9 -]` (pre-existing underscores are dropped), then map each
+/// space or hyphen to `_` one-for-one.
 pub fn format_deck_name(name: &str) -> String {
     let lowered = name.to_lowercase();
-    let replaced = lowered.replace(' ', "_").replace('-', "_");
-    replaced
-        .chars()
-        .filter(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || *c == '_')
-        .collect()
+    let mut out = String::new();
+    for c in lowered.chars() {
+        match c {
+            ' ' | '-' => out.push('_'),
+            'a'..='z' | '0'..='9' => out.push(c),
+            _ => {}
+        }
+    }
+    out
 }
 
 fn safe_component(part: &str) -> bool {
@@ -1006,9 +1011,24 @@ impl App {
         board: Option<&str>,
         limit: Option<i64>,
     ) -> Result<Value> {
+        self.pool_page(q, deck_selector, board, limit, None)
+    }
+
+    pub fn pool_page(
+        &self,
+        q: Option<&str>,
+        deck_selector: Option<&str>,
+        board: Option<&str>,
+        limit: Option<i64>,
+        offset: Option<i64>,
+    ) -> Result<Value> {
         let limit = limit.unwrap_or(POOL_DEFAULT_LIMIT);
         if !(0..=MAX_LIMIT).contains(&limit) {
             bail!("bad_query: limit must be between 0 and {MAX_LIMIT}");
+        }
+        let offset = offset.unwrap_or(0);
+        if offset < 0 {
+            bail!("bad_query: offset must be non-negative");
         }
         let mut deck_id: Option<i64> = None;
         if let Some(sel) = deck_selector.filter(|s| !s.trim().is_empty()) {
@@ -1052,9 +1072,10 @@ impl App {
                     dc.set_code, dc.number, dc.count
              {base}
              ORDER BY dc.card_name COLLATE NOCASE, dc.set_code, dc.number, dc.deck_id, dc.board
-             LIMIT ?"
+             LIMIT ? OFFSET ?"
         );
         sql_params.push(SqlValue::Integer(limit));
+        sql_params.push(SqlValue::Integer(offset));
         let mut stmt = self.conn.prepare(&sql)?;
         let rows = stmt.query_map(
             rusqlite::params_from_iter(sql_params.iter()),
@@ -1082,6 +1103,7 @@ impl App {
             "total": total,
             "count": cards.len(),
             "limit": limit,
+            "offset": offset,
             "precon_only": true,
             "cards": cards,
         }))
@@ -1306,14 +1328,20 @@ mod tests {
     #[test]
     fn p14_format_name_and_dck_text_exact() {
         assert_eq!(format_deck_name("deckname"), "deckname");
-        assert_eq!(format_deck_name("deck_name"), "deck_name");
+        assert_eq!(format_deck_name("deck_name"), "deckname");
         assert_eq!(format_deck_name("deck name"), "deck_name");
         assert_eq!(format_deck_name("deck-name"), "deck_name");
         assert_eq!(format_deck_name("Deck Name-Test!"), "deck_name_test");
         assert_eq!(format_deck_name("DeckName%1234"), "deckname1234");
+        assert_eq!(format_deck_name("Hare Raising! / ../x"), "hare_raising__x");
+        assert_eq!(format_deck_name("Foo, Bar - Baz"), "foo_bar___baz");
+        assert_eq!(format_deck_name("A--B"), "a__b");
+        assert_eq!(format_deck_name("A  B"), "a__b");
+        assert_eq!(format_deck_name("A_B"), "ab");
         assert_eq!(format_deck_name(""), "");
         assert_eq!(format_deck_name("!@#$%^&*()"), "");
         assert_eq!(format_deck_name("Café Deck"), "caf_deck");
+        assert_eq!(format_deck_name("Élan Vital"), "lan_vital");
 
         let (_dir, app) = temp_app();
         let (slug, text) = app.deck_dck("Hare Raising").unwrap();
@@ -1555,6 +1583,16 @@ mod tests {
         let prov = fs::read_to_string(dir.path().join("provenance.jsonl")).unwrap();
         assert!(prov.contains("import:test:import"));
         assert!(prov.contains(&sha256_hex(raw.as_bytes())));
+        // Upstream format_deck_name drops pre-existing underscores.
+        let mut underscore_deck = call.clone();
+        underscore_deck["name"] = json!("Hare_Raising");
+        let conv = convert_payload(&serde_json::to_string(&[underscore_deck]).unwrap()).unwrap();
+        assert_eq!(conv.valid.len(), 1);
+        assert_eq!(
+            conv.valid[0].rel_path,
+            "Preconstructed Decks/Advanced Deck/STH/hareraising.dck"
+        );
+        assert!(conv.valid[0].dck.starts_with("// hareraising\n"));
         assert!(app.import_payload("{\"foo\": 1}", "test:bad").is_err());
         assert!(app.import_payload("not json", "test:bad").is_err());
         let err = app.import_payload("{\"foo\": 1}", "test:bad").unwrap_err();
@@ -1588,6 +1626,14 @@ mod tests {
         let limited = app.pool(Some("Plains"), None, None, Some(1)).unwrap();
         assert_eq!(limited["count"], 1);
         assert!(limited["total"].as_i64().unwrap() >= 4);
+        let first_page = app.pool_page(None, None, None, Some(5), Some(0)).unwrap();
+        let second_page = app.pool_page(None, None, None, Some(5), Some(5)).unwrap();
+        assert_eq!(first_page["count"], 5);
+        assert_eq!(second_page["count"], 5);
+        assert_eq!(second_page["offset"], 5);
+        assert_ne!(first_page["cards"], second_page["cards"]);
+        assert_eq!(first_page["total"], second_page["total"]);
+        assert!(app.pool_page(None, None, None, None, Some(-1)).is_err());
     }
 
     #[test]

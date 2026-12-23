@@ -1,0 +1,41 @@
+[
+ {
+  "name": "p14-local-before",
+  "port": 18914,
+  "desktop": {
+   "title": "P14 Deck Migration Tool local port — precons",
+   "sw": 1280,
+   "cw": 1280,
+   "bg": "rgb(20, 22, 26)",
+   "color": "rgb(232, 230, 227)",
+   "font": "system-ui, sans-serif",
+   "sheets": 1,
+   "styles": 0,
+   "links": 1,
+   "vp": "width=device-width, initial-scale=1",
+   "h1": "P14 Deck Migration Tool local port",
+   "text": "P14 Deck Migration Tool local port\nBrowse precons Precon card pool Status API\nPreconstructed decks\nSearch\nType\nSet\nForma",
+   "bad": [],
+   "inputs": 9,
+   "tables": 1
+  },
+  "mobile": {
+   "title": "P14 Deck Migration Tool local port — precons",
+   "sw": 390,
+   "cw": 390,
+   "bg": "rgb(20, 22, 26)",
+   "color": "rgb(232, 230, 227)",
+   "font": "system-ui, sans-serif",
+   "sheets": 1,
+   "styles": 0,
+   "links": 1,
+   "vp": "width=device-width, initial-scale=1",
+   "h1": "P14 Deck Migration Tool local port",
+   "text": "P14 Deck Migration Tool local port\nBrowse precons Precon card pool Status API\nPreconstructed decks\nSearch\nType\nSet\nForma",
+   "bad": [],
+   "inputs": 9,
+   "tables": 1
+  },
+  "ok": true
+ }
+]

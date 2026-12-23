@@ -1,0 +1,70 @@
+[
+ {
+  "name": "p14-local-before",
+  "port": 18914,
+  "issues": [],
+  "counts": {
+   "headings": 3,
+   "focusables": 30
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "Browse precons",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Precon card pool",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Status API",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "q",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "type",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "set",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "format",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "category",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ }
+]
