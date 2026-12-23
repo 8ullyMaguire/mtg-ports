@@ -30,6 +30,9 @@ No runtime JVM, Node, Python, PHP or Ruby; no live scraping or invented card dat
 
 ## Install and run
 
+New here? **`TESTING.md`** is a plain-English manual test guide for all 46 ports: how to install,
+start each one, compare it side by side with the original, and every behaviour to test.
+
 From a release (recommended):
 
 ```sh
