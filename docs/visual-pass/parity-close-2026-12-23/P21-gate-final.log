@@ -1,0 +1,44 @@
+== parity matrix ==
+parity rows: 14; pass=6 blocked=1 out=7
+  out-of-scope: P21-01 -> Local snapshot update/import/export, SQLite WAL storage, SHA-256 provenance and embedded fixture seed are implemented and covered by unit te
+  out-of-scope: P21-06 -> Local image materialization for all six types, fixture bytes/SHA, overwrite suffixing, png extension, duplicate-card dedupe, multiface face 
+  out-of-scope: P21-08 -> P21 inventory row marks no Python API parity; NOTICE.md documents the boundary; port-p21-mtgtools is a Rust binary with no Python runtime or
+  out-of-scope: P21-09 -> Inventory row marks no ZODB compatibility; NOTICE.md states SQLite schema boundary; unit test asserts WAL mode, foreign_keys=1, schema_migra
+  out-of-scope: P21-10 -> Inventory row marks no provider adapter parity; unit test parses an mtgio camelCase snapshot (manaCost/convertedManaCost/setCode/type) along
+  out-of-scope: P21-11 -> Inventory row marks no multiverse/card-set model parity; migration schema and NOTICE document fields; unit test checks stored card/face nume
+  out-of-scope: P21-13 -> Unit test parses the port's own CLI verbs/flags and rejects malformed usage; gate smoke exercises actual binary CLI and HTTP routes; exact u
+  blocked: P21-14 -> Black-box rendered 0.9.72 README/PyPI docs and packaged-library probes show PRuling/rulings access; local port network is disabled and no ru
+== fixture hashes ==
+b5db23061d129b1ae8b5b73b5cce92f545229d7907c83af7131c00f1c062942a  crates/port-p21-mtgtools/fixtures/scryfall-snapshot.json
+b9e70a7673ecf77337957061bffb1ec12dface5b7e873210fb2e1496257d07e3  crates/port-p21-mtgtools/fixtures/deck-sample.txt
+faa0ae9d797227456c42919a273d6faa4bb65dcf38c009e9f382bf1395d05c8e  crates/port-p21-mtgtools/fixtures/images/png.png
+36b9ff33f22d22a840e13dfa44cc6cbc9fc7b867a4a7464a922cf694ef869492  crates/port-p21-mtgtools/fixtures/images/art_crop.jpg
+f07855baea3cd210166d86d1ba571fe6f85f3eff9e1fe7f04c0a8dea0ee66219  crates/port-p21-mtgtools/fixtures/images/border_crop.jpg
+a8e0cfb499212f79de32f4b92f8f5114e22b47acafb73a690dc59479bb08b4eb  crates/port-p21-mtgtools/fixtures/images/large.jpg
+beaf025f413e87f6ec9e24ad3954bdf381d91d8cb395b44745a229f6a89c3fa7  crates/port-p21-mtgtools/fixtures/images/normal.jpg
+b6956bc27a6458743187af360e3a40e415a2f92b83ec6ab7ddcb2cb54ae82925  crates/port-p21-mtgtools/fixtures/images/small.jpg
+9806047994e0fc650a0f209ad59b4eb3065cdebe22655ccc32355a2214bbdaac  crates/port-p21-mtgtools/migrations/0001_init.sql
+== unit tests ==
+
+running 9 tests
+.........
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.58s
+
+== release build ==
+    Finished `release` profile [optimized] target(s) in 0.07s
+== CLI smoke (actual release binary) ==
+exported snapshot to /home/alvaro/.hermes/profiles/coding/cache/scratch/mtg-ports-p21-smoke.1TQCfR/backup.json
+imported /home/alvaro/.hermes/profiles/coding/cache/scratch/mtg-ports-p21-smoke.1TQCfR/backup.json
+CLI smoke assertions: PASS
+== HTTP smoke (actual release binary) ==
+HTTP smoke assertions: PASS
+restart persistence assertions: PASS
+== mutation battery ==
+mutation killed: unknown set reference accepted on snapshot import
+mutation killed: exact list equality collapsed to always-match
+mutation killed: loose numeric comparison made strict greater-than
+mutation killed: mythic rare-slot upgrade disabled
+mutation killed: sideboard prefix spacing changed
+restored source sha256: 333b1ece7f42cd179e8a88157e9e6e8312456631d110304b9dd4be9b929be257
+mutation battery: 5/5 killed
+P21 gate: PASS

@@ -1,0 +1,41 @@
+$ pip show mtgtools | head -3
+Name: mtgtools
+Version: 0.9.72
+Summary: Collection of tools for easy handling of Magic: The Gathering card and set data on your computer from Scryfall and/or magicthegathering.io.
+
+$ python -m mtgtools
+/home/alvaro/.hermes/profiles/coding/cache/scratch/parity-close-2026-12-23/p21-work/orig-venv/bin/python: No module named mtgtools.__main__; 'mtgtools' is a package and cannot be directly executed
+
+$ python (black-box public API only; no source read)
+version: 0.9.72
+has CLI console script: no (python -m mtgtools fails, package has no __main__)
+PCard (response_dict)
+PCardList (cards=None, sideboard=None, name='')
+PSet (response_dict, cards=None)
+PCardList.where (self, invert=False, search_all_faces=False, **kwargs)
+PCardList.where_exactly (self, invert=False, search_all_faces=False, **kwargs)
+PCardList.deck_str (self, group_by='type', add_set_codes=True)
+PCardList.from_str (self, card_list_str, **kwargs)
+PCardList.random_pack (self, num_of_commons=11, num_of_uncommons=3, num_of_rares=1)
+PCardList.random_card (self)
+PCardList.random_sample (self, num, duplicates=False)
+PCardList.sorted (self, func)
+PCardList.grouped_by_type (self)
+PCardList.grouped_by_color (self)
+PCardList.grouped_by_converted_mana_cost (self)
+PCardList.download_images_from_scryfall (self, image_type='normal', dir_path='', overwrite=True)
+PCardList.create_proxies (self, scaling_factor=1.0, margins=(130, 130), cut_space=True, quality=75, dir_path='', image_format='jpeg', file_names='proxies')
+loose where name=were -> ['Werebear [ody]', 'Werebear [ema]']
+loose where power_num=5 -> ['Werebear', 'Werebear', 'Lightning Bolt', 'Counterspell']
+exact where_exactly name=Werebear -> 2
+exact where_exactly type_line=Instant -> ['Lightning Bolt', 'Counterspell']
+invert name=Werebear count: 2
+deck_str type add_set_codes=True repr: '// Creatures (2)\n1 Werebear [ema]\n1 Werebear [ody]\n\n// Instants (2)\n1 Lightning Bolt [m10]\n1 Counterspell [ema]\n\n'
+deck_str type add_set_codes=False repr: '// Creatures (2)\n1 Werebear\n1 Werebear\n\n// Instants (2)\n1 Lightning Bolt\n1 Counterspell\n\n'
+grouped_by_type keys: ['creatures', 'lands', 'enchantments', 'artifacts', 'instants', 'sorceries', 'planeswalkers']
+grouped_by_color keys: ['G', 'R', 'U']
+grouped_by_cmc keys: [1, 2]
+random_pack(2,1,1) len: 4
+random_sample(2) len: 2
+download_images_from_scryfall sig: (self, image_type='normal', dir_path='', overwrite=True)
+create_proxies sig: (self, scaling_factor=1.0, margins=(130, 130), cut_space=True, quality=75, dir_path='', image_format='jpeg', file_names='proxies')
