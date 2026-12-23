@@ -51,13 +51,33 @@ run_mutation "magic header no longer identifies as magic" \
   '"Magic: The Gathering" | "Magic" | "MTG" => "magic",' \
   '"Magic: The Gathering" | "Magic" | "MTG" => "none",'
 
-run_mutation "TTS BackIsHidden flag flipped off" \
-  '"BackIsHidden": true,' \
-  '"BackIsHidden": false,'
+run_mutation "classic TTS sheet BackURL override dropped" \
+  '"BackURL": back' \
+  '"BackURL": ""'
 
-run_mutation "TTS CardID formula shifted" \
-  'let card_id = key * 100 + 1;' \
-  'let card_id = key * 100 + 2;'
+run_mutation "classic DeckCustom Nickname no longer empty" \
+  '"Transform": tts_transform(),
+        "Nickname": "",' \
+  '"Transform": tts_transform(),
+        "Nickname": deck_name,'
+
+run_mutation "classic card id base shifted to 101" \
+  'pub const CLASSIC_CARD_ID_BASE: i64 = 100;' \
+  'pub const CLASSIC_CARD_ID_BASE: i64 = 101;'
+
+run_mutation "classic CustomDeck sheet key changed" \
+  '    custom.insert(
+        "1".to_string(),' \
+  '    custom.insert(
+        "2".to_string(),'
+
+run_mutation "classic contained CardID no longer sequential" \
+  'let card_id = next_id;' \
+  'let card_id = next_id + 1;'
+
+run_mutation "upstream trailing-comma tolerance disabled" \
+  'let cleaned = strip_trailing_commas(text);' \
+  'let cleaned = text.to_string();'
 
 run_mutation "TTS load DeckIDs/ContainedObjects length check disabled" \
   'if deck_ids.len() != contained.len() {' \

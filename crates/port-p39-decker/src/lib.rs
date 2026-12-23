@@ -223,13 +223,25 @@ pub fn build_face_url(face_base: &str, image_name: &str) -> Result<String> {
     ))
 }
 
+/// Classic decker 0.9.6 DeckCustom transform observed black-box.
 fn tts_transform() -> Value {
     json!({
         "posX": 0, "posY": 0, "posZ": 0,
-        "rotX": 0, "rotY": 0, "rotZ": 0,
+        "rotX": 0, "rotY": 180.0, "rotZ": 180.0,
         "scaleX": 1.0, "scaleY": 1.0, "scaleZ": 1.0
     })
 }
+
+/// Compact ContainedObjects Card transform observed in packaged decker 0.9.6 output.
+fn card_transform() -> Value {
+    json!({
+        "posY": 4.0, "rotY": 180.000015, "rotZ": 180.000015,
+        "scaleX": 1.0, "scaleY": 1.0, "scaleZ": 1.0
+    })
+}
+
+/// Packaged decker 0.9.6 numbers physical card copies sequentially from 100.
+pub const CLASSIC_CARD_ID_BASE: i64 = 100;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TtsShape {
@@ -264,18 +276,46 @@ impl Default for TtsOptions {
     }
 }
 
-/// Export a deck as Tabletop Simulator `DeckCustom` JSON (save wrapper by default).
+/// Export a deck as classic Tabletop Simulator `DeckCustom` JSON.
+///
+/// Matches the packaged Splizard/decker 0.9.6 output observed black-box: one
+/// `CustomDeck` entry keyed `"1"` pointing at the rendered deck-sheet image,
+/// sorted card stacks expanded into one `Card` per physical copy with sequential
+/// `CardID`/`DeckIDs` from 100, empty DeckCustom `Nickname`, `BackURL: ""` by
+/// default and no per-card `CustomDeck`/`BackIsHidden`/`NumWidth` extras.
+/// The save wrapper is emitted as strict JSON (upstream 0.9.6 writes trailing
+/// commas that are not RFC 8259 JSON; the loader accepts both).
 pub fn export_tts(deck_name: &str, deck: &Deck, opts: &TtsOptions) -> Result<String> {
+    let sheet = format!("{}.jpg", deck_name.trim());
+    export_tts_with_sheet(deck_name, &sheet, deck, opts)
+}
+
+/// Classic export with an explicit deck-sheet image filename (upstream uses the
+/// input `.deck` filename plus `.jpg`, e.g. `sample_magic.deck.jpg`).
+pub fn export_tts_with_sheet(
+    deck_name: &str,
+    sheet_file: &str,
+    deck: &Deck,
+    opts: &TtsOptions,
+) -> Result<String> {
     if deck_name.trim().is_empty() {
         bail!("bad_deck: TTS export needs a deck name");
     }
     if deck.cards.is_empty() {
         bail!("bad_deck: TTS export needs at least one card");
     }
-    let mut face_to_key: BTreeMap<String, i64> = BTreeMap::new();
-    let mut custom: Map<String, Value> = Map::new();
-    let mut deck_ids: Vec<Value> = Vec::new();
-    let mut contained: Vec<Value> = Vec::new();
+    if sheet_file.trim().is_empty() {
+        bail!("bad_deck: TTS export needs a deck-sheet filename");
+    }
+    let face = build_face_url(&opts.face_base, sheet_file.trim())?;
+    let back = opts
+        .back_url
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .unwrap_or("")
+        .to_string();
+    let mut total: u32 = 0;
     for card in &deck.cards {
         if card.name.trim().is_empty() {
             bail!("bad_deck: TTS export has a card with an empty name");
@@ -283,59 +323,41 @@ pub fn export_tts(deck_name: &str, deck: &Deck, opts: &TtsOptions) -> Result<Str
         if card.copies == 0 {
             bail!("bad_deck: TTS export card `{}` has quantity 0", card.name);
         }
-        let img = if card.image_name.trim().is_empty() {
-            &card.name
-        } else {
-            &card.image_name
-        };
-        let face = build_face_url(&opts.face_base, img)?;
-        let back = opts
-            .back_url
-            .as_deref()
-            .map(str::trim)
-            .filter(|s| !s.is_empty())
-            .map(str::to_string)
-            .unwrap_or_else(|| face.clone());
-        let key = match face_to_key.get(&face) {
-            Some(k) => *k,
-            None => {
-                let k = face_to_key.len() as i64 + 1;
-                face_to_key.insert(face.clone(), k);
-                custom.insert(
-                    k.to_string(),
-                    json!({
-                        "FaceURL": face,
-                        "BackURL": back,
-                        "NumWidth": 1,
-                        "NumHeight": 1,
-                        "BackIsHidden": true,
-                        "UniqueBack": false,
-                        "Type": 0
-                    }),
-                );
-                k
-            }
-        };
-        let card_id = key * 100 + 1;
-        let entry = custom.get(&key.to_string()).cloned().unwrap_or(Value::Null);
+        total = total
+            .checked_add(card.copies)
+            .ok_or_else(|| anyhow!("bad_deck: TTS export card copy count overflow"))?;
+    }
+    let mut deck_ids: Vec<Value> = Vec::with_capacity(total as usize);
+    let mut contained: Vec<Value> = Vec::with_capacity(total as usize);
+    let mut next_id = CLASSIC_CARD_ID_BASE;
+    for card in &deck.cards {
         for _ in 0..card.copies {
+            let card_id = next_id;
+            next_id += 1;
             deck_ids.push(json!(card_id));
             contained.push(json!({
-                "CardID": card_id,
                 "Name": "Card",
+                "Transform": card_transform(),
                 "Nickname": card.name,
                 "Description": "",
-                "Transform": tts_transform(),
-                "CustomDeck": { key.to_string(): entry }
+                "CardID": card_id
             }));
         }
     }
+    let mut custom: Map<String, Value> = Map::new();
+    custom.insert(
+        "1".to_string(),
+        json!({
+            "FaceURL": face,
+            "BackURL": back
+        }),
+    );
     let obj = json!({
         "Name": "DeckCustom",
         "Transform": tts_transform(),
-        "Nickname": deck_name,
+        "Nickname": "",
         "Description": "",
-        "ColorDiffuse": {"r": 1.0, "g": 1.0, "b": 1.0},
+        "ColorDiffuse": {"r": 0.713239133, "g": 0.713239133, "b": 0.713239133},
         "Grid": true,
         "Locked": false,
         "SidewaysCard": false,
@@ -403,10 +425,112 @@ pub struct LoadedTts {
     pub shape: String,
 }
 
+/// Remove trailing commas before `}`/`]` outside JSON strings so upstream
+/// decker 0.9.6 save files (which emit `"CardID": 100,`) can be loaded.
+fn strip_trailing_commas(input: &str) -> String {
+    let chars: Vec<char> = input.chars().collect();
+    let mut out = String::with_capacity(input.len());
+    let mut in_string = false;
+    let mut escape = false;
+    let mut i = 0;
+    while i < chars.len() {
+        let c = chars[i];
+        if in_string {
+            out.push(c);
+            if escape {
+                escape = false;
+            } else if c == '\\' {
+                escape = true;
+            } else if c == '"' {
+                in_string = false;
+            }
+            i += 1;
+            continue;
+        }
+        if c == '"' {
+            in_string = true;
+            out.push(c);
+            i += 1;
+            continue;
+        }
+        if c == ',' {
+            let mut j = i + 1;
+            while j < chars.len() && chars[j].is_whitespace() {
+                j += 1;
+            }
+            if j < chars.len() && (chars[j] == '}' || chars[j] == ']') {
+                i += 1;
+                continue;
+            }
+        }
+        out.push(c);
+        i += 1;
+    }
+    out
+}
+
+/// Parse JSON, tolerating trailing commas observed in upstream decker 0.9.6 saves.
+pub fn parse_json_tolerant(text: &str) -> Result<Value> {
+    match serde_json::from_str(text) {
+        Ok(value) => Ok(value),
+        Err(first) => {
+            let cleaned = strip_trailing_commas(text);
+            if cleaned == text {
+                return Err(anyhow!("bad_json: JSON is not valid: {first}"));
+            }
+            serde_json::from_str(&cleaned)
+                .map_err(|e| anyhow!("bad_json: JSON is not valid: {e}"))
+        }
+    }
+}
+
+/// Percent-decode a URL path segment for deriving a deck name from upstream saves.
+fn percent_decode(input: &str) -> String {
+    let bytes = input.as_bytes();
+    let mut out: Vec<u8> = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'%' && i + 2 < bytes.len() {
+            let hex = std::str::from_utf8(&bytes[i + 1..i + 3]).unwrap_or("");
+            if let Ok(v) = u8::from_str_radix(hex, 16) {
+                out.push(v);
+                i += 3;
+                continue;
+            }
+        }
+        out.push(bytes[i]);
+        i += 1;
+    }
+    String::from_utf8_lossy(&out).to_string()
+}
+
+/// Derive a deck name from the single deck-sheet `CustomDeck[].FaceURL` when the
+/// upstream-style save has an empty DeckCustom `Nickname`.
+fn derive_sheet_name(custom: &Map<String, Value>) -> String {
+    let mut keys: Vec<&String> = custom.keys().collect();
+    keys.sort();
+    for key in keys {
+        if let Some(url) = custom[key].get("FaceURL").and_then(Value::as_str) {
+            let path = url.split(['?', '#']).next().unwrap_or(url);
+            let base = path.rsplit('/').next().unwrap_or(path);
+            let decoded = percent_decode(base);
+            let trimmed = decoded.trim();
+            let stem = trimmed
+                .strip_suffix(".jpg")
+                .or_else(|| trimmed.strip_suffix(".JPG"))
+                .unwrap_or(trimmed);
+            if !stem.is_empty() {
+                return stem.to_string();
+            }
+        }
+    }
+    String::new()
+}
+
 /// Load a TTS `DeckCustom` JSON (save wrapper or bare object) and validate it strictly.
 pub fn parse_tts_json(text: &str) -> Result<LoadedTts> {
-    let root: Value = serde_json::from_str(text)
-        .map_err(|e| anyhow!("bad_json: TTS file is not valid JSON: {e}"))?;
+    let root: Value = parse_json_tolerant(text)
+        .map_err(|e| anyhow!("{e}").context("bad_json: TTS file is not valid JSON"))?;
     let (obj, shape) = if let Some(states) = root.get("ObjectStates").and_then(Value::as_array) {
         let found = states
             .iter()
@@ -420,11 +544,11 @@ pub fn parse_tts_json(text: &str) -> Result<LoadedTts> {
     if name != "DeckCustom" {
         bail!("bad_tts: TTS object Name is `{name}`, expected `DeckCustom`");
     }
-    let deck_name = obj
+    let nickname = obj
         .get("Nickname")
         .and_then(Value::as_str)
-        .filter(|s| !s.trim().is_empty())
-        .ok_or_else(|| anyhow!("bad_tts: TTS export has no Nickname"))?
+        .map(str::trim)
+        .unwrap_or("")
         .to_string();
     let custom = obj
         .get("CustomDeck")
@@ -458,21 +582,27 @@ pub fn parse_tts_json(text: &str) -> Result<LoadedTts> {
             .ok_or_else(|| {
                 anyhow!("bad_tts: ContainedObjects[{i}] has no Nickname")
             })?;
-        let card_custom = obj
-            .get("CustomDeck")
-            .and_then(Value::as_object)
-            .ok_or_else(|| anyhow!("bad_tts: ContainedObjects[{i}] has no CustomDeck"))?;
-        let key = card_custom.keys().next().cloned().ok_or_else(|| {
-            anyhow!("bad_tts: ContainedObjects[{i}] CustomDeck is empty")
-        })?;
-        let key_i: i64 = key
-            .parse()
-            .map_err(|_| anyhow!("tts_mismatch: ContainedObjects[{i}] CustomDeck key `{key}` is not an integer"))?;
-        if card_id / 100 != key_i {
-            bail!(
-                "tts_mismatch: ContainedObjects[{i}] CardID {card_id} does not belong to CustomDeck key {key}"
-            );
-        }
+        let card_custom = obj.get("CustomDeck").and_then(Value::as_object);
+        let (key, inner_entry) = match card_custom.filter(|m| !m.is_empty()) {
+            Some(map) => {
+                let key = map.keys().next().cloned().ok_or_else(|| {
+                    anyhow!("bad_tts: ContainedObjects[{i}] CustomDeck is empty")
+                })?;
+                let key_i: i64 = key.parse().map_err(|_| {
+                    anyhow!("tts_mismatch: ContainedObjects[{i}] CustomDeck key `{key}` is not an integer")
+                })?;
+                if card_id / 100 != key_i {
+                    bail!(
+                        "tts_mismatch: ContainedObjects[{i}] CardID {card_id} does not belong to CustomDeck key {key}"
+                    );
+                }
+                let inner = map.get(&key);
+                (key, inner)
+            }
+            // Classic decker 0.9.6 contained Cards carry no CustomDeck object;
+            // the sheet key is implied by CardID / 100.
+            None => ((card_id / 100).to_string(), None),
+        };
         let root_entry = custom.get(&key).ok_or_else(|| {
             anyhow!("tts_mismatch: ContainedObjects[{i}] references CustomDeck key {key} missing from the root CustomDeck")
         })?;
@@ -485,8 +615,7 @@ pub fn parse_tts_json(text: &str) -> Result<LoadedTts> {
             .get("BackURL")
             .and_then(Value::as_str)
             .map(str::to_string);
-        let inner_face = card_custom
-            .get(&key)
+        let inner_face = inner_entry
             .and_then(|v| v.get("FaceURL"))
             .and_then(Value::as_str);
         if let Some(inner) = inner_face {
@@ -503,8 +632,11 @@ pub fn parse_tts_json(text: &str) -> Result<LoadedTts> {
         }
         match by_name.get_mut(nickname) {
             Some(entry) => {
-                if entry.face_url != face || entry.card_id != card_id {
-                    bail!("tts_mismatch: card `{nickname}` maps to more than one image/card id");
+                // Original 0.9.6 emits one ContainedObject per physical copy with
+                // its own sequential CardID for the same Nickname, so multiple
+                // card_ids per nickname are valid as long as the face matches.
+                if entry.face_url != face {
+                    bail!("tts_mismatch: card `{nickname}` maps to more than one face image");
                 }
                 entry.copies += 1;
             }
@@ -538,6 +670,11 @@ pub fn parse_tts_json(text: &str) -> Result<LoadedTts> {
         && custom
             .values()
             .all(|v| v.get("BackIsHidden").and_then(Value::as_bool).unwrap_or(false));
+    let deck_name = if nickname.is_empty() {
+        derive_sheet_name(custom)
+    } else {
+        nickname
+    };
     Ok(LoadedTts {
         name: deck_name,
         cards,
@@ -1210,8 +1347,7 @@ impl App {
         let (kind, decks): (&str, Vec<(String, Deck)>) = if trimmed.starts_with('{')
             || trimmed.starts_with('[')
         {
-            let value: Value = serde_json::from_str(trimmed)
-                .map_err(|e| anyhow!("bad_json: import payload is not valid JSON: {e}"))?;
+            let value: Value = parse_json_tolerant(trimmed)?;
             let is_tts = value
                 .get("ObjectStates")
                 .map(Value::is_array)
@@ -1221,7 +1357,16 @@ impl App {
             if is_tts {
                 let loaded = parse_tts_json(trimmed)?;
                 let deck = deck_from_loaded_tts(&loaded);
-                ("tts", vec![(loaded.name, deck)])
+                let name = if loaded.name.trim().is_empty() {
+                    fallback_name
+                        .map(str::trim)
+                        .filter(|s| !s.is_empty())
+                        .unwrap_or("Imported TTS Deck")
+                        .to_string()
+                } else {
+                    loaded.name
+                };
+                ("tts", vec![(name, deck)])
             } else {
                 ("deckjson", parse_deck_json_payload(trimmed, fallback_name)?)
             }
@@ -1448,19 +1593,28 @@ mod tests {
     fn p39_identify_headers() {
         assert_eq!(identify_header("Magic: The Gathering"), "magic");
         assert_eq!(identify_header(" Magic "), "magic");
+        assert_eq!(identify_header("Magic"), "magic");
         assert_eq!(identify_header("MTG"), "magic");
         assert_eq!(identify_header("Text"), "text");
+        assert_eq!(identify_header("Superfight"), "text");
         assert_eq!(identify_header("Custom"), "custom");
+        assert_eq!(identify_header("CUSTOM"), "custom");
         assert_eq!(identify_header("Pokemon"), "pokemon");
+        assert_eq!(identify_header("Pokemon Trading Card Game"), "pokemon");
+        assert_eq!(identify_header("Pokémon Trading Card Game"), "pokemon");
         assert_eq!(identify_header("Yu-Gi-Oh"), "yugioh");
-        assert_eq!(identify_header("Cardfight"), "cardfight");
+        assert_eq!(identify_header("Yugioh"), "yugioh");
+        assert_eq!(identify_header("yu-gi-oh"), "yugioh");
+        assert_eq!(identify_header("Yu-Gi-Oh!"), "none");
+        assert_eq!(identify_header("Cardfight!! Vanguard"), "cardfight");
+        assert_eq!(identify_header("WoWTCT"), "wow");
         assert_eq!(identify_header("World of Warcraft"), "wow");
         assert_eq!(identify_header("Unknown Game"), "none");
         assert_eq!(identify_text("MTG\n4 Bolt\n"), "magic");
     }
 
     #[test]
-    fn p39_tts_export_shape_face_back_hidden_and_ids() {
+    fn p39_tts_export_classic_deckcustom_shape_and_ids() {
         let deck = sample_deck();
         let opts = TtsOptions {
             face_base: DEFAULT_FACE_BASE.to_string(),
@@ -1468,63 +1622,101 @@ mod tests {
             shape: TtsShape::Save,
         };
         let text = export_tts("Sample Magic", &deck, &opts).unwrap();
+        // Local export is strict RFC 8259 JSON (upstream 0.9.6 writes trailing commas).
         let value: Value = serde_json::from_str(&text).unwrap();
+        assert_eq!(value["SaveName"], "");
+        assert_eq!(value["GameMode"], "");
+        assert_eq!(value["PlayerTurn"], "");
+        assert_eq!(value["ObjectStates"].as_array().unwrap().len(), 1);
         let obj = &value["ObjectStates"][0];
         assert_eq!(obj["Name"], "DeckCustom");
-        assert_eq!(obj["Nickname"], "Sample Magic");
-        assert_eq!(obj["DeckIDs"].as_array().unwrap().len(), 23);
-        assert_eq!(obj["ContainedObjects"].as_array().unwrap().len(), 23);
-        assert_eq!(obj["CustomDeck"].as_object().unwrap().len(), 5);
-        let mut seen = BTreeMap::new();
-        for (key, entry) in obj["CustomDeck"].as_object().unwrap() {
-            assert_eq!(entry["BackURL"], "https://example.invalid/cardback.jpg");
-            assert_eq!(entry["BackIsHidden"], true);
-            assert_eq!(entry["UniqueBack"], false);
-            assert_eq!(entry["NumWidth"], 1);
-            assert_eq!(entry["NumHeight"], 1);
-            let face = entry["FaceURL"].as_str().unwrap();
-            assert!(face.starts_with("http://localhost:20002/"), "{face}");
-            assert!(face.ends_with(".jpg"), "{face}");
-            let key_num: i64 = key.parse().unwrap();
-            let card_id = key_num * 100 + 1;
-            seen.insert(key.clone(), card_id);
-        }
-        assert_eq!(obj["CustomDeck"]["1"]["FaceURL"], "http://localhost:20002/Goblin%20Guide.jpg");
-        assert_eq!(obj["CustomDeck"]["2"]["FaceURL"], "http://localhost:20002/Lightning%20Bolt.jpg");
-        assert_eq!(obj["CustomDeck"]["5"]["FaceURL"], "http://localhost:20002/Shivan%20Dragon.jpg");
-        let contained = obj["ContainedObjects"].as_array().unwrap();
+        assert_eq!(obj["Nickname"], "", "upstream DeckCustom Nickname is empty");
+        assert_eq!(obj["Description"], "");
+        assert_eq!(obj["Grid"], true);
+        assert_eq!(obj["Locked"], false);
+        assert_eq!(obj["SidewaysCard"], false);
+        assert_eq!(obj["Transform"]["rotY"], 180.0);
+        assert_eq!(obj["Transform"]["rotZ"], 180.0);
+        assert_eq!(obj["ColorDiffuse"]["r"], 0.713239133);
         let deck_ids = obj["DeckIDs"].as_array().unwrap();
+        assert_eq!(deck_ids.len(), 23);
+        for (i, id) in deck_ids.iter().enumerate() {
+            assert_eq!(id.as_i64().unwrap(), 100 + i as i64);
+        }
+        // One CustomDeck entry keyed "1" pointing at the single deck-sheet image.
+        let custom = obj["CustomDeck"].as_object().unwrap();
+        assert_eq!(custom.len(), 1);
+        let sheet = &obj["CustomDeck"]["1"];
+        assert_eq!(
+            sheet["FaceURL"],
+            "http://localhost:20002/Sample%20Magic.jpg"
+        );
+        assert_eq!(sheet["BackURL"], "https://example.invalid/cardback.jpg");
+        for legacy in ["BackIsHidden", "UniqueBack", "NumWidth", "NumHeight", "Type"] {
+            assert!(sheet.get(legacy).is_none(), "unexpected legacy field {legacy}");
+        }
+        let contained = obj["ContainedObjects"].as_array().unwrap();
+        assert_eq!(contained.len(), 23);
         let mut counts: BTreeMap<String, u32> = BTreeMap::new();
+        let mut first_ids: BTreeMap<String, i64> = BTreeMap::new();
         for (i, card) in contained.iter().enumerate() {
             let card_id = card["CardID"].as_i64().unwrap();
+            assert_eq!(card_id, 100 + i as i64);
             assert_eq!(deck_ids[i], card_id);
-            let ckey = card["CustomDeck"].as_object().unwrap().keys().next().unwrap().clone();
-            assert_eq!(card_id / 100, ckey.parse::<i64>().unwrap());
-            assert_eq!(card_id, seen[&ckey]);
-            assert_eq!(card["CustomDeck"][&ckey]["BackIsHidden"], true);
-            assert_eq!(card["CustomDeck"][&ckey]["FaceURL"], obj["CustomDeck"][&ckey]["FaceURL"]);
-            *counts.entry(card["Nickname"].as_str().unwrap().to_string()).or_insert(0) += 1;
+            assert_eq!(card["Name"], "Card");
+            assert_eq!(card["Description"], "");
+            assert_eq!(card["Transform"]["posY"], 4.0);
+            assert!(card.get("CustomDeck").is_none(), "classic contained cards omit CustomDeck");
+            let nick = card["Nickname"].as_str().unwrap().to_string();
+            first_ids.entry(nick.clone()).or_insert(card_id);
+            *counts.entry(nick).or_insert(0) += 1;
         }
         assert_eq!(counts["Goblin Guide"], 3);
+        assert_eq!(counts["Lightning Bolt"], 4);
         assert_eq!(counts["Lightning Strike"], 2);
         assert_eq!(counts["Mountain"], 13);
-        // Default back falls back to face; bare shape has no save wrapper.
+        assert_eq!(counts["Shivan Dragon"], 1);
+        assert_eq!(first_ids["Goblin Guide"], 100);
+        assert_eq!(first_ids["Lightning Bolt"], 103);
+        assert_eq!(first_ids["Shivan Dragon"], 122);
+        // Sorted stacks expand in order: Goblin Guide, Bolt, Strike, Mountain, Dragon.
+        assert_eq!(contained[0]["Nickname"], "Goblin Guide");
+        assert_eq!(contained[22]["Nickname"], "Shivan Dragon");
+        // Default options: BackURL empty (observed upstream), sheet from deck name.
+        let default = export_tts("Sample Magic", &deck, &TtsOptions::default()).unwrap();
+        let dv: Value = serde_json::from_str(&default).unwrap();
+        assert_eq!(dv["ObjectStates"][0]["CustomDeck"]["1"]["BackURL"], "");
+        assert_eq!(
+            dv["ObjectStates"][0]["CustomDeck"]["1"]["FaceURL"],
+            "http://localhost:20002/Sample%20Magic.jpg"
+        );
+        // Explicit sheet filename used by positional CLI (input file name + .jpg).
+        let pos = export_tts_with_sheet(
+            "sample_magic",
+            "sample_magic.deck.jpg",
+            &deck,
+            &TtsOptions::default(),
+        )
+        .unwrap();
+        let pv: Value = serde_json::from_str(&pos).unwrap();
+        assert_eq!(
+            pv["ObjectStates"][0]["CustomDeck"]["1"]["FaceURL"],
+            "http://localhost:20002/sample_magic.deck.jpg"
+        );
+        // Bare shape has no save wrapper.
         let bare = export_tts(
             "Sample Magic",
             &deck,
             &TtsOptions {
-                face_base: DEFAULT_FACE_BASE.to_string(),
-                back_url: None,
                 shape: TtsShape::Bare,
+                ..TtsOptions::default()
             },
         )
         .unwrap();
         let bare_v: Value = serde_json::from_str(&bare).unwrap();
         assert_eq!(bare_v["Name"], "DeckCustom");
-        assert_eq!(
-            bare_v["CustomDeck"]["1"]["BackURL"],
-            bare_v["CustomDeck"]["1"]["FaceURL"]
-        );
+        assert!(bare_v.get("ObjectStates").is_none());
+        assert_eq!(bare_v["ContainedObjects"].as_array().unwrap().len(), 23);
     }
 
     #[test]
@@ -1539,16 +1731,18 @@ mod tests {
         let deck = sample_deck();
         let text = export_tts("Sample Magic", &deck, &TtsOptions::default()).unwrap();
         let loaded = parse_tts_json(&text).unwrap();
+        // Nickname is empty in upstream saves; deck name is derived from the sheet FaceURL.
         assert_eq!(loaded.name, "Sample Magic");
         assert_eq!(loaded.total, 23);
         assert_eq!(loaded.distinct, 5);
-        assert_eq!(loaded.custom_decks, 5);
-        assert!(loaded.back_is_hidden);
+        assert_eq!(loaded.custom_decks, 1);
+        assert!(!loaded.back_is_hidden, "classic saves carry no BackIsHidden flag");
         assert_eq!(loaded.shape, "save");
         assert_eq!(loaded.cards.len(), 5);
         let g = loaded.cards.iter().find(|c| c.name == "Goblin Guide").unwrap();
         assert_eq!(g.copies, 3);
-        assert_eq!(g.card_id, 101);
+        assert_eq!(g.card_id, 100);
+        assert_eq!(g.face_url, "http://localhost:20002/Sample%20Magic.jpg");
         // Bare wrapper accepted too.
         let bare = export_tts(
             "Sample Magic",
@@ -1561,13 +1755,13 @@ mod tests {
         .unwrap();
         assert_eq!(parse_tts_json(&bare).unwrap().total, 23);
 
-        let mut v: Value = serde_json::from_str(&text).unwrap();
+        let v: Value = serde_json::from_str(&text).unwrap();
         // Tamper: drop one DeckID -> tts_mismatch.
         let mut t1 = v.clone();
         t1["ObjectStates"][0]["DeckIDs"].as_array_mut().unwrap().pop();
         let err = parse_tts_json(&t1.to_string()).unwrap_err().to_string();
         assert!(err.contains("tts_mismatch"), "{err}");
-        // Tamper: change one CardID to another key -> tts_mismatch.
+        // Tamper: change one CardID to another sheet key absent from root CustomDeck.
         let mut t2 = v.clone();
         t2["ObjectStates"][0]["ContainedObjects"][0]["CardID"] = json!(999);
         let err = parse_tts_json(&t2.to_string()).unwrap_err().to_string();
@@ -1577,22 +1771,43 @@ mod tests {
         t3["ObjectStates"][0]["DeckIDs"][0] = json!(102);
         let err = parse_tts_json(&t3.to_string()).unwrap_err().to_string();
         assert!(err.contains("tts_mismatch"), "{err}");
-        // Tamper: contained references missing CustomDeck key -> tts_mismatch.
+        // A contained CustomDeck key that disagrees with CardID -> tts_mismatch.
         let mut t4 = v.clone();
-        let c0 = &mut t4["ObjectStates"][0]["ContainedObjects"][0];
-        let old_key = c0["CustomDeck"].as_object().unwrap().keys().next().unwrap().clone();
-        let entry = c0["CustomDeck"][&old_key].take();
-        let mut map = Map::new();
-        map.insert("77".to_string(), entry);
-        c0["CustomDeck"] = Value::Object(map);
-        c0["CardID"] = json!(7701);
-        t4["ObjectStates"][0]["DeckIDs"][0] = json!(7701);
+        t4["ObjectStates"][0]["ContainedObjects"][0]["CustomDeck"] =
+            json!({"2": {"FaceURL": "http://localhost:20002/Sample%20Magic.jpg"}});
         let err = parse_tts_json(&t4.to_string()).unwrap_err().to_string();
         assert!(err.contains("tts_mismatch"), "{err}");
-        // Tamper: inner FaceURL disagrees -> tts_mismatch.
-        v["ObjectStates"][0]["ContainedObjects"][0]["CustomDeck"]["1"]["FaceURL"] = json!("http://x/other.jpg");
-        let err = parse_tts_json(&v.to_string()).unwrap_err().to_string();
+        // Contained inner FaceURL disagrees with root -> tts_mismatch.
+        let mut t5 = v.clone();
+        t5["ObjectStates"][0]["ContainedObjects"][0]["CustomDeck"] =
+            json!({"1": {"FaceURL": "http://x/other.jpg"}});
+        let err = parse_tts_json(&t5.to_string()).unwrap_err().to_string();
         assert!(err.contains("tts_mismatch"), "{err}");
+        // Missing root CustomDeck key for a more-than-100 CardID -> tts_mismatch.
+        let mut t6 = v.clone();
+        t6["ObjectStates"][0]["ContainedObjects"][0]["CardID"] = json!(201);
+        t6["ObjectStates"][0]["DeckIDs"][0] = json!(201);
+        let err = parse_tts_json(&t6.to_string()).unwrap_err().to_string();
+        assert!(err.contains("tts_mismatch"), "{err}");
+        // Modern per-face TTS shapes still accepted when contained CustomDeck agrees.
+        let mut modern = v.clone();
+        modern["ObjectStates"][0]["ContainedObjects"][0]["CustomDeck"] =
+            json!({"1": {"FaceURL": "http://localhost:20002/Sample%20Magic.jpg", "BackIsHidden": true}});
+        assert_eq!(parse_tts_json(&modern.to_string()).unwrap().total, 23);
+        // Upstream 0.9.6 trailing commas tolerated (strict JSON fails, tolerant parse succeeds).
+        let lenient = r#"{
+  "Name": "DeckCustom", "Nickname": "",
+  "CustomDeck": {"1": {"FaceURL": "http://localhost:20002/x.jpg", "BackURL": "",}},
+  "DeckIDs": [100, 101,],
+  "ContainedObjects": [
+    {"Name": "Card", "Nickname": "A", "CardID": 100,},
+    {"Name": "Card", "Nickname": "B", "CardID": 101,},
+  ],
+}"#;
+        assert!(serde_json::from_str::<Value>(lenient).is_err());
+        let lt = parse_tts_json(lenient).unwrap();
+        assert_eq!(lt.total, 2);
+        assert_eq!(lt.name, "x");
         // Wrong object name / invalid JSON.
         let wrong = json!({"Name": "Card", "Nickname": "x", "CustomDeck": {}, "DeckIDs": [], "ContainedObjects": []});
         assert!(parse_tts_json(&wrong.to_string()).unwrap_err().to_string().contains("bad_tts"));

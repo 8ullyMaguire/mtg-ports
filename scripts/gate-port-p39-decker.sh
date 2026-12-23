@@ -25,8 +25,8 @@ for r in rows:
         sys.exit(f'bad status in {r["id"]}: {r["status"]}')
     if 'todo' in r.values():
         sys.exit(f'todo row remains: {r["id"]}')
-if len(rows) != 9:
-    sys.exit(f'expected 9 P39 inventory rows, got {len(rows)}')
+if len(rows) != 11:
+    sys.exit(f'expected 11 P39 inventory rows, got {len(rows)}')
 print(f'parity rows: {len(rows)}; pass={sum(r["status"]=="pass" for r in rows)} blocked={sum(r["status"]=="blocked" for r in rows)} out={sum(r["status"]=="out-of-scope" for r in rows)}')
 PY
 
@@ -58,7 +58,7 @@ tts_bytes = open(fixture_tts, 'rb').read()
 deck_sha = hashlib.sha256(deck_bytes).hexdigest()
 tts_sha = hashlib.sha256(tts_bytes).hexdigest()
 assert deck_sha == 'e547442adb29e603347e9d60608fda0e99df14880551930ef11ce640ae08db54', deck_sha
-assert tts_sha == '964d629e22bd9b10b7da441543bd07257b92127279bbea99c5f612bca654fada', tts_sha
+assert tts_sha == '421250b7d4f20f959006ee3932fbd8ad746d99470f9b6f76e487f6ca4cf31bf3', tts_sha
 tts_fixture = json.loads(tts_bytes)
 data = os.path.join(smoke, 'data')
 
@@ -91,18 +91,29 @@ pos = cli(fixture_deck, '-o', pos_out, data_dir=pos_data)
 assert pos['exported'] is True and pos['format'] == 'tts' and pos['deck'] == 'sample_magic', pos
 assert pos['total_cards'] == 23 and pos['distinct_cards'] == 5 and pos['game'] == 'magic', pos
 pos_obj = json.load(open(pos_out))
-assert pos_obj['ObjectStates'][0]['Name'] == 'DeckCustom'
-assert pos_obj['ObjectStates'][0]['Nickname'] == 'sample_magic'
-assert len(pos_obj['ObjectStates'][0]['DeckIDs']) == 23
-assert len(pos_obj['ObjectStates'][0]['ContainedObjects']) == 23
-assert len(pos_obj['ObjectStates'][0]['CustomDeck']) == 5
+pos_dc = pos_obj['ObjectStates'][0]
+assert pos_dc['Name'] == 'DeckCustom'
+assert pos_dc['Nickname'] == '', 'classic upstream DeckCustom Nickname is empty'
+assert pos_dc['DeckIDs'] == list(range(100, 123))
+assert len(pos_dc['ContainedObjects']) == 23
+assert [c['CardID'] for c in pos_dc['ContainedObjects']] == list(range(100, 123))
+assert all(c['Name'] == 'Card' and c['Description'] == '' and 'CustomDeck' not in c for c in pos_dc['ContainedObjects'])
+assert len(pos_dc['CustomDeck']) == 1, pos_dc['CustomDeck']
+assert pos_dc['CustomDeck']['1'] == {'FaceURL': 'http://localhost:20002/sample_magic.deck.jpg', 'BackURL': ''}, pos_dc['CustomDeck']
+assert 'BackIsHidden' not in pos_dc['CustomDeck']['1'] and 'NumWidth' not in pos_dc['CustomDeck']['1']
+pos_counts = {}
+for c in pos_dc['ContainedObjects']:
+    pos_counts[c['Nickname']] = pos_counts.get(c['Nickname'], 0) + 1
+assert pos_counts == {'Goblin Guide': 3, 'Lightning Bolt': 4, 'Lightning Strike': 2, 'Mountain': 13, 'Shivan Dragon': 1}, pos_counts
 pos_out2 = os.path.join(smoke, 'positional_back.json')
 pos2 = cli(fixture_deck, '-o', pos_out2, '--back-url', 'https://example.invalid/cardback.jpg', '--game', 'magic', data_dir=pos_data)
 assert pos2['exported'] is True
 pos2_obj = json.load(open(pos_out2))
-for entry in pos2_obj['ObjectStates'][0]['CustomDeck'].values():
-    assert entry['BackURL'] == 'https://example.invalid/cardback.jpg', entry
-    assert entry['BackIsHidden'] is True, entry
+assert len(pos2_obj['ObjectStates'][0]['CustomDeck']) == 1
+assert pos2_obj['ObjectStates'][0]['CustomDeck']['1']['BackURL'] == 'https://example.invalid/cardback.jpg'
+# Upstream `-d` card download is recognised but blocked offline (no network / no card art).
+proc_d = cli('-d', 'Lightning Bolt', '--game', 'magic', expect=1)
+assert 'blocked' in proc_d.stderr and 'offline' in proc_d.stderr, proc_d.stderr
 
 # Parser / show / stats / list.
 parsed = cli('parse', fixture_deck)
@@ -139,23 +150,28 @@ assert open(tts_out, 'rb').read() == tts_bytes
 assert cli('export', '1', '--format', 'tts', raw=True).encode() == tts_bytes
 bare = json.loads(cli('export', '1', '--format', 'tts', '--shape', 'bare', raw=True))
 assert bare['Name'] == 'DeckCustom' and 'ObjectStates' not in bare, bare.keys()
+assert bare['Nickname'] == '' and bare['DeckIDs'] == list(range(100, 123))
 custom = json.loads(cli('export', '1', '--format', 'tts', '--face-base', 'http://example.invalid/cards',
                         '--back-url', 'https://example.invalid/back.jpg', raw=True))
 cust_obj = custom['ObjectStates'][0]
-assert len(cust_obj['DeckIDs']) == 23 and len(cust_obj['ContainedObjects']) == 23 and len(cust_obj['CustomDeck']) == 5
-for key, entry in cust_obj['CustomDeck'].items():
-    assert entry['FaceURL'].startswith('http://example.invalid/cards/'), entry
-    assert entry['BackURL'] == 'https://example.invalid/back.jpg', entry
-    assert entry['BackIsHidden'] is True and entry['UniqueBack'] is False, entry
-    assert entry['NumWidth'] == 1 and entry['NumHeight'] == 1 and entry['Type'] == 0, entry
-assert cust_obj['CustomDeck']['1']['FaceURL'] == 'http://example.invalid/cards/Goblin%20Guide.jpg'
+assert len(cust_obj['DeckIDs']) == 23 and len(cust_obj['ContainedObjects']) == 23 and len(cust_obj['CustomDeck']) == 1
+assert cust_obj['DeckIDs'] == list(range(100, 123))
+entry = cust_obj['CustomDeck']['1']
+assert entry['FaceURL'] == 'http://example.invalid/cards/Sample%20Magic.jpg', entry
+assert entry['BackURL'] == 'https://example.invalid/back.jpg', entry
+assert set(entry.keys()) == {'FaceURL', 'BackURL'}, entry
 
 # TTS load / validation and tts_mismatch.
 loaded = cli('validate-tts', fixture_tts)
 assert loaded['name'] == 'Sample Magic' and loaded['total'] == 23 and loaded['distinct'] == 5, loaded
-assert loaded['custom_decks'] == 5 and loaded['back_is_hidden'] is True and loaded['shape'] == 'save', loaded
+assert loaded['custom_decks'] == 1 and loaded['back_is_hidden'] is False and loaded['shape'] == 'save', loaded
 gg = next(c for c in loaded['cards'] if c['name'] == 'Goblin Guide')
-assert gg['copies'] == 3 and gg['card_id'] == 101, gg
+assert gg['copies'] == 3 and gg['card_id'] == 100 and gg['face_url'] == 'http://localhost:20002/Sample%20Magic.jpg', gg
+# Upstream 0.9.6 saves contain trailing commas; the local loader tolerates them.
+lenient_file = os.path.join(smoke, 'tts_lenient.json')
+open(lenient_file, 'w').write('{"Name": "DeckCustom", "Nickname": "", "CustomDeck": {"1": {"FaceURL": "http://localhost:20002/l.jpg", "BackURL": "",}}, "DeckIDs": [100, 101,], "ContainedObjects": [{"Name": "Card", "Nickname": "A", "CardID": 100,}, {"Name": "Card", "Nickname": "B", "CardID": 101,},],}')
+lenient = cli('validate-tts', lenient_file)
+assert lenient['name'] == 'l' and lenient['total'] == 2 and lenient['shape'] == 'bare', lenient
 bad = copy.deepcopy(tts_fixture)
 bad['ObjectStates'][0]['DeckIDs'].pop()
 bad_file = os.path.join(smoke, 'tts_bad_decks.json')
@@ -217,8 +233,9 @@ assert removed['stats']['copies']['Lightning Bolt'] == 4, removed
 removed = cli('remove-card', 'Edited Deck', 'Mountain')
 assert removed['distinct_cards'] == 1 and removed['total_cards'] == 4, removed
 edited_tts = json.loads(cli('export', 'Edited Deck', '--format', 'tts', raw=True))
-assert edited_tts['ObjectStates'][0]['Nickname'] == 'Edited Deck'
-assert len(edited_tts['ObjectStates'][0]['DeckIDs']) == 4
+assert edited_tts['ObjectStates'][0]['Nickname'] == ''
+assert edited_tts['ObjectStates'][0]['CustomDeck']['1']['FaceURL'] == 'http://localhost:20002/Edited%20Deck.jpg'
+assert edited_tts['ObjectStates'][0]['DeckIDs'] == [100, 101, 102, 103]
 assert cli('remove-card', 'Edited Deck', 'Nothing', expect=1).stderr.find('not_found') >= 0
 deleted = cli('delete', 'Edited Deck')
 assert deleted['deleted'] is True and deleted['name'] == 'Edited Deck', deleted
@@ -352,9 +369,11 @@ try:
     tts_opt = http('GET', '/api/decks/1/tts?face_base=' + q('http://example.invalid/cards', safe='') +
                    '&back_url=' + q('https://example.invalid/back.jpg', safe='') + '&shape=bare')
     assert tts_opt['Name'] == 'DeckCustom' and 'ObjectStates' not in tts_opt
-    for entry in tts_opt['CustomDeck'].values():
-        assert entry['FaceURL'].startswith('http://example.invalid/cards/')
-        assert entry['BackURL'] == 'https://example.invalid/back.jpg' and entry['BackIsHidden'] is True
+    assert tts_opt['Nickname'] == '' and tts_opt['DeckIDs'] == list(range(100, 123))
+    assert list(tts_opt['CustomDeck'].keys()) == ['1']
+    tts_entry = tts_opt['CustomDeck']['1']
+    assert tts_entry['FaceURL'] == 'http://example.invalid/cards/Sample%20Magic.jpg', tts_entry
+    assert tts_entry['BackURL'] == 'https://example.invalid/back.jpg' and 'BackIsHidden' not in tts_entry
     assert http('GET', '/api/decks/1/tts?shape=bogus', expect=400)['error'] == 'bad_query'
     dj_h = http('GET', '/api/decks/1/json')
     assert dj_h['format'] == 'decker-deck-v1' and dj_h['name'] == 'Sample Magic' and len(dj_h['cards']) == 5, dj_h
@@ -368,7 +387,10 @@ try:
     assert http('POST', '/api/parse', b'not a deck', expect=400)['error'] == 'bad_request'
     # TTS validate/load and tts_mismatch over HTTP.
     val = http('POST', '/api/tts/validate', tts_bytes)
-    assert val['valid'] is True and val['deck']['total'] == 23 and val['deck']['back_is_hidden'] is True, val
+    assert val['valid'] is True and val['deck']['total'] == 23 and val['deck']['back_is_hidden'] is False, val
+    assert val['deck']['name'] == 'Sample Magic' and val['deck']['custom_decks'] == 1, val
+    lenient_h = http('POST', '/api/tts/validate', open(lenient_file, 'rb').read())
+    assert lenient_h['valid'] is True and lenient_h['deck']['total'] == 2, lenient_h
     bad_http = copy.deepcopy(tts_fixture)
     bad_http['ObjectStates'][0]['DeckIDs'].pop()
     err = http('POST', '/api/tts/validate', json.dumps(bad_http).encode(), expect=400)
@@ -413,6 +435,10 @@ try:
     assert '<form' in ui and 'label for="q"' in ui and 'label for="game"' in ui
     assert 'label for="newName"' in ui and 'label for="importJson"' in ui and 'importBtn' in ui
     assert 'createForm' in ui and 'deckRows' in ui
+    assert 'Skip to content' in ui and '<main id="main"' in ui
+    assert '<caption>Local deck library</caption>' in ui and 'scope="col"' in ui
+    assert '<h1>P39 decker local port</h1>' in ui and 'aria-label="Primary"' in ui
+    assert '|' not in ui, 'stray template pipe in rendered index'
     filtered = http('GET', '/?q=Sample').decode()
     assert 'Sample Magic' in filtered
     filtered_none = http('GET', '/?q=zzz').decode()
@@ -421,10 +447,14 @@ try:
     assert 'Sample Magic' in detail_html and 'Mountain' in detail_html and '13' in detail_html, detail_html[:800]
     assert 'Add card' in detail_html and 'label for="addCardName"' in detail_html
     assert 'removeCardBtn' in detail_html and '/api/decks/1/tts' in detail_html and '/api/decks/1/json' in detail_html
+    assert 'Classic TTS deck-sheet FaceURL' in detail_html and 'http://localhost:20002/Sample%20Magic.jpg' in detail_html
+    assert 'Image name' in detail_html and 'scope="col"' in detail_html
+    assert '|' not in detail_html, 'stray template pipe in rendered detail'
     assert b'P39 decker local port' in http('GET', '/assets/index.html')
     assert b'<form' in http('GET', '/assets/index.html')
     p39css = http('GET', '/assets/app.css')
     assert b':root' in p39css and b'@media' in p39css and b'overflow-wrap' in p39css
+    assert b':focus-visible' in p39css and b'.skip-link' in p39css and b'--focus' in p39css
     assert b'fetch("/api/decks' in http('GET', '/assets/app.js')
     assert b'Static assets for mtg-ports are embedded' in http('GET', '/assets/README.txt')
     notfound = http('GET', '/no-such-page', expect=404)

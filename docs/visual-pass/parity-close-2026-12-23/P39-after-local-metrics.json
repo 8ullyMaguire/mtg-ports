@@ -1,0 +1,100 @@
+{
+ "home-desktop": {
+  "url": "http://127.0.0.1:18139/",
+  "shot": "/home/alvaro/code-local/rust/mtg-ports-parity-wt/p39-decker/docs/visual-pass/parity-close-2026-12-23/P39-after-local-home-desktop.png",
+  "info": {
+   "title": "\ud83d\udc34 P39 decker local port \u2014 decks",
+   "scrollWidth": 1265,
+   "clientWidth": 1265,
+   "pipeText": 12,
+   "bodyPipes": 0,
+   "headings": [
+    "H1 P39 decker local port",
+    "H2 Decks",
+    "H2 Create deck",
+    "H2 Import deck / TTS JSON / .deck text"
+   ],
+   "text": "Skip to content\nP39 decker local port\nDecks\nStatus API\nExport all deck JSON\nDecks\n\nLocal decker parity port: .deck parser, classic Tabletop Simulator DeckCustom export/load, deck editor and analysis. 1/1 decks shown; committed fixtures + user imports only, no network or invented data.\n\nSearch\nGame\nSearch\n\nShowing 1 of 1 local decks (committed fixtures + user imports only).\n\nLocal deck library\nID\tName\tGame\tCards (distinct)\tSource\tExport\n1\tSample Magic\tmagic\t23 (5)\tfixtures/decks/sample_magic.deck\tTTS JSON \u00b7 deck .json\nCreate deck\nDeck name\nGame header\nCreate deck\nImport deck / TTS JSON / .deck text\nImport payloadImport into local DB\nOffline clean-room parity port of Splizard/decker 0.9.6 \u2014 .deck parser, classic TTS DeckCustom export/load, deck editor. No network or card art."
+  }
+ },
+ "home-mobile": {
+  "url": "http://127.0.0.1:18139/",
+  "shot": "/home/alvaro/code-local/rust/mtg-ports-parity-wt/p39-decker/docs/visual-pass/parity-close-2026-12-23/P39-after-local-home-mobile.png",
+  "info": {
+   "title": "\ud83d\udc34 P39 decker local port \u2014 decks",
+   "scrollWidth": 390,
+   "clientWidth": 390,
+   "pipeText": 12,
+   "bodyPipes": 0,
+   "headings": [
+    "H1 P39 decker local port",
+    "H2 Decks",
+    "H2 Create deck",
+    "H2 Import deck / TTS JSON / .deck text"
+   ],
+   "text": "Skip to content\nP39 decker local port\nDecks\nStatus API\nExport all deck JSON\nDecks\n\nLocal decker parity port: .deck parser, classic Tabletop Simulator DeckCustom export/load, deck editor and analysis. 1/1 decks shown; committed fixtures + user imports only, no network or invented data.\n\nSearch\nGame\nSearch\n\nShowing 1 of 1 local decks (committed fixtures + user imports only).\n\nLocal deck library\nID\tName\tGame\tCards (distinct)\tSource\tExport\n1\tSample Magic\tmagic\t23 (5)\tfixtures/decks/sample_magic.deck\tTTS JSON \u00b7 deck .json\nCreate deck\nDeck name\nGame header\nCreate deck\nImport deck / TTS JSON / .deck text\nImport payloadImport into local DB\nOffline clean-room parity port of Splizard/decker 0.9.6 \u2014 .deck parser, classic TTS DeckCustom export/load, deck editor. No network or card art."
+  }
+ },
+ "deck-desktop": {
+  "url": "http://127.0.0.1:18139/decks/1",
+  "shot": "/home/alvaro/code-local/rust/mtg-ports-parity-wt/p39-decker/docs/visual-pass/parity-close-2026-12-23/P39-after-local-deck-desktop.png",
+  "info": {
+   "title": "\ud83d\udc34 Sample Magic \u2014 P39 decker local port",
+   "scrollWidth": 1265,
+   "clientWidth": 1265,
+   "pipeText": 10,
+   "bodyPipes": 0,
+   "headings": [
+    "H1 P39 decker local port",
+    "H2 Sample Magic",
+    "H3 Cards",
+    "H3 Add card"
+   ],
+   "text": "Skip to content\nP39 decker local port\nDecks\nStatus API\nExport all deck JSON\n\n\u2190 Back to decks\n\nSample Magic\n\nGame: magic \u00b7 Header: Magic: The Gathering \u00b7 Cards: 23 in 5 stacks \u00b7 Max stack: 13\n\nSource: fixtures/decks/sample_magic.deck \u00b7 Origin: embedded \u00b7 Deck sha256: c32657686dc1f25ed0a84334f02dd89816219b1eea09d18841e0ba756082a51b\n\nClassic TTS deck-sheet FaceURL: http://localhost:20002/Sample%20Magic.jpg (single CustomDeck key 1). Upstream renders the 4096\u00d74096 sheet with ImageMagick; this offline port exports the JSON only.\n\nDownload TTS DeckCustom JSON \u00b7 Download deck .json \u00b7 API detail \u00b7 Stats API\n\nCards\nCards in Sample Magic\nCopies\tCard\tImage name\tEditor\n3\tGoblin Guide\tGoblin Guide\tRemove\n4\tLightning Bolt\tLightning Bolt\tRemove\n2\tLightning Strike\tLightning Strike\tRemove\n13\tMountain\tMount"
+  }
+ },
+ "deck-mobile": {
+  "url": "http://127.0.0.1:18139/decks/1",
+  "shot": "/home/alvaro/code-local/rust/mtg-ports-parity-wt/p39-decker/docs/visual-pass/parity-close-2026-12-23/P39-after-local-deck-mobile.png",
+  "info": {
+   "title": "\ud83d\udc34 Sample Magic \u2014 P39 decker local port",
+   "scrollWidth": 390,
+   "clientWidth": 390,
+   "pipeText": 10,
+   "bodyPipes": 0,
+   "headings": [
+    "H1 P39 decker local port",
+    "H2 Sample Magic",
+    "H3 Cards",
+    "H3 Add card"
+   ],
+   "text": "Skip to content\nP39 decker local port\nDecks\nStatus API\nExport all deck JSON\n\n\u2190 Back to decks\n\nSample Magic\n\nGame: magic \u00b7 Header: Magic: The Gathering \u00b7 Cards: 23 in 5 stacks \u00b7 Max stack: 13\n\nSource: fixtures/decks/sample_magic.deck \u00b7 Origin: embedded \u00b7 Deck sha256: c32657686dc1f25ed0a84334f02dd89816219b1eea09d18841e0ba756082a51b\n\nClassic TTS deck-sheet FaceURL: http://localhost:20002/Sample%20Magic.jpg (single CustomDeck key 1). Upstream renders the 4096\u00d74096 sheet with ImageMagick; this offline port exports the JSON only.\n\nDownload TTS DeckCustom JSON \u00b7 Download deck .json \u00b7 API detail \u00b7 Stats API\n\nCards\nCards in Sample Magic\nCopies\tCard\tImage name\tEditor\n3\tGoblin Guide\tGoblin Guide\tRemove\n4\tLightning Bolt\tLightning Bolt\tRemove\n2\tLightning Strike\tLightning Strike\tRemove\n13\tMountain\tMount"
+  }
+ },
+ "tts-desktop": {
+  "url": "http://127.0.0.1:18139/api/decks/1/tts",
+  "shot": "/home/alvaro/code-local/rust/mtg-ports-parity-wt/p39-decker/docs/visual-pass/parity-close-2026-12-23/P39-after-local-tts-desktop.png",
+  "info": {
+   "title": "\ud83d\udc34",
+   "scrollWidth": 1280,
+   "clientWidth": 1280,
+   "pipeText": 1,
+   "bodyPipes": 0,
+   "headings": [],
+   "text": "{\"Date\":\"\",\"GameMode\":\"\",\"Note\":\"\",\"ObjectStates\":[{\"ColorDiffuse\":{\"b\":0.713239133,\"g\":0.713239133,\"r\":0.713239133},\"ContainedObjects\":[{\"CardID\":100,\"Description\":\"\",\"Name\":\"Card\",\"Nickname\":\"Goblin Guide\",\"Transform\":{\"posY\":4.0,\"rotY\":180.000015,\"rotZ\":180.000015,\"scaleX\":1.0,\"scaleY\":1.0,\"scaleZ\":1.0}},{\"CardID\":101,\"Description\":\"\",\"Name\":\"Card\",\"Nickname\":\"Goblin Guide\",\"Transform\":{\"posY\":4.0,\"rotY\":180.000015,\"rotZ\":180.000015,\"scaleX\":1.0,\"scaleY\":1.0,\"scaleZ\":1.0}},{\"CardID\":102,\"Description\":\"\",\"Name\":\"Card\",\"Nickname\":\"Goblin Guide\",\"Transform\":{\"posY\":4.0,\"rotY\":180.000015,\"rotZ\":180.000015,\"scaleX\":1.0,\"scaleY\":1.0,\"scaleZ\":1.0}},{\"CardID\":103,\"Description\":\"\",\"Name\":\"Card\",\"Nickname\":\"Lightning Bolt\",\"Transform\":{\"posY\":4.0,\"rotY\":180.000015,\"rotZ\":180.000015,\"scaleX\":1.0,\""
+  }
+ },
+ "tts-mobile": {
+  "url": "http://127.0.0.1:18139/api/decks/1/tts",
+  "shot": "/home/alvaro/code-local/rust/mtg-ports-parity-wt/p39-decker/docs/visual-pass/parity-close-2026-12-23/P39-after-local-tts-mobile.png",
+  "info": {
+   "title": "\ud83d\udc34",
+   "scrollWidth": 980,
+   "clientWidth": 980,
+   "pipeText": 1,
+   "bodyPipes": 0,
+   "headings": [],
+   "text": "{\"Date\":\"\",\"GameMode\":\"\",\"Note\":\"\",\"ObjectStates\":[{\"ColorDiffuse\":{\"b\":0.713239133,\"g\":0.713239133,\"r\":0.713239133},\"ContainedObjects\":[{\"CardID\":100,\"Description\":\"\",\"Name\":\"Card\",\"Nickname\":\"Goblin Guide\",\"Transform\":{\"posY\":4.0,\"rotY\":180.000015,\"rotZ\":180.000015,\"scaleX\":1.0,\"scaleY\":1.0,\"scaleZ\":1.0}},{\"CardID\":101,\"Description\":\"\",\"Name\":\"Card\",\"Nickname\":\"Goblin Guide\",\"Transform\":{\"posY\":4.0,\"rotY\":180.000015,\"rotZ\":180.000015,\"scaleX\":1.0,\"scaleY\":1.0,\"scaleZ\":1.0}},{\"CardID\":102,\"Description\":\"\",\"Name\":\"Card\",\"Nickname\":\"Goblin Guide\",\"Transform\":{\"posY\":4.0,\"rotY\":180.000015,\"rotZ\":180.000015,\"scaleX\":1.0,\"scaleY\":1.0,\"scaleZ\":1.0}},{\"CardID\":103,\"Description\":\"\",\"Name\":\"Card\",\"Nickname\":\"Lightning Bolt\",\"Transform\":{\"posY\":4.0,\"rotY\":180.000015,\"rotZ\":180.000015,\"scaleX\":1.0,\""
+  }
+ }
+}

@@ -7,26 +7,30 @@
   <link rel="stylesheet" href="/assets/app.css">
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header>
     <h1>P39 decker local port</h1>
-    <nav>
+    <nav aria-label="Primary">
       <a href="/">Decks</a>
       <a href="/api/status">Status API</a>
       <a href="/api/export?format=deckjson">Export all deck JSON</a>
     </nav>
   </header>
-  <main>
+  <main id="main" tabindex="-1">
     <h2>Decks</h2>
     <form id="searchForm" method="get" action="/" class="filters">
       <div><label for="q">Search</label><input id="q" name="q" placeholder="deck name or game"></div>
       <div><label for="game">Game</label><input id="game" name="game" placeholder="magic"></div>
       <button type="submit">Search</button>
     </form>
-    <p class="muted" id="deckSummary">Loading local decks…</p>
-    <table>
-      <thead><tr><th>ID</th><th>Name</th><th>Game</th><th>Cards (distinct)</th><th>Source</th><th>Export</th></tr></thead>
-      <tbody id="deckRows"></tbody>
-    </table>
+    <p class="muted" id="deckSummary" role="status">Loading local decks…</p>
+    <div class="table-wrap">
+      <table>
+        <caption>Local deck library</caption>
+        <thead><tr><th scope="col">ID</th><th scope="col">Name</th><th scope="col">Game</th><th scope="col">Cards (distinct)</th><th scope="col">Source</th><th scope="col">Export</th></tr></thead>
+        <tbody id="deckRows"></tbody>
+      </table>
+    </div>
     <section class="card">
       <h2>Create deck</h2>
       <form id="createForm">
@@ -38,11 +42,12 @@
     <section class="card">
       <h2>Import deck / TTS JSON / .deck text</h2>
       <label for="importJson">Import payload</label>
-      <textarea id="importJson" rows="8" cols="80" placeholder="decker-deck-v1 JSON, TTS DeckCustom save JSON, or .deck text"></textarea>
+      <textarea id="importJson" rows="8" cols="80" placeholder="{&quot;format&quot;:&quot;decker-deck-v1&quot;,&quot;name&quot;:...} or TTS DeckCustom save JSON or .deck text"></textarea>
       <button type="button" id="importBtn">Import into local DB</button>
       <pre id="opResult" aria-live="polite"></pre>
     </section>
   </main>
+  <footer class="muted">Offline clean-room parity port of Splizard/decker 0.9.6 — .deck parser, classic TTS DeckCustom export/load, deck editor. No network or card art.</footer>
   <script src="/assets/app.js"></script>
 </body>
 </html>

@@ -1,0 +1,82 @@
+{
+ "files-desktop": {
+  "url": "http://127.0.0.1:20002/",
+  "shot": "/home/alvaro/code-local/rust/mtg-ports-parity-wt/p39-decker/docs/visual-pass/parity-close-2026-12-23/P39-before-orig-files-desktop.png",
+  "info": {
+   "title": "\ud83d\udc34",
+   "scrollWidth": 1280,
+   "clientWidth": 1280,
+   "scrollHeight": 900,
+   "bodyText": "parity.deck.jpg\n",
+   "links": [
+    "parity.deck.jpg"
+   ],
+   "imgs": [],
+   "font": "\"Times New Roman\"",
+   "bg": "rgba(0, 0, 0, 0)",
+   "color": "rgb(0, 0, 0)"
+  }
+ },
+ "files-mobile": {
+  "url": "http://127.0.0.1:20002/",
+  "shot": "/home/alvaro/code-local/rust/mtg-ports-parity-wt/p39-decker/docs/visual-pass/parity-close-2026-12-23/P39-before-orig-files-mobile.png",
+  "info": {
+   "title": "\ud83d\udc34",
+   "scrollWidth": 980,
+   "clientWidth": 980,
+   "scrollHeight": 2120,
+   "bodyText": "parity.deck.jpg\n",
+   "links": [
+    "parity.deck.jpg"
+   ],
+   "imgs": [],
+   "font": "\"Times New Roman\"",
+   "bg": "rgba(0, 0, 0, 0)",
+   "color": "rgb(0, 0, 0)"
+  }
+ },
+ "decksheet-desktop": {
+  "url": "http://127.0.0.1:20002/parity.deck.jpg",
+  "shot": "/home/alvaro/code-local/rust/mtg-ports-parity-wt/p39-decker/docs/visual-pass/parity-close-2026-12-23/P39-before-orig-decksheet-desktop.png",
+  "info": {
+   "title": "\ud83d\udc34 parity.deck.jpg (4096\u00d74096)",
+   "scrollWidth": 3900,
+   "clientWidth": 1265,
+   "scrollHeight": 8440,
+   "bodyText": "",
+   "links": [],
+   "imgs": [
+    {
+     "src": "http://127.0.0.1:20002/parity.deck.jpg",
+     "w": 4096,
+     "h": 4096
+    }
+   ],
+   "font": "\"Times New Roman\"",
+   "bg": "rgb(14, 14, 14)",
+   "color": "rgb(0, 0, 0)"
+  }
+ },
+ "decksheet-mobile": {
+  "url": "http://127.0.0.1:20002/parity.deck.jpg",
+  "shot": "/home/alvaro/code-local/rust/mtg-ports-parity-wt/p39-decker/docs/visual-pass/parity-close-2026-12-23/P39-before-orig-decksheet-mobile.png",
+  "info": {
+   "title": "\ud83d\udc34 parity.deck.jpg (4096\u00d74096)",
+   "scrollWidth": 900,
+   "clientWidth": 390,
+   "scrollHeight": 1948,
+   "bodyText": "",
+   "links": [],
+   "imgs": [
+    {
+     "src": "http://127.0.0.1:20002/parity.deck.jpg",
+     "w": 4096,
+     "h": 4096
+    }
+   ],
+   "font": "\"Times New Roman\"",
+   "bg": "rgb(14, 14, 14)",
+   "color": "rgb(0, 0, 0)"
+  }
+ }
+}
