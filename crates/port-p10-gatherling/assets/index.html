@@ -3,136 +3,282 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gatherling port (P10)</title>
-<style>
-:root {
-  --bg: #14151a;
-  --panel: #1b1d25;
-  --panel-2: #222530;
-  --border: #3a3340;
-  --ink: #e8e8ee;
-  --muted: #c3bac5;
-  --accent: #a33b2a;
-  --accent-strong: #7d281d;
-  --accent-ink: #fff3ec;
-  --focus: #f2c14e;
-}
-* { box-sizing: border-box; }
-body { font-family: system-ui, sans-serif; margin: 0; background: var(--bg); color: var(--ink); line-height: 1.45; }
-.banner { background: linear-gradient(100deg, #3a1714 0%, #1d1b24 70%); border-bottom: 3px solid var(--accent); color: #f6e7dc; padding: 1.2rem 1.5rem 0; }
-.banner h1 { font-size: 1.35rem; margin: 0; }
-.banner p { margin: .25rem 0 .8rem; color: #f0d9c8; font-size: .9rem; }
-nav.tabs { display: flex; flex-wrap: wrap; gap: .35rem; }
-nav.tabs button { font: inherit; margin: 0; padding: .5rem .9rem; border-radius: 6px 6px 0 0; border: 1px solid var(--border); border-bottom: 0; background: #242632; color: #f0d9c8; cursor: pointer; }
-nav.tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent-strong); font-weight: 700; }
-nav.tabs button:hover { background: #4a2520; }
-nav.tabs button[aria-selected="true"]:hover { background: var(--accent); }
-main { padding: 1rem 1.5rem 2rem; }
-section.tabpanel { border: 1px solid var(--border); border-radius: 8px; padding: 1rem; background: var(--panel); margin: 0 0 1rem; }
-section.tabpanel:not([hidden]) { display: block; }
-h2 { color: #f0d9c8; margin: .1rem 0 .6rem; }
-h3 { color: #f0d9c8; margin: .2rem 0 .5rem; font-size: 1rem; }
-.portal-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
-.portal-card { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: .9rem; min-width: 0; }
-.portal-card ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .45rem; }
-.portal-card li { border-bottom: 1px dashed var(--border); padding-bottom: .4rem; }
-.portal-card li:last-child { border-bottom: 0; }
-.event-name { font-weight: 700; color: #fff3ec; }
-.event-meta { display: block; color: var(--muted); font-size: .82rem; }
-.hero-note { color: var(--muted); margin: .2rem 0 .9rem; }
-form[hidden], .tabpanel[hidden] { display: none !important; }
-form { background: #171920; border: 1px solid var(--border); border-radius: 6px; padding: .55rem; margin: .5rem 0; }
-input, button, textarea, select { font: inherit; margin: .2rem; padding: .35rem; border-radius: 4px; border: 1px solid #3b4255; background: #101218; color: var(--ink); }
-button { background: var(--accent); color: var(--accent-ink); border-color: var(--accent-strong); cursor: pointer; }
-button:hover { background: #8a2f21; }
-:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-pre { white-space: pre-wrap; background: #0c0d12; color: var(--ink); padding: .6rem; border-radius: 6px; min-height: 2rem; }
-@media (max-width: 720px) {
-  .banner { padding: .85rem .85rem 0; }
-  .banner h1 { font-size: 1.2rem; }
-  main { padding: .75rem; }
-  section.tabpanel { margin: 0 0 .75rem; padding: .75rem; min-width: 0; }
-  .portal-grid { grid-template-columns: minmax(0, 1fr); }
-  pre { overflow-x: auto; max-width: 100%; }
-  input, select, textarea, button { max-width: 100%; }
-  table { display: block; overflow-x: auto; white-space: nowrap; }
-}
-</style>
+<title>Gatherling | Home · P10 local port</title>
+<link rel="stylesheet" href="/assets/site.css">
 </head>
 <body>
-<header class="banner">
-  <h1>P10 Gatherling local port</h1>
-  <p>Tournament runner: players, series/events, registration, deck submission and validation, pairings, standings/tiebreaks, rounds, match reports, exports, timer/coverage, judge calls, invitations and ratings.</p>
-  <nav class="tabs" role="tablist" aria-label="Gatherling portal">
-    <button type="button" role="tab" id="tab-home" aria-controls="panel-home" aria-selected="true" tabindex="0" data-tab="home">Home</button>
-    <button type="button" role="tab" id="tab-events" aria-controls="panel-events" aria-selected="false" tabindex="-1" data-tab="events">Events</button>
-    <button type="button" role="tab" id="tab-players" aria-controls="panel-players" aria-selected="false" tabindex="-1" data-tab="players">Players &amp; series</button>
-    <button type="button" role="tab" id="tab-admin" aria-controls="panel-admin" aria-selected="false" tabindex="-1" data-tab="admin">Admin &amp; coverage</button>
+<header class="site-header wrap">
+  <div class="banner">
+    <svg class="banner-emblem" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+      <path d="M33 3c7 11 18 17 18 32 0 13-9 24-22 24S7 48 7 35c0-9 6-15 10-20 1 7 4 10 9 12-2-9 2-17 7-24z" fill="#d95f28"/>
+      <path d="M34 23c4 6 9 10 9 17 0 8-4 13-12 13s-12-5-12-13c0-5 3-9 6-12 1 5 2 7 5 8-1-5 1-10 4-13z" fill="#ffbe5c"/>
+    </svg>
+    <div class="banner-text">
+      <h1 class="brand">Gatherling</h1>
+      <p class="banner-sub"><span class="banner-port">P10 Gatherling local port</span> · clean-room Rust tournament runner</p>
+    </div>
+  </div>
+  <nav class="site-nav" aria-label="Site">
+    <div class="nav-row">
+      <a class="nav-btn" href="/" aria-current="page">Home</a>
+      <a class="nav-btn" href="/series.php">Events</a>
+      <a class="nav-btn" href="/ratings.php">Ratings</a>
+      <a class="nav-btn" href="/eventreport.php">Metagame</a>
+      <a class="nav-btn" href="/decksearch.php">Deck Search</a>
+    </div>
+    <div class="nav-row">
+      <a class="nav-btn" href="/profile.php">Profile</a>
+      <a class="nav-btn" href="/player.php">Player CP</a>
+      <a class="nav-btn" href="/register.php">Register</a>
+      <a class="nav-btn" href="/login.php">Login</a>
+      <a class="nav-btn" href="/#tools">Local Tools</a>
+    </div>
   </nav>
 </header>
-<main>
+
+<div id="tools" class="wrap tools-tabs">
+  <div class="tabbar" role="tablist" aria-label="Local tournament tools">
+    <button type="button" role="tab" id="tab-home" aria-controls="panel-home" aria-selected="true" tabindex="0" data-tab="home">Home</button>
+    <button type="button" role="tab" id="tab-events" aria-controls="panel-events" aria-selected="false" tabindex="-1" data-tab="events">Events &amp; decks</button>
+    <button type="button" role="tab" id="tab-players" aria-controls="panel-players" aria-selected="false" tabindex="-1" data-tab="players">Players &amp; series</button>
+    <button type="button" role="tab" id="tab-admin" aria-controls="panel-admin" aria-selected="false" tabindex="-1" data-tab="admin">Admin &amp; coverage</button>
+  </div>
+</div>
+
+<main class="wrap">
   <section id="panel-home" class="tabpanel" role="tabpanel" aria-labelledby="tab-home">
-    <h2>Tournament portal</h2>
-    <p class="hero-note">Active events, upcoming events and recent winners from the local tournament database.</p>
-    <div class="portal-grid">
-      <article class="portal-card">
-        <h3>Active events</h3>
-        <ul id="activeEvents"><li class="event-meta">Loading events…</li></ul>
-      </article>
-      <article class="portal-card">
-        <h3>Upcoming events</h3>
-        <ul id="upcomingEvents"><li class="event-meta">Loading events…</li></ul>
-      </article>
-      <article class="portal-card">
-        <h3>Recent winners</h3>
-        <ul id="recentWinners"><li class="event-meta">Loading events…</li></ul>
-      </article>
+    <div class="panel welcome">
+      <div class="panel-body">
+        <h2>Welcome to Gatherling!</h2>
+        <p>The place for player-run Magic Online tournaments — now a clean-room local Rust port. Browse events, metagame reports, ratings, decklists and player records, or use the Local Tools tabs above to run an event.</p>
+      </div>
     </div>
-    <p id="portalNote" class="hero-note" role="status"></p>
+
+    <div class="portal-grid">
+      <div class="portal-col">
+        <section class="panel" aria-labelledby="h-active">
+          <div class="panel-head"><h2 id="h-active">Active Events</h2></div>
+          <div class="panel-body"><ul class="event-list" id="activeEvents"><li class="empty">Loading events…</li></ul></div>
+        </section>
+        <section class="panel" aria-labelledby="h-upcoming">
+          <div class="panel-head"><h2 id="h-upcoming">Upcoming Events</h2></div>
+          <div class="panel-body"><ul class="event-list" id="upcomingEvents"><li class="empty">Loading events…</li></ul></div>
+        </section>
+        <section class="panel" aria-labelledby="h-stats">
+          <div class="panel-head"><h2 id="h-stats">Gatherling Statistics</h2></div>
+          <div class="panel-body" id="portalStats">
+            <p class="stat-line">There are <span id="statDecks" class="stat-badge">…</span> unique decks.</p>
+            <p class="stat-line">We have recorded <span id="statMatches" class="stat-badge">…</span> matches from <span id="statEvents" class="stat-badge">…</span> events.</p>
+            <p class="stat-line">There are <span id="statPlayers" class="stat-badge">…</span> registered players. (<span id="statVerified" class="stat-badge">…</span> verified.)</p>
+          </div>
+        </section>
+      </div>
+
+      <div class="portal-col">
+        <section class="panel" aria-labelledby="h-login">
+          <div class="panel-head"><h2 id="h-login">Login to Gatherling</h2></div>
+          <div class="panel-body">
+            <form id="homeLoginForm" class="tool-form" style="margin-top:0">
+              <div class="form-grid">
+                <div class="field"><label for="homeLoginUser">Gatherling Username</label><input id="homeLoginUser" name="username" autocomplete="username" required></div>
+                <div class="field"><label for="homeLoginKey">Gatherling API Key</label><input id="homeLoginKey" name="apikey" type="password" autocomplete="off" required></div>
+              </div>
+              <div class="form-actions"><button type="submit" class="primary">Log In</button></div>
+              <p class="out" id="homeLoginOut" role="status" hidden></p>
+              <p class="form-note">Need to register? <a href="/register.php">Create a player</a>. <a href="/forgot.php">Forgot your password?</a></p>
+              <p class="form-note">Local port authentication uses player API keys generated with the <code>player-api-key</code> CLI command.</p>
+            </form>
+          </div>
+        </section>
+        <section class="panel" aria-labelledby="h-winners">
+          <div class="panel-head"><h2 id="h-winners">Recent Winners</h2></div>
+          <div class="panel-body"><ul class="event-list" id="recentWinners"><li class="empty">Loading winners…</li></ul></div>
+        </section>
+      </div>
+    </div>
+    <p id="portalNote" class="form-note" role="status"></p>
   </section>
 
   <section id="panel-events" class="tabpanel" role="tabpanel" aria-labelledby="tab-events" hidden>
-    <h2>Events, registration and decks</h2>
-    <form id="eventForm"><input id="eventName" placeholder="event name (e.g. PDM 1.01)" required aria-label="Event name"><input id="eventSeries" placeholder="series" required aria-label="Event series"><input id="eventFormat" value="Modern" placeholder="format" aria-label="Event format"><input id="eventHost" value="root" placeholder="host" aria-label="Event host"><input id="eventSeason" type="number" value="1" aria-label="Event season"><input id="eventNumber" type="number" value="1" aria-label="Event number"><input id="eventRounds" type="number" value="2" title="main rounds" aria-label="Main rounds"><button>Create event</button></form>
-    <form id="regForm"><input id="regEvent" placeholder="event" required aria-label="Event"><input id="regPlayer" placeholder="player" required aria-label="Player"><input id="regArchetype" placeholder="archetype" value="Unclassified" aria-label="Archetype"><textarea id="regDeck" rows="4" placeholder="4 Whir of Invention&#10;4 Swarmyard" aria-label="Decklist">4 Whir of Invention
+    <div class="panel">
+      <div class="panel-head"><h2>Events, registration and decks</h2></div>
+      <div class="panel-body">
+        <form id="eventForm" class="tool-form">
+          <h3>Create event</h3>
+          <div class="form-grid">
+            <div class="field"><label for="eventName">Event name</label><input id="eventName" placeholder="e.g. PDM 1.01" required></div>
+            <div class="field"><label for="eventSeries">Series</label><input id="eventSeries" placeholder="series" required></div>
+            <div class="field"><label for="eventFormat">Format</label><input id="eventFormat" value="Modern"></div>
+            <div class="field"><label for="eventHost">Host</label><input id="eventHost" value="root"></div>
+            <div class="field"><label for="eventSeason">Season</label><input id="eventSeason" type="number" value="1"></div>
+            <div class="field"><label for="eventNumber">Event number</label><input id="eventNumber" type="number" value="1"></div>
+            <div class="field"><label for="eventRounds">Main rounds</label><input id="eventRounds" type="number" value="2"></div>
+          </div>
+          <div class="form-actions"><button type="submit" class="primary">Create event</button></div>
+        </form>
+
+        <form id="regForm" class="tool-form">
+          <h3>Submit deck and register</h3>
+          <div class="form-grid">
+            <div class="field"><label for="regEvent">Event</label><input id="regEvent" placeholder="event" required></div>
+            <div class="field"><label for="regPlayer">Player</label><input id="regPlayer" placeholder="player" required></div>
+            <div class="field"><label for="regArchetype">Archetype</label><input id="regArchetype" value="Unclassified"></div>
+            <div class="field full"><label for="regDeck">Decklist</label><textarea id="regDeck" rows="4" placeholder="4 Whir of Invention&#10;4 Swarmyard">4 Whir of Invention
 4 Swarmyard
 4 Mesa Enchantress
 4 Abrupt Decay
-3 Pteramander</textarea><textarea id="regSideboard" rows="2" placeholder="sideboard" aria-label="Sideboard">1 Pteramander</textarea><button>Submit deck and register</button></form>
-    <pre id="eventOut"></pre>
-    <h2>Start, pairings, match reports and standings</h2>
-    <form id="startForm"><input id="startEvent" placeholder="event" required aria-label="Event"><button>Start event</button></form>
-    <form id="pairForm"><input id="pairEvent" placeholder="event" required aria-label="Event"><input id="pairRound" type="number" value="1" placeholder="round" aria-label="Round"><input id="pairA" placeholder="player a" aria-label="Player A"><input id="pairB" placeholder="player b" aria-label="Player B"><select id="pairResult" aria-label="Pairing result"><option value="P">P (paired)</option><option value="2-0">2-0</option><option value="2-1">2-1</option><option value="0-2">0-2</option><option value="1-2">1-2</option><option value="D">D (draw)</option></select><button>Add pairing / result</button></form>
-    <form id="reportForm"><input id="reportMatch" type="number" placeholder="match id" required aria-label="Match id"><select id="reportPlayer" aria-label="Reported player"><option value="a">player a</option><option value="b">player b</option></select><select id="reportResult" aria-label="Match result"><option value="W20">W20</option><option value="W21">W21</option><option value="L20">L20</option><option value="L21">L21</option><option value="D">D</option></select><button>Submit match report</button></form>
-    <form id="standingsForm"><input id="standingsEvent" placeholder="event" required aria-label="Event"><button>Show standings / event</button></form>
-    <pre id="standingsOut"></pre>
+3 Pteramander</textarea></div>
+            <div class="field full"><label for="regSideboard">Sideboard</label><textarea id="regSideboard" rows="2" placeholder="sideboard">1 Pteramander</textarea></div>
+          </div>
+          <div class="form-actions"><button type="submit" class="primary">Submit deck and register</button></div>
+        </form>
+        <pre id="eventOut" class="out"></pre>
+
+        <h2>Start, pairings, match reports and standings</h2>
+        <form id="startForm" class="tool-form">
+          <div class="form-grid">
+            <div class="field"><label for="startEvent">Event</label><input id="startEvent" placeholder="event" required></div>
+          </div>
+          <div class="form-actions"><button type="submit">Start event</button></div>
+        </form>
+        <form id="pairForm" class="tool-form">
+          <h3>Add pairing / result</h3>
+          <div class="form-grid">
+            <div class="field"><label for="pairEvent">Event</label><input id="pairEvent" placeholder="event" required></div>
+            <div class="field"><label for="pairRound">Round</label><input id="pairRound" type="number" value="1"></div>
+            <div class="field"><label for="pairA">Player A</label><input id="pairA" placeholder="player a"></div>
+            <div class="field"><label for="pairB">Player B</label><input id="pairB" placeholder="player b"></div>
+            <div class="field"><label for="pairResult">Pairing result</label><select id="pairResult"><option value="P">P (paired)</option><option value="2-0">2-0</option><option value="2-1">2-1</option><option value="0-2">0-2</option><option value="1-2">1-2</option><option value="D">D (draw)</option></select></div>
+          </div>
+          <div class="form-actions"><button type="submit">Add pairing / result</button></div>
+        </form>
+        <form id="reportForm" class="tool-form">
+          <h3>Report match result</h3>
+          <div class="form-grid">
+            <div class="field"><label for="reportMatch">Match id</label><input id="reportMatch" type="number" placeholder="match id" required></div>
+            <div class="field"><label for="reportPlayer">Reported player</label><select id="reportPlayer"><option value="a">player a</option><option value="b">player b</option></select></div>
+            <div class="field"><label for="reportResult">Match result</label><select id="reportResult"><option value="W20">W20</option><option value="W21">W21</option><option value="L20">L20</option><option value="L21">L21</option><option value="D">D</option></select></div>
+          </div>
+          <div class="form-actions"><button type="submit">Submit match result</button></div>
+        </form>
+        <form id="standingsForm" class="tool-form">
+          <div class="form-grid">
+            <div class="field"><label for="standingsEvent">Event</label><input id="standingsEvent" placeholder="event" required></div>
+          </div>
+          <div class="form-actions"><button type="submit">Show standings / event</button></div>
+        </form>
+        <pre id="standingsOut" class="out"></pre>
+      </div>
+    </div>
   </section>
 
   <section id="panel-players" class="tabpanel" role="tabpanel" aria-labelledby="tab-players" hidden>
-    <h2>Players and series</h2>
-    <form id="playerForm"><input id="playerName" placeholder="player name" required aria-label="Player name"><input id="playerPassword" placeholder="password" value="pw" aria-label="Password"><input id="playerEmail" placeholder="email" aria-label="Email"><button>Register player</button></form>
-    <form id="seriesForm"><input id="seriesName" placeholder="series name" required aria-label="Series name"><input id="seriesOrganizer" placeholder="organizer" value="root" aria-label="Series organizer"><input id="seriesFormat" placeholder="season format" value="Modern" aria-label="Season format"><button>Create series</button></form>
-    <pre id="playerOut"></pre>
+    <div class="panel">
+      <div class="panel-head"><h2>Players and series</h2></div>
+      <div class="panel-body">
+        <form id="playerForm" class="tool-form">
+          <h3>Register player</h3>
+          <div class="form-grid">
+            <div class="field"><label for="playerName">Player name</label><input id="playerName" placeholder="player name" required></div>
+            <div class="field"><label for="playerPassword">Password</label><input id="playerPassword" type="password" value="pw"></div>
+            <div class="field"><label for="playerEmail">Email</label><input id="playerEmail" type="email" placeholder="email"></div>
+          </div>
+          <div class="form-actions"><button type="submit" class="primary">Register player</button></div>
+        </form>
+        <form id="seriesForm" class="tool-form">
+          <h3>Create series</h3>
+          <div class="form-grid">
+            <div class="field"><label for="seriesName">Series name</label><input id="seriesName" placeholder="series name" required></div>
+            <div class="field"><label for="seriesOrganizer">Organizer</label><input id="seriesOrganizer" value="root"></div>
+            <div class="field"><label for="seriesFormat">Season format</label><input id="seriesFormat" value="Modern"></div>
+          </div>
+          <div class="form-actions"><button type="submit" class="primary">Create series</button></div>
+        </form>
+        <pre id="playerOut" class="out"></pre>
+      </div>
+    </div>
   </section>
 
   <section id="panel-admin" class="tabpanel" role="tabpanel" aria-labelledby="tab-admin" hidden>
-    <h2>Exports, judge calls, timer, coverage and invitations</h2>
-    <form id="exportForm"><input id="exportEvent" placeholder="event" required aria-label="Event"><select id="exportKind" aria-label="Export kind"><option value="event">event</option><option value="standings">standings</option><option value="pairings">pairings</option><option value="decks">decks</option></select><select id="exportFormat" aria-label="Export format"><option value="json">json</option><option value="csv">csv</option><option value="text">text</option></select><button>Export</button></form>
-    <form id="judgeForm"><input id="judgeEvent" placeholder="event" required aria-label="Event"><input id="judgeRound" type="number" value="1" aria-label="Round"><input id="judgePlayer" placeholder="player" aria-label="Player"><input id="judgeReason" placeholder="reason" required aria-label="Reason"><button>Open judge call</button></form>
-    <form id="timerForm"><input id="timerEvent" placeholder="event" required aria-label="Event"><input id="timerRound" type="number" value="1" aria-label="Round"><input id="timerMinutes" type="number" value="50" aria-label="Minutes"><button>Start timer</button></form>
-    <form id="inviteForm"><input id="inviteEvent" placeholder="event" required aria-label="Event"><input id="invitePlayer" placeholder="player" required aria-label="Player"><input id="inviteMessage" placeholder="message" aria-label="Message"><button>Queue invitation</button></form>
-    <form id="coverageForm"><input id="coverageEvent" placeholder="event" required aria-label="Event"><input id="coverageKind" placeholder="feature/match/note" value="note" aria-label="Coverage kind"><input id="coverageNote" placeholder="coverage note" required aria-label="Coverage note"><button>Add coverage</button></form>
-    <pre id="opsOut"></pre>
+    <div class="panel">
+      <div class="panel-head"><h2>Exports, judge calls, timer, coverage and invitations</h2></div>
+      <div class="panel-body">
+        <form id="exportForm" class="tool-form">
+          <h3>Export event</h3>
+          <div class="form-grid">
+            <div class="field"><label for="exportEvent">Event</label><input id="exportEvent" placeholder="event" required></div>
+            <div class="field"><label for="exportKind">Kind</label><select id="exportKind"><option value="event">event</option><option value="standings">standings</option><option value="pairings">pairings</option><option value="decks">decks</option></select></div>
+            <div class="field"><label for="exportFormat">Export format</label><select id="exportFormat"><option value="json">json</option><option value="csv">csv</option><option value="text">text</option></select></div>
+          </div>
+          <div class="form-actions"><button type="submit">Export</button></div>
+        </form>
+        <form id="judgeForm" class="tool-form">
+          <h3>Open judge call</h3>
+          <div class="form-grid">
+            <div class="field"><label for="judgeEvent">Event</label><input id="judgeEvent" placeholder="event" required></div>
+            <div class="field"><label for="judgeRound">Round</label><input id="judgeRound" type="number" value="1"></div>
+            <div class="field"><label for="judgePlayer">Player</label><input id="judgePlayer" placeholder="player"></div>
+            <div class="field"><label for="judgeReason">Reason</label><input id="judgeReason" placeholder="reason" required></div>
+          </div>
+          <div class="form-actions"><button type="submit">Open judge call</button></div>
+        </form>
+        <form id="timerForm" class="tool-form">
+          <h3>Start round timer</h3>
+          <div class="form-grid">
+            <div class="field"><label for="timerEvent">Event</label><input id="timerEvent" placeholder="event" required></div>
+            <div class="field"><label for="timerRound">Round</label><input id="timerRound" type="number" value="1"></div>
+            <div class="field"><label for="timerMinutes">Minutes</label><input id="timerMinutes" type="number" value="50"></div>
+          </div>
+          <div class="form-actions"><button type="submit">Start timer</button></div>
+        </form>
+        <form id="inviteForm" class="tool-form">
+          <h3>Queue invitation</h3>
+          <div class="form-grid">
+            <div class="field"><label for="inviteEvent">Event</label><input id="inviteEvent" placeholder="event" required></div>
+            <div class="field"><label for="invitePlayer">Player</label><input id="invitePlayer" placeholder="player" required></div>
+            <div class="field"><label for="inviteMessage">Message</label><input id="inviteMessage" placeholder="message"></div>
+          </div>
+          <div class="form-actions"><button type="submit">Queue invitation</button></div>
+        </form>
+        <form id="coverageForm" class="tool-form">
+          <h3>Add coverage</h3>
+          <div class="form-grid">
+            <div class="field"><label for="coverageEvent">Event</label><input id="coverageEvent" placeholder="event" required></div>
+            <div class="field"><label for="coverageKind">Coverage kind</label><input id="coverageKind" placeholder="feature/match/note" value="note"></div>
+            <div class="field"><label for="coverageNote">Coverage note</label><input id="coverageNote" placeholder="coverage note" required></div>
+          </div>
+          <div class="form-actions"><button type="submit">Add coverage</button></div>
+        </form>
+        <pre id="opsOut" class="out"></pre>
+      </div>
+    </div>
   </section>
 </main>
+
+<footer class="wrap site-footer">
+  <p>Gatherling local port · clean-room P10 · version 0.1.0 · <a href="/api">API</a> · <a href="/healthz">health</a></p>
+</footer>
+
 <script>
 const out = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s);
 const call = async (method, url, body) => {
   const r = await fetch(url, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
   return await r.text();
 };
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+function fmtStart(raw) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/.exec(String(raw || ''));
+  if (!m) return raw || 'TBD';
+  const y = +m[1], mo = +m[2], d = +m[3], hh = +(m[4] || 0), mm = +(m[5] || 0);
+  const dt = new Date(Date.UTC(y, mo - 1, d, hh, mm));
+  const h12 = ((hh + 11) % 12) + 1, ampm = hh >= 12 ? 'pm' : 'am';
+  const mins = String(mm).padStart(2, '0');
+  return `${DAYS[dt.getUTCDay()]}, ${MONTHS[mo - 1]} ${d}, ${y} · ${h12}:${mins}${ampm}`;
+}
 const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
-function selectTab(tab) {
+function selectTab(tab, focus = true) {
   tabs.forEach(t => {
     const selected = t === tab;
     t.setAttribute('aria-selected', selected ? 'true' : 'false');
@@ -140,27 +286,71 @@ function selectTab(tab) {
     const panel = out(t.getAttribute('aria-controls'));
     if (panel) panel.hidden = !selected;
   });
-  tab.focus();
+  if (focus) tab.focus();
 }
 tabs.forEach((tab, i) => {
   tab.addEventListener('click', () => selectTab(tab));
   tab.addEventListener('keydown', e => {
-    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-      e.preventDefault();
-      selectTab(tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]);
-    }
+    let next = null;
+    if (e.key === 'ArrowRight') next = tabs[(i + 1) % tabs.length];
+    else if (e.key === 'ArrowLeft') next = tabs[(i + tabs.length - 1) % tabs.length];
+    else if (e.key === 'Home') next = tabs[0];
+    else if (e.key === 'End') next = tabs[tabs.length - 1];
+    if (next) { e.preventDefault(); selectTab(next); }
   });
 });
-function item(name, meta) {
+function eventRow(name, href, meta, side) {
   const li = document.createElement('li');
-  const strong = document.createElement('span');
-  strong.className = 'event-name';
-  strong.textContent = name;
+  li.className = 'event-row';
+  const main = document.createElement('span');
+  main.className = 'event-main';
+  const a = document.createElement('a');
+  a.className = 'event-name';
+  a.href = href;
+  a.textContent = esc(name);
   const detail = document.createElement('span');
   detail.className = 'event-meta';
-  detail.textContent = meta;
-  li.appendChild(strong);
-  li.appendChild(detail);
+  detail.textContent = esc(meta);
+  main.appendChild(a);
+  main.appendChild(detail);
+  const right = document.createElement('span');
+  right.className = 'event-side';
+  right.textContent = esc(side);
+  li.appendChild(main);
+  li.appendChild(right);
+  return li;
+}
+function winnerRow(ev, winner, deck) {
+  const li = document.createElement('li');
+  li.className = 'event-row';
+  const main = document.createElement('span');
+  main.className = 'event-main';
+  const ea = document.createElement('a');
+  ea.className = 'event-name';
+  ea.href = '/eventreport.php?event=' + encodeURIComponent(ev.name);
+  ea.textContent = esc(ev.name);
+  const line = document.createElement('span');
+  line.className = 'event-meta';
+  const pa = document.createElement('a');
+  pa.href = '/profile.php?player=' + encodeURIComponent(winner);
+  pa.className = 'winner-name';
+  pa.textContent = esc(winner);
+  line.appendChild(pa);
+  if (deck) {
+    line.appendChild(document.createTextNode(' with '));
+    const da = document.createElement('a');
+    da.className = 'winner-deck';
+    da.href = '/deck.php?id=' + encodeURIComponent(deck.id);
+    da.textContent = esc(deck.name);
+    line.appendChild(da);
+  }
+  main.appendChild(ea);
+  main.appendChild(line);
+  const right = document.createElement('span');
+  right.className = 'event-side';
+  right.textContent = esc(ev.format || '');
+  li.appendChild(main);
+  li.appendChild(right);
   return li;
 }
 function fillList(id, entries, emptyText) {
@@ -168,7 +358,7 @@ function fillList(id, entries, emptyText) {
   ul.replaceChildren();
   if (!entries.length) {
     const li = document.createElement('li');
-    li.className = 'event-meta';
+    li.className = 'empty';
     li.textContent = emptyText;
     ul.appendChild(li);
     return;
@@ -177,25 +367,57 @@ function fillList(id, entries, emptyText) {
 }
 async function refreshPortal() {
   try {
-    const [evResp, plResp] = await Promise.all([fetch('/api/events'), fetch('/api/players')]);
+    const [evResp, plResp, stResp] = await Promise.all([fetch('/api/events'), fetch('/api/players'), fetch('/api/stats')]);
     const ev = await evResp.json();
     const pl = await plResp.json();
-    if (!evResp.ok || !plResp.ok) throw new Error((ev.error || pl.error || 'portal request failed'));
+    const st = await stResp.json();
+    if (!evResp.ok || !plResp.ok || !stResp.ok) throw new Error(ev.error || pl.error || st.error || 'portal request failed');
     const events = Array.isArray(ev.events) ? ev.events : [];
     const active = events.filter(e => Number(e.active) === 1 && Number(e.finalized) !== 1);
     const upcoming = events.filter(e => Number(e.active) !== 1 && Number(e.finalized) !== 1);
     const finished = events.filter(e => Number(e.finalized) === 1);
-    fillList('activeEvents', active.map(e => item(e.name, `${e.series || 'series'} · ${e.format || 'format'} · round ${e.current_round || 1}/${e.mainrounds || 0}`)), 'No active events. Create one in Events.');
-    fillList('upcomingEvents', upcoming.map(e => item(e.name, `${e.series || 'series'} · ${e.format || 'format'} · starts ${e.start || 'TBD'}`)), 'No upcoming events.');
+    fillList('activeEvents', active.map(e => eventRow(
+      e.name, '/eventreport.php?event=' + encodeURIComponent(e.name),
+      `${e.series || 'series'} · ${e.format || 'format'}`, `Round ${e.current_round || 1}`)), 'No active events.');
+    fillList('upcomingEvents', upcoming.map(e => eventRow(
+      e.name, '/eventreport.php?event=' + encodeURIComponent(e.name),
+      `${e.series || 'series'} · ${e.format || 'format'}`, fmtStart(e.start))), 'No upcoming events.');
     fillList('recentWinners', finished.map(e => {
       const winner = (Array.isArray(e.finalists) && e.finalists[0]) ? (e.finalists[0].player || e.finalists[0].name || 'winner') : 'winner';
-      return item(winner, `${e.name} · ${e.series || 'series'}`);
+      const decks = Array.isArray(e.decks) ? e.decks : [];
+      const fin = (Array.isArray(e.finalists) && e.finalists[0]) || {};
+      const deck = decks.find(d => (d.playername || '').toLowerCase() === String(winner).toLowerCase())
+        || decks.find(d => fin.deck != null && d.id === fin.deck) || null;
+      return winnerRow(e, winner, deck);
     }), 'No recent winners yet.');
-    out('portalNote').textContent = `${pl.count || 0} registered players · ${events.length} events`;
+    out('statDecks').textContent = st.unique_decks ?? 0;
+    out('statMatches').textContent = st.matches ?? 0;
+    out('statEvents').textContent = st.events ?? 0;
+    out('statPlayers').textContent = st.players ?? 0;
+    out('statVerified').textContent = st.verified ?? 0;
+    out('portalNote').textContent = `${pl.count || 0} registered players · ${events.length} events · ${st.series || 0} series · ${st.formats || 0} formats`;
   } catch (err) {
     out('portalNote').textContent = 'Portal data unavailable: ' + err.message;
   }
 }
+out('homeLoginForm').onsubmit = async e => {
+  e.preventDefault();
+  const box = out('homeLoginOut');
+  box.hidden = false;
+  const url = '/api.php?action=whoami&username=' + encodeURIComponent(out('homeLoginUser').value) + '&apikey=' + encodeURIComponent(out('homeLoginKey').value);
+  try {
+    const r = await fetch(url);
+    const data = await r.json();
+    if (!r.ok || !data.name) { box.textContent = 'Login failed: ' + (data.error || 'invalid credentials'); return; }
+    box.textContent = 'Logged in as ' + data.name + (data.super ? ' (super)' : '');
+    const link = document.createElement('a');
+    link.href = '/profile.php?player=' + encodeURIComponent(data.name);
+    link.textContent = ' View profile';
+    box.appendChild(link);
+  } catch (err) {
+    box.textContent = 'Login failed: ' + err.message;
+  }
+};
 out('playerForm').onsubmit = async e => { e.preventDefault(); out('playerOut').textContent = await call('POST', '/api/players', { name: out('playerName').value, password: out('playerPassword').value, email: out('playerEmail').value }); refreshPortal(); };
 out('seriesForm').onsubmit = async e => { e.preventDefault(); out('playerOut').textContent = await call('POST', '/api/series', { name: out('seriesName').value, organizer: out('seriesOrganizer').value, format: out('seriesFormat').value }); refreshPortal(); };
 out('eventForm').onsubmit = async e => { e.preventDefault(); out('eventOut').textContent = await call('POST', '/api/events', { name: out('eventName').value, series: out('eventSeries').value, format: out('eventFormat').value, host: out('eventHost').value, season: +out('eventSeason').value, number: +out('eventNumber').value, mainrounds: +out('eventRounds').value }); refreshPortal(); };

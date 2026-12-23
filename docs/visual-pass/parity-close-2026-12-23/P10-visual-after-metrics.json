@@ -1,0 +1,41 @@
+[
+ {
+  "name": "port-p10-gatherling",
+  "port": 45521,
+  "desktop": {
+   "title": "Gatherling | Home · P10 local port",
+   "sw": 1280,
+   "cw": 1280,
+   "bg": "rgb(19, 19, 22)",
+   "color": "rgb(244, 239, 233)",
+   "font": "system-ui, -apple-system, \"Segoe UI\", sans-serif",
+   "sheets": 1,
+   "styles": 0,
+   "links": 1,
+   "vp": "width=device-width, initial-scale=1",
+   "h1": "Gatherling",
+   "text": "Gatherling\n\nP10 Gatherling local port · clean-room Rust tournament runner\n\nHome\nEvents\nRatings\nMetagame\nDeck Search\nProf",
+   "bad": [],
+   "inputs": 64,
+   "tables": 0
+  },
+  "mobile": {
+   "title": "Gatherling | Home · P10 local port",
+   "sw": 390,
+   "cw": 390,
+   "bg": "rgb(19, 19, 22)",
+   "color": "rgb(244, 239, 233)",
+   "font": "system-ui, -apple-system, \"Segoe UI\", sans-serif",
+   "sheets": 1,
+   "styles": 0,
+   "links": 1,
+   "vp": "width=device-width, initial-scale=1",
+   "h1": "Gatherling",
+   "text": "Gatherling\n\nP10 Gatherling local port · clean-room Rust tournament runner\n\nHome\nEvents\nRatings\nMetagame\nDeck Search\nProf",
+   "bad": [],
+   "inputs": 64,
+   "tables": 0
+  },
+  "ok": true
+ }
+]

@@ -872,4 +872,86 @@ mod tests {
         let e = core::api_action(&conn, std::path::Path::new("/tmp"), "bogus", &params(json!({})), None).unwrap_err();
         assert_eq!(e.status, axum::http::StatusCode::BAD_REQUEST);
     }
+
+    #[test]
+    fn p10_site_stats_and_ratings_leaderboard() {
+        let (_dir, conn) = store();
+        let _ev = setup_event(&conn, 2);
+        let stats = core::site_stats(&conn).unwrap();
+        assert_eq!(stats["events"], json!(1));
+        assert_eq!(stats["decks"], json!(4));
+        assert_eq!(stats["players"], json!(5));
+        assert_eq!(stats["verified"], json!(0));
+        core::player_update(&conn, "alice", None, None, None, None, None, None, None, Some(true), None).unwrap();
+        let stats2 = core::site_stats(&conn).unwrap();
+        assert_eq!(stats2["verified"], json!(1), "verified player count: {stats2}");
+        for (player, rating, updated) in [("alice", 1900, "2026-01-01"), ("alice", 1700, "2026-02-01"), ("bob", 1800, "2026-02-01"), ("carol", 1750, "2026-02-01")] {
+            conn.execute(
+                "INSERT INTO ratings(event, player, rating, format, updated, wins, losses) VALUES (?1, ?2, ?3, 'Composite', ?4, 3, 1)",
+                rusqlite::params!["PDM 1.01", player, rating, updated],
+            )
+            .unwrap();
+        }
+        let lb = core::ratings_leaderboard(&conn, Some("Composite")).unwrap();
+        let rows = lb["rows"].as_array().unwrap();
+        assert_eq!(rows.len(), 3, "latest rating per player: {lb}");
+        assert_eq!(rows[0]["player"], json!("bob"), "leaderboard must rank highest rating first: {lb}");
+        assert_eq!(rows[0]["rank"], json!(1));
+        assert_eq!(rows[0]["rating"], json!(1800));
+        assert_eq!(rows[1]["player"], json!("carol"));
+        assert_eq!(rows[2]["player"], json!("alice"));
+        assert_eq!(rows[2]["rating"], json!(1700), "stale alice rating must be ignored: {lb}");
+        let empty = core::ratings_leaderboard(&conn, Some("Legacy")).unwrap();
+        assert_eq!(empty["count"], json!(0));
+    }
+
+    #[test]
+    fn p10_metagame_deck_mana_matchups_and_search() {
+        let (_dir, conn) = store();
+        let ev = setup_event(&conn, 2);
+        conn.execute("UPDATE decks SET archetype='Aggro' WHERE playername IN ('alice','bob')", []).unwrap();
+        conn.execute("UPDATE decks SET archetype='Control' WHERE playername IN ('carol','dave')", []).unwrap();
+        let meta = core::event_metagame(&conn, &ev).unwrap();
+        let archs = meta["archetypes"].as_array().unwrap();
+        assert_eq!(archs.len(), 2);
+        let aggro = archs.iter().find(|a| a["archetype"] == json!("Aggro")).unwrap();
+        assert_eq!(aggro["players"], json!(2));
+        assert_eq!(aggro["percent"], json!(50), "2 of 4 entries is 50%: {meta}");
+        let evj = core::repr_event(&conn, &ev).unwrap();
+        let alice_deck = evj["entries"].as_array().unwrap().iter()
+            .find(|e| e["player"] == json!("alice"))
+            .and_then(|e| e["deck"].as_i64()).unwrap();
+        // 4x {X}{U}{U}{U} (cmc 3), 4x {B}{G} (2), 4x {1}{W}{W} (3), 3x {U} (1), 4x Swarmyard land.
+        let mana = core::deck_mana_stats(&conn, alice_deck).unwrap();
+        assert_eq!(mana["symbols"]["U"], json!(15), "blue symbols: {mana}");
+        assert_eq!(mana["symbols"]["W"], json!(8), "white symbols: {mana}");
+        assert_eq!(mana["symbols"]["B"], json!(4));
+        assert_eq!(mana["symbols"]["G"], json!(4));
+        assert_eq!(mana["total_symbols"], json!(31));
+        assert_eq!(mana["spell_count"], json!(15));
+        assert_eq!(mana["curve"][1], json!(3));
+        assert_eq!(mana["curve"][2], json!(4));
+        assert_eq!(mana["curve"][3], json!(8));
+        assert_eq!(mana["avg_cmc"], json!(2.33), "35/15 = 2.33: {mana}");
+        let search = core::deck_search(&conn, Some("alice"), None, None, None, None, None, 50).unwrap();
+        assert_eq!(search["count"], json!(1));
+        assert_eq!(search["decks"][0]["name"], json!("Fixture Deck"));
+        assert_eq!(search["decks"][0]["played"], json!(1));
+        let by_card = core::deck_search(&conn, None, Some("whir"), None, None, None, None, 50).unwrap();
+        assert_eq!(by_card["count"], json!(4));
+        let by_arch = core::deck_search(&conn, None, None, None, Some("Aggro"), None, None, 50).unwrap();
+        assert_eq!(by_arch["count"], json!(2));
+        let by_series = core::deck_search(&conn, None, None, Some("Modern"), None, Some("PDM"), None, 50).unwrap();
+        assert_eq!(by_series["count"], json!(4));
+        let none = core::deck_search(&conn, Some("nobody"), None, None, None, None, None, 50).unwrap();
+        assert_eq!(none["count"], json!(0));
+        // Matchups + profile summary before any pairings.
+        assert!(core::deck_matchups(&conn, alice_deck).unwrap().is_empty());
+        let sum = core::player_summary(&conn, "alice").unwrap();
+        assert_eq!(sum["matches_played"], json!(0));
+        assert_eq!(sum["favorite_format"]["name"], json!("Modern"));
+        assert_eq!(sum["favorite_format"]["percent"], json!(100));
+        assert_eq!(sum["favorite_series"]["name"], json!("PDM"));
+        assert_eq!(sum["last_active"]["event"], json!("PDM 1.01"));
+    }
 }

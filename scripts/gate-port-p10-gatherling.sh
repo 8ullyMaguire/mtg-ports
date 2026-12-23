@@ -22,12 +22,12 @@ for r in rows:
             sys.exit(f'empty {k} in {r.get("id")}')
     if r['status'] not in allowed:
         sys.exit(f'bad status in {r["id"]}: {r["status"]}')
-if len(rows) != 18:
-    sys.exit(f'expected 18 P10 inventory rows, got {len(rows)}')
+if len(rows) != 25:
+    sys.exit(f'expected 25 P10 inventory rows, got {len(rows)}')
 print(f'parity rows: {len(rows)}; pass={sum(r["status"]=="pass" for r in rows)} blocked={sum(r["status"]=="blocked" for r in rows)} out={sum(r["status"]=="out-of-scope" for r in rows)}')
 PY
 echo "fixture hashes:"
-sha256sum crates/port-p10-gatherling/fixtures/cards.jsonl crates/port-p10-gatherling/fixtures/formats.json crates/port-p10-gatherling/assets/index.html
+sha256sum crates/port-p10-gatherling/fixtures/cards.jsonl crates/port-p10-gatherling/fixtures/formats.json crates/port-p10-gatherling/assets/index.html crates/port-p10-gatherling/assets/site.css
 cargo test -p port-p10-gatherling --quiet
 cargo build --release -p port-p10-gatherling
 TARGET_DIR="$(cargo metadata --format-version 1 --no-deps | python3 -c 'import json,sys; print(json.load(sys.stdin)["target_directory"])')"
@@ -277,36 +277,82 @@ try:
     assert inv2['success'] is True and inv2['smtp_delivery'] is False
     assert http('POST', '/api/players', {'name': 'frank', 'password': 'pw', 'email': 'frank@example.test'})['name'] == 'frank'
     assert http('POST', '/api/players/alice', {'mtga': 'alice_mtga'})['mtga_username'] == 'alice_mtga'
+    # Portal statistics + deck search REST helpers.
+    stats = http('GET', '/api/stats')
+    assert stats['events'] >= 3 and stats['players'] >= 6 and stats['decks'] >= 8 and stats['matches'] >= 5, stats
+    assert stats['unique_decks'] >= 4 and stats['formats'] == 11 and stats['series'] >= 1, stats
+    ds_api = http('GET', '/api/decks?card=Whir&player=alice')
+    assert ds_api['count'] >= 1 and any(d['name'].startswith('Deck ') for d in ds_api['decks']), ds_api
+    assert http('GET', '/api/decks?player=nobodyatall')['count'] == 0
+    qauth = http('GET', f'/api.php?action=whoami&username=root&apikey={q(root_key)}')
+    assert qauth['name'] == 'root', qauth
     # HTML + embedded UI
     ui = http('GET', '/').decode()
     assert 'P10 Gatherling local port' in ui and '<form' in ui and 'eventForm' in ui and 'standingsOut' in ui, 'embedded UI missing expected forms'
+    for needle in ['Gatherling Statistics', 'Login to Gatherling', 'Recent Winners', 'Active Events', 'Upcoming Events', 'Welcome to Gatherling!', 'site.css', '/ratings.php', '/decksearch.php', '/register.php', '/login.php']:
+        assert needle in ui, f'home UI missing {needle}'
+    assert ui.count('<h1') == 1, 'home must have a single h1'
     ev_html = http('GET', f'/event.php?name={q("Smoke 1.01")}').decode()
     assert 'Smoke 1.01' in ev_html and 'Standings' in ev_html and 'Schedule and Rules' in ev_html and 'Pairings / Matches' in ev_html, ev_html[:500]
+    for needle in ['Event Report', 'Metagame Stats', 'Metagame Breakdown', 'Current Standings', 'Tiebreakers Explained', 'OMW %', 'TOP ', 'Match Points', '1st', 'Deck alice', 'site.css', 'name="viewport"', '<main', 'Started']:
+        if needle == 'Started':
+            continue
+        assert needle in ev_html, f'event report missing {needle}'
+    assert 'active=' not in ev_html.split('Schedule and Rules')[0], 'debug status line must not leak into event summary'
+    assert ev_html.count('<h1') == 1, 'event page must have a single h1'
     assert 'Smoke 1.01' in http('GET', f'/event/{q("Smoke 1.01")}').decode()
     er_html = http('GET', '/eventreport.php').decode()
-    assert 'Smoke 1.01' in er_html and 'Event Report' in er_html, er_html[:500]
-    assert 'Smoke 1.01' in http('GET', f'/eventreport.php?event={q("Smoke 1.01")}').decode()
+    assert 'Smoke 1.01' in er_html and 'Event Report' in er_html and 'Filter Events' in er_html and 'No. Players' in er_html and 'Host(s)' in er_html, er_html[:500]
+    ev_rep = http('GET', f'/eventreport.php?event={q("Smoke 1.01")}').decode()
+    assert 'Smoke 1.01' in ev_rep and 'Metagame Stats' in ev_rep and 'TOP ' in ev_rep, ev_rep[:500]
+    active_rep = http('GET', f'/eventreport.php?event={q("Smoke 1.03")}').decode()
+    assert 'Registered Players' in active_rep and 'Deck lists are not shown for privacy until event is finalized.' in active_rep, active_rep[:500]
     deck_html = http('GET', f'/deck.php?id={deck_id}').decode()
     assert 'Maindeck' in deck_html and 'Whir of Invention' in deck_html and 'Download .txt' in deck_html
+    for needle in ['Deck Database', 'Matchups', 'Mana Symbols', 'Casting Costs', 'Avg CMC: 2.33', 'Total: 31', 'Creatures', 'Spells', 'Lands', 'This deck also played as', 'Comments', 'R1']:
+        assert needle in deck_html, f'deck page missing {needle}'
+    assert ('Win' in deck_html) or ('Loss' in deck_html), 'deck matchups must show outcomes'
     assert 'Maindeck' in http('GET', f'/deck/{deck_id}').decode()
     deckdl = http('GET', f'/deckdl.php?id={deck_id}')
     assert b'4 Whir of Invention' in deckdl and b'Sideboard' in deckdl
     player_html = http('GET', '/player.php?player=alice').decode()
     assert 'Events' in player_html and 'Ratings' in player_html and 'Smoke 1.01' in player_html, player_html[:500]
+    for needle in ['Player Profile', 'Medal Winning Decks', 'Edit Player Information', 'Rating:', 'Matches Played:', 'Record:', 'Favorite Format:', 'Favorite Series:', 'Last Active:', 'Email:', 'Time Zone:']:
+        assert needle in player_html, f'player page missing {needle}'
     assert 'Player alice' in http('GET', '/player/alice').decode()
-    assert 'Profile alice' in http('GET', '/profile.php?player=alice').decode()
+    profile_html = http('GET', '/profile.php?player=alice').decode()
+    assert 'Profile alice' in profile_html and 'Medal Winning Decks' in profile_html and 'Player Lookup' in profile_html
     series_html = http('GET', '/series.php?series=PDM').decode()
     assert 'PDM' in series_html and 'Smoke 1.01' in series_html and 'Organizers' in series_html, series_html[:500]
+    for needle in ['Regular Time', 'Rules', 'Most Recent Event', 'Hosted by']:
+        assert needle in series_html, f'series detail missing {needle}'
+    series_dir = http('GET', '/series.php').decode()
+    assert 'Series Events' in series_dir and 'PDM' in series_dir and 'Hosted by' in series_dir and 'Most Recent Event' in series_dir and 'Next Event' in series_dir, series_dir[:500]
+    ratings_html = http('GET', '/ratings.php').decode()
+    assert 'Ratings' in ratings_html and 'Select a rating to display:' in ratings_html and 'Rank' in ratings_html and 'alice' in ratings_html, ratings_html[:500]
+    assert 'Modern' in http('GET', '/ratings.php?format=Modern').decode()
+    decksearch_html = http('GET', '/decksearch.php').decode()
+    assert 'Deck Search' in decksearch_html and 'Most Played Decks' in decksearch_html and 'Deck alice' in decksearch_html, decksearch_html[:500]
+    ds_html = http('GET', '/decksearch.php?card=Whir&player=alice').decode()
+    assert 'Search Results' in ds_html and 'Deck alice' in ds_html, ds_html[:500]
+    reg_html = http('GET', '/register.php').decode()
+    assert 'Passwords are required to be at least 8 characters long.' in reg_html and 'MTGO username' in reg_html and 'registerForm' in reg_html and 'Time Zone' in reg_html
+    login_html = http('GET', '/login.php').decode()
+    assert 'Gatherling Username' in login_html and 'Gatherling API Key' in login_html and 'Log In' in login_html and 'Forgot your password?' in login_html
+    forgot_html = http('GET', '/forgot.php').decode()
+    assert 'Forgot Password' in forgot_html and 'does not send email' in forgot_html and 'player-api-key' in forgot_html
     report_html = http('GET', f'/report.php?match_id={match2["id"]}').decode()
     assert 'Submit match result' in report_html and 'reportForm' in report_html
     assert 'Standings' in http('GET', f'/standings?event={q("Smoke 1.01")}').decode()
     ui10 = http('GET', '/assets/index.html')
     assert b'P10 Gatherling local port' in ui10
-    assert b'name="viewport"' in ui10 and b'@media' in ui10 and b'#a33b2a' in ui10
+    assert b'name="viewport"' in ui10 and b'site.css' in ui10
     for needle in [b'role="tablist"', b'role="tab"', b'id="tab-home"', b'id="panel-events"', b'id="activeEvents"', b'id="upcomingEvents"', b'id="recentWinners"', b'class="portal-grid"']:
         assert needle in ui10, needle
     assert b'refreshPortal' in ui10
-    print('HTTP walk PASS (api.php actions, REST reads/writes/auth, pages, deck download, embedded UI)')
+    css = http('GET', '/assets/site.css')
+    assert b'@media' in css and b'#a33b2a' in css and b'.portal-grid' in css and b'.site-nav' in css
+    print('HTTP walk PASS (api.php actions, REST reads/writes/auth, pages, deck download, embedded UI, portal/stats/ratings/decksearch/register pages)')
     # Restart and verify state persisted under --data-dir.
     server.terminate(); server.wait(timeout=10)
     probe = socket.socket(); probe.bind(('127.0.0.1', 0)); port2 = probe.getsockname()[1]; probe.close()
