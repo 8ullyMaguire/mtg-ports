@@ -1,0 +1,35 @@
+{
+  "desktop_dark_detail": {
+    "issues": [],
+    "sw": 1265,
+    "cw": 1265,
+    "headings": 8,
+    "detailHidden": false,
+    "detailText": "#1 \u00b7 Arcades Aggro \u00b7 moxfield / fixture_mage \u00b7 commander \u00b7 8 cards \u00b7 1 problematic \u00b7 fixture",
+    "warning": "Warning: 1 card(s) might not have been imported incorrectly, check your deck.",
+    "skipLinkText": "Skip to content",
+    "controls": 25
+  },
+  "desktop_light_detail": {
+    "issues": [],
+    "sw": 1265,
+    "cw": 1265,
+    "headings": 8,
+    "detailHidden": false,
+    "detailText": "#1 \u00b7 Arcades Aggro \u00b7 moxfield / fixture_mage \u00b7 commander \u00b7 8 cards \u00b7 1 problematic \u00b7 fixture",
+    "warning": "Warning: 1 card(s) might not have been imported incorrectly, check your deck.",
+    "skipLinkText": "Skip to content",
+    "controls": 25
+  },
+  "mobile_light_detail": {
+    "issues": [],
+    "sw": 390,
+    "cw": 390,
+    "headings": 8,
+    "detailHidden": false,
+    "detailText": "#1 \u00b7 Arcades Aggro \u00b7 moxfield / fixture_mage \u00b7 commander \u00b7 8 cards \u00b7 1 problematic \u00b7 fixture",
+    "warning": "Warning: 1 card(s) might not have been imported incorrectly, check your deck.",
+    "skipLinkText": "Skip to content",
+    "controls": 25
+  }
+}

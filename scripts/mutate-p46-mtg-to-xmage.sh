@@ -77,6 +77,16 @@ run_mutation "MTGGoldfish deck id length check off by one" \
   'if digits.len() != 7 {' \
   'if digits.len() != 6 {'
 
+run_mutation "saved-config blank usernames kept" \
+  '        if !username.trim().is_empty() {
+            pairs.push((source, username.trim().to_string()));' \
+  '        if username.trim().is_empty() {
+            pairs.push((source, username.trim().to_string()));'
+
+run_mutation "problematic warning wording drift" \
+  'format!("     [!] {count} card(s) might not have been imported incorrectly, check your deck.")' \
+  'format!("     [!] {count} card(s) may have import problems, check your deck.")'
+
 restore
 trap - EXIT
 AFTER_SHA="$(sha256sum "$SRC" | awk '{print $1}')"

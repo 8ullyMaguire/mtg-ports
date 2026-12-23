@@ -7,13 +7,14 @@
   <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header>
     <h1>MTG-To-XMage P46</h1>
     <p class="sub">Offline clean-room single-binary deck fetcher/converter: local fixtures or user-supplied public-deck payloads to XMage <code>.dck</code> files.</p>
     <p id="healthStatus" role="status" aria-live="polite">Checking health…</p>
   </header>
 
-  <main>
+  <main id="main" tabindex="-1">
     <section aria-labelledby="fetch-heading">
       <h2 id="fetch-heading">Fetch decks for a username</h2>
       <form id="fetchForm">
@@ -52,14 +53,14 @@
             </select>
           </label>
           <label for="importUser">Username
-            <input id="importUser" name="importUser" type="text" value="fixture_mage">
+            <input id="importUser" name="importUser" type="text" value="fixture_mage" required>
           </label>
           <label for="importDeckId">Deck id
-            <input id="importDeckId" name="importDeckId" type="text" value="manual-1">
+            <input id="importDeckId" name="importDeckId" type="text" value="manual-1" required>
           </label>
         </div>
         <label for="importPayload">Payload
-          <textarea id="importPayload" name="importPayload" rows="6" placeholder='{"publicId": "…", "name": "…", "format": "modern", "mainboard": {…}}'></textarea>
+          <textarea id="importPayload" name="importPayload" rows="6" required placeholder='{"publicId": "…", "name": "…", "format": "modern", "mainboard": {…}}'></textarea>
         </label>
         <div class="actions">
           <button id="importButton" type="submit">Import payload</button>
@@ -69,13 +70,64 @@
     </section>
 
     <section aria-labelledby="decks-heading">
-      <h2 id="decks-heading">Converted decks</h2>
-      <table id="decksTable">
-        <thead>
-          <tr><th>ID</th><th>Source</th><th>User</th><th>Deck</th><th>Format</th><th>Cards</th><th>Problematic</th><th>Origin</th></tr>
-        </thead>
-        <tbody id="decksBody"></tbody>
-      </table>
+      <div class="section-head">
+        <h2 id="decks-heading">Converted decks</h2>
+        <p id="decksCount" class="muted" role="status" aria-live="polite"></p>
+      </div>
+      <form id="deckFilterForm" class="filters" aria-label="Filter converted decks">
+        <div class="grid">
+          <label for="filterSource">Filter by source
+            <select id="filterSource" name="filterSource">
+              <option value="">All sources</option>
+              <option value="moxfield">Moxfield</option>
+              <option value="mtggoldfish">MTGGoldfish</option>
+              <option value="archidekt">Archidekt</option>
+              <option value="tappedout">TappedOut</option>
+            </select>
+          </label>
+          <label for="filterUser">Filter by username
+            <input id="filterUser" name="filterUser" type="text" placeholder="any username" autocomplete="off">
+          </label>
+        </div>
+        <div class="actions">
+          <button id="filterButton" type="submit">Apply filter</button>
+          <button id="clearFilterButton" type="button">Clear filter</button>
+        </div>
+      </form>
+      <div class="table-wrap">
+        <table id="decksTable">
+          <caption class="sr-only">Converted decks with id, source, username, format, card counts and origin</caption>
+          <thead>
+            <tr><th scope="col">ID</th><th scope="col">Source</th><th scope="col">User</th><th scope="col">Deck</th><th scope="col">Format</th><th scope="col">Cards</th><th scope="col">Problematic</th><th scope="col">Origin</th><th scope="col">Details</th></tr>
+          </thead>
+          <tbody id="decksBody"></tbody>
+        </table>
+      </div>
+      <section id="deckDetail" class="detail" aria-labelledby="deckDetailHeading" hidden>
+        <h3 id="deckDetailHeading">Deck detail</h3>
+        <p id="deckDetailSummary" class="muted"></p>
+        <p id="deckDetailWarning" class="warning" role="note" hidden></p>
+        <p id="deckDetailLinks"></p>
+        <div class="actions">
+          <button id="copyDckButton" type="button">Copy .dck</button>
+          <button id="downloadDckButton" type="button">Download .dck</button>
+          <button id="closeDetailButton" type="button">Close detail</button>
+        </div>
+        <pre id="deckDetailContent" aria-live="polite">Select a deck to view its .dck lines.</pre>
+      </section>
+    </section>
+
+    <section aria-labelledby="imports-heading">
+      <h2 id="imports-heading">Import history</h2>
+      <div class="table-wrap">
+        <table id="importsTable">
+          <caption class="sr-only">Deck imports and state imports recorded in this data directory</caption>
+          <thead>
+            <tr><th scope="col">ID</th><th scope="col">Source</th><th scope="col">Kind</th><th scope="col">Reference</th><th scope="col">Decks</th><th scope="col">Cards</th><th scope="col">SHA-256</th><th scope="col">Imported at</th></tr>
+          </thead>
+          <tbody id="importsBody"></tbody>
+        </table>
+      </div>
     </section>
 
     <section aria-labelledby="config-heading">

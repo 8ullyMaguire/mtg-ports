@@ -1180,6 +1180,24 @@ impl Default for LegacyConfig {
     }
 }
 
+/// Saved usernames in the order upstream walks its sources, skipping blanks.
+/// Used by the no-flag run mode (`program.py` / shortcut launchers reuse
+/// `config.json` when invoked without source flags).
+pub fn legacy_saved_pairs(cfg: &LegacyConfig) -> Vec<(&'static str, String)> {
+    let mut pairs = Vec::new();
+    for (source, username) in [
+        ("moxfield", &cfg.moxfield),
+        ("mtggoldfish", &cfg.mtggoldfish),
+        ("archidekt", &cfg.archidekt),
+        ("tappedout", &cfg.tappedout),
+    ] {
+        if !username.trim().is_empty() {
+            pairs.push((source, username.trim().to_string()));
+        }
+    }
+    pairs
+}
+
 pub fn load_config_file(path: &Path) -> Result<LegacyConfig> {
     if !path.exists() {
         return Ok(LegacyConfig::default());
