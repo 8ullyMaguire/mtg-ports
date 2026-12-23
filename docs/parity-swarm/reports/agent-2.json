@@ -1,0 +1,173 @@
+{
+  "agent": 2,
+  "port": "P02",
+  "crate": "port-p02-archidekt",
+  "branch": "parity/p02-archidekt",
+  "commit": "f9c435e5dfd6799a9507e3847040f9b61f27aac6",
+  "original_method": "browser_exec headless Chromium session swarm-p02 against the live original; black-box rendered UI/DOM only, no upstream source inspected. X11 desktop computer_use unavailable in this host (recorded tooling constraint).",
+  "url": "https://archidekt.com/ plus public black-box views: /decks/29560738/xtra_pain, /search/cards?q=Sol%20Ring, /search/decks, /login",
+  "build_launch": "CARGO_TARGET_DIR=$PWD/target cargo build --release -p port-p02-archidekt; ./target/release/port-p02-archidekt --data-dir <scratch>/p02-local-data serve --addr 127.0.0.1:18252; /healthz polled OK; seeded alice/Abzan Midrange + Mono-Red Prowess + private deck + collection via CLI",
+  "surfaces_walked": [
+    "original home / hero search / recent decks grid (desktop 1280x900 + mobile 390x844)",
+    "original public deck editor / deck banner / board categories / card stacks / stats / legality (desktop + mobile)",
+    "original card search results (/search/cards?q=Sol%20Ring) and deck search (/search/decks)",
+    "original login page (observed only; did not sign in or pay)",
+    "local home / hero search / recent deck cards / card search results (desktop + mobile)",
+    "local deck editor: board tabs, category grouping, draggable card rows, move/remove, add card, category rule add/apply, stats, legality, playtest start/draw/play/turn, versions+restore, share, fork, comments/like",
+    "local account register/login/logout/settings/notifications/activity, folders tree, import decklist, permission-gated URL import, export JSON/text, collections list/create/view, read-only /share/{token} view"
+  ],
+  "gaps": [
+    {
+      "id": "P02-G1",
+      "severity": "P1",
+      "type": "visual/UX",
+      "evidence": "Before local UI was a three-column raw-JSON prototype (docs/visual-pass/parity-close-2026-12-23/P02-before-local-editor-desktop.png); original home has dark header, orange accent, hero search and deck-card grid (P02-before-orig-home-desktop.png).",
+      "files": ["crates/port-p02-archidekt/assets/ui.html", "crates/port-p02-archidekt/src/main.rs"],
+      "fix": "Clean-room redesigned UI: dark sticky header with brand/nav, warm hero with search scope, deck-card grid with metadata/tags, responsive 390px layout, no raw JSON dumps.",
+      "status": "closed"
+    },
+    {
+      "id": "P02-G2",
+      "severity": "P1",
+      "type": "visual/UX",
+      "evidence": "Before editor showed plain rows and raw JSON; original deck page groups cards under category stacks with banner, stats and side panels (P02-before-orig-editor-desktop.png vs P02-after-orig-editor-desktop.png).",
+      "files": ["crates/port-p02-archidekt/assets/ui.html"],
+      "fix": "Deck banner with real metadata/totals/color identity; board tabs with counts; category-group stacks with color dots; draggable rows with drag/drop board targets, mana pips, owned/missing badges, tags, notes, prices, move select and remove controls.",
+      "status": "closed"
+    },
+    {
+      "id": "P02-G3",
+      "severity": "P1",
+      "type": "functional",
+      "evidence": "Before UI only called playtest/start and rendered one static table row; no draw/play/next-turn workflow. Original deck view offers Playtester entry (public editor controls partly auth-gated).",
+      "files": ["crates/port-p02-archidekt/assets/ui.html"],
+      "fix": "Added playtest controls (start, draw, play hand cards, next turn) tracking session/state and rendering library/hand/battlefield/turn/lands-played; verified draw -> turn 2 in browser.",
+      "status": "closed"
+    },
+    {
+      "id": "P02-G4",
+      "severity": "P1",
+      "type": "functional/visual",
+      "evidence": "Before Stats/Legality/Versions buttons rendered raw JSON in deck-out; original deck page shows visual stats and legality/error summary.",
+      "files": ["crates/port-p02-archidekt/assets/ui.html"],
+      "fix": "Structured stats panel (KPI tiles, mana curve bars, type bars, colour pips), legality badge + named errors, version history list with restore buttons; legacy raw JSON view removed.",
+      "status": "closed"
+    },
+    {
+      "id": "P02-G5",
+      "severity": "P1",
+      "type": "functional",
+      "evidence": "Before add/move/rule actions sent the deck-owner input default 'local' rather than the loaded deck owner and never sent X-Session-Token; anonymous local edits could fail owner audit and logged-in edits did not use the session header.",
+      "files": ["crates/port-p02-archidekt/assets/ui.html"],
+      "fix": "api() now attaches X-Session-Token; edit actions send currentDeck.owner via deckOwner(); verified add/remove/move/rule add/apply through UI.",
+      "status": "closed"
+    },
+    {
+      "id": "P02-G6",
+      "severity": "P2",
+      "type": "functional",
+      "evidence": "Before no collection selector existed in deck view, so owned badges could not be exercised from the UI; no collections panel existed.",
+      "files": ["crates/port-p02-archidekt/assets/ui.html"],
+      "fix": "Added optional Collection id (owned) field passed as ?collection= to deck view, plus collections list/create/view panel using existing APIs.",
+      "status": "closed"
+    },
+    {
+      "id": "P02-G7",
+      "severity": "P2",
+      "type": "functional",
+      "evidence": "Before share/comments/likes/fork/export/collections had APIs but no complete rendered workflows; /share/{token} just reloaded the editor UI.",
+      "files": ["crates/port-p02-archidekt/assets/ui.html"],
+      "fix": "Added share panel, read-only shared-view mode for /share/{token}, fork control, comments list/post, like/unlike toggle, export JSON/text preview, import result links, collections UI; verified share view shows read-only deck with no visible forms.",
+      "status": "closed"
+    },
+    {
+      "id": "P02-G8",
+      "severity": "P2",
+      "type": "a11y",
+      "evidence": "Before labels relied on placeholders, empty pre/status bars had no roles, and the new contrast pass initially flagged the gradient banner text (ratio 1.03-1.31) before the opaque-gradient fix.",
+      "files": ["crates/port-p02-archidekt/assets/ui.html"],
+      "fix": "Visible labels + aria-labels, skip link, single h1 hierarchy, role=status live regions, table caption/scope, 3px focus outlines, opaque banner gradient. a11y.js passes issues=0 on landing and opened-editor states at 1280x900 and 390x844.",
+      "status": "closed"
+    },
+    {
+      "id": "P02-G9",
+      "severity": "P2",
+      "type": "responsive",
+      "evidence": "Original mobile home measured document scrollWidth 395 > innerWidth 390; local final home/editor/cards/share all measure 390/390 with no horizontal overflow.",
+      "files": ["crates/port-p02-archidekt/assets/ui.html"],
+      "fix": "Mobile breakpoint at (max-width:720px) with stacked hero/forms/cards, scrollable nav, wrapped controls and non-overflowing tables; verified desktop 1265/1280 and mobile 390/390 scrollWidth.",
+      "status": "closed"
+    },
+    {
+      "id": "P02-G10",
+      "severity": "P3",
+      "type": "visual",
+      "evidence": "Sticky header covered deck banner title when navigating with scrollIntoView/anchor offset in the first after screenshot.",
+      "files": ["crates/port-p02-archidekt/assets/ui.html"],
+      "fix": "Added scroll-margin-top:78px for section[id]; re-captured after screenshot confirms title fully visible.",
+      "status": "closed"
+    },
+    {
+      "id": "P02-G11",
+      "severity": "P3",
+      "type": "visual (accepted clean-room limit)",
+      "evidence": "Original uses card artwork, layout chooser, price-source pickers and Archidekt-specific view controls; clean-room policy forbids copying art/assets/upstream payloads and the port must not scrape at runtime.",
+      "files": ["crates/port-p02-archidekt/assets/ui.html", "crates/port-p02-archidekt/NOTICE.md"],
+      "fix": "Kept clean-room text/gradient card tiles and local stack view; no upstream art, fonts, CSS or markup copied. Remaining pixel-level differences are intentional clean-room limits.",
+      "status": "open-accepted"
+    }
+  ],
+  "screenshots": {
+    "before": {
+      "local": [
+        "docs/visual-pass/parity-close-2026-12-23/P02-before-local-editor-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P02-before-local-editor-mobile.png"
+      ],
+      "original": [
+        "docs/visual-pass/parity-close-2026-12-23/P02-before-orig-home-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P02-before-orig-home-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P02-before-orig-editor-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P02-before-orig-editor-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P02-before-orig-cards-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P02-before-orig-decks-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P02-before-orig-login-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P02-before-orig-playtest-desktop.png"
+      ]
+    },
+    "after": {
+      "local": [
+        "docs/visual-pass/parity-close-2026-12-23/P02-after-local-home-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P02-after-local-home-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P02-after-local-editor-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P02-after-local-editor-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P02-after-local-cards-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P02-after-local-cards-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P02-after-local-share-mobile.png"
+      ],
+      "original": [
+        "docs/visual-pass/parity-close-2026-12-23/P02-after-orig-home-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P02-after-orig-home-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P02-after-orig-editor-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P02-after-orig-editor-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P02-after-orig-cards-desktop.png"
+      ]
+    },
+    "workspace_shots": "/home/alvaro/.hermes/profiles/coding/cache/scratch/parity-close-2026-12-23/shots/P02-*.png"
+  },
+  "scores": {
+    "visual": "7.5/10 — strong Archidekt-like hierarchy/colour/light-dark panels and paired evidence; card art and exact upstream view widgets intentionally not copied",
+    "functional": "9/10 — all existing P02 APIs plus new rendered UI workflows exercised; remaining gap is phone/pixel-level parity of upstream-specific widgets",
+    "a11y": "PASS — a11y.js issues=0 on landing and opened editor at 1280x900 and 390x844; focus rings on all tab stops",
+    "notes": "Clean-room only; original observed live at archidekt.com with public pages. Original mobile home itself measured 5px horizontal overflow (395/390); local avoids it (390/390). Did not sign in or pay on original."
+  },
+  "parity_rows_added_or_changed": [],
+  "gates": {
+    "gate": "bash scripts/gate-port-p02-archidekt.sh -> parity rows: 23; pass=22 blocked=0 out=1; ui.html sha256=8298b13e030bc3611cb94a76b22325006748785f60b85c56a40f14ae412e7c19; cargo test 25 passed; release build Finished; CLI smoke PASS; HTTP smoke PASS; mutation kills: 5/5; P02 gate: PASS (exit 0)",
+    "mutation": "mutation kills: 5/5 (category any->all, stats land count, legality code rename, playtest draw top card, vendor deck total quantity)",
+    "a11y": "NODE_PATH=<omniroute node_modules> node scripts/visual-audit/a11y.js -> PASS p02-archidekt issues=0; AUDITED 1 passed=1 failed=0 (also passed after clicking Open editor at desktop 1280x900 and mobile 390x844 via temporary script copy)",
+    "visual": "NODE_PATH=<omniroute node_modules> node scripts/visual-audit/audit.js -> PASS p02-archidekt; AUDITED 1 passed=1 failed=0; browser DOM checks: local desktop sw=1265/iw=1280 overflowX=false, mobile sw=390/iw=390 overflowX=false; original mobile home sw=395/iw=390 (observed overflow)",
+    "check_parity": "bash scripts/check-parity.sh -> parity ok: 46 files, 812 rows, pass=674 blocked=2 out-of-scope=136 (exit 0)"
+  },
+  "blocked": "No port blocker. Original collection/deck-edit controls are auth-gated; policy forbids signing in/paying, so those upstream surfaces were observed from public deck view/search/login only. Desktop computer_use unavailable (X11 unreachable); browser_exec headless Chromium used instead. visual-audit scripts needed NODE_PATH to the locally installed playwright-core (not vendored in worktree) and then ran and passed.",
+  "escalation": "none"
+}

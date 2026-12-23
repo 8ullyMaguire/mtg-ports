@@ -4,15 +4,15 @@ State list for the /goal swarm. Read this file first each turn. Reach rank is th
 
 Rules: 1 port per isolated git worktree; originals observed strictly as black boxes via rendered UI/user workflows (never inspect/copy upstream source); build, launch, drive both UIs via browser/CDP (desktop computer_use unavailable: X11 not reachable), paired screenshots, diff matrix, plan/fix, gate + mutation + a11y/visual, merge passing branches; record blocked with exact evidence.
 
-## Open (1/46 closed)
+## Open (5/46 closed)
 
 | Rank | Port | Crate | Worktree status | Gate | Matrix |
 |---:|---|---|---|---|---|
 | 1 | P01 | `port-p01-scryfall` | CLOSED (b5f88f3; gate PASS 13 tests, 6/6 mutations, a11y 0 issues, visual PASS; +1 row P01-26) | `scripts/gate-port-p01-scryfall.sh` | parity/P01-*.csv |
-| 2 | P05 | `port-p05-edhrec` | OPEN | `scripts/gate-port-p05-edhrec.sh` | parity/P05-*.csv |
-| 3 | P02 | `port-p02-archidekt` | OPEN | `scripts/gate-port-p02-archidekt.sh` | parity/P02-*.csv |
-| 4 | P15 | `port-p15-goldfishscrape` | OPEN | `scripts/gate-port-p15-goldfishscrape.sh` | parity/P15-*.csv |
-| 5 | P36 | `port-p36-cardconjurer` | OPEN | `scripts/gate-port-p36-cardconjurer.sh` | parity/P36-*.csv |
+| 2 | P05 | `port-p05-edhrec` | CLOSED (merge 46b247a; gate PASS 12 tests, 5/5 mutations, a11y/visual PASS; +1 row P05-18) | `scripts/gate-port-p05-edhrec.sh` | parity/P05-*.csv |
+| 3 | P02 | `port-p02-archidekt` | CLOSED (merge 9058f10; gate PASS 25 tests, 5/5 mutations, a11y/visual PASS) | `scripts/gate-port-p02-archidekt.sh` | parity/P02-*.csv |
+| 4 | P15 | `port-p15-goldfishscrape` | CLOSED (merge 0ab97a5; gate PASS 8/8 mutations, a11y/visual PASS) | `scripts/gate-port-p15-goldfishscrape.sh` | parity/P15-*.csv |
+| 5 | P36 | `port-p36-cardconjurer` | CLOSED (merge 441cdfb; gate PASS 6/6 mutations, a11y/visual PASS) | `scripts/gate-port-p36-cardconjurer.sh` | parity/P36-*.csv |
 | 6 | P07 | `port-p07-forge` | OPEN | `scripts/gate-port-p07-forge.sh` | parity/P07-*.csv |
 | 7 | P44 | `port-p44-mage-xmage` | OPEN | `scripts/gate-port-p44-mage-xmage.sh` | parity/P44-*.csv |
 | 8 | P06 | `port-p06-cockatrice` | OPEN | `scripts/gate-port-p06-cockatrice.sh` | parity/P06-*.csv |
@@ -57,14 +57,14 @@ Rules: 1 port per isolated git worktree; originals observed strictly as black bo
 
 ## Done
 
+- P05 EDHREC — closed 2026-12-23 (agent-1 5af5c7f, merge 46b247a); SPA routes/panels, filters, palette; reports/agent-1.*
+- P02 Archidekt — closed 2026-12-23 (agent-2 f9c435e, merge 9058f10); editor/home redesign, playtest/stats/legality, session-owner auth; reports/agent-2.*
+- P15 MTGGoldfish — closed 2026-12-23 (agent-3 6c03541, merge 0ab97a5); light theme, landmarks, headings, mobile tables, labels; reports/agent-3.*
+- P36 CardConjurer — closed 2026-12-23 (agent-4 51dc5f1, merge 441cdfb); green header/footer, hero, aliases, checkerboard, template thumbs, editor state; reports/agent-4.*
 - P01 Scryfall — closed 2026-12-23 (b5f88f3), report `reports/P01.md`; home tools, numeric search, a11y fixes; screenshots under docs/visual-pass/parity-close-2026-12-23/.
 
 ## In flight (isolated worktrees, background subagents; report in scratch parity-close-2026-12-23/reports/)
 
-- P05 EDHREC — agent-1 (parity/p05-edhrec)
-- P02 Archidekt — agent-2 (parity/p02-archidekt)
-- P15 MTGGoldfish — agent-3 (parity/p15-goldfishscrape)
-- P36 CardConjurer — agent-4 (parity/p36-cardconjurer)
 - P07 Forge — agent-5 (parity/p07-forge; native Java original, black-box best effort)
 - P44 XMage — agent-6 (parity/p44-mage-xmage; native Java original, black-box best effort)
 - P06 Cockatrice — agent-7 (parity/p06-cockatrice; Qt original, black-box best effort)
@@ -73,3 +73,5 @@ Rules: 1 port per isolated git worktree; originals observed strictly as black bo
 
 
 - Turn 1: P01 closed (b5f88f3), gate PASS, 6/6 mutations, a11y 0 issues; wave 1 agents P05/P02/P15/P36 running in isolated worktrees; P01 merged main.
+
+- Turn 2: wave 1 verified independently (all 4 gates rerun PASS) and merged: P05 46b247a, P02 9058f10, P15 0ab97a5, P36 441cdfb; parity 814 rows, pass=676 blocked=2 out=136; reports committed docs/parity-swarm/reports/; native wave P07/P44/P06 still in flight.

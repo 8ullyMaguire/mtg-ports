@@ -1,0 +1,88 @@
+{
+  "agent": "parent",
+  "port": "P01",
+  "crate": "port-p01-scryfall",
+  "branch": "parity/p01-scryfall",
+  "original_method": "live https://scryfall.com/ observed headless Chromium via browser_exec (desktop 1280x900 + mobile 390x844); no upstream source inspected",
+  "surfaces_walked": [
+    "Home (desktop/mobile)",
+    "Search form + query examples",
+    "Advanced Search panel",
+    "Syntax Guide",
+    "All Sets",
+    "Random Card",
+    "Raw JSON",
+    "footer API links"
+  ],
+  "gaps": [
+    {
+      "id": "P01-G1",
+      "severity": "P1",
+      "type": "visual/functional",
+      "evidence": "live Scryfall home exposes seal, gold search CTA and action row Advanced Search / Syntax Guide / All Sets / Random Card; local home had plain heading, only search + chips, non-interactive span nav and no footer groups",
+      "files": [
+        "crates/port-p01-scryfall/src/main.rs"
+      ],
+      "fix": "added clean-room seal, action row, working panels, real nav buttons, grouped footer links, visible focus styles and 1280/390 layout",
+      "status": "fixed"
+    },
+    {
+      "id": "P01-G2",
+      "severity": "P1",
+      "type": "functional",
+      "evidence": "Syntax Guide advertised cmc<=/mv=/price>= numeric comparisons but bare terms returned 0 results (parse_unary only split field:value)",
+      "files": [
+        "crates/port-p01-scryfall/src/main.rs"
+      ],
+      "fix": "parse bare numeric comparison terms for cmc/mv/price/usd; added unit test and gate smoke assertion",
+      "status": "fixed"
+    },
+    {
+      "id": "P01-G3",
+      "severity": "P2",
+      "type": "a11y",
+      "evidence": "targeted a11y gate: skipped heading level h1->h3 card titles; input focus indicator missing due specificity",
+      "files": [
+        "crates/port-p01-scryfall/src/main.rs"
+      ],
+      "fix": "card titles h2; explicit #s input:focus-visible outline; a11y re-run 0 issues",
+      "status": "fixed"
+    }
+  ],
+  "screenshots": {
+    "before": [
+      "P01-before-local-home-desktop.png",
+      "P01-before-local-home-mobile.png",
+      "P01-before-orig-home-desktop.png",
+      "P01-before-orig-home-mobile.png"
+    ],
+    "after": [
+      "P01-after-local-home-desktop.png",
+      "P01-after-local-home-mobile.png",
+      "P01-after-local-advanced-desktop.png",
+      "P01-after-local-advanced-result-desktop.png",
+      "P01-after-local-syntax-desktop.png",
+      "P01-after-local-sets-desktop.png",
+      "P01-after-local-random-desktop.png",
+      "P01-after-local-advanced-mobile.png"
+    ]
+  },
+  "scores": {
+    "visual": "partial->match for home hierarchy/action row/palette (clean-room seal; no upstream art copied)",
+    "functional": "match for home tools + numeric search; official routes for /advanced /docs/syntax not mirrored as HTML (tools work as embedded panels)",
+    "a11y": "pass targeted a11y 0 issues"
+  },
+  "parity_rows_added_or_changed": [
+    "P01-01 updated test/evidence numeric comparisons",
+    "P01-26 added browser home tools pass"
+  ],
+  "gates": {
+    "gate": "PASS (13 tests, 6/6 mutations, smoke walk)",
+    "mutation": "kills 6/6",
+    "a11y": "PASS port-p01-scryfall issues=0",
+    "visual": "audit PASS desktop+mobile no overflow",
+    "check_parity": "pending after append"
+  },
+  "blocked": [],
+  "escalation": "Official Scryfall HTML pages /advanced /docs/syntax /sets are API paths in this port; implemented equivalent embedded panels rather than conflicting HTML routes"
+}

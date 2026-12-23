@@ -1,0 +1,125 @@
+{
+  "agent": 4,
+  "port": "P36",
+  "crate": "port-p36-cardconjurer",
+  "branch": "parity/p36-cardconjurer",
+  "commit": "51dc5f1789db7c37e7d99c0834f80287b078d81a",
+  "status": "done",
+  "original_method": "live headless Chromium black-box rendered-UI audit via browser_exec session swarm-p36 at https://cardconjurer.com/ (desktop 1280x900, mobile 390x844); X11 desktop computer_use unavailable; upstream source never inspected/copied",
+  "url": "https://cardconjurer.com/",
+  "build": "CARGO_TARGET_DIR=$PWD/target cargo build --release -p port-p36-cardconjurer",
+  "launch": "./target/release/port-p36-cardconjurer --data-dir /tmp/p36-data2 serve --addr 127.0.0.1:18036 (polled /healthz -> status ok p36-cardconjurer)",
+  "surfaces_walked": [
+    "orig / (desktop, mobile)",
+    "orig /creator (desktop, mobile, live frames/template/image grid, checkerboard preview stage, tabs)",
+    "orig /template (desktop, mobile, Template Creator/Combiner)",
+    "orig /about (desktop, mobile)",
+    "local / before/after (desktop, mobile)",
+    "local /creator alias after (desktop, mobile)",
+    "local /cards before/after (desktop, mobile)",
+    "local /cards/1 before/after (desktop, mobile)",
+    "local /cards/1/edit before, workflow re-drive after",
+    "local /cards/new before",
+    "local /templates before/after (desktop, mobile)",
+    "local /template alias after",
+    "local /templates/gold-showcase/edit before/after (desktop, mobile)",
+    "local /templates/new before",
+    "local /sheet before/after (desktop, mobile)",
+    "local /fonts before/after (desktop, mobile)",
+    "local /about after (desktop, mobile)"
+  ],
+  "gaps": [
+    {
+      "id": "P36-G1",
+      "severity": "P2",
+      "type": "visual",
+      "evidence": "Original uses a medium-green brand header bar with brand mark, white icon nav and active nav state plus dark three-column footer; local before had near-black header with plain text h1/link list, no active state and no footer.",
+      "files": ["crates/port-p36-cardconjurer/assets/app.css", "crates/port-p36-cardconjurer/src/main.rs", "scripts/gate-port-p36-cardconjurer.sh"],
+      "fix": "Clean-room green brand bar (#2e7d4f>#25683f), CC brand mark, aria-current active nav pill styling, accessible primary nav labels (Home/Creator/Cards/Templates/Card sheet/Fonts & mana/About), responsive mobile wrap, dark footer with explore/local-API links.",
+      "status": "fixed"
+    },
+    {
+      "id": "P36-G2",
+      "severity": "P2",
+      "type": "visual/functional",
+      "evidence": "Original home has welcome hero, featured rendered card and Start Conjuring CTA; original exposes /creator, /template, /about; local before root jumped straight to form and those aliases returned 404.",
+      "files": ["crates/port-p36-cardconjurer/src/main.rs", "crates/port-p36-cardconjurer/assets/app.css", "scripts/gate-port-p36-cardconjurer.sh", "parity/P36-cardconjurer.csv"],
+      "fix": "Added home-only hero panel with eyebrow/headline/copy/Start creating CTA and clean-room fixture SVG card (class hero, no hero on /creator), plus /creator -> editor, /template -> templates and /about clean-room About/asset-boundary page; active nav maps Home vs Creator vs Cards.",
+      "status": "fixed"
+    },
+    {
+      "id": "P36-G3",
+      "severity": "P2",
+      "type": "visual",
+      "evidence": "Original creator left preview stage uses a transparency checkerboard behind the card; local before preview-stage was a flat radial gradient.",
+      "files": ["crates/port-p36-cardconjurer/assets/app.css"],
+      "fix": "Replaced preview-stage background with dark-green CSS checkerboard (22px tiles), retained sticky preview and aspect ratio, added card drop-shadow; mobile keeps preview first.",
+      "status": "fixed"
+    },
+    {
+      "id": "P36-G4",
+      "severity": "P3",
+      "type": "visual",
+      "evidence": "Local before /templates had text-only SVG/PNG preview links; /fonts mana tiles were 48px and dark-symbol/label contrast was weak.",
+      "files": ["crates/port-p36-cardconjurer/src/main.rs", "crates/port-p36-cardconjurer/assets/app.css", "scripts/gate-port-p36-cardconjurer.sh"],
+      "fix": "Added inline template preview thumbnails (img.tplthumb + alt) on /templates, button-styled New custom template link, 56px mana symbol images with brighter captions and bordered tiles, fontpreview class for contained font previews.",
+      "status": "fixed"
+    },
+    {
+      "id": "P36-G5",
+      "severity": "P2",
+      "type": "functional/UX",
+      "evidence": "Before: new-card editor rendered SVG/PNG/PDF anchors with no href (clicking did nothing) and enabled Delete before save; successful save printed saved card #15 then renderPreview immediately overwrote #saveResult with preview rendered, losing save confirmation.",
+      "files": ["crates/port-p36-cardconjurer/src/main.rs", "crates/port-p36-cardconjurer/assets/app.js", "scripts/gate-port-p36-cardconjurer.sh"],
+      "fix": "Server marks unsaved export links hidden and deleteBtn disabled; app.js updateRenderLinks() toggles hidden/href and delete disabled state after save; added separate #previewStatus aria-live region and renderPreview(quiet) so save confirmation remains visible (verified saved card #15 + links visible + delete enabled + preview status separate).",
+      "status": "fixed"
+    },
+    {
+      "id": "P36-G6",
+      "severity": "P3",
+      "type": "functional",
+      "evidence": "Original /template also shows a Template Combiner section and /profile/account/subscription flows; local port intentionally has no auth/online storage and no template combiner UI.",
+      "files": [],
+      "fix": "Not attempted: offline single-binary port has no account/sign-in/online-save surface and brief forbids signing in/paying; clean-room template create/edit/browse is covered by P36-11. Recorded as remaining out-of-scope.",
+      "status": "left-out-of-scope"
+    },
+    {
+      "id": "P36-G7",
+      "severity": "P3",
+      "type": "visual",
+      "evidence": "Original ships proprietary/third-party card frames, template artwork, WotC mana PNGs, fonts and the Card Conjurer logo; local deliberately uses procedural clean-room frames, CC text mark and embedded clean-room fonts.",
+      "files": [],
+      "fix": "Not copied by design; already tracked by parity row P36-15 out-of-scope asset boundary and local /about Asset boundary section.",
+      "status": "left-out-of-scope"
+    }
+  ],
+  "screenshots": {
+    "before": {
+      "dir": "docs/visual-pass/parity-close-2026-12-23/",
+      "orig": ["P36-before-orig-home-desktop.png", "P36-before-orig-home-mobile.png", "P36-before-orig-creator-desktop.png", "P36-before-orig-creator-mobile.png", "P36-before-orig-templates-desktop.png", "P36-before-orig-about-desktop.png"],
+      "local": ["P36-before-local-home-desktop.png", "P36-before-local-home-mobile.png", "P36-before-local-cards-desktop.png", "P36-before-local-cards-mobile.png", "P36-before-local-templates-desktop.png", "P36-before-local-templates-mobile.png", "P36-before-local-sheet-desktop.png", "P36-before-local-sheet-mobile.png", "P36-before-local-fonts-desktop.png", "P36-before-local-fonts-mobile.png", "P36-before-local-cards-1-desktop.png", "P36-before-local-cards-1-mobile.png", "P36-before-local-templates-gold-showcase-edit-desktop.png", "P36-before-local-templates-gold-showcase-edit-mobile.png"]
+    },
+    "after": {
+      "dir": "docs/visual-pass/parity-close-2026-12-23/",
+      "orig": ["P36-after-orig-home-desktop.png", "P36-after-orig-home-mobile.png", "P36-after-orig-creator-desktop.png", "P36-after-orig-creator-mobile.png", "P36-after-orig-templates-desktop.png", "P36-after-orig-templates-mobile.png", "P36-after-orig-about-desktop.png", "P36-after-orig-about-mobile.png"],
+      "local": ["P36-after-local-home-desktop.png", "P36-after-local-home-mobile.png", "P36-after-local-creator-desktop.png", "P36-after-local-creator-mobile.png", "P36-after-local-cards-desktop.png", "P36-after-local-cards-mobile.png", "P36-after-local-templates-desktop.png", "P36-after-local-templates-mobile.png", "P36-after-local-sheet-desktop.png", "P36-after-local-sheet-mobile.png", "P36-after-local-fonts-desktop.png", "P36-after-local-fonts-mobile.png", "P36-after-local-cards-1-desktop.png", "P36-after-local-cards-1-mobile.png", "P36-after-local-templates-gold-showcase-edit-desktop.png", "P36-after-local-templates-gold-showcase-edit-mobile.png", "P36-after-local-about-desktop.png", "P36-after-local-about-mobile.png"]
+    },
+    "workspace_shots": "/home/alvaro/.hermes/profiles/coding/cache/scratch/parity-close-2026-12-23/shots/P36-*.png"
+  },
+  "scores": {
+    "visual": "8/10 — green brand header/active nav/footer, home hero, checkerboard preview, template thumbnails and larger mana tiles now mirror original structure; proprietary art/logo remain clean-room substitutes by policy",
+    "functional": "9/10 — core card edit/preview/save/export, templates, sheet, fonts routes and aliases work with no dead unsaved links or lost save status; template combiner/profile online flows left out-of-scope",
+    "a11y": "10/10 — Playwright a11y gate PASS issues=0 (contrast fixed to #2f7a4f on hero CTA); all routes labeled, single h1, no mobile overflow",
+    "notes": "All observed routes at 1280x900 and 390x844 have scrollWidth<=clientWidth, no broken images, no unlabeled controls; original live reachable; desktop computer_use unavailable so browser_exec headless Chromium used."
+  },
+  "parity_rows_added_or_changed": ["P36-13 (surface/behavior/evidence updated to document green header/footer, home hero, /creator /template /about aliases, checkerboard preview/status, template thumbnails, 56px symbols and hidden unsaved export links; still 15 rows total)"],
+  "gates": {
+    "gate": "bash scripts/gate-port-p36-cardconjurer.sh -> parity rows: 15; pass=14 blocked=0 out=1; CLI walk PASS; HTTP walk PASS; restart persistence PASS; smoke walk: p36-cardconjurer CLI + HTTP + /healthz + UI + assets + restart restore PASS; mutation battery: 6/6 killed; P36 gate: PASS",
+    "mutation": "mutation battery: 6/6 killed (card name validation disabled; X mana symbol parser broken; remote art data URL prefix accepted; hybrid mana symbol rejected; card search filter never matches; built-in template write protection disabled)",
+    "a11y": "SERVERS=p36-servers.json node scripts/visual-audit/a11y.js -> PASS port-p36-cardconjurer issues=0; AUDITED 1 passed=1 failed=0",
+    "visual": "SERVERS=p36-servers.json node scripts/visual-audit/audit.js -> PASS port-p36-cardconjurer; AUDITED 1 passed=1 failed=0 (desktop 1280x900 + mobile 390x844)",
+    "check_parity": "bash scripts/check-parity.sh -> parity ok: 46 files, 812 rows, pass=674 blocked=2 out-of-scope=136"
+  },
+  "blocked": [],
+  "escalation": []
+}

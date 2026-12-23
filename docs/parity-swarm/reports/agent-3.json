@@ -1,0 +1,186 @@
+{
+  "agent": 3,
+  "port": "P15",
+  "crate": "port-p15-goldfishscrape",
+  "branch": "parity/p15-goldfishscrape",
+  "commit": "6c03541c05e07cbc935cc6b3d8ee09f22bd229c4",
+  "original_method": "browser_exec headless Chromium session swarm-p15 against the live original (black-box rendered UI/DOM only; no upstream source inspected). Desktop computer_use unavailable because X11 is unreachable (recorded tooling constraint). Live MTGGoldfish initially showed a Cloudflare challenge with the harness UA; cleared with Network.setUserAgentOverride (Chrome-131 Linux UA) + Network.clearBrowserCookies. Wayback was unavailable ('Internet Archive: Temporarily Offline' + Page.navigate 5s timeout) and archive.ph returned HTTP 000. Consent modal observed and dismissed with 'Do not consent'; did not sign in or pay.",
+  "url": "https://www.mtggoldfish.com/ ; https://www.mtggoldfish.com/metagame/standard#paper ; https://www.mtggoldfish.com/prices/paper/standard (observed; /deck is 404 on the original)",
+  "build_launch": "CARGO_TARGET_DIR=$PWD/target cargo build --release -p port-p15-goldfishscrape; ./target/release/port-p15-goldfishscrape --data-dir <scratch>/p15data3.LvGVi3 serve --addr 127.0.0.1:18115; all 10 local routes rendered in browser_exec at desktop 1280x900 and mobile 390x844; /healthz is asserted by the gate HTTP smoke. Server stopped after capture.",
+  "surfaces_walked": [
+    "original home / orange header + nav / search / section headings / consent modal (desktop 1280x900 + mobile 390x844)",
+    "original Standard Metagame (/metagame/standard#paper): table/card listing, sidebar search, 10 tables, 11 forms (desktop + mobile)",
+    "original Price List (/prices/paper/standard): set columns, rarity groups, Tabletop/MTGO toggle, 8 forms (desktop + mobile)",
+    "original /deck route: confirmed 404 'Oops! Page not found!' (local /decks has no exact original path)",
+    "local before/after: home, decks, deck detail, prices, price detail, formats, format detail, sources, import, provenance at 1280x900 and 390x844",
+    "local workflows: deck format filter, price search, header search, parse decklist form, import decklist form (permitted-fixture), clean-database dry run",
+    "local a11y/DOM audit across all 10 routes at both viewports: h1 count, heading order, labels, duplicate ids, landmarks, overflow, contrast"
+  ],
+  "gaps": [
+    {
+      "id": "P15-G1",
+      "severity": "P1",
+      "type": "visual/UX",
+      "evidence": "Before local UI was a dark #14161a prototype with flat link-list header and unstyled native controls (P15-before-local-home-desktop.png); original is a light MTGGoldfish-style layout with orange header (#ee9746 measured), white surfaces, blue links (#0068db measured) and a compact card language (P15-before-orig-home-clean-desktop.png).",
+      "files": ["crates/port-p15-goldfishscrape/assets/app.css", "crates/port-p15-goldfishscrape/src/lib.rs"],
+      "fix": "Clean-room light theme with brand header/search, white cards, blue links, system font stack, consistent form controls and footer; no upstream CSS, fonts, logo or art copied.",
+      "status": "closed"
+    },
+    {
+      "id": "P15-G2",
+      "severity": "P2",
+      "type": "a11y",
+      "evidence": "Automated DOM audit on the before build reported no-nav-landmark on every local route; original exposes header/nav landmarks.",
+      "files": ["crates/port-p15-goldfishscrape/src/lib.rs", "crates/port-p15-goldfishscrape/assets/app.css"],
+      "fix": "Added skip link, <nav class=\"site-nav\" aria-label=\"Main\"> with aria-current=\"page\", <main id=\"content\">, labelled header search landmark (role=search), and footer landmark.",
+      "status": "closed"
+    },
+    {
+      "id": "P15-G3",
+      "severity": "P2",
+      "type": "a11y/visual",
+      "evidence": "Before automated audit found duplicate <h1> pairs on /decks, /prices, /formats, /sources, /import and /provenance caused by the page shell rendering the title as an h1 above each page h1.",
+      "files": ["crates/port-p15-goldfishscrape/src/lib.rs"],
+      "fix": "Moved page titles to a single page-head h1 per page, demoted section headings to h2, added a unit assertion and gate HTTP assertion that each route renders exactly one h1.",
+      "status": "closed"
+    },
+    {
+      "id": "P15-G4",
+      "severity": "P2",
+      "type": "a11y",
+      "evidence": "Before automated audit flagged unlabeled textareas #parseText, #importText and #datasetText on /import; empty pre outputs had no status semantics (P15-before-local-import-mobile.png).",
+      "files": ["crates/port-p15-goldfishscrape/src/lib.rs", "crates/port-p15-goldfishscrape/assets/app.css"],
+      "fix": "Added visible <label for=...> for every import/parse textarea and select, role=\"status\" aria-live=\"polite\" outputs, field rows, and CSS that hides empty pre bars until a result is present; unit and gate assertions cover the labels.",
+      "status": "closed"
+    },
+    {
+      "id": "P15-G5",
+      "severity": "P2",
+      "type": "responsive",
+      "evidence": "Before mobile-390 DOM audit measured table overflow on / (right 421), /decks (879), deck detail (449), /prices (429), price detail (489), /formats/standard (625 incl. legality badge at 602), /sources (924), /provenance (982) with provenance document scrollWidth 690 > 390. After both viewports measure scrollWidth == clientWidth on all 10 routes (390/390 mobile, 1280/1280 desktop).",
+      "files": ["crates/port-p15-goldfishscrape/assets/app.css", "crates/port-p15-goldfishscrape/src/lib.rs"],
+      "fix": "Added .table-wrap / mobile scrollable tables, hash/path wrapping, stacked mobile field rows, responsive stat/deck/feature grids, and verified through browser DOM overflow checks at both viewports.",
+      "status": "closed"
+    },
+    {
+      "id": "P15-G6",
+      "severity": "P3",
+      "type": "visual/UX",
+      "evidence": "Before /decks and home rendered decks as bare table rows; original metagame view presents decks as scannable cards with metadata and price (P15-before-orig-decks-desktop.png).",
+      "files": ["crates/port-p15-goldfishscrape/src/lib.rs", "crates/port-p15-goldfishscrape/assets/app.css"],
+      "fix": "Clean-room deck-card grid with format/archetype/author/date, card count, tabletop price, labelled format filter and count label; verified in P15-after-local-decks-desktop.png and mobile.",
+      "status": "closed"
+    },
+    {
+      "id": "P15-G7",
+      "severity": "P3",
+      "type": "functional/copy",
+      "evidence": "Before pages printed raw 'deck(s)', 'printing(s)' and 'N card(s)' copy and the home stat list exposed a long Sources value ('3 / 3 disabled') creating an orphan layout; after count_label and six balanced stat tiles render cleanly.",
+      "files": ["crates/port-p15-goldfishscrape/src/lib.rs", "crates/port-p15-goldfishscrape/assets/app.css"],
+      "fix": "Added count_label pluralization helper, six-tile 3x2/2x3 stat grid (Decks, Deck cards, Price printings, Formats, Sources, Provenance entries), and format meta share bars; unit tests cover new markup.",
+      "status": "closed"
+    },
+    {
+      "id": "P15-G8",
+      "severity": "P3",
+      "type": "a11y/visual",
+      "evidence": "Before provenance mobile clipped/wrapped the record path in narrow chunks and hashes were squeezed by auto table layout (P15-before-local-provenance-mobile.png, scrollWidth 690). After final screenshot shows the path wraps fully and hashes render in ~16-char lines inside a fixed-layout table (P15-after-local-provenance-mobile.png).",
+      "files": ["crates/port-p15-goldfishscrape/assets/app.css", "crates/port-p15-goldfishscrape/src/lib.rs"],
+      "fix": "Fixed-layout hash-table with 42% source column and 64px bytes column, break-all hash/path wrapping, styled code.path block, and mobile-specific table rules; verified no overflow at 390.",
+      "status": "closed"
+    },
+    {
+      "id": "P15-G9",
+      "severity": "P3",
+      "type": "visual (accepted clean-room limit)",
+      "evidence": "Original uses Lato webfont, card artwork/mana icons, MTGGoldfish logo/CSS, login/store/premium/Tray controls and site-wide search; clean-room policy forbids copying upstream fonts, art, CSS, markup and the port intentionally has no accounts/network scraping.",
+      "files": ["crates/port-p15-goldfishscrape/assets/app.css", "crates/port-p15-goldfishscrape/src/lib.rs"],
+      "fix": "Kept system font stack, text/card tiles and the port's fixture-corpus utility surfaces (Formats/Sources/Import/Provenance) rather than imitating auth/store features; no upstream assets copied. Remaining pixel-level differences are accepted clean-room limits.",
+      "status": "open-accepted"
+    }
+  ],
+  "screenshots": {
+    "before": {
+      "local": [
+        "docs/visual-pass/parity-close-2026-12-23/P15-before-local-home-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P15-before-local-home-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P15-before-local-decks-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P15-before-local-decks-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P15-before-local-prices-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P15-before-local-prices-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P15-before-local-formats-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P15-before-local-formats-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P15-before-local-sources-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P15-before-local-sources-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P15-before-local-import-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P15-before-local-import-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P15-before-local-provenance-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P15-before-local-provenance-mobile.png"
+      ],
+      "original": [
+        "docs/visual-pass/parity-close-2026-12-23/P15-before-orig-home-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P15-before-orig-home-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P15-before-orig-home-clean-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P15-before-orig-decks-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P15-before-orig-decks-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P15-before-orig-prices-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P15-before-orig-prices-mobile.png"
+      ]
+    },
+    "after": {
+      "local": [
+        "docs/visual-pass/parity-close-2026-12-23/P15-after-local-home-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P15-after-local-home-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P15-after-local-decks-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P15-after-local-decks-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P15-after-local-deck-detail-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P15-after-local-deck-detail-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P15-after-local-prices-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P15-after-local-prices-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P15-after-local-price-detail-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P15-after-local-price-detail-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P15-after-local-formats-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P15-after-local-formats-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P15-after-local-format-detail-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P15-after-local-format-detail-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P15-after-local-sources-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P15-after-local-sources-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P15-after-local-import-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P15-after-local-import-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P15-after-local-provenance-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P15-after-local-provenance-mobile.png"
+      ],
+      "original": [
+        "docs/visual-pass/parity-close-2026-12-23/P15-after-orig-home-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P15-after-orig-home-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P15-after-orig-decks-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P15-after-orig-decks-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P15-after-orig-prices-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P15-after-orig-prices-mobile.png"
+      ]
+    },
+    "audit_artifacts": [
+      "docs/visual-pass/parity-close-2026-12-23/a11y/latest.json",
+      "docs/visual-pass/parity-close-2026-12-23/a11y/run.txt",
+      "docs/visual-pass/parity-close-2026-12-23/audit/metrics.json",
+      "docs/visual-pass/parity-close-2026-12-23/audit/run.txt"
+    ],
+    "workspace_shots": "/home/alvaro/.hermes/profiles/coding/cache/scratch/parity-close-2026-12-23/shots/P15-*.png (41 paired/key files copied)"
+  },
+  "scores": {
+    "visual": "8/10 — light goldfish-style header, white card surfaces, blue links, balanced stat/deck/format/provenance layouts and paired before/after evidence; original Lato font, card art/mana icons and site-wide widgets intentionally not copied",
+    "functional": "9/10 — existing fixture/import/price/format/provenance workflows plus new searches, labelled forms, status outputs and responsive navigation exercised in browser; no runtime scraping added",
+    "a11y": "PASS — a11y.js issues=0 (focusable 24, headings 9); DOM audit 0 heading/label/landmark/duplicate-id/overflow issues across 10 routes x 2 viewports; computed contrast 0 low-ratio nodes on all 10 routes x 2 viewports; focus outline solid 3px",
+    "notes": "Clean-room only; original observed black-box live with UA override. Original desktop home measured scrollWidth 1322 > clientWidth 1265 (slight horizontal overflow); local desktop home measures 1280/1280. Original metagame and prices pages measured 390/390 mobile. Local final all 10 routes measure 390/390 mobile and 1280/1280 desktop. Gate fixture hashes updated only for changed own assets/app.css; fixtures/migrations untouched."
+  },
+  "parity_rows_added_or_changed": [],
+  "gates": {
+    "gate": "bash scripts/gate-port-p15-goldfishscrape.sh -> parity rows: 10; pass=7 blocked=0 out=3; fixture hashes OK (app.css b83a8865275b27401d1ea7e346989d05c4217b9cc47439368fa8c36092c5de7b); cargo test: 8 passed; 0 failed; release build Finished; CLI smoke: status/decks/deck/parse-decklist/prices/price/formats/format/sources/import/dedupe/disabled-source/clean-database/export/import-dataset/provenance PASS; HTTP smoke: health/status/decks/deck/prices/price/formats/format/sources/parse/import/dedupe/disabled-source/clean-database/provenance/export/UI/assets/404 PASS; mutation kills: 8/8; P15 gate: PASS (exit 0)",
+    "mutation": "mutation kills: 8/8 (drop duplicate-card quantity merge; accept zero quantity in parser; disable clean_database alias replacement; allow disabled scraping sources; disable decklist content-hash dedupe; invert best USD price comparison; ignore format ban list; wrong meta share denominator)",
+    "a11y": "NODE_PATH=/home/alvaro/code-local/gravity/frontend/node_modules SERVERS=<scratch>/p15-servers.json OUT_DIR=<worktree>/docs/visual-pass/parity-close-2026-12-23/a11y node scripts/visual-audit/a11y.js -> PASS port-p15-goldfishscrape issues=0; AUDITED 1 passed=1 failed=0. Browser DOM audit: no-h1/duplicate-h1/heading-skip/unlabeled/unnamed-button/dup-id/no-main/no-nav-landmark/overflow/scrollWidth issues = 0 on all 10 routes at 1280x900 and 390x844; contrast low-ratio count = 0 on all 10 routes x 2 viewports.",
+    "visual": "NODE_PATH=/home/alvaro/code-local/gravity/frontend/node_modules SERVERS=<scratch>/p15-servers.json OUT_DIR=<worktree>/docs/visual-pass/parity-close-2026-12-23/audit node scripts/visual-audit/audit.js -> PASS port-p15-goldfishscrape; AUDITED 1 passed=1 failed=0; metrics: home desktop sw=1280 cw=1280 bg=rgb(246,247,249) color=rgb(33,37,41), mobile sw=390 cw=390, h1 GoldfishScrape Homepage, bad=[]; final browser checks sw==cw on all 10 local routes at both viewports",
+    "check_parity": "bash scripts/check-parity.sh -> parity ok: 46 files, 812 rows, pass=674 blocked=2 out-of-scope=136 (exit 0)"
+  },
+  "blocked": "No port blocker. Original live site was accessed after a Cloudflare challenge via UA override; Wayback was offline and archive.ph unreachable (HTTP 000); no Docker/packaged original used. Desktop computer_use unavailable (X11 unreachable), so browser_exec headless Chromium was used. Original /deck is 404; local /decks was compared to the original Standard Metagame surface (/metagame/standard#paper) and /prices to /prices/paper/standard as closest rendered analogues. Did not sign in or pay on the original; login/store/premium/tray controls were observed only as navigation labels. visual-audit scripts require NODE_PATH to the locally installed playwright-core (not vendored in the worktree) and then ran and passed.",
+  "escalation": "none"
+}

@@ -1,0 +1,174 @@
+{
+  "agent": 1,
+  "port": "P05",
+  "crate": "port-p05-edhrec",
+  "branch": "parity/p05-edhrec",
+  "commit": "5af5c7f9ca5c4e7624d849e31b23a206fefd8e51",
+  "original_method": "live site observed strictly as a black box via browser_exec (headless Chromium, session swarm-p05, desktop 1280x900 and mobile 390x844); desktop computer_use unavailable because X11 is not reachable; no upstream source inspected",
+  "original_url": "https://edhrec.com/",
+  "build_launch": "CARGO_TARGET_DIR=$PWD/target cargo build --release -p port-p05-edhrec; ./target/release/port-p05-edhrec --headless --data-dir /tmp/p05-audit/data serve --addr 127.0.0.1:18905; /healthz 200 with cards=64 commanders=4 decks=16 routes=34 ui_assets=4 version=0.1.0 fixture_sha256=bca70e1cae122bc46269c43f0007f127ceb0150e7c5e353b0edd0e73254feeec",
+  "surfaces_walked": [
+    "original: / home desktop+mobile (cookie-consent modal present, treated as third-party noise), /top desktop, /commanders/atraxa-praetors-voice desktop+mobile",
+    "local: / home desktop+mobile, /commanders, /commanders/atraxa-praetors-voice with all 9 tabs (Cards, Decks, Tags, Budgets, Brackets, Savedates, Similar, Average deck, High synergy), commander filters budget/theme/salt + reset, directory filters colour/budget/theme/salt, /cards, /cards/sol-ring, /decks, /decks/d-a1, /tags, /tags/sacrifice, /top, /high-synergy, /combos, /provenance, /search?q=atr, /autocomplete suggestions, /nope 404 SPA view, mobile menu toggle"
+  ],
+  "gaps": [
+    {
+      "id": "P05-G1",
+      "severity": "P1",
+      "type": "functional/visual",
+      "evidence": "Before: commander Tags/Budgets/Brackets/Savedates panels rendered raw JSON strings in #panel-body (screenshots P05-before-local-tags-panel-desktop.png; DOM text 'Tags: {\"+1/+1 counters\":2,...}').",
+      "files": "crates/port-p05-edhrec/assets/app.js, assets/style.css, assets/index.html, src/main.rs",
+      "fix": "Rebuilt panels as structured tables, rank lists, chip rows and bar charts (renderPanel/renderCardsPanel/renderDecksPanel); added asset/JS assertions in p05_tabs_ui_schema_and_no_scraping that panels never dump raw JSON.",
+      "status": "fixed"
+    },
+    {
+      "id": "P05-G2",
+      "severity": "P1",
+      "type": "functional",
+      "evidence": "Before: repeated commander navigation appended duplicate #commander-summary nodes (document.querySelectorAll('#commander-summary').length === 3 after three clicks; panelChildren included three P#commander-summary).",
+      "files": "crates/port-p05-edhrec/assets/index.html, assets/app.js",
+      "fix": "Single static #commander-summary element in the commander section; renderers overwrite text/HTML instead of appending.",
+      "status": "fixed"
+    },
+    {
+      "id": "P05-G3",
+      "severity": "P1",
+      "type": "functional/visual",
+      "evidence": "Before: search rendered raw JSON into #search-out, three near-empty placeholder sections ('Commander page', 'Card page', 'Deck page', 68px each), no overview content, no routed views; screenshots P05-before-local-home-desktop.png and P05-before-local-card-desktop.png.",
+      "files": "crates/port-p05-edhrec/assets/index.html, assets/app.js, assets/style.css",
+      "fix": "Added SPA router for all product routes, populated Overview (top commanders/top cards), search results, cards/card, decks/deck, tags/tag, top, high-synergy, combos, provenance and not-found views; search/autocomplete flow works via /search?q=.",
+      "status": "fixed"
+    },
+    {
+      "id": "P05-G4",
+      "severity": "P1",
+      "type": "visual",
+      "evidence": "Before: local header used a 141px dark gradient with generic system font and a plain lavender body; original observed header background rgb(41,47,53), height 56px at desktop, Roboto/Helvetica stack, pale lavender page with card surfaces and teal accent.",
+      "files": "crates/port-p05-edhrec/assets/style.css, assets/index.html",
+      "fix": "Restyled to clean-room palette: #292f35 dark header, teal accent (#147d8a), Roboto/Helvetica/Arial stack, #e3e4ee body, white bordered panels, mana pips, chips, ranked badges, responsive layout; no original CSS/markup/art copied.",
+      "status": "fixed"
+    },
+    {
+      "id": "P05-G5",
+      "severity": "P1",
+      "type": "functional",
+      "evidence": "During after-drive: commander route populated heading/tabs but commander-section remained hidden while home sections stayed visible (DOM visible sections ['search-section','overview-section','directory-section'] on /commanders/atraxa-praetors-voice).",
+      "files": "crates/port-p05-edhrec/assets/app.js",
+      "fix": "renderRoute now calls showSections([\"commander-section\"]) before showCommander; verified visible sections ['search-section','commander-section'] on desktop and mobile.",
+      "status": "fixed"
+    },
+    {
+      "id": "P05-G6",
+      "severity": "P2",
+      "type": "functional",
+      "evidence": "Before: commander sub-resource handlers ignored budget/theme/salt_min and global /decks, /high-synergy accepted filters without applying them; filtered budget=expensive changed only card panel.",
+      "files": "crates/port-p05-edhrec/src/main.rs, assets/app.js, parity/P05-edhrec.csv, scripts/gate-port-p05-edhrec.sh",
+      "fix": "Propagated budget/theme/salt_min through commander counts/decks/high-synergy and /decks, /high-synergy handlers; commander filter form now updates URL query and re-renders active panel; unit tests assert filtered budgets/brackets/tags/decks/high-synergy counts; parity P05-17 updated and P05-18 added; gate row expectation updated to 18.",
+      "status": "fixed"
+    },
+    {
+      "id": "P05-G7",
+      "severity": "P2",
+      "type": "a11y/UX",
+      "evidence": "Before: /search returned JSON even for HTML navigation; no skip link/main landmark; tabs were static buttons without roving tabindex or arrow-key handling; mobile had no navigation toggle; aria-labelledby references could be stale.",
+      "files": "crates/port-p05-edhrec/src/main.rs, assets/index.html, assets/app.js, assets/style.css",
+      "fix": "http_search returns index HTML when wants_html; added skip link, main landmark, labelled sections, tablist/tab/tabpanel semantics with ArrowLeft/ArrowRight/Home/End, mobile Menu toggle with aria-expanded/aria-controls, focus-visible outlines, and live status text; Playwright a11y audit reports 0 issues.",
+      "status": "fixed"
+    },
+    {
+      "id": "P05-G8",
+      "severity": "P2",
+      "type": "functional",
+      "evidence": "Before: every route had title '🐴 P05 EDHREC local port'; original renders per-page titles such as 'Top Cards | EDHREC' and \"Atraxa, Praetors' Voice | EDHREC\".",
+      "files": "crates/port-p05-edhrec/assets/app.js",
+      "fix": "Added setTitle() and per-route/per-entity document.title updates; browser checks show e.g. \"Atraxa, Praetors' Voice — EDHREC local statistics\", 'Top — EDHREC local statistics', 'Search results — EDHREC local statistics'.",
+      "status": "fixed"
+    },
+    {
+      "id": "P05-G9",
+      "severity": "P3",
+      "type": "visual",
+      "evidence": "Original commander/card/top pages show card artwork, price tickers and large hero imagery; clean-room port has no card art and uses typed cards/mana pips instead.",
+      "files": "crates/port-p05-edhrec/assets/app.js, assets/style.css",
+      "fix": "Not copied by design (clean-room rule prohibits copying original art/assets); synthetic corpus cards render as structured cards with type line, mana cost, oracle text line, pips and metrics.",
+      "status": "left-accepted (clean-room constraint)"
+    },
+    {
+      "id": "P05-G10",
+      "severity": "P3",
+      "type": "visual/functional",
+      "evidence": "Original home shows CookieYes consent modal (316 partners), editorial articles, newsletter/Patreon/games nav items; local port is a statistics-only local corpus tool with no tracking.",
+      "files": "n/a",
+      "fix": "Not reproduced intentionally: consent modal is third-party tracking noise; editorial/newsletter/Patreon surfaces are outside the local statistics product.",
+      "status": "left-accepted"
+    }
+  ],
+  "screenshots": {
+    "before": [
+      "docs/visual-pass/parity-close-2026-12-23/P05-before-orig-home-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P05-before-orig-home-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P05-before-orig-commander-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P05-before-orig-commander-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P05-before-orig-top-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P05-before-local-home-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P05-before-local-home-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P05-before-local-commander-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P05-before-local-tags-panel-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P05-before-local-card-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P05-before-local-deck-desktop.png"
+    ],
+    "after": [
+      "docs/visual-pass/parity-close-2026-12-23/P05-after-local-home-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P05-after-local-home-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P05-after-local-home-mobile-nav.png",
+      "docs/visual-pass/parity-close-2026-12-23/P05-after-local-commander-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P05-after-local-commander-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P05-after-local-tags-panel-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P05-after-local-average-deck-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P05-after-local-card-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P05-after-local-deck-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P05-after-local-top-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P05-after-local-search-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P05-after-orig-home-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P05-after-orig-home-mobile.png",
+      "docs/visual-pass/parity-close-2026-12-23/P05-after-orig-commander-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P05-after-orig-commander-mobile.png"
+    ],
+    "workspace_shots": [
+      "shots/P05-before-orig-home-desktop.png",
+      "shots/P05-before-orig-home-mobile.png",
+      "shots/P05-before-orig-commander-desktop.png",
+      "shots/P05-before-orig-commander-mobile.png",
+      "shots/P05-before-local-home-desktop.png",
+      "shots/P05-before-local-home-mobile.png",
+      "shots/P05-before-local-commander-desktop.png",
+      "shots/P05-after-local-home-desktop.png",
+      "shots/P05-after-local-home-mobile.png",
+      "shots/P05-after-local-commander-desktop.png",
+      "shots/P05-after-local-commander-mobile.png",
+      "shots/P05-after-local-card-desktop.png",
+      "shots/P05-after-local-deck-desktop.png",
+      "shots/P05-after-local-top-desktop.png"
+    ]
+  },
+  "scores": {
+    "visual": 8,
+    "functional": 9,
+    "a11y": 10,
+    "notes": "Visual: dark #292f35 header with teal accent, Roboto stack, pale lavender page, structured cards/chips/bars/ranked lists, populated overview and responsive mobile menu; remaining differences are clean-room limits (no card art, synthetic 16-deck corpus, no editorial/consent surfaces). Functional: all 34 routes exercised through the SPA, filters now propagate to panels and global routes, search/autocomplete works, per-page titles. A11y: Playwright a11y.js PASS 0 issues; headings/labels/focus/contrast checks pass; keyboard tablist and skip link verified."
+  },
+  "parity_rows_added_or_changed": [
+    "P05-17 updated: filters now cover commander sub-resource panels (decks/tags/budgets/brackets/savedates/high-synergy) and global decks/high-synergy propagation; evidence updated",
+    "P05-18 added: embedded clean-room SPA routes/panels/navigation, keyboard tablist, mobile nav, structured panels, no raw JSON, no external requests",
+    "scripts/gate-port-p05-edhrec.sh expected parity row count updated 17 -> 18"
+  ],
+  "gates": {
+    "gate": "PASS — parity rows: 18; pass=18 blocked=0 out=0; fixture sha256 bca70e1cae122bc46269c43f0007f127ceb0150e7c5e353b0edd0e73254feeec; cargo test 12 passed 0 failed; CLI smoke 20 commands + import/export/provenance PASS; HTTP smoke PASS; mutation kills 5/5; P05 gate: PASS",
+    "mutation": "PASS — scripts/mutate-p05-edhrec.sh: kills synergy sign flip, lift multiply instead of ratio, budget band threshold broken, tag detection disabled, similarity score zeroed; mutation kills: 5/5",
+    "a11y": "PASS — node scripts/visual-audit/a11y.js with SERVERS pointing at port-p05-edhrec: 'PASS port-p05-edhrec issues=0; AUDITED 1 passed=1 failed=0'; output docs/visual-pass/a11y-p05-2026-12-23/latest.json",
+    "visual": "PASS — node scripts/visual-audit/audit.js: 'PASS port-p05-edhrec; AUDITED 1 passed=1 failed=0'; desktop sw=1280 cw=1280, mobile sw=390 cw=390, bad=[], metrics output docs/visual-pass/audit-p05-2026-12-23/metrics.json; browser screenshots both sides at 1280x900 and 390x844",
+    "check_parity": "PASS — bash scripts/check-parity.sh: 'parity ok: 46 files, 813 rows, pass=675 blocked=2 out-of-scope=136'"
+  },
+  "blocked": [],
+  "escalation": "None. Notes: original live site remains reachable but its cookie-consent modal partially occludes screenshots (third-party noise, not reproduced); desktop computer_use unavailable due to X11 as instructed, so all browser evidence used headless Chromium via browser_exec session swarm-p05. Initial screenshot helper race under concurrent swarm was avoided by switching to direct CDP Page.captureScreenshot captures and verifying md5 uniqueness."
+}
