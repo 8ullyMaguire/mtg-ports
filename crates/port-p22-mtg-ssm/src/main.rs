@@ -58,28 +58,38 @@ impl OwnAssets {
     after_help = DIALECT_HELP
 )]
 struct Cli {
+    /// Store catalog, saved collections and provenance under this directory
     #[arg(long, global = true)]
     data_dir: Option<PathBuf>,
+    /// Run CLI extensions without opening a server (with no action, print status)
     #[arg(long, global = true)]
     headless: bool,
+    /// Import a p22_state JSON bundle before running the action
     #[arg(long, global = true)]
     import: Option<PathBuf>,
+    /// Export a p22_state JSON bundle after running the action
     #[arg(long, global = true)]
     export: Option<PathBuf>,
+    /// Include digital only sets (e.g. Vintage Masters)
     #[arg(long, global = true)]
     include_digital: bool,
+    /// Include foreign only cards/sets (e.g. Renaissance)
     #[arg(long, global = true)]
     include_foreign_only: bool,
+    /// Treat set promos as a separate set/tab
     #[arg(long, global = true)]
     separate_promos: bool,
+    /// Comma separated list of set types to exclude from data, from: core, expansion, eternal, masters, masterpiece, from_the_vault, spellbook, premium_deck, duel_deck, draft_innovation, treasure_chest, commander, planechase, archenemy, vanguard, funny, starter, box, promo, token, memorabilia, alchemy, arsenal, minigame
     #[arg(long, global = true, default_value = "token,memorabilia,minigame")]
     exclude_set_types: String,
+    /// Comma separated list of card layouts to exclude from data, from: adventure, art_series, augment, case, class, double_faced_token, double_sided, emblem, flip, host, leveler, meld, modal_dfc, mutate, normal, planar, prepare, prototype, reversible_card, saga, scheme, split, token, transform, vanguard
     #[arg(
         long,
         global = true,
         default_value = "art_series,double_faced_token,emblem,token"
     )]
     exclude_card_layouts: String,
+    /// Mapping of file extensions to serializer dialects. May be repeated for multiple different extensions.
     #[arg(
         short = 'd',
         long = "dialect",
@@ -96,20 +106,20 @@ struct Cli {
 #[derive(Subcommand)]
 enum Command {
     /// Create a new, empty collection spreadsheet
-    #[command(alias = "c")]
+    #[command(visible_alias = "c")]
     Create { collection: PathBuf },
     /// Update cards in a collection spreadsheet, preserving counts
-    #[command(alias = "u")]
+    #[command(visible_alias = "u")]
     Update { collection: PathBuf },
-    /// Merge one or more collection spreadsheets into another
-    #[command(alias = "m")]
+    /// Merge one or more collection spreadsheets into another. May also be used for format conversions.
+    #[command(visible_alias = "m")]
     Merge {
         collection: PathBuf,
         #[arg(required = true, num_args = 1..)]
         imports: Vec<PathBuf>,
     },
     /// Create a collection from the differences between two other collections
-    #[command(alias = "d")]
+    #[command(visible_alias = "d")]
     Diff {
         left: PathBuf,
         right: PathBuf,
@@ -117,6 +127,7 @@ enum Command {
     },
     /// Serve HTTP API, embedded UI and /healthz
     Serve {
+        /// Address to bind the HTTP server to
         #[arg(long, default_value = DEFAULT_ADDR)]
         addr: String,
     },
@@ -272,7 +283,14 @@ fn run() -> Result<i32> {
         Some(c) => c,
         None if had_global_io => return Ok(0),
         None if cli.headless => Command::Status,
-        None => Command::Serve { addr: DEFAULT_ADDR.into() },
+        None => {
+            // Match the packaged upstream CLI: with no action, print usage and
+            // exit 2 rather than silently starting a long-running server.
+            eprintln!(
+                "Usage: port-p22-mtg-ssm [OPTIONS] <COMMAND>\n\nFor more information, try '--help'.\nerror: the following arguments are required: action"
+            );
+            return Ok(2);
+        }
     };
 
     match command {

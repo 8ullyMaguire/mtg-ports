@@ -12,13 +12,59 @@ pub enum Cell {
     Empty,
     Str(String),
     Num(String),
+    /// Numeric cell carrying an explicit cell style index.
+    StyledNum(String, u8),
     Formula(String),
+}
+
+/// Column presentation metadata (OOXML `cols` element).
+///
+/// Style index 0 is the default; style 1 is the currency cell format and
+/// style 2 is the ISO date cell format declared in our minimal styles.xml.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Column {
+    pub width: f64,
+    pub hidden: bool,
+    pub style: u8,
+}
+
+impl Column {
+    pub fn width(width: f64) -> Self {
+        Self { width, hidden: false, style: 0 }
+    }
+    pub fn hidden(width: f64) -> Self {
+        Self { width, hidden: true, style: 0 }
+    }
+    pub fn styled(width: f64, style: u8) -> Self {
+        Self { width, hidden: false, style }
+    }
+    pub fn hidden_styled(width: f64, style: u8) -> Self {
+        Self { width, hidden: true, style }
+    }
 }
 
 #[derive(Clone, Debug)]
 pub struct Sheet {
     pub name: String,
     pub rows: Vec<Vec<Cell>>,
+    /// Per-column widths/hidden/style metadata; empty means no `cols` element.
+    pub columns: Vec<Column>,
+    /// Freeze panes as `(frozen_columns, frozen_rows)`; `None` means no pane.
+    pub freeze: Option<(usize, usize)>,
+}
+
+impl Sheet {
+    pub fn new(name: impl Into<String>, rows: Vec<Vec<Cell>>) -> Self {
+        Self { name: name.into(), rows, columns: Vec::new(), freeze: None }
+    }
+    pub fn with_columns(mut self, columns: Vec<Column>) -> Self {
+        self.columns = columns;
+        self
+    }
+    pub fn with_freeze(mut self, columns: usize, rows: usize) -> Self {
+        self.freeze = Some((columns, rows));
+        self
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -109,7 +155,7 @@ fn le32(b: &[u8], i: usize) -> Result<u32, String> {
         .ok_or_else(|| "xlsx: truncated zip".to_string())
 }
 
-fn read_zip(bytes: &[u8]) -> Result<Vec<(String, Vec<u8>)>, String> {
+pub(crate) fn read_zip(bytes: &[u8]) -> Result<Vec<(String, Vec<u8>)>, String> {
     if bytes.len() < 22 {
         return Err("xlsx: file too small".into());
     }
@@ -470,10 +516,47 @@ fn col_index(letters: &str) -> Option<usize> {
     if any { Some(v - 1) } else { None }
 }
 
-fn sheet_xml(rows: &[Vec<Cell>]) -> String {
+fn sheet_xml(sheet: &Sheet) -> String {
+    let rows = &sheet.rows;
     let mut x = String::from(
-        "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><sheetData>",
+        "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\">",
     );
+    if let Some((cols, frozen)) = sheet.freeze {
+        let top_left = format!("{}{}", col_letter(cols), frozen + 1);
+        let pane = if cols > 0 && frozen > 0 {
+            "bottomRight"
+        } else if cols > 0 {
+            "topRight"
+        } else {
+            "bottomLeft"
+        };
+        x.push_str("<sheetViews><sheetView workbookViewId=\"0\"><pane");
+        if cols > 0 {
+            x.push_str(&format!(" xSplit=\"{cols}\""));
+        }
+        if frozen > 0 {
+            x.push_str(&format!(" ySplit=\"{frozen}\""));
+        }
+        x.push_str(&format!(
+            " topLeftCell=\"{top_left}\" activePane=\"{pane}\" state=\"frozen\"/></sheetView></sheetViews>"
+        ));
+    }
+    if !sheet.columns.is_empty() {
+        x.push_str("<cols>");
+        for (i, col) in sheet.columns.iter().enumerate() {
+            let n = i + 1;
+            x.push_str(&format!("<col min=\"{n}\" max=\"{n}\" width=\"{}\"", col.width));
+            if col.style != 0 {
+                x.push_str(&format!(" style=\"{}\"", col.style));
+            }
+            if col.hidden {
+                x.push_str(" hidden=\"1\"");
+            }
+            x.push_str(" customWidth=\"1\"/>");
+        }
+        x.push_str("</cols>");
+    }
+    x.push_str("<sheetData>");
     for (ri, row) in rows.iter().enumerate() {
         let r = ri + 1;
         x.push_str(&format!("<row r=\"{r}\">"));
@@ -485,7 +568,11 @@ fn sheet_xml(rows: &[Vec<Cell>]) -> String {
                     "<c r=\"{reference}\" t=\"inlineStr\"><is><t xml:space=\"preserve\">{}</t></is></c>",
                     xml_escape(s)
                 )),
-                Cell::Num(n) => x.push_str(&format!("<c r=\"{reference}\"><v>{}</v></c>", xml_escape(n))),
+                Cell::Num(n) => x.push_str(&format!("<c r=\"{reference}\" t=\"n\"><v>{}</v></c>", xml_escape(n))),
+                Cell::StyledNum(n, style) => x.push_str(&format!(
+                    "<c r=\"{reference}\" s=\"{style}\" t=\"n\"><v>{}</v></c>",
+                    xml_escape(n)
+                )),
                 Cell::Formula(f) => {
                     let body = f.strip_prefix('=').unwrap_or(f);
                     x.push_str(&format!(
@@ -499,6 +586,10 @@ fn sheet_xml(rows: &[Vec<Cell>]) -> String {
     }
     x.push_str("</sheetData></worksheet>");
     x
+}
+
+fn styles_xml() -> &'static str {
+    "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<styleSheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><numFmts count=\"2\"><numFmt numFmtId=\"164\" formatCode=\"&quot;$&quot;#,##0.00\"/><numFmt numFmtId=\"165\" formatCode=\"yyyy-mm-dd\"/></numFmts><fonts count=\"1\"><font><sz val=\"11\"/><name val=\"Calibri\"/></font></fonts><fills count=\"2\"><fill><patternFill patternType=\"none\"/></fill><fill><patternFill patternType=\"gray125\"/></fill></fills><borders count=\"1\"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count=\"1\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\"/></cellStyleXfs><cellXfs count=\"3\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\"/><xf numFmtId=\"164\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\"/><xf numFmtId=\"165\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\"/></cellXfs><cellStyles count=\"1\"><cellStyle name=\"Normal\" xfId=\"0\" builtinId=\"0\"/></cellStyles></styleSheet>"
 }
 
 pub fn write_xlsx(sheets: &[Sheet]) -> Vec<u8> {
@@ -525,10 +616,15 @@ pub fn write_xlsx(sheets: &[Sheet]) -> Vec<u8> {
         ct.push_str(&format!(
             "<Override PartName=\"/xl/{path}\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/>"
         ));
-        entries.push((format!("xl/{path}"), sheet_xml(&sheet.rows).into_bytes()));
+        entries.push((format!("xl/{path}"), sheet_xml(sheet).into_bytes()));
     }
     workbook.push_str("</sheets></workbook>");
+    let styles_rid = sheets.len() + 1;
+    wrels.push_str(&format!(
+        "<Relationship Id=\"rId{styles_rid}\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles\" Target=\"styles.xml\"/>"
+    ));
     wrels.push_str("</Relationships>");
+    ct.push_str("<Override PartName=\"/xl/styles.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml\"/>");
     ct.push_str("</Types>");
 
     let mut all: Vec<(String, Vec<u8>)> = vec![
@@ -539,6 +635,7 @@ pub fn write_xlsx(sheets: &[Sheet]) -> Vec<u8> {
         ),
         ("xl/workbook.xml".into(), workbook.into_bytes()),
         ("xl/_rels/workbook.xml.rels".into(), wrels.into_bytes()),
+        ("xl/styles.xml".into(), styles_xml().as_bytes().to_vec()),
     ];
     all.extend(entries);
     write_zip(&all)
@@ -749,17 +846,34 @@ mod tests {
 
     #[test]
     fn stored_roundtrip_has_cells() {
-        let bytes = write_xlsx(&[Sheet {
-            name: "Sheet One".into(),
-            rows: vec![
-                vec![Cell::Str("name".into()), Cell::Num("4".into())],
+        let bytes = write_xlsx(&[Sheet::new(
+            "Sheet One",
+            vec![
+                vec![Cell::Str("name".into()), Cell::StyledNum("34186".into(), 2)],
                 vec![Cell::Str("A & <B>".into()), Cell::Formula("=SUM(B1:B2)".into())],
             ],
-        }]);
+        )
+        .with_columns(vec![Column::width(20.0), Column::hidden_styled(9.0, 1)])
+        .with_freeze(1, 1)]);
+        let entries = read_zip(&bytes).unwrap();
+        let sheet = String::from_utf8_lossy(
+            &entries
+                .iter()
+                .find(|(path, _)| path == "xl/worksheets/sheet1.xml")
+                .unwrap()
+                .1,
+        )
+        .to_string();
+        assert!(sheet.contains("<pane xSplit=\"1\" ySplit=\"1\" topLeftCell=\"B2\" activePane=\"bottomRight\" state=\"frozen\"/>"), "{sheet}");
+        assert!(sheet.contains("<col min=\"1\" max=\"1\" width=\"20\" customWidth=\"1\"/>"), "{sheet}");
+        assert!(sheet.contains("<col min=\"2\" max=\"2\" width=\"9\" style=\"1\" hidden=\"1\" customWidth=\"1\"/>"), "{sheet}");
+        assert!(sheet.contains("<c r=\"B1\" s=\"2\" t=\"n\"><v>34186</v></c>"), "{sheet}");
+        assert!(entries.iter().any(|(path, _)| path == "xl/styles.xml"));
+        assert!(entries.iter().any(|(path, _)| path == "[Content_Types].xml"));
         let sheets = read_xlsx(&bytes).unwrap();
         assert_eq!(sheets.len(), 1);
         assert_eq!(sheets[0].name, "Sheet One");
-        assert_eq!(sheets[0].rows[0], vec!["name", "4"]);
+        assert_eq!(sheets[0].rows[0], vec!["name", "34186"]);
         assert_eq!(sheets[0].rows[1][0], "A & <B>");
         assert_eq!(sheets[0].rows[1][1], "=SUM(B1:B2)");
     }

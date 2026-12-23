@@ -501,6 +501,76 @@ fn snapshot_import_cli_shape_and_invalid_payloads() {
 }
 
 #[test]
+fn xlsx_layout_styles_freeze_and_date_serial() {
+    let (_dir, app) = temp_app();
+    let oracle = app.filtered_oracle(&FilterOpts::default()).unwrap();
+    let counts = sample_counts();
+    let bytes = collection_xlsx(&oracle, &counts);
+    let entries = xlsx::read_zip(&bytes).unwrap();
+    let xml = |name: &str| {
+        entries
+            .iter()
+            .find(|(path, _)| path == name)
+            .map(|(_, data)| String::from_utf8_lossy(data).to_string())
+            .unwrap_or_default()
+    };
+    assert!(xml("xl/styles.xml").contains("numFmtId=\"164\""));
+    assert!(xml("xl/styles.xml").contains("formatCode=\"&quot;$&quot;#,##0.00\""));
+    assert!(xml("xl/styles.xml").contains("formatCode=\"yyyy-mm-dd\""));
+    let all_sets = xml("xl/worksheets/sheet1.xml");
+    assert!(all_sets.contains("<pane xSplit=\"2\" ySplit=\"2\" topLeftCell=\"C3\" activePane=\"bottomRight\" state=\"frozen\"/>"), "{all_sets}");
+    assert!(all_sets.contains("<col min=\"1\" max=\"1\" width=\"8\" customWidth=\"1\"/>"), "{all_sets}");
+    assert!(all_sets.contains("<col min=\"3\" max=\"3\" width=\"12\" hidden=\"1\" customWidth=\"1\"/>"), "{all_sets}");
+    assert!(all_sets.contains("<col min=\"13\" max=\"13\" width=\"10\" style=\"1\" customWidth=\"1\"/>"), "{all_sets}");
+    // 1993-08-05 is the observance date of Alpha's release row in the fixture.
+    assert!(all_sets.contains("s=\"2\""), "{all_sets}");
+    let all_cards = xml("xl/worksheets/sheet2.xml");
+    assert!(all_cards.contains("<pane ySplit=\"1\" topLeftCell=\"A2\" activePane=\"bottomLeft\" state=\"frozen\"/>"), "{all_cards}");
+    let m21 = xml("xl/worksheets/sheet7.xml");
+    assert!(m21.contains("<pane xSplit=\"4\" ySplit=\"1\" topLeftCell=\"E2\" activePane=\"bottomRight\" state=\"frozen\"/>"), "{m21}");
+    assert!(m21.contains("<col min=\"2\" max=\"2\" width=\"9\" style=\"1\" customWidth=\"1\"/>"), "{m21}");
+    assert!(m21.contains("<col min=\"7\" max=\"7\" width=\"9\" style=\"1\" hidden=\"1\" customWidth=\"1\"/>"), "{m21}");
+
+    assert_eq!(date_to_excel_serial("1970-01-01"), Some(25569.0));
+    assert_eq!(date_to_excel_serial("1993-08-05"), Some(34186.0));
+    assert_eq!(date_to_excel_serial("2021-07-23"), Some(44400.0));
+    assert_eq!(date_to_excel_serial(""), None);
+    assert_eq!(date_to_excel_serial("2021-13-01"), None);
+    assert_eq!(date_to_excel_serial("2021-07"), None);
+    // Styled numeric dates and currency cells survive the reader roundtrip.
+    let parsed = xlsx::read_xlsx(&bytes).unwrap();
+    let m21_sheet = parsed.iter().find(|s| s.name == "M21").unwrap();
+    assert!(m21_sheet.rows[1].iter().any(|value| value == "4"), "{:?}", m21_sheet.rows[1]);
+}
+
+#[test]
+fn legacy_trace_messages_use_upstream_wording() {
+    let mut row = HashMap::new();
+    row.insert("set".to_string(), "M21".to_string());
+    row.insert("name".to_string(), "Shock".to_string());
+    row.insert("number".to_string(), "159".to_string());
+    row.insert("multiverseid".to_string(), "2001".to_string());
+    assert_eq!(
+        legacy_search_message(&row),
+        "Searching => Set: M21; Name: Shock; Number: 159; MVID: 2001"
+    );
+    let mut blank = HashMap::new();
+    blank.insert("set".to_string(), String::new());
+    blank.insert("name".to_string(), "X".to_string());
+    assert_eq!(
+        legacy_search_message(&blank),
+        "Searching => Set: ; Name: X; Number: None; MVID: -1"
+    );
+    let (_dir, app) = temp_app();
+    let oracle = app.filtered_oracle(&FilterOpts::default()).unwrap();
+    let shock = oracle.id_to_card.get("00000000-0000-4000-8000-000000000005").unwrap();
+    assert_eq!(
+        legacy_found_message(shock),
+        "Found ==> Set: m21; Name: Shock; Number: 159; MVIDs: [2001]"
+    );
+}
+
+#[test]
 fn backup_timestamp_and_temp_paths() {
     assert_eq!(format_backup_timestamp(Some("20150628_010203")), "20150628_010203");
     let now_ts = format_backup_timestamp(None);

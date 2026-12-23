@@ -828,6 +828,33 @@ pub fn extract_counts(row: &HashMap<String, String>) -> Result<CardCounts> {
     Ok(CardCounts { nonfoil, foil })
 }
 
+/// Legacy (pre-scryfall_id) row search trace line printed to stdout before the
+/// lookup, mirroring the packaged upstream CLI wording. `number` is `None`
+/// when the legacy row has no collector number; the multiverse id defaults to
+/// `-1` when absent or non-numeric.
+pub fn legacy_search_message(row: &HashMap<String, String>) -> String {
+    let set = row.get("set").cloned().unwrap_or_default();
+    let name = row.get("name").cloned().unwrap_or_default();
+    let number = row
+        .get("number")
+        .cloned()
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| "None".to_string());
+    let mvid = row
+        .get("multiverseid")
+        .and_then(|s| s.trim().parse::<i64>().ok())
+        .unwrap_or(-1);
+    format!("Searching => Set: {set}; Name: {name}; Number: {number}; MVID: {mvid}")
+}
+
+/// Legacy row resolution trace line printed after a card id is found.
+pub fn legacy_found_message(card: &Card) -> String {
+    format!(
+        "Found ==> Set: {}; Name: {}; Number: {}; MVIDs: {:?}",
+        card.set, card.name, card.collector_number, card.multiverse_ids
+    )
+}
+
 pub fn coerce_row(
     row: &HashMap<String, String>,
     oracle: &Oracle,
@@ -836,7 +863,11 @@ pub fn coerce_row(
     if !counts.any() {
         return Ok(None);
     }
+    println!("{}", legacy_search_message(row));
     let id = find_scryfall_id(row, oracle)?;
+    if let Some(card) = oracle.id_to_card.get(&id) {
+        println!("{}", legacy_found_message(card));
+    }
     Ok(Some((id, counts)))
 }
 
@@ -1174,6 +1205,76 @@ fn sets_range(setcode: &str, col: &str, row_count: usize) -> String {
     format!("'{setcode}'!{col}2:{col}{last}")
 }
 
+/// Convert an ISO `YYYY-MM-DD` release date into an Excel 1900-system serial
+/// number (the epoch offset is 25569 days from 1970-01-01 to 1899-12-30, with
+/// the standard Lotus 1-2-3 leap-year adjustment already folded in for dates
+/// after 1900-02-28). Returns `None` for empty or malformed dates so callers
+/// can preserve the original text instead of inventing a date.
+pub fn date_to_excel_serial(date: &str) -> Option<f64> {
+    let mut parts = date.split('-');
+    let y: i64 = parts.next()?.parse().ok()?;
+    let m: i64 = parts.next()?.parse().ok()?;
+    let d: i64 = parts.next()?.parse().ok()?;
+    if parts.next().is_some() || !(1..=12).contains(&m) || !(1..=31).contains(&d) || y < 1900 {
+        return None;
+    }
+    // Days from civil date to 1970-01-01 (Howard Hinnant's algorithm, public
+    // domain date arithmetic; not taken from upstream code).
+    let yy = if m <= 2 { y - 1 } else { y };
+    let era = if yy >= 0 { yy } else { yy - 399 } / 400;
+    let yoe = yy - era * 400;
+    let mp = (m + 9) % 12;
+    let doy = (153 * mp + 2) / 5 + d - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    let days = era * 146097 + doe - 719468;
+    let serial = days + 25569;
+    if serial < 0 {
+        return None;
+    }
+    Some(serial as f64)
+}
+
+fn all_sets_columns() -> Vec<xlsx::Column> {
+    use xlsx::Column;
+    vec![
+        Column::width(8.0),
+        Column::width(30.0),
+        Column::hidden(12.0),
+        Column::hidden(22.0),
+        Column::hidden(15.0),
+        Column::width(7.0),
+        Column::width(6.0),
+        Column::width(7.0),
+        Column::width(8.0),
+        Column::width(6.0),
+        Column::width(7.0),
+        Column::width(5.0),
+        Column::styled(10.0, 1),
+    ]
+}
+
+fn all_cards_columns() -> Vec<xlsx::Column> {
+    use xlsx::Column;
+    vec![Column::width(28.0), Column::width(48.0)]
+}
+
+fn set_sheet_columns() -> Vec<xlsx::Column> {
+    use xlsx::Column;
+    vec![
+        Column::width(5.0),
+        Column::styled(9.0, 1),
+        Column::width(24.0),
+        Column::width(7.0),
+        Column::hidden(10.0),
+        Column::hidden(20.0),
+        Column::hidden_styled(9.0, 1),
+        Column::hidden_styled(9.0, 1),
+        Column::width(7.0),
+        Column::width(6.0),
+        Column::width(10.0),
+    ]
+}
+
 pub fn collection_xlsx(oracle: &Oracle, counts: &CountsMap) -> Vec<u8> {
     use xlsx::{Cell, Sheet};
     let mut sheets: Vec<Sheet> = Vec::new();
@@ -1197,10 +1298,17 @@ pub fn collection_xlsx(oracle: &Oracle, counts: &CountsMap) -> Vec<u8> {
         let nonfoil_range = sets_range(&setcode, "I", card_count);
         let foil_range = sets_range(&setcode, "J", card_count);
         let value_range = sets_range(&setcode, "B", card_count);
+        let release_cell = match &set.released_at {
+            Some(text) => match date_to_excel_serial(text) {
+                Some(serial) => Cell::StyledNum(serial.to_string(), 2),
+                None => Cell::Str(text.clone()),
+            },
+            None => Cell::Empty,
+        };
         all_sets.push(vec![
             Cell::Str(setcode.clone()),
             Cell::Str(set.name.clone()),
-            set.released_at.clone().map(Cell::Str).unwrap_or(Cell::Empty),
+            release_cell,
             set.block.clone().map(Cell::Str).unwrap_or(Cell::Empty),
             Cell::Str(set.set_type.clone()),
             Cell::Num(card_count.to_string()),
@@ -1213,7 +1321,11 @@ pub fn collection_xlsx(oracle: &Oracle, counts: &CountsMap) -> Vec<u8> {
             Cell::Formula(format!("=SUM({value_range})")),
         ]);
     }
-    sheets.push(Sheet { name: "All Sets".to_string(), rows: all_sets });
+    sheets.push(
+        Sheet::new("All Sets", all_sets)
+            .with_columns(all_sets_columns())
+            .with_freeze(2, 2),
+    );
 
     // All Cards
     let mut all_cards: Vec<Vec<Cell>> = Vec::new();
@@ -1226,7 +1338,11 @@ pub fn collection_xlsx(oracle: &Oracle, counts: &CountsMap) -> Vec<u8> {
             reference.map(Cell::Formula).unwrap_or(Cell::Empty),
         ]);
     }
-    sheets.push(Sheet { name: "All Cards".to_string(), rows: all_cards });
+    sheets.push(
+        Sheet::new("All Cards", all_cards)
+            .with_columns(all_cards_columns())
+            .with_freeze(0, 1),
+    );
 
     // Per-set sheets
     for set in &sorted_sets {
@@ -1261,7 +1377,11 @@ pub fn collection_xlsx(oracle: &Oracle, counts: &CountsMap) -> Vec<u8> {
                 others.map(Cell::Formula).unwrap_or(Cell::Empty),
             ]);
         }
-        sheets.push(Sheet { name: setcode, rows });
+        sheets.push(
+            Sheet::new(setcode, rows)
+                .with_columns(set_sheet_columns())
+                .with_freeze(4, 1),
+        );
     }
     xlsx::write_xlsx(&sheets)
 }

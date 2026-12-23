@@ -58,9 +58,9 @@ expected = {
   'crates/port-p22-mtg-ssm/fixtures/legacy_collection.csv': '63c7d3f467129481effbb6ffffdecfa94689f19fbd2447e043d3c128f3c1975c',
   'crates/port-p22-mtg-ssm/fixtures/expected_create.csv': '148f21da10e7bcc876cce3cbba236f0db36c745c8abe91646dbb6bf10308760e',
   'crates/port-p22-mtg-ssm/fixtures/compressed_sample.xlsx': 'bb7d2e775ad9bac0c9b1e222a68ec786faf79c230570788e4a1099b15c8416f6',
-  'crates/port-p22-mtg-ssm/assets/index.html': 'ff63b5071069fd3ae114e16edc03755db28f00e8b8ef574dae8cced7b0eff384',
-  'crates/port-p22-mtg-ssm/assets/app.css': '4ff95e2fdd1ec6208914d08077ab8c21888858bcc832b0d6f4d6993be817b58f',
-  'crates/port-p22-mtg-ssm/assets/app.js': '54de78e0f8b26306fee459fc17088861a1262e97869d9f1dd6f1562c95f0184f',
+  'crates/port-p22-mtg-ssm/assets/index.html': 'c22a984c1da35dd0319d7070600acc75e1b34ce011735806d71cd4d42650ef2e',
+  'crates/port-p22-mtg-ssm/assets/app.css': '0beb1e82579cb158cf3a8974d12d1e3fb9a01fec8daccf260d4b404b2b5de893',
+  'crates/port-p22-mtg-ssm/assets/app.js': '6b56d1ec30fb7dfcf2d80fdb98cfd44d828ceb925ff42f296b6cc90a24219009',
   'crates/port-p22-mtg-ssm/migrations/0001_init.sql': '46472750949c33435ecdbe8b11edf0f3981dc6ee5f67c8acbf64594f43379aee',
 }
 for path, want in expected.items():
@@ -130,6 +130,31 @@ def parse_csv_file(path):
 version = subprocess.run([bin_path, '--version'], capture_output=True, text=True, check=True).stdout
 assert version.strip() == 'port-p22-mtg-ssm 0.1.0', version
 print('CLI version ok:', version.strip())
+help_text = subprocess.run([bin_path, '--help'], capture_output=True, text=True, check=True).stdout
+for needle in [
+    'Magic collection Spreadsheet Manager',
+    'create', 'update', 'merge', 'diff',
+    '--include-digital', '--include-foreign-only', '--separate-promos',
+    '--exclude-set-types', '--exclude-card-layouts',
+    '-d, --dialect <EXTENSION> <DIALECT>',
+    'Mapping of file extensions to serializer dialects',
+    'csv      terse', 'xlsx     xlsx',
+]:
+    assert needle in help_text, (needle, help_text)
+bare = subprocess.run([bin_path], capture_output=True, text=True)
+assert bare.returncode == 2 and 'the following arguments are required: action' in bare.stderr, (bare.returncode, bare.stderr)
+for bad in ['bogus', '--exclude-card-layouts normal,bogus create z.csv']:
+    args = [bin_path] + bad.split()
+    res = subprocess.run(args, capture_output=True, text=True)
+    assert res.returncode == 2, (args, res.returncode, res.stderr)
+    if bad == 'bogus':
+        assert 'unrecognized subcommand' in res.stderr or 'invalid choice' in res.stderr, res.stderr
+    else:
+        assert 'not a valid layout_type' in res.stderr, res.stderr
+alias_out = os.path.join(smoke, 'alias.csv')
+cli('c', alias_out)
+assert open(alias_out, 'rb').read() == open(os.path.join(fix, 'expected_create.csv'), 'rb').read()
+print('CLI help/flags/aliases/no-action errors ok')
 status = cli_json('status', env={'PATH': '/nonexistent'})
 assert status['success'] is True and status['port'] == 'p22-mtg-ssm', status
 assert status['runtime'] == 'rust-single-binary' and status['version'] == '0.1.0', status
@@ -164,6 +189,10 @@ legacy = os.path.join(fix, 'legacy_collection.csv')
 proc = cli('merge', coll, legacy)
 assert 'Reading counts from ' + coll in proc.stdout, proc.stdout
 assert 'Merging counts from ' + legacy in proc.stdout, proc.stdout
+assert 'Searching => Set: m21; Name: Shock; Number: 159; MVID: 2001' in proc.stdout, proc.stdout
+assert 'Found ==> Set: m21; Name: Shock; Number: 159; MVIDs: [2001]' in proc.stdout, proc.stdout
+assert 'Searching => Set: ; Name: Lightning Bolt; Number: None; MVID: -1' in proc.stdout, proc.stdout
+assert 'Found ==> Set: ema; Name: Lightning Bolt; Number: 141; MVIDs: [5001]' in proc.stdout, proc.stdout
 assert 'Backing up existing file to:' in proc.stdout, proc.stdout
 backups = [f for f in os.listdir(smoke) if re.match(r'^collection\.\d{8}_\d{6}\.csv$', f)]
 assert len(backups) == 1, backups
@@ -213,6 +242,19 @@ with zipfile.ZipFile(xlsx) as z:
     assert z.testzip() is None
     names = z.namelist()
     assert 'xl/workbook.xml' in names and 'xl/worksheets/sheet3.xml' in names, names
+    assert 'xl/styles.xml' in names, names
+    styles = z.read('xl/styles.xml').decode()
+    assert 'formatCode="&quot;$&quot;#,##0.00"' in styles and 'formatCode="yyyy-mm-dd"' in styles, styles
+    all_sets_xml = z.read('xl/worksheets/sheet1.xml').decode()
+    assert '<pane xSplit="2" ySplit="2" topLeftCell="C3" activePane="bottomRight" state="frozen"/>' in all_sets_xml
+    assert '<col min="1" max="1" width="8" customWidth="1"/>' in all_sets_xml
+    assert '<col min="3" max="3" width="12" hidden="1" customWidth="1"/>' in all_sets_xml
+    assert '<col min="13" max="13" width="10" style="1" customWidth="1"/>' in all_sets_xml
+    all_cards_xml = z.read('xl/worksheets/sheet2.xml').decode()
+    assert '<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>' in all_cards_xml
+    m21_xml = z.read('xl/worksheets/sheet7.xml').decode()
+    assert '<pane xSplit="4" ySplit="1" topLeftCell="E2" activePane="bottomRight" state="frozen"/>' in m21_xml
+    assert '<col min="7" max="7" width="9" style="1" hidden="1" customWidth="1"/>' in m21_xml
     wb = z.read('xl/workbook.xml').decode()
     for sheet in ['All Sets', 'All Cards', 'LEA', 'MBS', 'EMA', 'PLST', 'M21', 'MH2']:
         assert sheet in wb, (sheet, wb)

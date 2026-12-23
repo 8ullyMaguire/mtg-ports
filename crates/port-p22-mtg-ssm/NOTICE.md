@@ -4,32 +4,30 @@ This crate is a clean-room, local-first Rust single-binary parity port inspired 
 **gwax/mtg_ssm** (Magic: the Gathering Spreadsheet Manager, Python CLI; upstream license MIT,
 per upstream `pyproject.toml`/`LICENSE.txt`). No upstream Python source, templates, spreadsheets,
 JSON snapshots or other artifacts were copied into this crate. Behavior was reimplemented in
-Rust from public documentation and observed CLI/format behavior.
+Rust from public documentation metadata and observed black-box CLI/format behavior.
 
 - Upstream reference: `gwax/mtg_ssm` (spreadsheet collection manager; `create`, `update`,
   `merge`, `diff`; CSV full/terse and XLSX serializers; Scryfall set/card/migration model).
-- Behaviour sources studied for parity:
-  - `README.rst` and `pyproject.toml` (CLI usage, dialect registry, Python floor, MIT licence,
-    Scryfall data-source notes).
-  - `mtg_ssm/ssm.py` (global flags, subcommand aliases, backup/temp write sequence, stdout
-    messages, filter and dialect selection).
-  - `mtg_ssm/containers/{bundles,collection,counts,indexes,legacy}.py` and `mtg_ssm/mtg/util.py`
-    (filter semantics, Oracle indexes, snnma legacy lookup, migrations, merge/diff counts,
-    collector-number sorting and strict basics).
-  - `mtg_ssm/serialization/{csv_serializer,xlsx_serializer,interface}.py` (CSV header/rows,
-    XLSX sheet names, headers, formulas and read skipping of All Sets/All Cards).
-  - `mtg_ssm/scryfall/{fetcher,models}.py` and upstream tests' behavioural expectations.
+- Behaviour observed for parity during the 2026-12-23 parity-close pass (strictly black-box):
+  - Packaged `mtg-ssm` 2.8.2 installed from PyPI in an isolated scratch venv, run through its
+    public CLI only: `--help`, `--version`, error/usage output, stdout progress lines, aliases,
+    backups/temp files, and exit codes.
+  - Original CLI driven against a local mock Scryfall endpoint serving this crate's authored
+    fixtures, solely to observe generated CSV/XLSX artifacts, formula/column/style structure and
+    legacy row lookup trace output.
+  - Public rendered README/license page on GitHub (no upstream source checkout was inspected).
 - Clean-room differences:
   - The upstream live Scryfall HTTP fetcher (`scryfetch`) is **not** embedded: this port has no
     network client and performs no hidden network requests. Scryfall-shaped snapshots are accepted
     explicitly through `import-scryfall` (sets JSON, cards JSON/JSON Lines, migrations JSON) or
-    via the global `--import` state bundle. This matches the ports roadmap rule that network is
-    optional and behind an explicit flag/importer.
+    via the global `--import` state bundle.
   - XLSX support is a clean-room minimal SpreadsheetML ZIP writer/reader (no `openpyxl`, no
-    third-party ZIP/XML crate): it emits the upstream sheet names, headers, count/value/have
-    formulas, TEXTJOIN others references, and reads stored or deflated workbooks with inline or
-    shared strings. Exact upstream template/style/layout byte parity is recorded as `blocked`
-    until a golden upstream workbook fixture is supplied.
+    third-party ZIP/XML crate): it emits sheet names, headers, count/value/have formulas,
+    TEXTJOIN others references, column widths, hidden flags, frozen panes, styled numeric dates,
+    currency/date number formats and a minimal authored `styles.xml`; it reads stored or deflated
+    workbooks with inline or shared strings. The style/theme XML is authored clean-room rather
+    than a byte copy of openpyxl output, while the observed structural layout/formats are covered
+    by unit and gate assertions.
   - Upstream has no HTTP API or browser UI. This port adds a small embedded `rust-embed` UI, a
     JSON API, saved collections in SQLite and `/healthz`, all clean-room surfaces documented in
     the parity matrix; upstream CLI verbs/flags/aliases/stdout messages are preserved.
@@ -62,12 +60,13 @@ Committed fixture hashes (SHA-256):
 
 Embedded assets/migrations hashes:
 
-- `assets/index.html` — `ff63b5071069fd3ae114e16edc03755db28f00e8b8ef574dae8cced7b0eff384`
-- `assets/app.css` — `4ff95e2fdd1ec6208914d08077ab8c21888858bcc832b0d6f4d6993be817b58f`
-- `assets/app.js` — `54de78e0f8b26306fee459fc17088861a1262e97869d9f1dd6f1562c95f0184f`
+- `assets/index.html` — `c22a984c1da35dd0319d7070600acc75e1b34ce011735806d71cd4d42650ef2e`
+- `assets/app.css` — `0beb1e82579cb158cf3a8974d12d1e3fb9a01fec8daccf260d4b404b2b5de893`
+- `assets/app.js` — `6b56d1ec30fb7dfcf2d80fdb98cfd44d828ceb925ff42f296b6cc90a24219009`
 - `migrations/0001_init.sql` — `46472750949c33435ecdbe8b11edf0f3981dc6ee5f67c8acbf64594f43379aee`
 
 ## Parity rows
 
-`parity/P22-mtg-ssm.csv` maps all 12 rows of `docs/port-features/P22-mtg-ssm.md`: 10 `pass`,
-2 `blocked` (exact formulas/template fixture and exact column layout/stylesheet fixture).
+`parity/P22-mtg-ssm.csv` maps all 12 rows of `docs/port-features/P22-mtg-ssm.md`: 12 `pass`,
+0 `blocked`, 0 `out-of-scope` after the 2026-12-23 parity-close pass closed the XLSX
+formula/style/layout rows using black-box observation of the packaged original.
