@@ -337,18 +337,28 @@ assert status["attribution"] and status["assumptions"]
 index_bytes, index_ct = req("/", raw=True)
 assert "text/html" in index_ct
 index = index_bytes.decode()
-assert "MTG on Curve" in index and 'id="deck-code"' in index and 'id="mulligan-on-lands"' in index
-assert 'id="chart-bars"' in index and 'href="/about"' in index and "https://" not in index and "http://" not in index
+assert "MTG On Curve" in index and "Calculate the probability to play cards on curve" in index
+assert 'id="copy-link"' in index and 'class="brand-mark"' in index
+assert 'id="deck-code"' in index and 'class="textarea is-danger"' in index and 'id="mulligan-on-lands"' in index
+assert 'mulligan-lands-label">[ 0, 1, 6, 7 ]' in index
+assert 'id="chart-bars"' in index and 'role="list"' in index and 'href="/about"' in index
+assert "https://" not in index and "http://" not in index
 about_bytes, _ = req("/about", raw=True)
 about = about_bytes.decode()
 assert "Assumptions" in about and "London mulligan" in about and "Acknowledgments" in about
+assert "So what is the simulation capable of modeling?" in about
+assert "Interpreting the results" in about and "?v0=" in about
 appjs_bytes, appjs_ct = req("/static/app.js", raw=True)
 appjs = appjs_bytes.decode()
 assert "javascript" in appjs_ct and 'fetch("/api/run"' in appjs and 'URLSearchParams' in appjs and '"v0"' in appjs
-assert "clipboard" in appjs and "https://" not in appjs and "http://" not in appjs
+assert "clipboard" in appjs and "is-danger" in appjs and "toLocaleString" in appjs
+assert "https://" not in appjs and "http://" not in appjs
 css_bytes, css_ct = req("/static/style.css", raw=True)
 css = css_bytes.decode()
 assert "text/css" in css_ct and "@media (max-width: 820px)" in css and "@media (max-width: 520px)" in css
+assert "[hidden] { display: none !important; }" in css
+assert ".chart-track {\n  display: block;" in css and ".chart-fill {\n  display: block;" in css
+assert "--success: #2e8449;" in css and ".textarea.is-danger { border-color: var(--danger); }" in css
 shared_bytes, _ = req("/assets/README.txt", raw=True)
 assert shared_bytes, "shared port-ui asset missing"
 

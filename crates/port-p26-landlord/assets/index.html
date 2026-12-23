@@ -3,165 +3,217 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MTG on Curve — local landlord port</title>
+  <title>MTG On Curve Calculator — local clean-room port</title>
   <link rel="stylesheet" href="/static/style.css">
   <script src="/static/app.js" defer></script>
 </head>
 <body>
   <header class="hero-head">
-    <div class="header-inner">
-      <h1><a href="/">MTG on Curve</a></h1>
-      <nav aria-label="Primary">
-        <a href="/">Calculator</a>
-        <a href="/about">About</a>
-        <a href="/api/status">Status JSON</a>
-        <a href="/healthz">Health</a>
+    <div class="container">
+      <nav class="navbar" aria-label="Primary">
+        <h1 class="navbar-brand"><a href="/"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" focusable="false"><path d="M5 19c0-8 6-14 14-14 0 8-6 14-14 14z" fill="#ffffff"></path><path d="M8.5 15.5C10 12 12.5 9.5 16 8.5" fill="none" stroke="#1f7a55" stroke-width="1.6" stroke-linecap="round"></path></svg></span><span class="brand-name">MTG On Curve</span></a></h1>
+        <div class="navbar-menu">
+          <a href="/">Calculator</a>
+          <a href="/about">About</a>
+          <a href="/api/status">Status JSON</a>
+          <a href="/healthz">Health</a>
+        </div>
+        <div class="navbar-end">
+          <button type="button" id="copy-link" class="is-success">Copy link</button>
+        </div>
       </nav>
+      <p class="subtitle">Calculate the probability to play cards on curve in your Magic: The Gathering decks</p>
     </div>
   </header>
 
   <main id="calculator-view">
-    <div class="columns">
-      <section class="column input-column" aria-label="Inputs">
-        <h2>Inputs</h2>
-        <div class="card">
-          <label for="deck-code">Deck</label>
-          <textarea id="deck-code" class="textarea" rows="8" maxlength="4096" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Enter Magic Arena or text deck list:&#10;&#10;4 Goblin Guide&#10;4 Lightning Bolt&#10;10 Mountain"></textarea>
-          <p id="deck-error" class="help is-danger" role="alert"></p>
+    <div class="container">
+      <div class="columns">
+        <section class="column input-column" aria-labelledby="inputs-heading">
+          <h2 id="inputs-heading" class="title">Inputs</h2>
+          <div class="card">
+            <div class="card-content">
+              <div class="field">
+                <label for="deck-code">Deck</label>
+                <textarea id="deck-code" class="textarea is-danger" rows="6" maxlength="4096" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Enter Magic Arena or text deck list:&#10;&#10;4 Goblin Guide&#10;4 Lightning Bolt&#10;10 Mountain"></textarea>
+                <p id="deck-error" class="help is-danger" role="alert"></p>
+              </div>
 
-          <label for="mulligan-down-to">London Mulligan Strategy</label>
-          <select id="mulligan-down-to" class="select">
-            <option value="7">Never Mulligan</option>
-            <option value="6">Mulligan down to 6 cards</option>
-            <option value="5" selected>Mulligan down to 5 cards</option>
-            <option value="4">Mulligan down to 4 cards</option>
-            <option value="3">Mulligan down to 3 cards</option>
-            <option value="2">Mulligan down to 2 cards</option>
-            <option value="1">Mulligan down to 1 cards</option>
-            <option value="0">Mulligan down to 0 cards</option>
-          </select>
+              <div class="field">
+                <label for="mulligan-down-to">London Mulligan Strategy</label>
+                <select id="mulligan-down-to" class="select select-full">
+                  <option value="7">Never Mulligan</option>
+                  <option value="6">Mulligan down to 6 cards</option>
+                  <option value="5" selected>Mulligan down to 5 cards</option>
+                  <option value="4">Mulligan down to 4 cards</option>
+                  <option value="3">Mulligan down to 3 cards</option>
+                  <option value="2">Mulligan down to 2 cards</option>
+                  <option value="1">Mulligan down to 1 cards</option>
+                  <option value="0">Mulligan down to 0 cards</option>
+                </select>
+              </div>
 
-          <label class="label-small">Mulligan on <span id="mulligan-lands-label">0,1,6,7</span> lands:</label>
-          <div class="land-checks" id="mulligan-on-lands">
-            <label><input type="checkbox" value="0" checked>0</label>
-            <label><input type="checkbox" value="1" checked>1</label>
-            <label><input type="checkbox" value="2">2</label>
-            <label><input type="checkbox" value="3">3</label>
-            <label><input type="checkbox" value="4">4</label>
-            <label><input type="checkbox" value="5">5</label>
-            <label><input type="checkbox" value="6" checked>6</label>
-            <label><input type="checkbox" value="7" checked>7</label>
-          </div>
+              <fieldset class="field land-fieldset">
+                <legend class="label-small">Mulligan on <span id="mulligan-lands-label">[ 0, 1, 6, 7 ]</span> lands:</legend>
+                <div class="land-checks" id="mulligan-on-lands">
+                  <label><input type="checkbox" value="0" checked>0</label>
+                  <label><input type="checkbox" value="1" checked>1</label>
+                  <label><input type="checkbox" value="2">2</label>
+                  <label><input type="checkbox" value="3">3</label>
+                  <label><input type="checkbox" value="4">4</label>
+                  <label><input type="checkbox" value="5">5</label>
+                  <label><input type="checkbox" value="6" checked>6</label>
+                  <label><input type="checkbox" value="7" checked>7</label>
+                </div>
+              </fieldset>
 
-          <fieldset>
-            <legend class="label-small">First turn</legend>
-            <label><input type="radio" name="turn-order" value="true" checked> On the play</label>
-            <label><input type="radio" name="turn-order" value="false"> On the draw</label>
-          </fieldset>
+              <fieldset class="field">
+                <legend class="label-small">First turn</legend>
+                <label><input type="radio" name="turn-order" value="true" checked> On the play</label>
+                <label><input type="radio" name="turn-order" value="false"> On the draw</label>
+              </fieldset>
 
-          <details class="advanced">
-            <summary>Advanced</summary>
-            <label for="cards-to-keep">Mulligan for hands containing (blank line separates alternative hands)</label>
-            <textarea id="cards-to-keep" class="textarea" rows="3" maxlength="4096" autocomplete="off" spellcheck="false" placeholder="Lightning Bolt"></textarea>
-            <label for="runs">Simulation runs</label>
-            <input id="runs" type="number" min="1" max="1000000" step="100" value="5000">
-            <label for="seed">Deterministic seed (optional)</label>
-            <input id="seed" type="number" min="0" step="1" placeholder="random">
-            <div class="modifier-help">
-              Card line modifiers: <code>#T = 1</code> delays a card by one turn,
-              <code>#M = {R}{G}</code> forces a card to act as a mana source,
-              <code>#X = 4</code> sets the X cost. Use <code>#</code> comments and
-              <code>Sideboard</code> headers as in Arena exports.
-            </div>
-          </details>
+              <details class="advanced">
+                <summary>Advanced</summary>
+                <div class="field">
+                  <label for="cards-to-keep">Mulligan for Hands Containing <span class="label-hint">(leave a blank line between alternative hands)</span></label>
+                  <textarea id="cards-to-keep" class="textarea" rows="3" maxlength="4096" autocomplete="off" spellcheck="false" placeholder="Lightning Bolt"></textarea>
+                </div>
+                <div class="field">
+                  <label for="runs">Simulation runs</label>
+                  <input id="runs" type="number" min="1" max="1000000" step="100" value="5000">
+                </div>
+                <div class="field">
+                  <label for="seed">Deterministic seed (optional)</label>
+                  <input id="seed" type="number" min="0" step="1" placeholder="random">
+                </div>
+                <div class="modifier-help">
+                  Card line modifiers: <code>#T = 1</code> delays a card by one turn,
+                  <code>#M = {R}{G}</code> forces a card to act as a mana source,
+                  <code>#X = 4</code> sets the X cost. Use <code>#</code> comments and
+                  <code>Sideboard</code> headers as in Arena exports.
+                </div>
+              </details>
 
-          <div class="button-row">
-            <button type="button" id="load-sample">Load sample deck</button>
-            <button type="button" id="run-now">Run simulation</button>
-            <button type="button" id="copy-link">Copy link</button>
-          </div>
-        </div>
-      </section>
-
-      <section class="column results-column" aria-label="Results">
-        <h2>Results <span id="run-count" class="run-count"></span></h2>
-        <div id="result-error" class="error-box" hidden></div>
-        <div class="table-wrap">
-          <table class="table" id="results-table">
-            <thead>
-              <tr>
-                <th>Count</th>
-                <th>Card</th>
-                <th>Cost</th>
-                <th title="The turn to play the card. Defaults to the card CMC.">Turn</th>
-                <th title="Probability to pay the mana cost by turn N, conditional on drawing at least N mana sources.">P<sub>mana|turn</sub></th>
-                <th title="The unconditional probability to pay the mana cost by the turn.">P<sub>mana</sub></th>
-                <th title="The unconditional probability to pay the mana cost and have at least one copy of the card in hand by the turn.">P<sub>play</sub></th>
-              </tr>
-            </thead>
-            <tbody id="results-body"></tbody>
-          </table>
-        </div>
-
-        <div id="chart-panel" class="chart-panel" hidden>
-          <h3>P<sub>mana|turn</sub> chart</h3>
-          <div id="chart-bars" class="chart-bars"></div>
-        </div>
-
-        <div class="columns stats-columns" id="stats-panel" hidden>
-          <div class="column two-thirds">
-            <h3>Mana Sources</h3>
-            <div class="table-wrap">
-              <table class="table" id="lands-table">
-                <thead><tr><th>Count</th><th>Card</th><th>Mana</th><th>Kind</th></tr></thead>
-                <tbody id="lands-body"></tbody>
-              </table>
+              <div class="button-row">
+                <button type="button" id="load-sample">Load sample deck</button>
+                <button type="button" id="run-now">Run simulation</button>
+              </div>
             </div>
           </div>
-          <div class="column one-third">
-            <h3>Deck Statistics</h3>
-            <div class="tags" id="stats-tags"></div>
+        </section>
+
+        <section class="column results-column" aria-labelledby="results-heading">
+          <h2 id="results-heading" class="title">Results <span id="run-count" class="run-count" aria-live="polite">(0 / 5,000 runs)</span></h2>
+          <div id="result-error" class="error-box" hidden></div>
+          <div class="table-wrap">
+            <table class="table is-striped" id="results-table">
+              <thead>
+                <tr>
+                  <th scope="col">Count</th>
+                  <th scope="col">Card</th>
+                  <th scope="col">Cost</th>
+                  <th scope="col" title="The turn to play the card. Defaults to the card CMC, which corresponds to playing the card on curve.">Turn</th>
+                  <th scope="col" title="The probability to pay the mana cost by turn N, conditional on drawing at least N mana sources. Cards with P(mana|turn) &gt;= 90% are highlighted in blue.">P<sub>mana|turn</sub></th>
+                  <th scope="col" title="The unconditional probability to pay the mana cost by the turn.">P<sub>mana</sub></th>
+                  <th scope="col" title="The unconditional probability to pay the mana cost and have at least one copy of the card in hand by the turn.">P<sub>play</sub></th>
+                </tr>
+              </thead>
+              <tbody id="results-body"></tbody>
+            </table>
           </div>
-        </div>
-      </section>
+
+          <div id="chart-panel" class="chart-panel" hidden>
+            <h3>P<sub>mana|turn</sub> chart</h3>
+            <div id="chart-bars" class="chart-bars" role="list" aria-label="P(mana|turn) by card"></div>
+          </div>
+
+          <div class="columns stats-columns" id="stats-panel" hidden>
+            <div class="column two-thirds">
+              <h3>Mana Sources</h3>
+              <div class="table-wrap">
+                <table class="table" id="lands-table">
+                  <thead><tr><th scope="col">Count</th><th scope="col">Card</th><th scope="col">Mana</th><th scope="col">Kind</th></tr></thead>
+                  <tbody id="lands-body"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="column one-third">
+              <h3>Deck Statistics</h3>
+              <div class="tags" id="stats-tags"></div>
+            </div>
+          </div>
+        </section>
+      </div>
     </div>
   </main>
 
   <main id="about-view" hidden>
-    <section class="container content">
-      <h2>Usage</h2>
-      <ol>
-        <li>Export a deck list from Magic Arena or your favorite deck site.</li>
-        <li>Paste the deck list into the Deck text area under Inputs.</li>
-        <li>Optionally configure the London mulligan strategy, desired land counts and play/draw order.</li>
-        <li>Results update automatically; press Copy link to share the encoded <code>?v0=</code> permalink.</li>
-      </ol>
-      <h2>Interpreting the results</h2>
-      <p>MTG on Curve simulates random hands from the specified deck list and mulligan strategy and, for each non-land card, counts the hands that have enough mana to pay its cost by its turn.</p>
-      <ul>
-        <li><strong>P(mana|turn)</strong>: probability to pay the mana cost by turn N, conditional on drawing at least N mana sources. Cards at 90% or higher are highlighted in blue.</li>
-        <li><strong>P(mana)</strong>: unconditional probability to pay the mana cost by the turn.</li>
-        <li><strong>P(play)</strong>: unconditional probability to pay the mana cost and have at least one copy of the card in hand by the turn.</li>
-      </ul>
-      <h2>Assumptions</h2>
-      <ul>
-        <li>The only card draw comes from the draw step at the beginning of each turn.</li>
-        <li>Only cards in the Mana Sources table (plus cards forced with <code>#M</code>) pay costs.</li>
-        <li>All mana sources enter untapped and are available the turn they are in hand.</li>
-        <li>Cost-changing abilities such as convoke or delve are not simulated.</li>
-        <li>Mulligan-altering abilities such as Serum Powder are not simulated.</li>
-        <li>Starting-hand-size changes, extra opening cards, Phyrexian mana and Arena best-of-one hands are not simulated.</li>
-        <li>The simulation models the London mulligan, multi-color costs, hybrid mana and lands producing several colors.</li>
-      </ul>
-      <h2>Advanced</h2>
-      <ul>
-        <li><code>#T = 1</code> changes the turn a card is played (default T = 0, the CMC turn).</li>
-        <li><code>#M = {R}{G}{B}{U}{W}{1}</code> forces any card to behave as a land with those mana sources.</li>
-        <li><code>#X = 4</code> sets the X cost of a card with an X mana symbol (default X = 1).</li>
-      </ul>
-      <h2>Acknowledgments</h2>
-      <p>Clean-room behavior port of the open-source mtgoncurve/landlord simulator and mtgoncurve.com front end. Card data comes from a local authored fixture; no network requests, scraping or third-party runtimes are used. Magic: The Gathering is a trademark of Wizards of the Coast; this project is not affiliated with or endorsed by Wizards.</p>
-    </section>
+    <div class="container">
+      <div class="content about-content">
+        <h2>Usage</h2>
+        <hr>
+        <ol>
+          <li>Export a deck list from Magic Arena or your favorite deck site.</li>
+          <li>Paste the deck list into the Deck text area under the Inputs section.</li>
+          <li>Optionally configure the mulligan strategy, the land counts that should trigger a mulligan, and whether you are on the play or on the draw.</li>
+          <li>The Results section updates automatically whenever an input changes.</li>
+          <li>Press the Copy link button to copy the shareable URL, which encodes your inputs in a <code>?v0=</code> parameter.</li>
+        </ol>
+
+        <h2>Interpreting the results</h2>
+        <hr>
+        <p>MTG On Curve simulates random hands from the given deck list and mulligan strategy. For each non-land card it counts the hands that have enough mana to pay that card's cost by a given turn. The default turn is the card's CMC (the on-curve turn), and a turn modifier can override it (see Advanced below).</p>
+        <p>The counts are used to calculate three probabilities:</p>
+        <ul>
+          <li><strong>P(mana|turn)</strong>: the conditional probability to pay the mana cost by turn N, given that at least N mana sources were drawn. Cards at 90% or higher are highlighted in blue.</li>
+          <li><strong>P(mana)</strong>: the unconditional probability to pay the mana cost by the turn.</li>
+          <li><strong>P(play)</strong>: the unconditional probability to pay the mana cost and have at least one copy of the card in hand by the turn.</li>
+        </ul>
+        <p>For background reading the original project links to Frank Karsten's articles "How Many Lands Do You Need in Your Deck? An Updated Analysis" and "How Many Sources Do You Need to Consistently Cast Your Spells? A 2022 Update", and to the Wikipedia article on conditional probability.</p>
+
+        <h2>Assumptions</h2>
+        <hr>
+        <p>The simulation makes several assumptions in order to keep the model simple:</p>
+        <ul>
+          <li>The only card draw comes from the draw step at the beginning of each turn.</li>
+          <li>Only cards listed in the Mana Sources table (plus cards forced with <code>#M</code>) are used to pay costs.</li>
+          <li>All mana sources come into play untapped and are available the turn they are in hand.</li>
+          <li>Cost-changing abilities such as convoke or delve are not simulated.</li>
+          <li>Mulligan-altering abilities such as Serum Powder are not simulated.</li>
+          <li>Abilities that alter the starting hand size or the starting cards in hand are not simulated.</li>
+          <li>Phyrexian mana and the Magic Arena best-of-one starting hand are not simulated.</li>
+        </ul>
+
+        <h2>So what is the simulation capable of modeling?</h2>
+        <hr>
+        <ul>
+          <li>The London mulligan process.</li>
+          <li>Cards that cost multiple mana colors.</li>
+          <li>Cards with hybrid mana costs.</li>
+          <li>Lands that source multiple mana colors.</li>
+        </ul>
+        <p>The goal is not to simulate every game mechanic, but to give a sensible baseline for informed decisions about a deck and its manabase. Interpretation of the results is up to you.</p>
+
+        <h2>Advanced</h2>
+        <hr>
+        <p>Card modifiers change attributes such as the turn a card is played, the X mana cost of a card, or even force a card to behave as a land card with specific mana sources.</p>
+        <ul>
+          <li><code>#T = 1</code> changes the turn a card is played (default T = 0, the CMC turn).</li>
+          <li><code>#M = {R}{G}{B}{U}{W}{1}</code> forces any card to behave as a land card with those mana sources. The simulation treats it as an unconditional land that can be played untapped at any turn and ignores its mana cost.</li>
+          <li><code>#X = 4</code> sets the X cost of a card with an X mana symbol (default X = 1).</li>
+        </ul>
+
+        <h2>Acknowledgments</h2>
+        <hr>
+        <ul>
+          <li>Clean-room behavior port of the open-source mtgoncurve/landlord simulator and mtgoncurve.com front end. Card data comes from a locally authored fixture; no network requests, scraping or third-party runtimes are used.</li>
+          <li>The original site credits Scryfall for card data and Andrew Gioia's Mana icon font for mana symbols. This port bundles neither asset; its mana badges are plain clean-room CSS.</li>
+          <li>The original project also references Frank Karsten's mana-base articles on ChannelFireball and the Wikipedia article on conditional probability; those links are not bundled here.</li>
+        </ul>
+        <p>Magic: The Gathering is a trademark of Wizards of the Coast; this project is not affiliated with or endorsed by Wizards.</p>
+      </div>
+    </div>
   </main>
 
   <footer>

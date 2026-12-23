@@ -18,9 +18,29 @@
     return new TextDecoder().decode(bytes);
   }
 
-  function pad(n, width) {
-    const s = String(n);
-    return s.length >= width ? s : "0".repeat(width - s.length) + s;
+  function fmtNum(n) {
+    return Number(n || 0).toLocaleString("en-US");
+  }
+
+  function currentRuns() {
+    const raw = Number($("runs").value);
+    return Number.isFinite(raw) && raw >= 1 ? Math.floor(raw) : RUNS_DEFAULT;
+  }
+
+  function updateRunCount(done, total) {
+    const el = $("run-count");
+    if (el) el.textContent = `(${fmtNum(done)} / ${fmtNum(total)} runs)`;
+  }
+
+  function setDeckDanger(on) {
+    const ta = $("deck-code");
+    if (!ta) return;
+    ta.classList.toggle("is-danger", Boolean(on));
+  }
+
+  function isAboutView() {
+    const about = $("about-view");
+    return Boolean(about && !about.hidden);
   }
 
   function selectedLands() {
@@ -68,7 +88,10 @@
 
   function updateLandLabel() {
     const label = $("mulligan-lands-label");
-    if (label) label.textContent = selectedLands().join(",");
+    if (label) {
+      const lands = selectedLands();
+      label.textContent = lands.length ? `[ ${lands.join(", ")} ]` : "[ ]";
+    }
   }
 
   function parseCardsToKeep(text) {
@@ -104,7 +127,7 @@
       for (const key of order) {
         const n = Number(counts[key] || 0);
         for (let i = 0; i < n; i++) {
-          html += `<span class="mana mana-${key}">${key.toUpperCase()}</span>`;
+          html += `<span class="mana mana-${key}" aria-hidden="true">${key.toUpperCase()}</span>`;
         }
       }
       return html;
@@ -116,9 +139,21 @@
       if (!/^[wubrgc0-9]+$/.test(inside)) inside = "c";
       const cls = /^[wubrg]$/.test(inside) ? inside : "c";
       const text = inside.toUpperCase();
-      html += `<span class="mana mana-${cls}">${text}</span>`;
+      html += `<span class="mana mana-${cls}" aria-hidden="true">${text}</span>`;
     }
     return html;
+  }
+
+  function manaCounts(counts) {
+    const order = ["w", "u", "b", "r", "g", "c"];
+    let html = "";
+    for (const key of order) {
+      const n = Number((counts && counts[key]) || 0);
+      if (n > 0) {
+        html += `<span class="mana-count"><span class="mana mana-${key}" aria-hidden="true">${key.toUpperCase()}</span>${n}</span>`;
+      }
+    }
+    return html || `<span class="muted">—</span>`;
   }
 
   function recommendedLandCount(cmc, deckSize) {
@@ -139,22 +174,32 @@
 
   function showError(message) {
     const box = $("result-error");
-    if (!box) return;
-    if (message) {
-      box.hidden = false;
-      box.textContent = message;
-    } else {
-      box.hidden = true;
-      box.textContent = "";
+    if (box) {
+      if (message) {
+        box.hidden = false;
+        box.textContent = message;
+      } else {
+        box.hidden = true;
+        box.textContent = "";
+      }
     }
     const err = $("deck-error");
     if (err) err.textContent = message || "";
   }
 
+  function clearResults() {
+    $("results-body").innerHTML = "";
+    $("lands-body").innerHTML = "";
+    $("stats-tags").innerHTML = "";
+    $("chart-bars").innerHTML = "";
+    $("chart-panel").hidden = true;
+    $("stats-panel").hidden = true;
+  }
+
   function render(output, runs) {
     const totalRuns = runs;
     const obs = output.card_observations || [];
-    $("run-count").textContent = `(${totalRuns} / ${totalRuns} runs)`;
+    updateRunCount(totalRuns, totalRuns);
     const body = $("results-body");
     body.innerHTML = "";
     const chartBars = $("chart-bars");
@@ -172,8 +217,8 @@
       const tr = document.createElement("tr");
       if (pGiven >= 90) tr.className = "is-selected";
       tr.innerHTML =
-        `<th>${row.card_count}</th>` +
-        `<th>${escapeHtml(card.name)}<sup class="footnote-symbol">${splitNote}${note}</sup></th>` +
+        `<td>${row.card_count}</td>` +
+        `<td>${escapeHtml(card.name)}<sup class="footnote-symbol">${splitNote}${note}</sup></td>` +
         `<td>${manaBadges(card.mana_cost_string)}</td>` +
         `<td>${card.turn}${offsetHtml}</td>` +
         `<td>${pGiven.toFixed(2)}</td>` +
@@ -183,6 +228,8 @@
 
       const chartRow = document.createElement("div");
       chartRow.className = "chart-row" + (pGiven >= 90 ? " highlighted" : "");
+      chartRow.setAttribute("role", "listitem");
+      chartRow.setAttribute("aria-label", `${card.name}: ${pGiven.toFixed(1)} percent`);
       const width = Math.max(0, Math.min(100, pGiven));
       chartRow.innerHTML =
         `<span class="chart-name">${escapeHtml(card.name)}</span>` +
@@ -199,8 +246,8 @@
       const tr = document.createElement("tr");
       const kind = (card.kind || "Unknown").replace("Land", "");
       tr.innerHTML =
-        `<th>${row.card_count}</th>` +
-        `<th>${escapeHtml(card.name)}</th>` +
+        `<td>${row.card_count}</td>` +
+        `<td>${escapeHtml(card.name)}</td>` +
         `<td>${manaBadges("", card.mana_cost)}</td>` +
         `<td>${escapeHtml(kind)}</td>`;
       landsBody.appendChild(tr);
@@ -208,21 +255,24 @@
 
     const stats = $("stats-tags");
     const landsTotal = (output.total_land_counts && output.total_land_counts.total) || 0;
-    const nonLands = (output.non_land_counts && output.non_land_counts.total) || 0;
     const runDiv = totalRuns || 1;
     const avgHand = (output.accumulated_opening_hand_size || 0) / runDiv;
     const avgLands = (output.accumulated_opening_hand_land_count || 0) / runDiv;
     const avgCmc = output.deck_average_cmc || 0;
     const recLands = recommendedLandCount(avgCmc, output.deck_size || 0);
     stats.innerHTML =
-      `<span class="tag"><strong>${pad(output.deck_size, 2)} cards</strong> <span class="mana-inline">${manaBadges("", output.non_land_counts)}</span></span>` +
-      `<span class="tag"><strong>${pad(landsTotal, 2)} lands</strong> <span class="mana-inline">${manaBadges("", output.total_land_counts)}</span></span>` +
+      `<span class="tag"><strong>${pad(output.deck_size, 2)} cards</strong> <span class="mana-inline" aria-label="Cards by color">${manaCounts(output.non_land_counts)}</span></span>` +
+      `<span class="tag"><strong>${pad(landsTotal, 2)} lands</strong> <span class="mana-inline" aria-label="Lands by color">${manaCounts(output.total_land_counts)}</span></span>` +
       `<span class="tag"><strong>${avgHand.toFixed(2)}</strong> | Expected cards in opening hand</span>` +
       `<span class="tag"><strong>${avgLands.toFixed(2)}</strong> | Expected lands in opening hand</span>` +
       `<span class="tag"><strong>${avgCmc.toFixed(2)}</strong> | Average non-land CMC</span>` +
       `<span class="tag"><strong>${recLands.toFixed(1)}</strong> | Recommended land count</span>`;
     $("stats-panel").hidden = false;
-    const _nonLands = nonLands;
+  }
+
+  function pad(n, width) {
+    const s = String(n);
+    return s.length >= width ? s : "0".repeat(width - s.length) + s;
   }
 
   function escapeHtml(value) {
@@ -239,7 +289,7 @@
 
   async function runSimulation() {
     const inputs = readInputs();
-    const runs = Math.max(1, Number($("runs").value) || RUNS_DEFAULT);
+    const runs = currentRuns();
     const seedRaw = $("seed").value.trim();
     const payload = {
       code: inputs.code,
@@ -252,16 +302,16 @@
       cards_to_keep: inputs.cards_to_keep,
     };
     if (seedRaw !== "") payload.seed = Number(seedRaw);
+    // Supersede any in-flight run, even when the deck becomes empty.
+    const myId = ++requestId;
     if (!inputs.code.trim()) {
       showError("");
-      $("results-body").innerHTML = "";
-      $("lands-body").innerHTML = "";
-      $("stats-panel").hidden = true;
-      $("chart-panel").hidden = true;
-      $("run-count").textContent = "";
+      clearResults();
+      updateRunCount(0, runs);
+      setDeckDanger(true);
       return;
     }
-    const myId = ++requestId;
+    updateRunCount(0, runs);
     try {
       const res = await fetch("/api/run", {
         method: "POST",
@@ -272,15 +322,19 @@
       if (myId !== requestId) return;
       if (!res.ok) {
         showError(data.detail || data.error || `HTTP ${res.status}`);
-        $("stats-panel").hidden = true;
-        $("chart-panel").hidden = true;
+        clearResults();
+        updateRunCount(0, runs);
+        setDeckDanger(true);
         return;
       }
       showError("");
+      setDeckDanger(false);
       render(data, runs);
     } catch (err) {
       if (myId !== requestId) return;
       showError(String(err));
+      clearResults();
+      updateRunCount(0, runs);
     }
   }
 
@@ -290,13 +344,26 @@
     timer = setTimeout(runSimulation, 120);
   }
 
+  function copyShareLink() {
+    if (!isAboutView()) writePermalink();
+    if (navigator.clipboard) navigator.clipboard.writeText(window.location.href).catch(() => {});
+  }
+
   function wire() {
+    updateLandLabel();
+
+    // The header Copy link button is present on both the calculator and About views.
+    $("copy-link").addEventListener("click", copyShareLink);
+
     const about = window.location.pathname.replace(/\/+$/, "") === "/about";
     if (about) {
       $("calculator-view").hidden = true;
       $("about-view").hidden = false;
       return;
     }
+
+    updateRunCount(0, currentRuns());
+
     const params = new URLSearchParams(window.location.search);
     const v0 = params.get("v0");
     if (v0) {
@@ -306,11 +373,16 @@
         showError("Invalid v0 permalink payload");
       }
     }
-    ["deck-code", "mulligan-down-to", "cards-to-keep", "runs", "seed"].forEach((id) => {
+    ["deck-code", "mulligan-down-to", "cards-to-keep", "seed"].forEach((id) => {
       const el = $(id);
       if (el) el.addEventListener("input", scheduleRun);
       if (el) el.addEventListener("change", scheduleRun);
     });
+    $("runs").addEventListener("input", () => {
+      if (!$("deck-code").value.trim()) updateRunCount(0, currentRuns());
+      scheduleRun();
+    });
+    $("runs").addEventListener("change", scheduleRun);
     document.querySelectorAll('#mulligan-on-lands input, input[name="turn-order"]').forEach((el) => {
       el.addEventListener("change", () => {
         updateLandLabel();
@@ -320,10 +392,6 @@
     $("run-now").addEventListener("click", () => {
       writePermalink();
       runSimulation();
-    });
-    $("copy-link").addEventListener("click", () => {
-      writePermalink();
-      if (navigator.clipboard) navigator.clipboard.writeText(window.location.href).catch(() => {});
     });
     $("load-sample").addEventListener("click", async () => {
       try {

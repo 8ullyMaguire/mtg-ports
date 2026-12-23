@@ -650,3 +650,72 @@ fn statistics_helpers_and_card_listing() {
     // Values borrowed above remain valid JSON.
     assert!(serde_json::to_string(&Value::Null).is_ok());
 }
+
+#[test]
+fn embedded_ui_shell_contract() {
+    let index = include_str!("../assets/index.html");
+    let css = include_str!("../assets/style.css");
+    let js = include_str!("../assets/app.js");
+
+    // Brand, tagline, navigation and the single header Copy link action.
+    assert!(index.contains("<title>MTG On Curve Calculator"));
+    assert!(index.contains("<h1 class=\"navbar-brand\""));
+    assert!(index.contains("MTG On Curve"));
+    assert!(index.contains("Calculate the probability to play cards on curve"));
+    assert!(index.contains("id=\"copy-link\""));
+    assert_eq!(index.matches("id=\"copy-link\"").count(), 1);
+    assert!(index.contains("class=\"brand-mark\""));
+
+    // Calculator shell controls and accessibility markup.
+    for needle in [
+        "id=\"deck-code\"",
+        "class=\"textarea is-danger\"",
+        "id=\"mulligan-down-to\"",
+        "id=\"mulligan-on-lands\"",
+        "mulligan-lands-label\">[ 0, 1, 6, 7 ]",
+        "id=\"chart-bars\"",
+        "role=\"list\"",
+        "id=\"stats-panel\" hidden",
+        "scope=\"col\"",
+        "href=\"/about\"",
+    ] {
+        assert!(index.contains(needle), "index.html missing {needle}");
+    }
+    // About sections mirror the original page's structure.
+    for heading in [
+        "<h2>Usage</h2>",
+        "Interpreting the results",
+        "Assumptions",
+        "London mulligan",
+        "So what is the simulation capable of modeling?",
+        "<h2>Advanced</h2>",
+        "Acknowledgments",
+    ] {
+        assert!(index.contains(heading), "about section missing {heading}");
+    }
+    // The single embedded UI must stay free of remote references.
+    assert!(!index.contains("http://") && !index.contains("https://"));
+    assert!(!js.contains("http://") && !js.contains("https://"));
+
+    // Hidden state must win over the flex column rules (regression for empty panels).
+    assert!(css.contains("[hidden] { display: none !important; }"));
+    assert!(css.contains("@media (max-width: 820px)"));
+    assert!(css.contains("@media (max-width: 520px)"));
+    // Chart fills need a block box so the inline width percentage applies.
+    assert!(css.contains(".chart-track {\n  display: block;"));
+    assert!(css.contains(".chart-fill {\n  display: block;"));
+    // AA-compliant green for white button text and the red invalid-deck border.
+    assert!(css.contains("--success: #2e8449;"));
+    assert!(css.contains(".textarea.is-danger { border-color: var(--danger); }"));
+
+    // Behaviour contract hooks in the controller.
+    for needle in [
+        "is-danger",
+        "toLocaleString",
+        "lands.join(\", \")",
+        "updateRunCount(0, currentRuns())",
+        "navigator.clipboard",
+    ] {
+        assert!(js.contains(needle), "app.js missing {needle}");
+    }
+}
