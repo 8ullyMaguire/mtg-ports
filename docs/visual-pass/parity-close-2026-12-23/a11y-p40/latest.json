@@ -1,0 +1,70 @@
+[
+ {
+  "name": "port-p40-mtg-card-detector",
+  "port": 18140,
+  "issues": [],
+  "counts": {
+   "headings": 6,
+   "focusables": 30
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "MTG Card Detector home",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Detect",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Card index",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Limitations",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "API",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "image",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "select",
+    "name": "Identify cards\nDetect bounding boxes",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Run detector",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ }
+]

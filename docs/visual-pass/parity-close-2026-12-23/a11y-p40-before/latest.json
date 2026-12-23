@@ -1,0 +1,70 @@
+[
+ {
+  "name": "port-p40-mtg-card-detector",
+  "port": 18140,
+  "issues": [],
+  "counts": {
+   "headings": 4,
+   "focusables": 13
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "Detect & identify",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Index API",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Limitations API",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Status API",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "image",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "select",
+    "name": "Identify cards\nDetect bounding boxes",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Run",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Fixture Card A",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ }
+]

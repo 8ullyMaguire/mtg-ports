@@ -3,52 +3,176 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>P40 MTG card detector local port</title>
+  <meta name="description" content="Local clean-room MTG card detector and perceptual-hash matcher.">
+  <title>MTG Card Detector — local parity port</title>
   <link rel="stylesheet" href="/assets/app.css">
 </head>
 <body>
-  <header>
-    <h1>P40 MTG card detector local port</h1>
-    <nav aria-label="Primary">
-      <a href="/">Detect &amp; identify</a>
-      <a href="/api/index">Index API</a>
-      <a href="/api/limitations">Limitations API</a>
-      <a href="/api/status">Status API</a>
-    </nav>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/" aria-label="MTG Card Detector home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true">
+            <rect x="7" y="4" width="26" height="32" rx="4" fill="#12352a"/>
+            <rect x="11" y="8" width="18" height="24" rx="2" fill="#f2ead8" stroke="#76e39b" stroke-width="2"/>
+            <circle cx="20" cy="18" r="4" fill="#1f7a4d"/>
+            <rect x="14" y="25" width="12" height="2.5" rx="1" fill="#1f7a4d"/>
+            <rect x="4" y="6" width="26" height="32" rx="4" fill="none" stroke="#76e39b" stroke-width="2.5"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">MTG Card Detector</span>
+          <span class="brand-sub">P40 · clean-room local port</span>
+        </span>
+      </a>
+      <nav aria-label="Primary">
+        <a href="#detect">Detect</a>
+        <a href="#index">Card index</a>
+        <a href="#limitations">Limitations</a>
+        <a href="#api">API</a>
+      </nav>
+    </div>
   </header>
-  <main>
-    <section aria-labelledby="run-heading">
-      <h2 id="run-heading">Upload a card image</h2>
-      <p class="muted">Pure-Rust local detector and perceptual-hash matcher. No Python, OpenCV, TensorFlow or network calls.</p>
-      <form id="identifyForm" method="post" action="/api/identify">
-        <div>
-          <label for="image">Card image (PNG)</label>
-          <input id="image" name="image" type="file" accept="image/png" required>
+
+  <main id="main" class="wrap">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <p class="eyebrow">Black-box parity port of hj3yoo/mtg_card_detector</p>
+        <h1 id="page-title">MTG Card Detector</h1>
+        <p class="lede">Pure-Rust local detector and perceptual-hash matcher. No Python, OpenCV, TensorFlow or network calls. Upload a photo or load a synthetic fixture to get green card boxes and matched names.</p>
+        <ul class="chips" aria-label="Port properties">
+          <li>Rust single binary</li>
+          <li>Embedded SQLite index</li>
+          <li>Annotated PNG output</li>
+          <li>Local fixtures only</li>
+        </ul>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="hero-card card-back"></div>
+        <div class="hero-card card-front">
+          <div class="hero-art-bar"></div>
+          <div class="hero-art-art"></div>
+          <div class="hero-art-lines"><i></i><i></i><i></i></div>
+          <span class="hero-box-label">Fixture Card A</span>
         </div>
-        <div>
-          <label for="mode">Mode</label>
-          <select id="mode" name="mode">
-            <option value="identify">Identify cards</option>
-            <option value="detect">Detect bounding boxes</option>
-          </select>
+      </div>
+    </section>
+
+    <section id="detect" class="panel workspace" aria-labelledby="run-heading">
+      <div class="panel-head">
+        <h2 id="run-heading">Upload a card image</h2>
+        <p class="muted">PNG stills only. Video and webcam input from the original CLI are out of scope for this single-binary port.</p>
+      </div>
+      <div class="work-grid">
+        <div class="work-left">
+          <form id="identifyForm" method="post" action="/api/identify" novalidate>
+            <div class="dropzone" id="dropzone">
+              <input id="image" name="image" type="file" accept="image/png" required class="file-input">
+              <label for="image" class="drop-label">
+                <span class="drop-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+                <span class="drop-title">Choose a PNG or drop it here</span>
+                <span class="drop-hint" id="fileHint">A full, unobscured card on a plain background works best.</span>
+              </label>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label for="mode">Mode</label>
+                <select id="mode" name="mode">
+                  <option value="identify">Identify cards</option>
+                  <option value="detect">Detect bounding boxes</option>
+                </select>
+              </div>
+              <button id="runBtn" type="submit">Run detector</button>
+            </div>
+            <p class="sample-label" id="samples-label">No image handy? Try an embedded clean-room fixture:</p>
+            <div class="samples" id="samples" role="group" aria-labelledby="samples-label">
+              <span class="muted">Loading samples…</span>
+            </div>
+          </form>
         </div>
-        <button id="runBtn" type="submit">Run</button>
-      </form>
-      <pre id="result" aria-live="polite">No image run yet.</pre>
+        <div class="work-right">
+          <h3 class="subhead" id="result-heading">Detection result</h3>
+          <p class="result-status" id="resultStatus" aria-live="polite" aria-labelledby="result-heading">No image run yet.</p>
+          <div class="stage" id="stage" hidden>
+            <img id="preview" alt="Uploaded image preview">
+            <svg id="overlay" aria-hidden="true" preserveAspectRatio="none"></svg>
+          </div>
+          <div id="summary" class="summary" hidden></div>
+          <div id="detections" class="detections"></div>
+          <div class="result-actions" id="resultActions" hidden>
+            <button id="downloadBtn" type="button">Download annotated PNG</button>
+            <button id="clearBtn" type="button" class="secondary">Clear result</button>
+          </div>
+          <details id="rawDetails" class="raw" hidden>
+            <summary>Raw JSON output</summary>
+            <pre id="result">No image run yet.</pre>
+          </details>
+        </div>
+      </div>
     </section>
-    <section aria-labelledby="index-heading">
-      <h2 id="index-heading">Local card index</h2>
-      <p class="muted">Embedded clean-room fixtures seed an empty data directory; import manifests to add user-supplied cards with provenance.</p>
-      <table>
-        <thead><tr><th>ID</th><th>Name</th><th>Set</th><th>Number</th><th>Size</th><th>Image SHA-256</th></tr></thead>
-        <tbody id="indexRows"><tr><td colspan="6">Loading index…</td></tr></tbody>
-      </table>
+
+    <section id="index" class="panel" aria-labelledby="index-heading">
+      <div class="panel-head split">
+        <div>
+          <h2 id="index-heading">Local card index</h2>
+          <p class="muted">Embedded clean-room fixtures seed an empty data directory; import manifests to add user-supplied cards with provenance.</p>
+        </div>
+        <div class="field search-field">
+          <label for="indexFilter">Filter cards</label>
+          <input id="indexFilter" type="search" placeholder="Name, set or number">
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <caption class="sr-only">Cards in the local perceptual-hash index</caption>
+          <thead>
+            <tr>
+              <th scope="col">Card</th>
+              <th scope="col">ID</th>
+              <th scope="col">Name</th>
+              <th scope="col">Set</th>
+              <th scope="col">No.</th>
+              <th scope="col">Size</th>
+              <th scope="col">Image SHA-256</th>
+            </tr>
+          </thead>
+          <tbody id="indexRows"><tr><td colspan="7">Loading index…</td></tr></tbody>
+        </table>
+      </div>
+      <p class="muted small" id="indexCount" aria-live="polite"></p>
     </section>
-    <section aria-labelledby="limits-heading">
-      <h2 id="limits-heading">Known upstream limitations</h2>
-      <ul id="limitationsList"><li>Loading limitations…</li></ul>
+
+    <section id="limitations" class="panel" aria-labelledby="limits-heading">
+      <div class="panel-head">
+        <h2 id="limits-heading">Known upstream limitations</h2>
+        <p class="muted">Preserved honestly from the observed upstream README and behaviour; the local port does not claim to fix them.</p>
+      </div>
+      <ul id="limitationsList" class="limit-grid"><li>Loading limitations…</li></ul>
+    </section>
+
+    <section id="api" class="panel api-panel" aria-labelledby="api-heading">
+      <h2 id="api-heading">Local API</h2>
+      <p class="muted">Every UI action is backed by a local JSON or PNG endpoint on this binary.</p>
+      <ul class="api-links">
+        <li><a href="/api/status">GET /api/status</a></li>
+        <li><a href="/api/index">GET /api/index</a></li>
+        <li><a href="/api/fixtures">GET /api/fixtures</a></li>
+        <li><a href="/api/limitations">GET /api/limitations</a></li>
+        <li><a href="/api/dataset">GET /api/dataset</a></li>
+        <li><a href="/api/yolo">GET /api/yolo</a></li>
+      </ul>
     </section>
   </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>P40 MTG card detector local port · clean-room Rust parity implementation. Embedded synthetic fixtures only; no upstream code, weights or card art.</p>
+      <p class="muted small">Original black-box reference: <code>opencv_dnn.py -i &lt;image&gt; -o &lt;dir&gt;</code> renders a green-box annotated card frame with green name labels.</p>
+    </div>
+  </footer>
   <script src="/assets/app.js"></script>
 </body>
 </html>

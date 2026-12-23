@@ -9,7 +9,7 @@ use axum::routing::{get, post};
 use axum::{Json, Router};
 use clap::{Parser as ClapParser, Subcommand};
 use port_core::{health_payload, resolve_data_dir};
-use port_p40_mtg_card_detector::{App, PORT_ID};
+use port_p40_mtg_card_detector::{fixture_catalog, fixture_png, App, PORT_ID};
 use rust_embed::RustEmbed;
 use serde_json::{json, Value};
 use std::collections::HashMap;
@@ -55,9 +55,13 @@ enum Command {
     },
     Detect {
         image: PathBuf,
+        #[arg(long)]
+        out: Option<PathBuf>,
     },
     Identify {
         image: PathBuf,
+        #[arg(long)]
+        out: Option<PathBuf>,
     },
     CardImage {
         id: i64,
@@ -174,13 +178,35 @@ fn run() -> Result<()> {
         Some(Command::Index { q }) => {
             print_json(&app.list_cards(q.as_deref())?);
         }
-        Some(Command::Detect { image }) => {
+        Some(Command::Detect { image, out }) => {
             let bytes = read_bytes(image)?;
-            print_json(&app.detect_bytes(&bytes)?);
+            match out {
+                Some(path) => {
+                    let (png, mut meta) = app.annotate_bytes(&bytes, "detect")?;
+                    write_parent(path, &png)?;
+                    if let Some(obj) = meta.as_object_mut() {
+                        obj["annotated"]["out"] = json!(path.display().to_string());
+                        obj["annotated"]["sha256"] = json!(port_core::sha256_hex(&png));
+                    }
+                    print_json(&meta);
+                }
+                None => print_json(&app.detect_bytes(&bytes)?),
+            }
         }
-        Some(Command::Identify { image }) => {
+        Some(Command::Identify { image, out }) => {
             let bytes = read_bytes(image)?;
-            print_json(&app.identify_bytes(&bytes)?);
+            match out {
+                Some(path) => {
+                    let (png, mut meta) = app.annotate_bytes(&bytes, "identify")?;
+                    write_parent(path, &png)?;
+                    if let Some(obj) = meta.as_object_mut() {
+                        obj["annotated"]["out"] = json!(path.display().to_string());
+                        obj["annotated"]["sha256"] = json!(port_core::sha256_hex(&png));
+                    }
+                    print_json(&meta);
+                }
+                None => print_json(&app.identify_bytes(&bytes)?),
+            }
         }
         Some(Command::CardImage { id, out }) => {
             let (bytes, _mime) = app.card_image(*id)?;
@@ -274,9 +300,17 @@ fn api_response(res: Result<Value>) -> Response {
 fn error_response(err: anyhow::Error) -> Response {
     let msg = format!("{err:#}");
     let (status, code, message) = if let Some(rest) = msg.strip_prefix("bad_query:") {
-        (StatusCode::BAD_REQUEST, "bad_query", rest.trim().to_string())
+        (
+            StatusCode::BAD_REQUEST,
+            "bad_query",
+            rest.trim().to_string(),
+        )
     } else if let Some(rest) = msg.strip_prefix("bad_request:") {
-        (StatusCode::BAD_REQUEST, "bad_request", rest.trim().to_string())
+        (
+            StatusCode::BAD_REQUEST,
+            "bad_request",
+            rest.trim().to_string(),
+        )
     } else if let Some(rest) = msg.strip_prefix("bad_png:") {
         (StatusCode::BAD_REQUEST, "bad_png", rest.trim().to_string())
     } else if let Some(rest) = msg.strip_prefix("not_found:") {
@@ -316,7 +350,9 @@ async fn api_index(
     State(state): State<Shared>,
     Query(query): Query<HashMap<String, String>>,
 ) -> Response {
-    api_response((|| lock_app(&state)?.list_cards(query.get("q").map(String::as_str)))())
+    api_response((|| {
+        lock_app(&state)?.list_cards(query.get("q").map(String::as_str))
+    })())
 }
 
 async fn api_card(State(state): State<Shared>, AxPath(id): AxPath<String>) -> Response {
@@ -365,6 +401,54 @@ async fn api_identify(State(state): State<Shared>, body: Bytes) -> Response {
 
 async fn api_detect(State(state): State<Shared>, body: Bytes) -> Response {
     api_response((|| lock_app(&state)?.detect_bytes(&body))())
+}
+
+async fn api_annotate(
+    State(state): State<Shared>,
+    Query(query): Query<HashMap<String, String>>,
+    body: Bytes,
+) -> Response {
+    let mode = query
+        .get("mode")
+        .map(String::as_str)
+        .unwrap_or("identify")
+        .to_string();
+    let result = (|| lock_app(&state)?.annotate_bytes(&body, &mode))();
+    match result {
+        Ok((png, _meta)) => (
+            StatusCode::OK,
+            [
+                (header::CONTENT_TYPE, "image/png"),
+                (
+                    header::CONTENT_DISPOSITION,
+                    "inline; filename=\"annotated.png\"",
+                ),
+            ],
+            png,
+        )
+            .into_response(),
+        Err(err) => error_response(err),
+    }
+}
+
+async fn api_fixtures() -> Response {
+    api_response(Ok(fixture_catalog()))
+}
+
+async fn api_fixture_file(AxPath(path): AxPath<String>) -> Response {
+    match fixture_png(&path) {
+        Some(bytes) => {
+            (StatusCode::OK, [(header::CONTENT_TYPE, "image/png")], bytes).into_response()
+        }
+        None => (
+            StatusCode::NOT_FOUND,
+            Json(json!({
+                "error": "not_found",
+                "message": format!("fixture {path} not found")
+            })),
+        )
+            .into_response(),
+    }
 }
 
 async fn api_import(
@@ -523,6 +607,9 @@ fn build_router(state: Shared) -> Router {
         .route("/api/cards/{id}/image", get(api_card_image))
         .route("/api/identify", post(api_identify))
         .route("/api/detect", post(api_detect))
+        .route("/api/annotate", post(api_annotate))
+        .route("/api/fixtures", get(api_fixtures))
+        .route("/api/fixtures/{*path}", get(api_fixture_file))
         .route("/api/import", post(api_import))
         .route("/api/export", get(api_export))
         .route("/api/dataset", get(api_dataset))
@@ -535,4 +622,3 @@ fn build_router(state: Shared) -> Router {
         .fallback(fallback)
         .with_state(state)
 }
-

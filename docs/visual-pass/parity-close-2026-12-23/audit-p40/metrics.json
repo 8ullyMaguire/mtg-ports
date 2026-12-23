@@ -1,0 +1,41 @@
+[
+ {
+  "name": "port-p40-mtg-card-detector",
+  "port": 18140,
+  "desktop": {
+   "title": "MTG Card Detector — local parity port",
+   "sw": 1280,
+   "cw": 1280,
+   "bg": "rgb(242, 239, 230)",
+   "color": "rgb(24, 33, 29)",
+   "font": "Inter, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+   "sheets": 1,
+   "styles": 0,
+   "links": 1,
+   "vp": "width=device-width, initial-scale=1",
+   "h1": "MTG Card Detector",
+   "text": "Skip to content\nMTG Card Detector\nP40 · clean-room local port\nDetect\nCard index\nLimitations\nAPI\n\nBLACK-BOX PARITY PORT O",
+   "bad": [],
+   "inputs": 12,
+   "tables": 1
+  },
+  "mobile": {
+   "title": "MTG Card Detector — local parity port",
+   "sw": 390,
+   "cw": 390,
+   "bg": "rgb(242, 239, 230)",
+   "color": "rgb(24, 33, 29)",
+   "font": "Inter, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+   "sheets": 1,
+   "styles": 0,
+   "links": 1,
+   "vp": "width=device-width, initial-scale=1",
+   "h1": "MTG Card Detector",
+   "text": "Skip to content\nMTG Card Detector\nP40 · clean-room local port\nDetect\nCard index\nLimitations\nAPI\n\nBLACK-BOX PARITY PORT O",
+   "bad": [],
+   "inputs": 12,
+   "tables": 1
+  },
+  "ok": true
+ }
+]
