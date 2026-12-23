@@ -535,3 +535,76 @@ fn query_views_and_error_names_are_stable() {
     drop(conn);
     let _ = fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn ui_assets_expose_documented_surfaces_and_clean_room_glyph_rendering() {
+    let html = include_str!("../assets/index.html");
+    let app = include_str!("../assets/app.js");
+    let css = include_str!("../assets/style.css");
+    let element = include_str!("../assets/mana-element.js");
+
+    for needle in [
+        "Mana Suite",
+        "/static/app.js",
+        "/static/mana.css",
+        "/static/mtg-font.css",
+        "id=\"view-home\"",
+        "id=\"view-icons\"",
+        "id=\"view-attributes\"",
+        "id=\"view-cheatsheet\"",
+        "href=\"#icons\"",
+        "href=\"#attributes\"",
+        "href=\"#cheatsheet\"",
+        "id=\"preview\"",
+        "id=\"cost-preview\"",
+        "id=\"symbol-grid\"",
+        "id=\"cheat-body\"",
+        "Skip to main content",
+    ] {
+        assert!(html.contains(needle), "index.html missing {needle}");
+    }
+
+    for needle in [
+        "installGlyphCss",
+        "background-image",
+        "loadSymbols",
+        "cost-preview",
+        "setView",
+        "renderCheatsheet",
+        "limit: \"1000\"",
+        "mi-",
+        "/api/symbols",
+    ] {
+        assert!(app.contains(needle), "app.js missing {needle}");
+    }
+
+    for needle in [
+        "--sage: #d3d8c1",
+        "--sage-deep: #b6c1b0",
+        ".panel",
+        ".sym-card",
+        ".cat-heading",
+        ".example",
+    ] {
+        assert!(css.contains(needle), "style.css missing {needle}");
+    }
+
+    assert!(element.contains("customElements.define"));
+    for (name, src) in [
+        ("index.html", html),
+        ("app.js", app),
+        ("style.css", css),
+        ("mana-element.js", element),
+    ] {
+        assert!(
+            !src.contains("http://") && !src.contains("https://"),
+            "{name} must not reference external URLs"
+        );
+        for ext in [".woff", ".woff2", ".ttf", ".otf", ".eot"] {
+            assert!(
+                !src.contains(ext),
+                "{name} must not reference font binaries ({ext})"
+            );
+        }
+    }
+}
