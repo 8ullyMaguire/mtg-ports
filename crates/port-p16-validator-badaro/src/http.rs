@@ -36,6 +36,7 @@ fn router(state: AppState) -> Router {
         .route("/api/formats/{id}/legality", get(http_card_check))
         .route("/api/cards", get(http_cards))
         .route("/api/validate", post(http_validate))
+        .route("/api/validate/cardlist", post(http_validate_cardlist))
         .route("/api/import/format", post(http_import_format))
         .route("/api/import/cards", post(http_import_cards))
         .route("/api/export", get(http_export))
@@ -150,6 +151,25 @@ async fn http_validate(State(state): State<AppState>, body: Bytes) -> Response {
             text
         };
         core::validate_deck(&conn, &format, &deck)
+    })();
+    respond(r)
+}
+
+async fn http_validate_cardlist(State(state): State<AppState>, body: Bytes) -> Response {
+    let conn = state.db.lock().unwrap();
+    let m = match body_map(&body) {
+        Ok(m) => m,
+        Err(e) => return e.into_response(),
+    };
+    let q = HashMap::new();
+    let r = (|| {
+        let format = param(&m, &q, "format")
+            .or_else(|| param(&m, &q, "format_id"))
+            .filter(|s| !s.trim().is_empty())
+            .ok_or_else(|| PortErr::bad_code("bad_request", "missing argument 'format'"))?;
+        let decklist = param(&m, &q, "decklist")
+            .ok_or_else(|| PortErr::bad_code("bad_request", "missing argument 'decklist'"))?;
+        core::validate_cardlist(&conn, &format, &decklist)
     })();
     respond(r)
 }

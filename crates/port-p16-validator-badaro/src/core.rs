@@ -719,6 +719,148 @@ pub fn parse_decklist(text: &str) -> Result<ParsedDeck, PortErr> {
 }
 
 // ---------------------------------------------------------------------------
+// Original-style card-list validator (card-name membership and banned list)
+// ---------------------------------------------------------------------------
+
+/// Parse one card-list line the way the original page accepts it: an optional
+/// leading quantity (`4 Name`, `4x Name`, `04 Name`), free text lines without a
+/// quantity, `#` comments anywhere the card name would start, and parenthetical
+/// notes such as `(4ED)` stripped from the card name. Leading whitespace before
+/// a quantity is intentionally not trimmed, matching the observed original.
+fn parse_cardlist_name(raw: &str) -> Option<String> {
+    let line = raw.trim_end();
+    if line.trim().is_empty() || line.trim_start().starts_with('#') {
+        return None;
+    }
+    let bytes = line.as_bytes();
+    let mut i = 0;
+    while i < bytes.len() && bytes[i].is_ascii_digit() {
+        i += 1;
+    }
+    let mut name = line;
+    if i > 0 {
+        let mut j = i;
+        if j < bytes.len() && (bytes[j] == b'x' || bytes[j] == b'X') {
+            j += 1;
+        }
+        if j < bytes.len() && bytes[j].is_ascii_whitespace() {
+            name = line[j..].trim_start();
+        }
+    }
+    let mut stripped = String::new();
+    let mut chars = name.chars();
+    while let Some(c) = chars.next() {
+        if c == '(' {
+            let mut inner = String::new();
+            let mut closed = false;
+            for c2 in chars.by_ref() {
+                if c2 == ')' {
+                    closed = true;
+                    break;
+                }
+                inner.push(c2);
+            }
+            if !closed {
+                stripped.push('(');
+                stripped.push_str(&inner);
+            }
+        } else {
+            stripped.push(c);
+        }
+    }
+    let name = stripped.trim().to_string();
+    if name.is_empty() || name.starts_with('#') {
+        return None;
+    }
+    Some(name)
+}
+
+/// Validate a card list using the original page's observed rules: each line is
+/// checked for banned membership or presence in the format's set list; deck
+/// size, copy limits, sideboards and annotations are not enforced.
+pub fn validate_cardlist(conn: &Connection, format_id: &str, decklist: &str) -> Result<Value, PortErr> {
+    let format = load_format(conn, format_id)?;
+    let mut cards: Vec<Value> = Vec::new();
+    let mut messages: Vec<String> = Vec::new();
+    for (idx, raw) in decklist.lines().enumerate() {
+        let Some(name) = parse_cardlist_name(raw) else {
+            continue;
+        };
+        let printings = printings_for(conn, &name)?;
+        let canonical = printings
+            .first()
+            .map(|c| c.name.clone())
+            .unwrap_or_else(|| name.clone());
+        let banned = format
+            .banned
+            .iter()
+            .any(|b| b.eq_ignore_ascii_case(&name) || b.eq_ignore_ascii_case(&canonical));
+        let in_format = printings
+            .iter()
+            .any(|c| format.sets.iter().any(|s| s.eq_ignore_ascii_case(&c.set)));
+        let (legal, reason, message) = if banned {
+            (
+                false,
+                Some("banned"),
+                Some(format!("{name} is banned in this format")),
+            )
+        } else if printings.is_empty() || !in_format {
+            (
+                false,
+                Some("not_in_format"),
+                Some(format!("{name} is not part of this format")),
+            )
+        } else {
+            (true, None, None)
+        };
+        if let Some(msg) = &message {
+            messages.push(msg.clone());
+        }
+        cards.push(json!({
+            "line": idx + 1,
+            "name": name,
+            "canonical_name": canonical,
+            "legal": legal,
+            "reason": reason
+        }));
+    }
+    let empty = cards.is_empty();
+    let text = if empty {
+        "Card list is empty".to_string()
+    } else if messages.is_empty() {
+        "No errors found in this card list".to_string()
+    } else {
+        messages.join("\n")
+    };
+    let valid = !empty && messages.is_empty();
+    let checked = cards.len();
+    Ok(json!({
+        "valid": valid,
+        "format_id": format.id,
+        "format": json!({
+            "id": format.id,
+            "name": format.name,
+            "sets_count": format.sets.len(),
+            "banned_count": format.banned.len(),
+            "restricted_count": format.restricted.len(),
+            "rules": format.rules,
+            "source": format.source
+        }),
+        "format_meta": meta_format_summary(conn, &format.id)?,
+        "checked_lines": checked,
+        "cards": cards,
+        "messages": messages,
+        "text": text,
+        "verdict_counts": {
+            "cards": checked,
+            "legal": checked - messages.len(),
+            "illegal": messages.len()
+        },
+        "verified_against": format_summary(&format, conn)
+    }))
+}
+
+// ---------------------------------------------------------------------------
 // Card verdicts and deck validation
 // ---------------------------------------------------------------------------
 

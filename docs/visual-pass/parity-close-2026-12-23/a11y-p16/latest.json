@@ -1,0 +1,70 @@
+[
+ {
+  "name": "port-p16-validator-badaro",
+  "port": 18116,
+  "issues": [],
+  "counts": {
+   "headings": 4,
+   "focusables": 16
+  },
+  "focus": [
+   {
+    "tag": "select",
+    "name": "Format Selection",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "textarea",
+    "name": "decklist",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "textarea",
+    "name": "result",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Validate",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "summary",
+    "name": "Detailed deck validation (local rules)",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "summary",
+    "name": "Check one card",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "summary",
+    "name": "Import format definitions",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "summary",
+    "name": "Loaded formats and data",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ }
+]
