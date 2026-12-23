@@ -469,6 +469,7 @@ pub fn tribal_staples(app: &App, args: &Value) -> Result<ToolOutcome> {
         Some(f) => Some(normalize_format(&f)?),
         None => None,
     };
+    let limit = arg_usize(args, "limit", 20)?;
     let concise = arg_fmt(args)? == "concise";
     let cards = starter_cards(app)?;
     let needle = tribe.to_lowercase();
@@ -486,7 +487,9 @@ pub fn tribal_staples(app: &App, args: &Value) -> Result<ToolOutcome> {
             .then_with(|| a.name().cmp(b.name()))
     });
     let total = matched.len();
-    matched.truncate(20);
+    if limit > 0 && matched.len() > limit {
+        matched.truncate(limit);
+    }
     let mut lines = vec![format!("{} {tribe} card(s) found:", total)];
     for c in &matched {
         lines.push(providers::card_line(c, concise));
@@ -513,6 +516,7 @@ pub fn color_identity_staples(app: &App, args: &Value) -> Result<ToolOutcome> {
     let identity_raw = arg_str(args, "color_identity")?;
     let identity = parse_color_identity(&identity_raw)?;
     let category = arg_opt_str(args, "category")?;
+    let limit = arg_usize(args, "limit", 20)?;
     let concise = arg_fmt(args)? == "concise";
     let cards = starter_cards(app)?;
     let mut matched: Vec<Card> = cards
@@ -528,7 +532,9 @@ pub fn color_identity_staples(app: &App, args: &Value) -> Result<ToolOutcome> {
             .then_with(|| a.name().cmp(b.name()))
     });
     let total = matched.len();
-    matched.truncate(20);
+    if limit > 0 && matched.len() > limit {
+        matched.truncate(limit);
+    }
     let mut lines = vec![format!("Top staples in identity {} ({}):", identity_raw, total)];
     for c in &matched {
         lines.push(format!(
@@ -1908,10 +1914,33 @@ fn resolve_mechanic(rules: &[Value], keywords: &[Value], input: &str) -> Result<
 }
 
 pub fn rules_lookup(app: &App, args: &Value) -> Result<ToolOutcome> {
-    let number = arg_str(args, "number")?;
+    let query = match arg_str(args, "query") {
+        Ok(q) => q,
+        Err(_) => arg_str(args, "number")?,
+    };
+    let section = arg_opt_str(args, "section")?;
     let concise = arg_fmt(args)? == "concise";
     let (rules, keywords) = with_conn(app, |conn| Ok((store::load_rules(conn)?, store::load_keywords(conn)?)))?;
-    let (matched, rule) = resolve_mechanic(&rules, &keywords, &number)?;
+    let (matched, rule) = match resolve_mechanic(&rules, &keywords, &query) {
+        Ok(found) => found,
+        Err(err) => {
+            if let Some(sec) = &section {
+                let sec_l = sec.to_lowercase();
+                let q_l = query.to_lowercase();
+                let found = rules.iter().find(|r| {
+                    r["section"].as_str().unwrap_or("").to_lowercase().contains(&sec_l)
+                        && (r["title"].as_str().unwrap_or("").to_lowercase().contains(&q_l)
+                            || r["text"].as_str().unwrap_or("").to_lowercase().contains(&q_l))
+                });
+                match found {
+                    Some(r) => ("section_search".to_string(), (*r).clone()),
+                    None => return Err(err),
+                }
+            } else {
+                return Err(err);
+            }
+        }
+    };
     let text = if concise {
         format!("{}: {}", rule["number"].as_str().unwrap_or(""), rule["title"].as_str().unwrap_or(""))
     } else {
@@ -1919,7 +1948,14 @@ pub fn rules_lookup(app: &App, args: &Value) -> Result<ToolOutcome> {
     };
     Ok(tool_ok(
         "rules",
-        json!({"rule": rule, "matched_by": matched, "definition": rule["text"]}),
+        json!({
+            "query": query,
+            "section": section,
+            "matched_by": matched,
+            "rule": rule,
+            "rules": [rule],
+            "definition": rule["text"],
+        }),
         text,
     ))
 }

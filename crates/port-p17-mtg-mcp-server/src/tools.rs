@@ -97,15 +97,16 @@ pub fn tools_catalog() -> Value {
                 "description": d.description,
                 "inputSchema": d.input_schema,
                 "annotations": {
-                    "title": d.name,
                     "readOnlyHint": true,
                     "idempotentHint": true,
-                    "destructiveHint": false,
                     "openWorldHint": d.open_world,
                 },
                 "_meta": {
                     "provider": d.provider,
                     "tags": d.tags,
+                    "fastmcp": {
+                        "tags": d.tags,
+                    },
                 },
             })
         })
@@ -186,11 +187,30 @@ fn percent_decode(input: &str) -> String {
     String::from_utf8_lossy(&out).to_string()
 }
 
+fn normalize_resource_segs(segs: Vec<String>) -> Vec<String> {
+    let s = |i: usize| segs.get(i).cloned().unwrap_or_default();
+    match (s(0).as_str(), s(1).as_str()) {
+        ("scryfall", "set") => vec!["set".into(), s(2)],
+        ("scryfall", "card") if segs.len() >= 4 => vec!["card".into(), s(2), s(3)],
+        ("scryfall", "card") => vec!["card".into(), s(2)],
+        ("spellbook", "combo") => vec!["combo".into(), s(2)],
+        ("edhrec", "commander") => vec!["commander".into(), s(2), "staples".into()],
+        ("moxfield", "moxfield") => vec!["moxfield".into(), s(2)],
+        ("bulk", "card-data") => vec!["card-data".into(), s(2)],
+        ("bulk", "card") => vec!["card".into(), s(2), s(3)],
+        ("bulk", "format") => vec!["format".into(), s(2), s(3)],
+        ("spicerack", "tournament") => vec!["tournament".into(), s(2), "recent".into()],
+        ("goldfish", "metagame") => vec!["metagame".into(), s(2)],
+        ("draft", "draft") if segs.len() >= 4 => vec!["draft".into(), s(2), s(3)],
+        _ => segs,
+    }
+}
+
 fn resource_json(uri: &str, value: Value) -> Value {
     json!({
         "contents": [{
             "uri": uri,
-            "mimeType": "application/json",
+            "mimeType": "text/plain",
             "text": serde_json::to_string_pretty(&value).unwrap_or_else(|_| "{}".to_string()),
         }]
     })
@@ -202,7 +222,7 @@ fn set_resource_error_provider(app: &App, provider: &str) -> Result<()> {
 
 pub fn read_resource(app: &App, uri: &str) -> Result<Value> {
     let raw = uri.strip_prefix("mtg://").ok_or_else(|| anyhow!("invalid resource URI (expected mtg://...): {uri}"))?;
-    let segs: Vec<String> = raw.split('/').map(percent_decode).collect();
+    let segs: Vec<String> = normalize_resource_segs(raw.split('/').map(percent_decode).collect());
     let seg = |i: usize| -> Result<String> {
         segs.get(i).cloned().filter(|s| !s.is_empty()).ok_or_else(|| anyhow!("malformed resource URI: {uri}"))
     };
@@ -407,9 +427,15 @@ pub fn read_resource(app: &App, uri: &str) -> Result<Value> {
 }
 
 pub fn resources_list() -> Value {
-    let resources: Vec<Value> = defs::resource_defs()
+    let resources: Vec<Value> = defs::static_resources()
         .into_iter()
-        .map(|r| json!({"uri": r.uri_template, "name": r.name, "description": r.description, "mimeType": "application/json"}))
+        .map(|(name, uri, description)| json!({
+            "uri": uri,
+            "name": name,
+            "description": description,
+            "mimeType": "text/plain",
+            "_meta": {"fastmcp": {"tags": []}},
+        }))
         .collect();
     json!({"resources": resources})
 }
@@ -417,13 +443,23 @@ pub fn resources_list() -> Value {
 pub fn resource_templates_list() -> Value {
     let templates: Vec<Value> = defs::resource_defs()
         .into_iter()
-        .map(|r| json!({"uriTemplate": r.uri_template, "name": r.name, "description": r.description, "mimeType": "application/json"}))
+        .map(|r| json!({
+            "uriTemplate": r.uri_template,
+            "name": r.name,
+            "description": r.description,
+            "mimeType": "text/plain",
+            "_meta": {"fastmcp": {"tags": []}},
+        }))
         .collect();
     json!({"resourceTemplates": templates})
 }
 
 pub fn catalog_counts() -> (usize, usize, usize) {
-    (defs::tool_defs().len(), defs::prompt_defs().len(), defs::resource_defs().len())
+    (
+        defs::tool_defs().len(),
+        defs::prompt_defs().len(),
+        defs::static_resources().len() + defs::resource_defs().len(),
+    )
 }
 
 pub fn provider_of_tool(name: &str) -> &'static str {

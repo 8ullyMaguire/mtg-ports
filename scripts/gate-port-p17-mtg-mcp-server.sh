@@ -56,6 +56,8 @@ DATA="$SMOKE_DIR/data"
 "$BIN" --headless --data-dir "$DATA" resources > "$SMOKE_DIR/resources.json"
 "$BIN" --headless --data-dir "$DATA" call ping --args '{}' > "$SMOKE_DIR/ping.json"
 "$BIN" --headless --data-dir "$DATA" call scryfall_card_details --args '{"name":"The Darkhold"}' > "$SMOKE_DIR/details.json"
+"$BIN" --headless --data-dir "$DATA" call bulk_format_legality --args '{"cards":["Abrupt Decay","Not A Real Card"],"format":"modern"}' > "$SMOKE_DIR/legality.json"
+"$BIN" --headless --data-dir "$DATA" call rules_lookup --args '{"query":"702.19"}' > "$SMOKE_DIR/rules.json"
 "$BIN" --headless --data-dir "$DATA" call spellbook_estimate_bracket --args '{"commanders":["Doctor Doom, King of Latveria"],"decklist":["Whir of Invention","Pteramander","Mesa Enchantress","Abrupt Decay"]}' > "$SMOKE_DIR/bracket.json"
 "$BIN" --headless --data-dir "$DATA" call deck_validate --args '{"format":"modern","decklist":["4 Pteramander","4 Whir of Invention","4 Abrupt Decay","4 Mesa Enchantress","4 Swarmyard","40 Mountain"]}' > "$SMOKE_DIR/validate.json"
 "$BIN" --headless --data-dir "$DATA" call draft_card_ratings --args '{"set_code":"demo","limit":3}' > "$SMOKE_DIR/draft.json"
@@ -63,7 +65,7 @@ DATA="$SMOKE_DIR/data"
 "$BIN" --headless --data-dir "$DATA" call goldfish_deck_price --args '{"format":"modern","archetype":"Doom Control"}' > "$SMOKE_DIR/price.json"
 "$BIN" --headless --data-dir "$DATA" call rules_interaction --args '{"mechanic_a":"deathtouch","mechanic_b":"trample"}' > "$SMOKE_DIR/interaction.json"
 "$BIN" --headless --data-dir "$DATA" prompt rules_question --args '{"question":"How does trample interact with deathtouch?"}' > "$SMOKE_DIR/prompt.json"
-"$BIN" --headless --data-dir "$DATA" resource 'mtg://card/The%20Darkhold' > "$SMOKE_DIR/resource_card.json"
+"$BIN" --headless --data-dir "$DATA" resource 'mtg://scryfall/card/The%20Darkhold' > "$SMOKE_DIR/resource_card.json"
 "$BIN" --headless --data-dir "$DATA" resource 'mtg://rules/702.19' > "$SMOKE_DIR/resource_rule.json"
 "$BIN" --headless --data-dir "$DATA" health > "$SMOKE_DIR/health.json"
 "$BIN" --headless --data-dir "$DATA" config > "$SMOKE_DIR/config.json"
@@ -87,13 +89,31 @@ assert load("tools_scryfall.json")["tools"] and all(t["_meta"]["provider"] == "s
 assert len(load("tools_scryfall.json")["tools"]) == 6
 assert len(load("prompts.json")["prompts"]) == 19
 res = load("resources.json")
-assert len(res["resources"]) == 21 and len(res["resourceTemplates"]) == 21
+assert len(res["resources"]) == 2 and len(res["resourceTemplates"]) == 19
+assert [r["uri"] for r in res["resources"]] == ["mtg://rules/keywords", "mtg://rules/sections"]
+assert all(r["mimeType"] == "text/plain" for r in res["resources"])
+tpls = sorted(t["uriTemplate"] for t in res["resourceTemplates"])
+assert tpls == sorted([
+    "mtg://scryfall/set/{code}", "mtg://scryfall/card/{name}", "mtg://scryfall/card/{name}/rulings",
+    "mtg://spellbook/combo/{combo_id}", "mtg://draft/draft/{set_code}/ratings",
+    "mtg://edhrec/commander/{name}/staples", "mtg://moxfield/moxfield/{deck_id}",
+    "mtg://bulk/format/{format}/legal-cards", "mtg://bulk/format/{format}/banned",
+    "mtg://bulk/card/{name}/formats", "mtg://bulk/card/{name}/similar", "mtg://bulk/card-data/{name}",
+    "mtg://spicerack/tournament/{event_format}/recent", "mtg://goldfish/metagame/{format}",
+    "mtg://rules/{number}", "mtg://rules/glossary/{term}", "mtg://theme/{theme}",
+    "mtg://tribe/{tribe}/staples", "mtg://draft/{set_code}/signals",
+])
+assert all(t["mimeType"] == "text/plain" for t in res["resourceTemplates"])
 ping = load("ping.json")
 assert not ping["is_error"] and ping["structured"]["result"] == "pong" and ping["text"].startswith("pong")
 det = load("details.json")
 assert det["structured"]["name"] == "The Darkhold" and det["structured"]["prices"]["usd"] == "99.99"
 assert det["structured"]["_provenance"]["provider"] == "scryfall" and det["structured"]["_provenance"]["network"] is False
 assert "Data Sources:" in det["text"]
+leg = load("legality.json")["structured"]
+assert leg["total_cards"] == 2 and leg["results"][0]["legal"] is True and leg["results"][1]["legality"] == "not_found"
+rules_cli = load("rules.json")["structured"]
+assert rules_cli["query"] == "702.19" and rules_cli["rule"]["number"] == "702.19" and rules_cli["section"] is None
 assert load("bracket.json")["structured"]["bracket"] == 4
 val = load("validate.json")["structured"]
 assert val["valid"] is True and val["main_count"] == 60
@@ -166,25 +186,29 @@ reqs = [
   {"jsonrpc":"2.0","id":8,"method":"resources/templates/list"},
   {"jsonrpc":"2.0","id":9,"method":"resources/read","params":{"uri":"mtg://rules/702.19"}},
   {"jsonrpc":"2.0","id":10,"method":"tools/call","params":{"name":"no_such_tool","arguments":{}}},
+  {"jsonrpc":"2.0","id":11,"method":"bogus/method"},
 ]
 proc = subprocess.Popen([binp, "--data-dir", data, "stdio"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env)
 out, err = proc.communicate("\n".join(json.dumps(r) for r in reqs) + "\n", timeout=30)
 assert proc.returncode == 0, (proc.returncode, err)
 responses = [json.loads(l) for l in out.splitlines() if l.strip()]
-assert len(responses) == 10, f"expected 10 responses (notification produces none), got {len(responses)}: {out[:300]}"
+assert len(responses) == 11, f"expected 11 responses (notification produces none), got {len(responses)}: {out[:300]}"
 by_id = {r["id"]: r for r in responses}
 assert by_id[1]["result"]["serverInfo"]["name"] == "port-p17-mtg-mcp-server"
-assert by_id[1]["result"]["capabilities"]["tools"]["listChanged"] is False
+assert by_id[1]["result"]["capabilities"]["tools"]["listChanged"] is True
+assert by_id[1]["result"]["capabilities"]["prompts"]["listChanged"] is True
+assert by_id[1]["result"]["capabilities"]["resources"]["listChanged"] is True
 assert len(by_id[2]["result"]["tools"]) == 69
 assert by_id[3]["result"]["isError"] is False and by_id[3]["result"]["content"][0]["text"].startswith("pong")
 assert by_id[4]["result"]["structuredContent"]["name"] == "The Darkhold"
 assert len(by_id[5]["result"]["prompts"]) == 19
 assert "How does trample work?" in by_id[6]["result"]["messages"][0]["content"]["text"]
-assert len(by_id[7]["result"]["resources"]) == 21
-assert len(by_id[8]["result"]["resourceTemplates"]) == 21
+assert len(by_id[7]["result"]["resources"]) == 2
+assert len(by_id[8]["result"]["resourceTemplates"]) == 19
 inner = json.loads(by_id[9]["result"]["contents"][0]["text"])
 assert inner["number"] == "702.19"
-assert by_id[10]["error"]["code"] == -32602
+assert by_id[10]["result"]["isError"] is True and by_id[10]["result"]["content"][0]["text"] == "Unknown tool: 'no_such_tool'"
+assert by_id[11]["error"]["code"] == -32602 and by_id[11]["error"]["message"] == "Invalid request parameters" and by_id[11]["error"]["data"] == ""
 # Provider feature flag over stdio: 17Lands disabled -> JSON-RPC -32001 error.
 env2 = dict(env); env2["MTG_MCP_ENABLE_17LANDS"] = "false"
 proc2 = subprocess.Popen([binp, "--data-dir", data, "stdio"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env2)
@@ -254,11 +278,12 @@ assert jget("/stats")["counts"]["cards"] == 11
 assert len(jget("/api/tools")["tools"]) == 69
 assert len(jget("/api/prompts")["prompts"]) == 19
 api_res = jget("/api/resources")
-assert len(api_res["resources"]) == 21 and len(api_res["resourceTemplates"]) == 21
+assert len(api_res["resources"]) == 2 and len(api_res["resourceTemplates"]) == 19
 
 init = rpc("initialize", {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "gate", "version": "1"}})
 assert init["result"]["serverInfo"]["name"] == "port-p17-mtg-mcp-server"
-assert init["result"]["capabilities"]["resources"]["listChanged"] is False
+assert init["result"]["capabilities"]["resources"]["listChanged"] is True
+assert init["result"]["capabilities"]["tools"]["listChanged"] is True
 # notification -> 202 with empty body
 nbody, _ = req("/mcp", code=202, method="POST", data=json.dumps({"jsonrpc": "2.0", "method": "notifications/initialized"}).encode(), headers={"Content-Type": "application/json"})
 assert nbody == b""
@@ -273,19 +298,29 @@ assert cuts["result"]["isError"] is False and len(cuts["result"]["structuredCont
 ev = rpc("tools/call", {"name": "sideboard_matrix", "arguments": {"format": "modern", "decklist": ["4 Abrupt Decay"], "sideboard": ["2 Pteramander"], "matchups": ["Doom Control", "Aggro"]}})
 assert ev["result"]["isError"] is False and ev["result"]["structuredContent"]["rows"][0]["cells"]["Aggro"] in ("IN", "FLEX", "OUT")
 bad = rpc("tools/call", {"name": "nope"})
-assert bad["error"]["code"] == -32602
+assert bad["result"]["isError"] is True and bad["result"]["content"][0]["text"] == "Unknown tool: 'nope'"
+rl = rpc("tools/call", {"name": "rules_lookup", "arguments": {"query": "702.19"}})
+assert rl["result"]["isError"] is False and rl["result"]["structuredContent"]["rule"]["number"] == "702.19"
+assert rl["result"]["structuredContent"]["query"] == "702.19"
+lgl = rpc("tools/call", {"name": "bulk_format_legality", "arguments": {"cards": ["Abrupt Decay"], "format": "modern"}})
+assert lgl["result"]["isError"] is False and lgl["result"]["structuredContent"]["results"][0]["legal"] is True
 badm = rpc("bogus/method")
-assert badm["error"]["code"] == -32601
+assert badm["error"]["code"] == -32602 and badm["error"]["message"] == "Invalid request parameters" and badm["error"]["data"] == ""
 unknown_res = rpc("resources/read", {"uri": "mtg://rules/999.9"})
 assert unknown_res["error"]["code"] == -32002
 assert len(rpc("prompts/list")["result"]["prompts"]) == 19
 pg = rpc("prompts/get", {"name": "draft_strategy", "arguments": {"set_code": "demo"}})
 assert "demo" in pg["result"]["messages"][0]["content"]["text"]
-assert len(rpc("resources/list")["result"]["resources"]) == 21
-assert len(rpc("resources/templates/list")["result"]["resourceTemplates"]) == 21
-rr = rpc("resources/read", {"uri": "mtg://card/Abrupt%20Decay/formats"})
+assert len(rpc("resources/list")["result"]["resources"]) == 2
+assert len(rpc("resources/templates/list")["result"]["resourceTemplates"]) == 19
+rr = rpc("resources/read", {"uri": "mtg://bulk/card/Abrupt%20Decay/formats"})
+assert rr["result"]["contents"][0]["mimeType"] == "text/plain"
 inner = json.loads(rr["result"]["contents"][0]["text"])
 assert inner["formats"]["modern"] == "legal"
+rr2 = rpc("resources/read", {"uri": "mtg://scryfall/card/The%20Darkhold"})
+assert json.loads(rr2["result"]["contents"][0]["text"])["name"] == "The Darkhold"
+rr3 = rpc("resources/read", {"uri": "mtg://rules/keywords"})
+assert len(json.loads(rr3["result"]["contents"][0]["text"])["keywords"]) == 6
 batch = {"jsonrpc":"2.0","id":20,"method":"ping"}
 b1, _ = req("/mcp", method="POST", data=json.dumps([batch, {"jsonrpc":"2.0","id":21,"method":"tools/list"}]).encode(), headers={"Content-Type": "application/json"})
 arr = json.loads(b1)
@@ -293,6 +328,7 @@ assert isinstance(arr, list) and len(arr) == 2 and len(arr[1]["result"]["tools"]
 ui, ctype = req("/")
 ui_text = ui.decode()
 assert "text/html" in ctype and "port-p17-mtg-mcp-server" in ui_text and "/mcp" in ui_text and 'aria-label="Tool name"' in ui_text and 'aria-label="Arguments JSON"' in ui_text and "name=\"viewport\"" in ui_text and "@media" in ui_text and "overflow-wrap" in ui_text
+assert "19 resource templates" in ui_text and "2 static resources" in ui_text and "Resources and templates" in ui_text
 assert "http://" not in ui_text and "https://" not in ui_text
 nf = jget("/does-not-exist", 404)
 assert nf["code"] == "not_found" and nf["status"] == 404

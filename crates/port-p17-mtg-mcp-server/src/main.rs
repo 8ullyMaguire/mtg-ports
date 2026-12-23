@@ -30,7 +30,7 @@ use std::path::PathBuf;
 const MIGRATION: (&str, &str) = ("0001_init", include_str!("../migrations/0001_init.sql"));
 const ATTRIBUTION: &str = "Clean-room parity port of j4th/mtg-mcp-server (MIT) running entirely on embedded/local fixtures; no Python runtime, no network calls, no scraping, no copied upstream code.";
 const NOTICE_TEXT: &str = include_str!("../NOTICE.md");
-const SERVER_INSTRUCTIONS: &str = "Local MTG MCP server parity port. Tools, prompts and resources mirror the j4th/mtg-mcp-server catalogue (69 tools, 19 prompts, 21 resource templates) using embedded fixtures and SQLite under --data-dir. Live provider data is not fetched; responses include provenance and clearly labelled sample fixtures.";
+const SERVER_INSTRUCTIONS: &str = "Local MTG MCP server parity port. Tools, prompts and resources mirror the j4th/mtg-mcp-server catalogue (69 tools, 19 prompts, 2 static resources, 19 provider-prefixed resource templates) using embedded fixtures and SQLite under --data-dir. Live provider data is not fetched; responses include provenance and clearly labelled sample fixtures.";
 
 #[derive(rust_embed::RustEmbed)]
 #[folder = "assets/"]
@@ -264,7 +264,11 @@ fn rpc_result(id: Value, result: Value) -> Value {
 }
 
 fn rpc_error(id: Value, code: i64, message: &str) -> Value {
-    json!({"jsonrpc": "2.0", "id": id, "error": {"code": code, "message": message}})
+    let mut error = json!({"code": code, "message": message});
+    if message == "Invalid request parameters" {
+        error["data"] = json!("");
+    }
+    json!({"jsonrpc": "2.0", "id": id, "error": error})
 }
 
 fn handle_rpc(app: &App, req: &Value) -> Option<Value> {
@@ -285,9 +289,10 @@ fn handle_rpc(app: &App, req: &Value) -> Option<Value> {
             Ok(json!({
                 "protocolVersion": protocol,
                 "capabilities": {
-                    "tools": {"listChanged": false},
-                    "prompts": {"listChanged": false},
-                    "resources": {"subscribe": false, "listChanged": false},
+                    "experimental": {},
+                    "tools": {"listChanged": true},
+                    "prompts": {"listChanged": true},
+                    "resources": {"subscribe": false, "listChanged": true},
                     "logging": {}
                 },
                 "serverInfo": {
@@ -306,7 +311,10 @@ fn handle_rpc(app: &App, req: &Value) -> Option<Value> {
             if name.is_empty() {
                 Err((-32602, "tools/call requires params.name".to_string()))
             } else if !defs::tool_defs().iter().any(|d| d.name == name) {
-                Err((-32602, format!("Unknown tool: {name}")))
+                Ok(json!({
+                    "content": [{"type": "text", "text": format!("Unknown tool: '{name}'")}],
+                    "isError": true,
+                }))
             } else {
                 let args = params.get("arguments").cloned().unwrap_or(json!({}));
                 let outcome = app.run_tool(name, &args);
@@ -358,7 +366,7 @@ fn handle_rpc(app: &App, req: &Value) -> Option<Value> {
         }
         "logging/setLevel" => Ok(json!({})),
         "completion/complete" => Ok(json!({"completion": {"values": [], "total": 0, "hasMore": false}})),
-        other => Err((-32601, format!("Method not found: {other}"))),
+        _other => Err((-32602, "Invalid request parameters".to_string())),
     };
     Some(match result {
         Ok(v) => rpc_result(id, v),
@@ -549,7 +557,7 @@ mod tests {
         let (tc, pc, rc) = tools::catalog_counts();
         assert_eq!(tc, 69, "69 tools");
         assert_eq!(pc, 19, "19 prompts");
-        assert_eq!(rc, 21, "21 resource templates");
+        assert_eq!(rc, 21, "21 resource entries (2 static + 19 templates)");
         let defs = defs::tool_defs();
         let mut names: Vec<&str> = defs.iter().map(|d| d.name).collect();
         names.sort();
@@ -557,8 +565,13 @@ mod tests {
         assert_eq!(names.len(), 69, "tool names must be unique");
         let cat = tools::tools_catalog();
         for t in cat["tools"].as_array().unwrap() {
-            assert_eq!(t["annotations"]["readOnlyHint"], true, "{}", t["name"]);
-            assert_eq!(t["annotations"]["idempotentHint"], true, "{}", t["name"]);
+            let ann = t["annotations"].as_object().unwrap();
+            assert_eq!(ann["readOnlyHint"], true, "{}", t["name"]);
+            assert_eq!(ann["idempotentHint"], true, "{}", t["name"]);
+            assert!(ann.get("title").is_none(), "title is not part of upstream annotations: {}", t["name"]);
+            assert!(ann.get("destructiveHint").is_none(), "destructiveHint is not part of upstream annotations: {}", t["name"]);
+            assert!(t["_meta"]["fastmcp"]["tags"].is_array(), "{}", t["name"]);
+            assert_eq!(t["_meta"]["fastmcp"]["tags"], t["_meta"]["tags"], "{}", t["name"]);
             assert!(t["inputSchema"]["type"] == "object");
         }
         let ping = defs.iter().find(|d| d.name == "ping").unwrap();
@@ -571,7 +584,49 @@ mod tests {
         let mut resources: Vec<&str> = defs::resource_defs().iter().map(|r| r.uri_template).collect();
         resources.sort();
         resources.dedup();
-        assert_eq!(resources.len(), 21);
+        assert_eq!(resources.len(), 19, "19 provider-prefixed resource templates");
+        assert_eq!(defs::static_resources().len(), 2, "2 static resources");
+    }
+
+    #[test]
+    fn p17_input_schemas_and_annotations_match_observed_upstream() {
+        let cat = tools::tools_catalog();
+        let tools = cat["tools"].as_array().unwrap();
+        let find = |name: &str| tools.iter().find(|t| t["name"] == name).unwrap();
+        let props = |name: &str| -> Vec<String> {
+            let mut v: Vec<String> = find(name)["inputSchema"]["properties"].as_object().unwrap().keys().cloned().collect();
+            v.sort();
+            v
+        };
+        let required = |name: &str| -> Vec<String> {
+            find(name)["inputSchema"].get("required").and_then(|v| v.as_array()).map(|a| a.iter().filter_map(|x| x.as_str().map(String::from)).collect()).unwrap_or_default()
+        };
+        assert_eq!(props("bulk_format_legality"), vec!["cards", "format"]);
+        assert_eq!(required("bulk_format_legality"), vec!["cards", "format"]);
+        assert_eq!(find("bulk_format_legality")["inputSchema"]["properties"]["cards"]["type"], "array");
+        assert_eq!(props("bulk_format_search"), vec!["color_identity", "format", "limit", "max_price", "query", "rarity", "response_format"]);
+        assert_eq!(props("bulk_random_card"), vec!["card_type", "color_identity", "format", "rarity"]);
+        assert_eq!(props("bulk_similar_cards"), vec!["card_name", "format", "limit", "max_price", "response_format"]);
+        assert_eq!(props("color_identity_staples"), vec!["category", "color_identity", "limit", "response_format"]);
+        assert_eq!(props("tribal_staples"), vec!["color_identity", "format", "limit", "response_format", "tribe"]);
+        assert_eq!(props("scryfall_whats_new"), vec!["days", "format", "limit", "response_format", "set_code"]);
+        assert_eq!(props("rules_lookup"), vec!["query", "response_format", "section"]);
+        assert_eq!(required("rules_lookup"), vec!["query"]);
+        assert_eq!(props("spicerack_tournament_results"), vec!["format", "num_days", "response_format", "top_n", "tournament_id"]);
+        assert_eq!(props("draft_archetype_stats"), vec!["end_date", "event_type", "set_code", "start_date"]);
+        assert!(required("draft_archetype_stats").iter().all(|k| k != "response_format"));
+        for n in ["moxfield_decklist", "spellbook_combo_details", "spellbook_find_combos", "spellbook_find_decklist_combos"] {
+            assert!(!props(n).contains(&"response_format".to_string()), "{n} should not expose response_format");
+        }
+        assert_eq!(find("draft_card_ratings")["inputSchema"]["properties"]["event_type"]["default"], "PremierDraft");
+        assert_eq!(find("draft_card_ratings")["inputSchema"]["properties"]["sort_by"]["default"], "gih_wr");
+        assert!(find("draft_card_ratings")["inputSchema"]["properties"]["sort_by"].get("enum").is_none());
+        assert_eq!(find("moxfield_search_decks")["inputSchema"]["properties"]["sort"]["default"], "Updated");
+        assert!(find("moxfield_search_decks")["inputSchema"]["properties"]["sort"].get("enum").is_none());
+        assert_eq!(find("precon_upgrade")["inputSchema"]["properties"]["budget"]["default"], 50.0);
+        assert_eq!(find("set_overview")["inputSchema"]["properties"]["event_type"]["default"], "PremierDraft");
+        assert_eq!(find("bulk_format_search")["inputSchema"]["properties"]["color_identity"]["default"], Value::Null);
+        assert!(find("rotation_check")["inputSchema"].get("required").is_none());
     }
 
     #[test]
@@ -619,7 +674,11 @@ mod tests {
 
         let init = handle_rpc(&app, &json!({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}})).unwrap();
         assert_eq!(init["result"]["serverInfo"]["name"], "port-p17-mtg-mcp-server");
-        assert!(init["result"]["capabilities"]["tools"].is_object());
+        assert_eq!(init["result"]["capabilities"]["tools"]["listChanged"], true);
+        assert_eq!(init["result"]["capabilities"]["prompts"]["listChanged"], true);
+        assert_eq!(init["result"]["capabilities"]["resources"]["listChanged"], true);
+        assert_eq!(init["result"]["capabilities"]["resources"]["subscribe"], false);
+        assert!(init["result"]["capabilities"]["experimental"].is_object());
         assert!(handle_rpc(&app, &json!({"jsonrpc": "2.0", "method": "notifications/initialized"})).is_none());
         let list = handle_rpc(&app, &json!({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})).unwrap();
         assert_eq!(list["result"]["tools"].as_array().unwrap().len(), 69);
@@ -627,9 +686,13 @@ mod tests {
         assert_eq!(callv["result"]["isError"], false);
         assert!(callv["result"]["content"][0]["text"].as_str().unwrap().starts_with("pong"));
         let unknown = handle_rpc(&app, &json!({"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "nope"}})).unwrap();
-        assert_eq!(unknown["error"]["code"], -32602);
+        assert_eq!(unknown["result"]["isError"], true, "unknown tool returns an isError result like upstream FastMCP");
+        assert_eq!(unknown["result"]["content"][0]["text"], "Unknown tool: 'nope'");
+        assert!(unknown.get("error").is_none());
         let bad_method = handle_rpc(&app, &json!({"jsonrpc": "2.0", "id": 5, "method": "bogus/thing"})).unwrap();
-        assert_eq!(bad_method["error"]["code"], -32601);
+        assert_eq!(bad_method["error"]["code"], -32602);
+        assert_eq!(bad_method["error"]["message"], "Invalid request parameters");
+        assert_eq!(bad_method["error"]["data"], "");
     }
 
     #[test]
@@ -670,14 +733,29 @@ mod tests {
         assert_eq!(bsearch["total_matches"], 0);
         let bsearch2 = call(&app, "bulk_card_search", json!({"query": "pteramander", "search_field": "name"}));
         assert_eq!(bsearch2["total_matches"], 1);
-        let legality = call(&app, "bulk_format_legality", json!({"card_name": "Abrupt Decay", "format": "modern"}));
-        assert_eq!(legality["legal"], true);
+        let legality = call(&app, "bulk_format_legality", json!({"cards": ["Abrupt Decay", "Not A Real Card"], "format": "modern"}));
+        assert_eq!(legality["total_cards"], 2);
+        assert_eq!(legality["results"][0]["legal"], true);
+        assert_eq!(legality["results"][0]["card_name"], "Abrupt Decay");
+        assert_eq!(legality["results"][1]["found"], false);
+        assert_eq!(legality["results"][1]["legality"], "not_found");
+        let filtered = call(&app, "bulk_format_search", json!({"format": "modern", "query": "abrupt", "rarity": "rare", "color_identity": "BG", "max_price": 50.0}));
+        assert_eq!(filtered["total_cards"], 1);
+        let empty_filtered = call(&app, "bulk_format_search", json!({"format": "modern", "query": "abrupt", "rarity": "common"}));
+        assert_eq!(empty_filtered["total_cards"], 0);
+        let rnd = call(&app, "bulk_random_card", json!({"format": "modern", "rarity": "rare", "color_identity": "BG"}));
+        assert_eq!(rnd["random"], true);
+        assert!(rnd["candidate_count"].as_i64().unwrap() >= 1);
+        let whats = call(&app, "scryfall_whats_new", json!({"days": 3650, "set_code": "mdd"}));
+        assert!(whats["data"].as_array().unwrap().iter().all(|c| c["set"] == "mdd"));
+        let whats_limited = call(&app, "scryfall_whats_new", json!({"days": 3650, "limit": 1}));
+        assert_eq!(whats_limited["data"].as_array().unwrap().len(), 1);
         let banned = call(&app, "bulk_ban_list", json!({"format": "standard"}));
         assert_eq!(banned["total"], 0);
         assert!(banned["banned"].as_array().unwrap().is_empty());
         let formats = call(&app, "bulk_card_in_formats", json!({"card_name": "Abrupt Decay"}));
         assert!(formats["formats"].as_object().unwrap().len() == 10);
-        let similar = call(&app, "bulk_similar_cards", json!({"card_name": "Pteramander", "limit": 5}));
+        let similar = call(&app, "bulk_similar_cards", json!({"card_name": "Pteramander", "limit": 5, "format": "modern", "max_price": 50.0}));
         assert!(similar["total"].as_i64().unwrap() >= 1);
         let random = call(&app, "bulk_random_card", json!({"format": "modern"}));
         assert_eq!(random["random"], true);
@@ -827,11 +905,14 @@ mod tests {
 
         let comps = call(&app, "commander_comparison", json!({"commanders": ["Doctor Doom, King of Latveria", "Pteramander"]}));
         assert_eq!(comps["commanders"].as_array().unwrap().len(), 2);
-        let tribal = call(&app, "tribal_staples", json!({"tribe": "Kavu"}));
+        let tribal = call(&app, "tribal_staples", json!({"tribe": "Kavu", "limit": 20}));
         assert_eq!(tribal["total"], 1);
         assert_eq!(tribal["cards"][0]["name"], "Mine Security");
         let ci = call(&app, "color_identity_staples", json!({"color_identity": "WUBRG"}));
         assert_eq!(ci["total"], 11);
+        let ci_limited = call(&app, "color_identity_staples", json!({"color_identity": "WUBRG", "limit": 2}));
+        assert_eq!(ci_limited["total"], 11);
+        assert_eq!(ci_limited["cards"].as_array().unwrap().len(), 2);
         let cid = call(&app, "color_identity_staples", json!({"color_identity": "U"}));
         assert!(cid["cards"].as_array().unwrap().iter().all(|c| c["edhrec_rank"].is_null() || c["edhrec_rank"].as_i64().unwrap() > 0));
         let precon = call(&app, "precon_upgrade", json!({
@@ -963,10 +1044,20 @@ mod tests {
     #[test]
     fn p17_rules_and_resources_and_prompts() {
         let (app, _d) = temp_app();
-        let r = call(&app, "rules_lookup", json!({"number": "702.2"}));
+        let r = call(&app, "rules_lookup", json!({"query": "702.2"}));
         assert_eq!(r["rule"]["title"], "Deathtouch");
-        let by_kw = call(&app, "rules_lookup", json!({"number": "trample"}));
+        assert_eq!(r["query"], "702.2");
+        assert_eq!(r["section"], Value::Null);
+        let by_kw = call(&app, "rules_lookup", json!({"query": "trample"}));
         assert_eq!(by_kw["matched_by"], "702.19");
+        let by_section = call(&app, "rules_lookup", json!({"query": "excess", "section": "5"}));
+        assert_eq!(by_section["section"], "5");
+        assert_eq!(by_section["rule"]["number"], "510.4");
+        assert_eq!(by_section["rules"].as_array().unwrap().len(), 1);
+        let no_section_hit = app.run_tool("rules_lookup", &json!({"query": "no-such-term", "section": "5"}));
+        assert!(no_section_hit.is_error);
+        let fallback = call(&app, "rules_lookup", json!({"query": "excess", "section": "5"}));
+        assert_eq!(fallback["query"], "excess");
         let kw = call(&app, "keyword_explain", json!({"keyword": "trample"}));
         assert!(kw["example_cards"].as_array().unwrap().iter().any(|c| c["name"] == "Mine Security"));
         let inter = call(&app, "rules_interaction", json!({"mechanic_a": "deathtouch", "mechanic_b": "trample"}));
@@ -976,24 +1067,49 @@ mod tests {
         assert!(detected.contains(&"Deathtouch") && detected.contains(&"Trample"));
 
         let resources = tools::resources_list();
-        assert_eq!(resources["resources"].as_array().unwrap().len(), 21);
-        assert_eq!(tools::resource_templates_list()["resourceTemplates"].as_array().unwrap().len(), 21);
+        let res_arr = resources["resources"].as_array().unwrap();
+        assert_eq!(res_arr.len(), 2, "upstream exposes 2 static resources");
+        let uris: Vec<&str> = res_arr.iter().map(|r| r["uri"].as_str().unwrap()).collect();
+        assert_eq!(uris, vec!["mtg://rules/keywords", "mtg://rules/sections"]);
+        for r in res_arr {
+            assert_eq!(r["mimeType"], "text/plain");
+            assert_eq!(r["_meta"]["fastmcp"]["tags"], json!([]));
+        }
+        let templates = tools::resource_templates_list();
+        let tmpl_arr = templates["resourceTemplates"].as_array().unwrap();
+        assert_eq!(tmpl_arr.len(), 19, "upstream exposes 19 resource templates");
+        let mut template_uris: Vec<&str> = tmpl_arr.iter().map(|r| r["uriTemplate"].as_str().unwrap()).collect();
+        template_uris.sort();
+        let expected_templates = vec![
+            "mtg://bulk/card-data/{name}", "mtg://bulk/card/{name}/formats", "mtg://bulk/card/{name}/similar",
+            "mtg://bulk/format/{format}/banned", "mtg://bulk/format/{format}/legal-cards",
+            "mtg://draft/draft/{set_code}/ratings", "mtg://draft/{set_code}/signals",
+            "mtg://edhrec/commander/{name}/staples", "mtg://goldfish/metagame/{format}",
+            "mtg://moxfield/moxfield/{deck_id}", "mtg://rules/glossary/{term}", "mtg://rules/{number}",
+            "mtg://scryfall/card/{name}", "mtg://scryfall/card/{name}/rulings", "mtg://scryfall/set/{code}",
+            "mtg://spellbook/combo/{combo_id}", "mtg://spicerack/tournament/{event_format}/recent",
+            "mtg://theme/{theme}", "mtg://tribe/{tribe}/staples",
+        ];
+        assert_eq!(template_uris, expected_templates);
+        for t in tmpl_arr {
+            assert_eq!(t["mimeType"], "text/plain");
+        }
         let checks: Vec<(&str, &str, Value)> = vec![
-            ("mtg://card/The%20Darkhold", "name", json!("The Darkhold")),
-            ("mtg://card-data/Swarmyard", "name", json!("Swarmyard")),
-            ("mtg://card/Abrupt%20Decay/formats", "card_name", json!("Abrupt Decay")),
-            ("mtg://set/mdd", "code", json!("mdd")),
-            ("mtg://combo/combo-1", "id", json!("combo-1")),
-            ("mtg://draft/demo/ratings", "total_cards", json!(8)),
+            ("mtg://scryfall/card/The%20Darkhold", "name", json!("The Darkhold")),
+            ("mtg://bulk/card-data/Swarmyard", "name", json!("Swarmyard")),
+            ("mtg://bulk/card/Abrupt%20Decay/formats", "card_name", json!("Abrupt Decay")),
+            ("mtg://scryfall/set/mdd", "code", json!("mdd")),
+            ("mtg://spellbook/combo/combo-1", "id", json!("combo-1")),
+            ("mtg://draft/draft/demo/ratings", "total_cards", json!(8)),
             ("mtg://draft/demo/signals", "set_code", json!("demo")),
-            ("mtg://commander/Doctor%20Doom%2C%20King%20of%20Latveria/staples", "total_cards", json!(7)),
-            ("mtg://moxfield/demo-deck-1", "id", json!("demo-deck-1")),
-            ("mtg://tournament/modern/recent", "format", json!("modern")),
-            ("mtg://metagame/modern", "total_archetypes", json!(3)),
-            ("mtg://format/modern/legal-cards", "format", json!("modern")),
-            ("mtg://format/modern/banned", "format", json!("modern")),
-            ("mtg://card/Pteramander/similar", "card_name", json!("Pteramander")),
-            ("mtg://card/The%20Darkhold/rulings", "total_rulings", json!(0)),
+            ("mtg://edhrec/commander/Doctor%20Doom%2C%20King%20of%20Latveria/staples", "total_cards", json!(7)),
+            ("mtg://moxfield/moxfield/demo-deck-1", "id", json!("demo-deck-1")),
+            ("mtg://spicerack/tournament/modern/recent", "format", json!("modern")),
+            ("mtg://goldfish/metagame/modern", "total_archetypes", json!(3)),
+            ("mtg://bulk/format/modern/legal-cards", "format", json!("modern")),
+            ("mtg://bulk/format/modern/banned", "format", json!("modern")),
+            ("mtg://bulk/card/Pteramander/similar", "card_name", json!("Pteramander")),
+            ("mtg://scryfall/card/The%20Darkhold/rulings", "total_rulings", json!(0)),
             ("mtg://rules/702.19", "number", json!("702.19")),
             ("mtg://rules/glossary/deathtouch", "term", json!("deathtouch")),
             ("mtg://rules/keywords", "total", json!(6)),
@@ -1001,11 +1117,16 @@ mod tests {
             ("mtg://theme/graveyard", "theme", json!("graveyard")),
             ("mtg://tribe/Kavu/staples", "total", json!(1)),
         ];
-        assert_eq!(checks.len(), 21, "all 21 resource templates should be exercised");
+        assert_eq!(checks.len(), 21, "19 templates plus 2 static resources should be exercised");
         for (uri, key, expected) in checks {
             let out = tools::read_resource(&app, uri).unwrap_or_else(|e| panic!("{uri}: {e}"));
+            assert_eq!(out["contents"][0]["mimeType"], "text/plain", "{uri}");
             let inner: Value = serde_json::from_str(out["contents"][0]["text"].as_str().unwrap()).unwrap();
             assert_eq!(inner[key], expected, "resource {uri} key {key}: {inner}");
+        }
+        for legacy in ["mtg://card/The%20Darkhold", "mtg://card-data/Swarmyard", "mtg://format/modern/legal-cards", "mtg://tournament/modern/recent"] {
+            let out = tools::read_resource(&app, legacy).unwrap_or_else(|e| panic!("{legacy}: {e}"));
+            assert!(out["contents"][0]["text"].is_string());
         }
         let err = tools::read_resource(&app, "mtg://rules/999.9").unwrap_err();
         assert!(err.to_string().contains("rule not found"));
