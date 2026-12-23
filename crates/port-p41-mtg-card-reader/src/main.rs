@@ -1042,13 +1042,36 @@ fn page_shell(title: &str, body: &str) -> String {
     format!(
         "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">\
 <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\
+<meta name=\"color-scheme\" content=\"light\">\
 <title>{title}</title><link rel=\"stylesheet\" href=\"/assets/app.css\"></head>\
-<body><header><h1>P41 MTG Card Reader local port</h1>\
-<nav><a href=\"/\">Reader</a> <a href=\"/history\">Scan history</a> \
-<a href=\"/collection\">Collection</a> <a href=\"/api/status\">Status API</a></nav></header>\
-<main>{body}</main><footer class=\"muted\">Clean-room local parity port of \
+<body><header><div class=\"header-inner\"><h1>MTG Card Reader \
+<span class=\"brand-sub\">P41 local parity port</span></h1>\
+<nav aria-label=\"Primary\"><a href=\"/\">Reader</a> <a href=\"/history\">Scan history</a> \
+<a href=\"/collection\">Collection</a> <a href=\"/api/status\">Status API</a></nav></div></header>\
+<main>{body}</main>\
+<footer class=\"muted\"><span>Clean-room local parity port of \
 TrifectaIII/MTG-Card-Reader + MTG-Card-Reader-Web · no OpenCV/Python/network · \
-synthetic fixtures + user imports only</footer><script src=\"/assets/app.js\" defer></script></body></html>"
+synthetic fixtures + user imports only</span>\
+<a href=\"https://github.com/TrifectaIII/MTG-Card-Reader-Web\" rel=\"noopener\">Upstream project</a>\
+<button type=\"button\" id=\"infoButton\" class=\"open-modal\" aria-haspopup=\"dialog\">Info</button></footer>\
+<dialog id=\"infoModal\" class=\"info-modal\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"infoTitle\">\
+<div class=\"modal-inner\"><div class=\"modal-head\"><h2 id=\"infoTitle\">Information</h2>\
+<button type=\"button\" class=\"close-x close-modal\" aria-label=\"Close information\">&times;</button></div>\
+<div class=\"info-cols\">\
+<section class=\"infocol\"><h3>&#128203; Instructions</h3>\
+<p>Plug in a webcam or upload a card image, place the card in frame, choose the appropriate \
+set and press IDENTIFY CARD. Once the card is identified, add copies to the deck list using \
+the buttons provided.</p>\
+<p><strong>For best results, ensure good lighting, keep the card in focus and use as \
+featureless a background as possible.</strong></p></section>\
+<section class=\"infocol\"><h3>&#128296; Tools</h3>\
+<ul><li><a href=\"https://www.rust-lang.org/\" rel=\"noopener\">Rust</a></li>\
+<li><a href=\"https://github.com/tokio-rs/axum\" rel=\"noopener\">Axum</a></li>\
+<li><a href=\"https://www.sqlite.org/\" rel=\"noopener\">SQLite</a></li>\
+<li><a href=\"https://github.com/pyros2097/rust-embed\" rel=\"noopener\">rust-embed</a></li>\
+<li>No OpenCV, Python, Node or network runtime</li></ul></section>\
+</div><div class=\"modal-actions\"><button type=\"button\" class=\"close-modal button-primary\">Close</button></div>\
+</div></dialog><script src=\"/assets/app.js\" defer></script></body></html>"
     )
 }
 
@@ -1057,7 +1080,7 @@ async fn ui_index(State(state): State<Shared>) -> Response {
         let app = lock_app(&state)?;
         let sets = app.sets_map()?;
         let summary = app.collection_summary()?;
-        let mut options = String::from("<option value=\"\">All sets</option>");
+        let mut options = String::from("<option value=\"\">Please Select a Set</option>");
         for (code, name) in &sets {
             options.push_str(&format!(
                 "<option value=\"{}\">{} ({})</option>",
@@ -1073,6 +1096,9 @@ async fn ui_index(State(state): State<Shared>) -> Response {
             "<h2 class=\"title\">MTG Card Reader</h2>\
 <p class=\"muted\">Local database: {cards} cards · {scans} scans · fixtures {sets_n} sets. \
 Upload a card image or use a browser camera, choose a set and press Identify.</p>\
+<div id=\"notification\" class=\"notification\" role=\"status\" aria-live=\"polite\" hidden>\
+<span id=\"notificationText\"></span>\
+<button type=\"button\" id=\"closeNotification\" class=\"close_notif\">Close</button></div>\
 <div class=\"reader-grid\">\
 <section class=\"panel camera-panel\">\
 <h3>Camera &amp; upload</h3>\
@@ -1080,21 +1106,23 @@ Upload a card image or use a browser camera, choose a set and press Identify.</p
 <select id=\"cameraSelect\" class=\"cam_select\"></select>\
 <button type=\"button\" id=\"reloadCamButton\" class=\"reload_cam_button\">Reload Video</button>\
 <video id=\"webcamFeed\" class=\"webcam_feed\" autoplay playsinline muted></video>\
+<p id=\"cameraStatus\" class=\"muted\" aria-live=\"polite\">Camera idle.</p>\
 <div class=\"row\"><label for=\"imageFile\">Or upload a card image:</label>\
 <input id=\"imageFile\" name=\"imageFile\" type=\"file\" accept=\"image/png,image/x-portable-graymap,image/bmp\"></div>\
 <fieldset class=\"crop-box\"><legend>Client-side crop (optional)</legend>\
-<label for=\"cropX\">Crop X</label><input id=\"cropX\" name=\"cropX\" type=\"number\" min=\"0\" value=\"0\">\
-<label for=\"cropY\">Crop Y</label><input id=\"cropY\" name=\"cropY\" type=\"number\" min=\"0\" value=\"0\">\
-<label for=\"cropW\">Crop Width</label><input id=\"cropW\" name=\"cropW\" type=\"number\" min=\"0\" value=\"0\">\
-<label for=\"cropH\">Crop Height</label><input id=\"cropH\" name=\"cropH\" type=\"number\" min=\"0\" value=\"0\">\
+<div class=\"crop-grid\">\
+<div class=\"crop-field\"><label for=\"cropX\">Crop X</label><input id=\"cropX\" name=\"cropX\" type=\"number\" min=\"0\" value=\"0\"></div>\
+<div class=\"crop-field\"><label for=\"cropY\">Crop Y</label><input id=\"cropY\" name=\"cropY\" type=\"number\" min=\"0\" value=\"0\"></div>\
+<div class=\"crop-field\"><label for=\"cropW\">Crop Width</label><input id=\"cropW\" name=\"cropW\" type=\"number\" min=\"0\" value=\"0\"></div>\
+<div class=\"crop-field\"><label for=\"cropH\">Crop Height</label><input id=\"cropH\" name=\"cropH\" type=\"number\" min=\"0\" value=\"0\"></div>\
+</div>\
 <button type=\"button\" id=\"captureCropButton\">Capture &amp; Crop</button></fieldset>\
-<p id=\"cameraStatus\" class=\"muted\" aria-live=\"polite\">Camera idle.</p>\
 </section>\
 <section class=\"panel identify-panel\">\
 <h3>Identify</h3>\
 <label for=\"setcode\">Set:</label>\
 <select id=\"setcode\" name=\"setcode\" class=\"set_selector\">{options}</select>\
-<button type=\"button\" id=\"identifyButton\" class=\"identify_card_button button-primary\" disabled>IDENTIFY CARD</button>\
+<button type=\"button\" id=\"identifyButton\" class=\"identify_card_button button-primary\" disabled>Identify</button>\
 <div class=\"card-display\">\
 <span id=\"cardName\" class=\"card_name\">&nbsp;</span>\
 <img id=\"cardImage\" class=\"card_image\" src=\"/assets/cardback.svg\" alt=\"card preview\">\
@@ -1117,8 +1145,9 @@ Upload a card image or use a browser camera, choose a set and press Identify.</p
 <textarea id=\"cardList\" class=\"card_list\" rows=\"18\" placeholder=\"Cards you add will appear here!\" aria-label=\"Card list\">{decklist}</textarea>\
 <div class=\"text_buttons\">\
 <button type=\"button\" id=\"sideboardButton\" class=\"sideboard_button text_button\">Start Sideboard</button>\
-<button type=\"button\" id=\"saveButton\" class=\"save_button text_button\">Save to File</button>\
-<button type=\"button\" id=\"clearButton\" class=\"clear_button text_button\">Clear All</button>\
+<button type=\"button\" id=\"saveButton\" class=\"save_button text_button\">Save to File &#128190;</button>\
+<button type=\"button\" id=\"clearButton\" class=\"clear_button text_button\">Clear All &#128163;</button>\
+<button type=\"button\" id=\"testNotification\" class=\"open_notif\">Test Notification</button>\
 </div>\
 <pre id=\"opResult\" aria-live=\"polite\"></pre>\
 </section>\
@@ -1207,8 +1236,8 @@ Keypoints: <strong>{keypoints}</strong> · Reason: <strong>{reason}</strong></p>
 <p class=\"muted\">Created: {created} · Source: {source} · Filename: {filename}</p>\
 <p><a href=\"/api/scans/{id}\">API detail</a> · <a href=\"/api/scans/{id}/image\">Original image</a></p>\
 <h3>Candidates</h3>\
-<table><thead><tr><th>Name</th><th>Set</th><th>Matches</th><th>Confidence</th></tr></thead>\
-<tbody>{cand_rows}</tbody></table>",
+<div class=\"table-wrap\"><table><thead><tr><th>Name</th><th>Set</th><th>Matches</th><th>Confidence</th></tr></thead>\
+<tbody>{cand_rows}</tbody></table></div>",
             mode = escape_html(scan["mode"].as_str().unwrap_or("")),
             confidence = scan["confidence"],
             matches = scan["match_count"],
@@ -1259,9 +1288,9 @@ async fn ui_history(State(state): State<Shared>) -> Response {
         let body = format!(
             "<h2>Scan history</h2>\
 <p class=\"muted\">Showing {} of {} persisted scans (SQLite under --data-dir).</p>\
-<table><thead><tr><th>ID</th><th>Created</th><th>Status</th><th>Mode</th><th>Filename</th>\
+<div class=\"table-wrap\"><table><thead><tr><th>ID</th><th>Created</th><th>Status</th><th>Mode</th><th>Filename</th>\
 <th>Card</th><th>Confidence</th><th>Matches</th><th>Preview</th></tr></thead>\
-<tbody>{rows}</tbody></table>",
+<tbody>{rows}</tbody></table></div>",
             list["count"], list["total"]
         );
         Ok(page_shell("Scan history — P41 MTG Card Reader", &body))
@@ -1295,8 +1324,8 @@ async fn ui_collection(State(state): State<Shared>) -> Response {
             "<h2>Collection / deck list</h2>\
 <p class=\"muted\">{} entries · {} copies (main {}, sideboard {}). \
 Collection lookup is against the local card database only.</p>\
-<table><thead><tr><th>Board</th><th>Qty</th><th>Card</th><th>Set</th><th>Number</th><th>SFID</th></tr></thead>\
-<tbody>{rows}</tbody></table>\
+<div class=\"table-wrap\"><table><thead><tr><th>Board</th><th>Qty</th><th>Card</th><th>Set</th><th>Number</th><th>SFID</th></tr></thead>\
+<tbody>{rows}</tbody></table></div>\
 <h3>Upstream-style deck list text</h3>\
 <pre id=\"decklistText\">{}</pre>",
             summary["count"],
@@ -1505,5 +1534,43 @@ data:image/png;base64,AAAA\r\n--{boundary}\r\nContent-Disposition: form-data; na
             serde_json::from_value(json!({"set_code":"fix","collector_number":"002"})).unwrap();
         assert_eq!(selector_from_object(&obj2).unwrap(), "fix:002");
         assert!(selector_from_object(&Map::new()).is_err());
+    }
+
+    #[test]
+    fn p41_page_shell_modal_notification_and_assets() {
+        let shell = page_shell("Test — P41 MTG Card Reader", "<p>body</p>");
+        for needle in [
+            "id=\"infoModal\"",
+            "role=\"dialog\"",
+            "aria-modal=\"true\"",
+            "id=\"infoButton\"",
+            "open-modal",
+            "Information",
+            "Instructions",
+            "Tools",
+            "class=\"close-modal",
+            "header-inner",
+            "Upstream project",
+            "brand-sub",
+        ] {
+            assert!(shell.contains(needle), "page shell missing {needle}");
+        }
+        let css_asset = OwnAssets::get("app.css").unwrap();
+        let css = std::str::from_utf8(css_asset.data.as_ref()).unwrap();
+        for needle in [".table-wrap", "pre:empty", ".crop-grid", "button:focus-visible"] {
+            assert!(css.contains(needle), "app.css missing {needle}");
+        }
+        let js_asset = OwnAssets::get("app.js").unwrap();
+        let js = std::str::from_utf8(js_asset.data.as_ref()).unwrap();
+        for needle in [
+            "showModal",
+            "close-modal",
+            "testNotification",
+            "closeNotification",
+            "No camera detected",
+            "cardback.svg",
+        ] {
+            assert!(js.contains(needle), "app.js missing {needle}");
+        }
     }
 }

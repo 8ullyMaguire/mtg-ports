@@ -430,19 +430,27 @@ try:
                    'rem1', 'rem4', 'rem10', 'remall', 'sideboardButton', 'saveButton',
                    'clearButton', 'cardList', 'cardImage', 'cardback.svg',
                    'Clean-Room Fixture Set (fix)', 'Second Fixture Archive (tst)', 'User Set (usr)',
-                   'Identify', 'Start Sideboard', 'Save to File', 'Clear All']:
+                   'Identify', 'Start Sideboard', 'Save to File', 'Clear All',
+                   'id="infoModal"', 'role="dialog"', 'aria-modal="true"', 'id="infoButton"',
+                   'open-modal', 'Information', 'Instructions', 'Tools', 'Please Select a Set',
+                   'id="notification"', 'id="testNotification"', 'class="crop-grid"',
+                   'class="brand-sub"', 'Save to File &#128190;', 'Clear All &#128163;']:
         ok(needle in html, f'ui html missing {needle}')
+    ok('All sets</option>' not in html, 'old All sets placeholder still rendered')
     st, h, js = request(base, 'GET', '/assets/app.js')
     js_text = js.decode()
     ok(st == 200 and h.get('content-type', '').startswith('application/javascript'), 'app.js content type')
     for needle in ['getUserMedia', 'enumerateDevices', 'canvas', 'cropCanvas', 'captureAndCropDataUrl',
                    'toDataURL', 'FormData', '/identify_card', 'FileReader', 'saveDecklist',
-                   '/api/collection/add', '/api/collection/remove']:
+                   '/api/collection/add', '/api/collection/remove', 'showModal', 'close-modal',
+                   'testNotification', 'closeNotification', 'No camera detected', 'cardback.svg']:
         ok(needle in js_text, f'app.js missing {needle}')
     st, _, js2 = request(base, 'GET', '/static/app.js')
     ok(st == 200 and js2 == js, '/static app.js equals /assets app.js')
     st, _, css = request(base, 'GET', '/assets/app.css')
-    ok(st == 200 and b'.webcam_feed' in css and b'.card-overlay' in css, 'app.css')
+    for needle in [b'.webcam_feed', b'.card-overlay', b'.table-wrap', b'pre:empty', b'.crop-grid',
+                   b'button:focus-visible']:
+        ok(needle in css, f'app.css missing {needle!r}')
     st, h, svg = request(base, 'GET', '/assets/cardback.svg')
     ok(st == 200 and h.get('content-type') == 'image/svg+xml' and b'<svg' in svg, 'cardback svg')
     st, _, idx_asset = request(base, 'GET', '/assets/index.html')
@@ -459,13 +467,13 @@ try:
 
     st, _, hist_raw = request(base, 'GET', '/history')
     hist = hist_raw.decode()
-    ok(st == 200 and 'Scan history' in hist and 'Fixture Alpha' in hist and '/scan/' in hist, 'history page')
+    ok(st == 200 and 'Scan history' in hist and 'Fixture Alpha' in hist and '/scan/' in hist and 'class="table-wrap"' in hist, 'history page')
     st, _, col_raw = request(base, 'GET', '/collection')
     col_html = col_raw.decode()
-    ok(st == 200 and 'Collection / deck list' in col_html and 'Fixture Gamma' in col_html and '2 Fixture Gamma' in col_html, 'collection page')
+    ok(st == 200 and 'Collection / deck list' in col_html and 'Fixture Gamma' in col_html and '2 Fixture Gamma' in col_html and 'class="table-wrap"' in col_html, 'collection page')
     st, _, result_raw = request(base, 'GET', f'/scan/{http_scan_id}')
     result_html = result_raw.decode()
-    ok(st == 200 and 'scanPreview' in result_html and 'cardOverlay' in result_html, 'result preview/overlay')
+    ok(st == 200 and 'scanPreview' in result_html and 'cardOverlay' in result_html and 'class="table-wrap"' in result_html, 'result preview/overlay')
     for needle in ['data-x="6"', 'data-y="6"', 'data-width="84"', 'data-height="116"', 'Fixture Alpha', 'Confidence', f'/api/scans/{http_scan_id}/image']:
         ok(needle in result_html, f'result page missing {needle}')
     st, _, blank_html_raw = request(base, 'GET', f'/scan/{blank_scan_id}')

@@ -59,6 +59,12 @@
         opt.textContent = d.label || ("camera " + count);
         select.appendChild(opt);
       });
+      if (count === 0) {
+        var none = document.createElement("option");
+        none.value = "";
+        none.textContent = "No camera detected";
+        select.appendChild(none);
+      }
       if (current) select.value = current;
     } catch (err) {
       setStatus("Camera enumeration failed: " + err);
@@ -210,11 +216,14 @@
       } else {
         var text = (await res.text()).trim();
         currentCardSfid = null;
+        currentCardId = null;
         setCardButtons(false);
         var nameEl2 = $("cardName");
         if (nameEl2) nameEl2.innerHTML = "&nbsp;";
         var linkEl2 = $("cardLink");
         if (linkEl2) linkEl2.innerHTML = "&nbsp;";
+        var imgEl2 = $("cardImage");
+        if (imgEl2) imgEl2.src = "/assets/cardback.svg";
         setScanStatus(text || "No card match found.");
       }
     } catch (err) {
@@ -281,6 +290,50 @@
     URL.revokeObjectURL(a.href);
   }
 
+  // --- Info modal (upstream-style Information dialog) --------------------
+  function openInfo() {
+    var modal = $("infoModal");
+    if (!modal) return;
+    if (typeof modal.showModal === "function") {
+      if (!modal.open) modal.showModal();
+    } else {
+      modal.setAttribute("open", "");
+    }
+  }
+
+  function closeInfo() {
+    var modal = $("infoModal");
+    if (!modal) return;
+    if (typeof modal.close === "function") {
+      if (modal.open) modal.close();
+    } else {
+      modal.removeAttribute("open");
+    }
+  }
+
+  // --- Notification banner (Test Notification control) --------------------
+  var notifTimer = null;
+
+  function hideNotification() {
+    var notif = $("notification");
+    if (!notif) return;
+    notif.hidden = true;
+    if (notifTimer) {
+      clearTimeout(notifTimer);
+      notifTimer = null;
+    }
+  }
+
+  function showNotification(message) {
+    var notif = $("notification");
+    var text = $("notificationText");
+    if (!notif || !text) return;
+    text.textContent = message;
+    notif.hidden = false;
+    if (notifTimer) clearTimeout(notifTimer);
+    notifTimer = setTimeout(hideNotification, 6000);
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     var identifyBtn = $("identifyButton");
     if (identifyBtn) identifyBtn.addEventListener("click", identifyCard);
@@ -331,6 +384,31 @@
     if (saveBtn) saveBtn.addEventListener("click", saveDecklist);
     var clearBtn = $("clearButton");
     if (clearBtn) clearBtn.addEventListener("click", clearCollection);
+
+    document.querySelectorAll(".open-modal").forEach(function (btn) {
+      btn.addEventListener("click", openInfo);
+    });
+    document.querySelectorAll(".close-modal").forEach(function (btn) {
+      btn.addEventListener("click", closeInfo);
+    });
+    var infoModal = $("infoModal");
+    if (infoModal) {
+      infoModal.addEventListener("click", function (ev) {
+        if (ev.target === infoModal) closeInfo();
+      });
+    }
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape") closeInfo();
+    });
+
+    var testNotifBtn = $("testNotification");
+    if (testNotifBtn) {
+      testNotifBtn.addEventListener("click", function () {
+        showNotification("Test notification: identified cards and deck-list changes are reported here.");
+      });
+    }
+    var closeNotifBtn = $("closeNotification");
+    if (closeNotifBtn) closeNotifBtn.addEventListener("click", hideNotification);
 
     listCameras();
     startCamera();
