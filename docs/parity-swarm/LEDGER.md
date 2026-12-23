@@ -68,6 +68,10 @@ Rules: 1 port per isolated git worktree; originals observed strictly as black bo
 - P07 Forge — agent-5 (parity/p07-forge; native Java original, black-box best effort)
 - P44 XMage — agent-6 (parity/p44-mage-xmage; native Java original, black-box best effort)
 - P06 Cockatrice — agent-7 (parity/p06-cockatrice; Qt original, black-box best effort)
+- P37 Mana — agent-8 (parity/p37-mana-suite; live andrewgioia.github.io/mana)
+- P08 Phase — agent-9 (parity/p08-phase; live phase-rs.dev)
+- P03 CubeCobra — agent-10 (parity/p03-cubecobra; live cubecobra.com)
+- P19 MTG Desktop Companion — agent-11 (parity/p19-mtgdesktopcompanion; desktop original best effort)
 
 ## Turn log (append one line per turn with commit/gate; do not rewrite history)
 
