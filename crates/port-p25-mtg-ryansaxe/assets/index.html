@@ -3,81 +3,347 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>P25 mtg-ryansaxe — local parity port</title>
+  <meta name="description" content="Local offline parity port of RyanSaxe/mtg: draft pick recommendations, deckbuilding, feature extraction and permitted-data exploration.">
+  <title>mtg-ryansaxe — local parity port</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <header class="top">
-    <h1>P25 mtg-ryansaxe</h1>
-    <p class="sub">Offline single-binary port: feature extraction, permitted-data exploration, deterministic draft recommendations and deckbuilding.</p>
-    <nav aria-label="Sections">
-      <a href="#recommend">Draft helper</a>
-      <a href="#deck">Deckbuilder</a>
-      <a href="#explore">Explore</a>
-      <a href="#charts">Charts</a>
-      <a href="/healthz">Health</a>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 48 48" role="img" aria-label="mtg-ryansaxe local port mark" focusable="false">
+          <rect x="3" y="3" width="42" height="42" rx="10" fill="#eadff7" stroke="#5b3a8e" stroke-width="2"/>
+          <rect x="12" y="10" width="18" height="24" rx="3" fill="#ffffff" stroke="#5b3a8e" stroke-width="1.6"/>
+          <rect x="18" y="14" width="18" height="24" rx="3" fill="#ffffff" stroke="#5b3a8e" stroke-width="1.6"/>
+          <path d="M27 19l3.2 6.4 7 .9-5.1 4.8 1.3 6.9L27 34.7 20.6 38l1.3-6.9L16.8 26.3l7-.9z" fill="#5b3a8e"/>
+        </svg>
+        <div class="brand-text">
+          <div class="brand-line">
+            <h1>mtg-ryansaxe</h1>
+            <span class="badge">P25</span>
+          </div>
+          <p class="sub">Offline single-binary port of RyanSaxe/mtg: draft pick recommendations, deckbuilding, feature extraction and permitted-data exploration. Rust inference only; no TensorFlow, Python or scraping.</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="chip" title="Runtime properties reported by this port">Offline · Rust · SQLite</span>
+        <a class="btn ghost small" href="/healthz">Health JSON</a>
+      </div>
+    </div>
+    <nav class="tabs" aria-label="Port console sections" role="tablist">
+      <button type="button" class="tab" role="tab" id="tab-draft" aria-controls="panel-draft" aria-selected="true" tabindex="0">Draft</button>
+      <button type="button" class="tab" role="tab" id="tab-deck" aria-controls="panel-deck" aria-selected="false" tabindex="-1">Deckbuilder</button>
+      <button type="button" class="tab" role="tab" id="tab-explore" aria-controls="panel-explore" aria-selected="false" tabindex="-1">Explore</button>
+      <button type="button" class="tab" role="tab" id="tab-data" aria-controls="panel-data" aria-selected="false" tabindex="-1">Data</button>
+      <button type="button" class="tab" role="tab" id="tab-tools" aria-controls="panel-tools" aria-selected="false" tabindex="-1">Models &amp; status</button>
     </nav>
   </header>
-  <main>
-    <section class="panel" id="recommend">
-      <h2>Draft pick recommendation</h2>
-      <p class="hint">Simple bot (row 7, partial upstream parity). Uses Rust inference only; no TensorFlow and no scraping.</p>
-      <form id="recommend-form">
-        <label for="pack">Pack cards (comma or newline separated)</label>
-        <textarea id="pack" name="pack" rows="4" required></textarea>
-        <label for="pool">Your pool (optional, comma separated)</label>
-        <textarea id="pool" name="pool" rows="2"></textarea>
-        <label for="position">Pick position (0-based)</label>
-        <input id="position" name="position" type="number" min="0" value="0">
-        <button type="submit">Recommend pick</button>
-      </form>
-      <pre id="recommend-result" aria-live="polite"></pre>
+
+  <main id="main" class="page">
+    <p id="app-status" class="sr-only" role="status" aria-live="polite"></p>
+
+    <section id="panel-draft" class="tab-panel" role="tabpanel" aria-labelledby="tab-draft">
+      <section class="panel" aria-labelledby="recommend-heading">
+        <div class="panel-head">
+          <h2 id="recommend-heading">Draft pick recommendation</h2>
+          <p class="hint">Simple bot using deterministic offline weights. Scores each offered card from the local model; the highest score is recommended.</p>
+        </div>
+        <div class="split">
+          <form id="recommend-form" class="form">
+            <div class="field">
+              <label for="pack">Pack cards</label>
+              <textarea id="pack" name="pack" rows="3" required aria-describedby="pack-help" placeholder="Opt, Shock, Lightning Strike, Divination">Opt, Shock, Lightning Strike, Divination</textarea>
+              <p class="help" id="pack-help">Comma, semicolon or newline separated card names in the current pack.</p>
+            </div>
+            <div class="field">
+              <label for="pool">Your pool <span class="optional">(optional)</span></label>
+              <textarea id="pool" name="pool" rows="2" aria-describedby="pool-help" placeholder="Shock, Lightning Strike">Shock, Lightning Strike</textarea>
+              <p class="help" id="pool-help">Cards already drafted; used for the color-overlap bonus.</p>
+            </div>
+            <div class="field narrow">
+              <label for="position">Pick position (0-based)</label>
+              <input id="position" name="position" type="number" min="0" step="1" value="2" aria-describedby="position-help">
+              <p class="help" id="position-help">0 is the first pick of the pack.</p>
+            </div>
+            <button type="submit" class="btn primary">Recommend pick</button>
+          </form>
+          <div class="result-card">
+            <div class="result-head">
+              <h3>Ranked picks</h3>
+            </div>
+            <div id="recommend-result" class="result" role="status" aria-live="polite">
+              <p class="empty">Run a recommendation to see the recommended card and every offered card's score.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="sim-heading">
+        <div class="panel-head">
+          <h2 id="sim-heading">Draft simulation</h2>
+          <p class="hint">Runs a seeded table of bots through a circular-rotation draft and reports each seat's final pool. Same seed always gives the same result.</p>
+        </div>
+        <div class="split">
+          <form id="sim-form" class="form">
+            <div class="field-grid">
+              <div class="field">
+                <label for="seed">Seed</label>
+                <input id="seed" name="seed" type="number" min="0" step="1" value="42">
+              </div>
+              <div class="field">
+                <label for="seats">Seats</label>
+                <input id="seats" name="seats" type="number" min="2" max="8" step="1" value="8">
+              </div>
+              <div class="field">
+                <label for="packs">Packs</label>
+                <input id="packs" name="packs" type="number" min="1" max="6" step="1" value="3">
+              </div>
+              <div class="field">
+                <label for="picks-per-pack">Picks per pack</label>
+                <input id="picks-per-pack" name="picks_per_pack" type="number" min="1" max="15" step="1" value="14">
+              </div>
+            </div>
+            <button type="submit" class="btn primary">Run simulation</button>
+          </form>
+          <div class="result-card">
+            <div class="result-head">
+              <h3>Simulation summary</h3>
+            </div>
+            <div id="sim-result" class="result" role="status" aria-live="polite">
+              <p class="empty">Run a simulation to see pick counts and the cards each seat drafted.</p>
+            </div>
+          </div>
+        </div>
+      </section>
     </section>
 
-    <section class="panel" id="draft-sim">
-      <h2>Draft simulation</h2>
-      <form id="sim-form">
-        <label for="seed">Seed</label>
-        <input id="seed" name="seed" type="number" value="42" min="0">
-        <label for="seats">Seats</label>
-        <input id="seats" name="seats" type="number" value="8" min="2" max="8">
-        <button type="submit">Run simulation</button>
-      </form>
-      <pre id="sim-result" aria-live="polite"></pre>
+    <section id="panel-deck" class="tab-panel" role="tabpanel" aria-labelledby="tab-deck" hidden>
+      <section class="panel" aria-labelledby="deck-heading">
+        <div class="panel-head">
+          <h2 id="deck-heading">Deckbuilder helper</h2>
+          <p class="hint">Builds a 40-card deck: up to 23 spells scored by the offline builder model, with basics allocated from colored pips. Leftover cards go to the sideboard.</p>
+        </div>
+        <div class="split">
+          <form id="deck-form" class="form">
+            <div class="field narrow">
+              <label for="deck-source">Pool source</label>
+              <select id="deck-source" name="source">
+                <option value="pool" selected>Enter a pool below</option>
+                <option value="d1">Embedded draft d1</option>
+                <option value="d2">Embedded draft d2</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="deck-pool">Pool cards</label>
+              <textarea id="deck-pool" name="pool" rows="3" required aria-describedby="deck-pool-help">2 Lightning Strike, 2 Shock, 2 Opt, 2 Divination, 2 Tarmogoyf, 2 Abrupt Decay</textarea>
+              <p class="help" id="deck-pool-help">Prefix a count to include multiples, for example <code>2 Lightning Strike</code>. Choose an embedded draft above to build from stored picks instead.</p>
+            </div>
+            <button type="submit" class="btn primary">Build deck</button>
+          </form>
+          <div class="result-card">
+            <div class="result-head">
+              <h3>Deck list</h3>
+              <button type="button" class="btn ghost small" id="deck-copy" hidden>Copy deck list</button>
+            </div>
+            <div id="deck-result" class="result" role="status" aria-live="polite">
+              <p class="empty">Build a deck to see the main deck, basics, mana curve and sideboard.</p>
+            </div>
+          </div>
+        </div>
+      </section>
     </section>
 
-    <section class="panel" id="deck">
-      <h2>Deckbuilder helper</h2>
-      <p class="hint">Builds a 40-card deck (23 spells + basics) from a supplied pool.</p>
-      <form id="deck-form">
-        <label for="deck-pool">Pool (e.g. <code>2 Lightning Strike, Shock</code>)</label>
-        <textarea id="deck-pool" name="pool" rows="4" required></textarea>
-        <button type="submit">Build deck</button>
-      </form>
-      <pre id="deck-result" aria-live="polite"></pre>
+    <section id="panel-explore" class="tab-panel" role="tabpanel" aria-labelledby="tab-explore" hidden>
+      <section class="panel" aria-labelledby="explore-heading">
+        <div class="panel-head">
+          <h2 id="explore-heading">Explore permitted corpus</h2>
+          <p class="hint">Summarises the embedded synthetic fixtures and any user-imported CSVs: sorted GIH win rates, per-color averages, mana curve and pick importance. 17Lands scraping is disabled.</p>
+        </div>
+        <div class="btn-row">
+          <button id="explore-button" type="button" class="btn primary">Load exploration summary</button>
+        </div>
+        <div class="result-card standalone">
+          <div class="result-head">
+            <h3>Corpus summary</h3>
+          </div>
+          <div id="explore-result" class="result" role="status" aria-live="polite">
+            <p class="empty">Load the summary to see color ratings, mana curve and the most important picks.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="charts-heading">
+        <div class="panel-head">
+          <h2 id="charts-heading">Visualisation</h2>
+          <p class="hint">Renders the selected chart as a standalone SVG generated locally from the permitted corpus.</p>
+        </div>
+        <div class="form inline-form">
+          <div class="field narrow">
+            <label for="chart-kind">Chart</label>
+            <select id="chart-kind">
+              <option value="colors">Average GIH WR by color</option>
+              <option value="cmc">Mana value curve</option>
+              <option value="picks">Draft pick importance</option>
+            </select>
+          </div>
+          <button id="chart-button" type="button" class="btn primary">Render SVG chart</button>
+        </div>
+        <div id="chart-host" class="chart-host chart-frame" aria-live="polite">
+          <p class="empty">Choose a chart and render it to see the SVG output.</p>
+        </div>
+      </section>
     </section>
 
-    <section class="panel" id="explore">
-      <h2>Explore permitted corpus</h2>
-      <p class="hint">Embedded synthetic fixtures and user-imported CSV/JSON only. 17Lands scraping is disabled.</p>
-      <button id="explore-button" type="button">Load exploration summary</button>
-      <pre id="explore-result" aria-live="polite"></pre>
+    <section id="panel-data" class="tab-panel" role="tabpanel" aria-labelledby="tab-data" hidden>
+      <section class="panel" aria-labelledby="import-heading">
+        <div class="panel-head">
+          <h2 id="import-heading">Import permitted data</h2>
+          <p class="hint">Paste 17Lands-shaped CSV or expansion JSON that you are allowed to use. Network sources and the disabled 17Lands modes are refused without making any request.</p>
+        </div>
+        <div class="split">
+          <form id="import-form" class="form">
+            <div class="field-grid">
+              <div class="field">
+                <label for="import-source">Permission source</label>
+                <select id="import-source" name="source">
+                  <option value="user_import" selected>user_import (permitted)</option>
+                  <option value="17lands_api">17lands_api (disabled)</option>
+                  <option value="17lands_scrape">17lands_scrape (disabled)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="import-kind">Payload kind</label>
+                <select id="import-kind" name="kind">
+                  <option value="auto" selected>Auto-detect</option>
+                  <option value="draft">Draft CSV</option>
+                  <option value="game">Game CSV</option>
+                  <option value="ratings">Ratings CSV</option>
+                  <option value="expansion">Expansion JSON</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="import-content">CSV or JSON content</label>
+              <textarea id="import-content" name="content" rows="5" required aria-describedby="import-help" placeholder="Paste a permitted CSV or JSON payload here"></textarea>
+              <p class="help" id="import-help">The payload is validated, fingerprinted with SHA-256 and recorded in provenance. Nothing is fetched from the network.</p>
+            </div>
+            <div class="btn-row">
+              <button type="submit" class="btn primary">Import data</button>
+              <button type="button" class="btn ghost" id="load-sample-draft">Load sample draft CSV</button>
+              <button type="button" class="btn ghost" id="load-sample-expansion">Load sample expansion JSON</button>
+            </div>
+          </form>
+          <div class="result-card">
+            <div class="result-head">
+              <h3>Import result</h3>
+            </div>
+            <div id="import-result" class="result" role="status" aria-live="polite">
+              <p class="empty">Load a sample or paste permitted data, then import it to see the detected kind, row count and SHA-256.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="export-heading">
+        <div class="panel-head">
+          <h2 id="export-heading">Export snapshot</h2>
+          <p class="hint">Previews the full SQLite snapshot (cards, ratings, picks, decks, models) and offers a local JSON download.</p>
+        </div>
+        <div class="btn-row">
+          <button id="export-button" type="button" class="btn primary">Preview export snapshot</button>
+          <a class="btn ghost" id="export-download" href="#" download="p25-export.json" hidden>Download JSON</a>
+        </div>
+        <div class="result-card standalone">
+          <div class="result-head">
+            <h3>Snapshot contents</h3>
+          </div>
+          <div id="export-result" class="result" role="status" aria-live="polite">
+            <p class="empty">Preview the snapshot to see exported row counts and its schema version.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="features-heading">
+        <div class="panel-head">
+          <h2 id="features-heading">Feature matrix &amp; dataset</h2>
+          <p class="hint">Inspects the deterministic feature matrix built from normalized cards and ratings. CSV downloads are generated by the local binary.</p>
+        </div>
+        <div class="btn-row">
+          <button id="features-button" type="button" class="btn primary">Load feature summary</button>
+          <a class="btn ghost" href="/api/features?format=csv" download="p25-features.csv">Download features CSV</a>
+          <a class="btn ghost" href="/api/cards">Cards JSON</a>
+          <a class="btn ghost" href="/api/ratings">Ratings JSON</a>
+        </div>
+        <div class="result-card standalone">
+          <div class="result-head">
+            <h3>Feature summary</h3>
+          </div>
+          <div id="features-result" class="result" role="status" aria-live="polite">
+            <p class="empty">Load the feature summary to see matrix dimensions, named columns and a preview of the first rows.</p>
+          </div>
+        </div>
+      </section>
     </section>
 
-    <section class="panel" id="charts">
-      <h2>Visualisation</h2>
-      <label for="chart-kind">Chart</label>
-      <select id="chart-kind">
-        <option value="colors">Colors</option>
-        <option value="cmc">Mana value</option>
-        <option value="picks">Draft picks</option>
-      </select>
-      <button id="chart-button" type="button">Render SVG chart</button>
-      <div id="chart-host" class="chart-host" aria-live="polite"></div>
+    <section id="panel-tools" class="tab-panel" role="tabpanel" aria-labelledby="tab-tools" hidden>
+      <section class="panel" aria-labelledby="tools-heading">
+        <div class="panel-head">
+          <h2 id="tools-heading">Evaluation, training &amp; models</h2>
+          <p class="hint">Deterministic offline evaluation and training in Rust. Models are stored in SQLite and artifacts carry SHA-256 checksums.</p>
+        </div>
+        <div class="split">
+          <form id="tools-form" class="form">
+            <div class="field narrow">
+              <label for="epochs">Training epochs</label>
+              <input id="epochs" name="epochs" type="number" min="1" max="50" step="1" value="1">
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn primary" id="eval-button">Run evaluation</button>
+              <button type="submit" class="btn ghost">Train draft model</button>
+              <button type="button" class="btn ghost" id="train-builder-button">Train builder model</button>
+              <button type="button" class="btn ghost" id="preprocess-button">Preprocess expansion</button>
+              <button type="button" class="btn ghost" id="models-button">List models</button>
+            </div>
+            <p class="help">Evaluation scores the current models against stored fixture decks and pick logs. Training is deterministic for a fixed seed.</p>
+          </form>
+          <div class="result-card">
+            <div class="result-head">
+              <h3>Tool output</h3>
+            </div>
+            <div id="tools-result" class="result" role="status" aria-live="polite">
+              <p class="empty">Run an evaluation, training step, preprocess or model listing to see results here.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="provenance-heading">
+        <div class="panel-head">
+          <h2 id="provenance-heading">Sources &amp; provenance</h2>
+          <p class="hint">Shows runtime status, source permission modes and SHA-256 provenance for embedded fixtures and imports.</p>
+        </div>
+        <div class="btn-row">
+          <button id="sources-button" type="button" class="btn primary">Refresh status</button>
+          <a class="btn ghost" href="/api/stats">Stats JSON</a>
+          <a class="btn ghost" href="/api/sources">Sources JSON</a>
+          <a class="btn ghost" href="/provenance">Provenance JSON</a>
+        </div>
+        <div class="result-card standalone">
+          <div class="result-head">
+            <h3>Status &amp; provenance</h3>
+          </div>
+          <div id="provenance-result" class="result" role="status" aria-live="polite">
+            <p class="empty">Refresh status to see runtime counters, source permissions and fixture provenance.</p>
+          </div>
+        </div>
+      </section>
     </section>
   </main>
+
   <footer>
-    <p>Live Arena draft application UI is out of scope for this local port. Upstream is Apache-2.0 by Ryan Saxe; this port is GPL-3.0-only and copies no code or data.</p>
+    <p>Live Arena draft application UI is out of scope for this local port. Upstream is Apache-2.0 by Ryan Saxe; this port is GPL-3.0-only and copies no code or data. Embedded fixtures are synthetic authored test data, not 17Lands data.</p>
   </footer>
   <script src="/app.js"></script>
 </body>

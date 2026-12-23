@@ -1,0 +1,45 @@
+{
+ "url": "http://127.0.0.1:18250/",
+ "tabs": {
+  "desktop:tab-draft": [],
+  "desktop:tab-deck": [],
+  "desktop:tab-explore": [],
+  "desktop:tab-data": [],
+  "desktop:tab-tools": [],
+  "mobile:tab-draft": [],
+  "mobile:tab-deck": [],
+  "mobile:tab-explore": [],
+  "mobile:tab-data": [],
+  "mobile:tab-tools": []
+ },
+ "keyboard": {
+  "afterRight": {
+   "active": "tab-deck",
+   "selected": "tab-deck",
+   "visiblePanel": "panel-deck"
+  },
+  "afterEnd": {
+   "active": "tab-tools",
+   "selected": "tab-tools",
+   "visiblePanel": "panel-tools"
+  }
+ },
+ "states": {
+  "recommend": [],
+  "sim": [],
+  "deck": [],
+  "explore": [],
+  "data": [],
+  "tools": []
+ },
+ "dark": {
+  "dark:tab-draft": [],
+  "dark:tab-deck": [],
+  "dark:tab-explore": [],
+  "dark:tab-data": [],
+  "dark:tab-tools": []
+ },
+ "pageErrors": [],
+ "totalIssueGroups": 0,
+ "ok": true
+}

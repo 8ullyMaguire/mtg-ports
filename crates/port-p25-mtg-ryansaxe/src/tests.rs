@@ -491,3 +491,61 @@ fn defaults_and_normalization_edge_cases() {
     let err2 = normalize_cards(&[]).unwrap_err();
     assert!(format!("{err2:#}").contains("bad_query"));
 }
+
+#[test]
+fn embedded_ui_exposes_all_port_workflows_and_stays_offline() {
+    let html = String::from_utf8(CrateAssets::get("index.html").unwrap().data.to_vec()).unwrap();
+    for marker in [
+        "id=\"recommend-form\"",
+        "id=\"pack\"",
+        "id=\"pool\"",
+        "id=\"sim-form\"",
+        "id=\"deck-form\"",
+        "id=\"deck-source\"",
+        "id=\"explore-button\"",
+        "id=\"chart-kind\"",
+        "id=\"import-form\"",
+        "id=\"export-button\"",
+        "id=\"features-button\"",
+        "id=\"tools-form\"",
+        "id=\"sources-button\"",
+        "role=\"tablist\"",
+        "aria-controls=\"panel-data\"",
+        "src=\"/app.js\"",
+        "href=\"/style.css\"",
+        "class=\"sub\"",
+        "Live Arena draft application UI is out of scope",
+    ] {
+        assert!(html.contains(marker), "embedded index.html missing {marker}");
+    }
+    assert!(!html.contains("http://") && !html.contains("https://"), "UI must stay offline");
+    assert_eq!(html.matches("<h1").count(), 1, "single h1");
+
+    let js = String::from_utf8(CrateAssets::get("app.js").unwrap().data.to_vec()).unwrap();
+    for endpoint in [
+        "/api/recommend",
+        "/api/draft-sim",
+        "/api/build-deck",
+        "/api/explore",
+        "/api/viz",
+        "/api/import",
+        "/api/export",
+        "/api/features",
+        "/api/eval",
+        "/api/train-drafter",
+        "/api/train-builder",
+        "/api/preprocess",
+        "/api/models",
+        "/api/sources",
+        "/provenance",
+    ] {
+        assert!(js.contains(endpoint), "app.js does not wire {endpoint}");
+    }
+    assert!(js.contains("renderRecommendation") && js.contains("renderDeck"), "missing readable renderers");
+    assert!(js.contains("activateTab"), "missing tab keyboard/activation logic");
+
+    let css = String::from_utf8(CrateAssets::get("style.css").unwrap().data.to_vec()).unwrap();
+    assert!(css.contains("focus-visible"), "missing visible focus styles");
+    assert!(css.contains("prefers-color-scheme: dark"), "missing dark scheme");
+    assert!(css.contains("@media (max-width: 820px)"), "missing responsive split layout");
+}

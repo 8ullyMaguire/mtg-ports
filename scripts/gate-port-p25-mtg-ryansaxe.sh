@@ -346,14 +346,20 @@ try:
     st, ct, raw = srv.req("/")
     html = raw.decode()
     assert st == 200 and "text/html" in ct, (st, ct)
-    for marker in ['id="recommend-form"', 'id="pack"', 'id="pool"', 'id="deck-form"', 'id="explore-button"', 'id="chart-kind"', 'src="/app.js"', 'href="/style.css"', 'class="sub"']:
+    for marker in ['id="recommend-form"', 'id="pack"', 'id="pool"', 'id="sim-form"', 'id="deck-form"', 'id="deck-source"', 'id="explore-button"', 'id="chart-kind"', 'id="import-form"', 'id="export-button"', 'id="features-button"', 'id="tools-form"', 'id="sources-button"', 'role="tablist"', 'src="/app.js"', 'href="/style.css"', 'class="sub"']:
         assert marker in html, marker
     assert "http://" not in html and "https://" not in html, "UI must not reference external URLs"
     assert "Live Arena draft application UI is out of scope" in html
+    assert html.count("<h1") == 1, "UI must expose a single h1"
     st, ct, raw = srv.req("/app.js")
     assert st == 200 and "application/javascript" in ct and b"/api/recommend" in raw and b"/api/build-deck" in raw
+    for endpoint in [b"/api/draft-sim", b"/api/explore", b"/api/viz", b"/api/import", b"/api/export", b"/api/features", b"/api/eval", b"/api/train-drafter", b"/api/train-builder", b"/api/preprocess", b"/api/models", b"/api/sources", b"/provenance"]:
+        assert endpoint in raw, f"UI script does not wire {endpoint!r}"
+    for renderer in [b"renderRecommendation", b"renderSimulation", b"renderDeck", b"renderExplore", b"renderStatus", b"activateTab"]:
+        assert renderer in raw, f"UI script missing {renderer!r}"
     st, ct, raw = srv.req("/style.css")
     assert st == 200 and "text/css" in ct and b"focus-visible" in raw
+    assert b"prefers-color-scheme: dark" in raw and b"@media (max-width: 820px)" in raw
     print("HTTP UI/assets PASS (embedded HTML/CSS/JS, labels/forms, no external URLs)")
 
     # stats / sources / provenance

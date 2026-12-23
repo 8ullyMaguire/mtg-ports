@@ -1,0 +1,41 @@
+[
+ {
+  "name": "port-p25-mtg-ryansaxe",
+  "port": 18250,
+  "desktop": {
+   "title": "mtg-ryansaxe — local parity port",
+   "sw": 1280,
+   "cw": 1280,
+   "bg": "rgb(244, 241, 234)",
+   "color": "rgb(27, 26, 23)",
+   "font": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+   "sheets": 1,
+   "styles": 0,
+   "links": 1,
+   "vp": "width=device-width, initial-scale=1",
+   "h1": "mtg-ryansaxe",
+   "text": "Skip to content\nmtg-ryansaxe\nP25\n\nOffline single-binary port of RyanSaxe/mtg: draft pick recommendations, deckbuilding, ",
+   "bad": [],
+   "inputs": 36,
+   "tables": 0
+  },
+  "mobile": {
+   "title": "mtg-ryansaxe — local parity port",
+   "sw": 390,
+   "cw": 390,
+   "bg": "rgb(244, 241, 234)",
+   "color": "rgb(27, 26, 23)",
+   "font": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+   "sheets": 1,
+   "styles": 0,
+   "links": 1,
+   "vp": "width=device-width, initial-scale=1",
+   "h1": "mtg-ryansaxe",
+   "text": "Skip to content\nmtg-ryansaxe\nP25\n\nOffline single-binary port of RyanSaxe/mtg: draft pick recommendations, deckbuilding, ",
+   "bad": [],
+   "inputs": 36,
+   "tables": 0
+  },
+  "ok": true
+ }
+]
