@@ -3,10 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Local clean-room MagicTCGPriceAPI price book: legacy quote endpoints, price history, cards and provenance.">
   <title>MagicTCGPriceAPI — local price book</title>
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to main content</a>
   <header>
     <h1>MagicTCGPriceAPI</h1>
     <p class="tagline">Clean-room local price book port &middot; no live fetch, no scraping</p>
@@ -18,7 +20,7 @@
     <a href="#import">Import</a>
     <a href="#status">Status</a>
   </nav>
-  <main>
+  <main id="main" tabindex="-1">
     <section id="lookup" aria-labelledby="lookup-title">
       <h2 id="lookup-title">Quote lookup</h2>
       <form id="quote-form">
@@ -50,10 +52,11 @@
       <div id="history-result" role="status" aria-live="polite"></div>
       <div class="table-wrap">
         <table id="history-table">
+          <caption>Price observations for the selected card and set</caption>
           <thead>
-            <tr><th>Provider</th><th>Set</th><th>Observed</th><th>Low</th><th>Mid</th><th>High</th><th>Price</th></tr>
+            <tr><th scope="col">Provider</th><th scope="col">Set</th><th scope="col">Observed</th><th scope="col">Low</th><th scope="col">Mid</th><th scope="col">High</th><th scope="col">Price</th></tr>
           </thead>
-          <tbody></tbody>
+          <tbody><tr class="empty-row"><td colspan="7">No history loaded yet. Search a card above.</td></tr></tbody>
         </table>
       </div>
     </section>
@@ -68,19 +71,20 @@
       <div id="cards-result" role="status" aria-live="polite"></div>
       <div class="table-wrap">
         <table id="cards-table">
+          <caption>Stored printings with their latest quotes</caption>
           <thead>
-            <tr><th>Name</th><th>Set</th><th>Code</th><th>TCG low</th><th>eBay</th><th>CFB</th><th>Image</th></tr>
+            <tr><th scope="col">Name</th><th scope="col">Set</th><th scope="col">Code</th><th scope="col">TCG low</th><th scope="col">eBay</th><th scope="col">CFB</th><th scope="col">Image</th></tr>
           </thead>
-          <tbody></tbody>
+          <tbody><tr class="empty-row"><td colspan="7">Loading printings…</td></tr></tbody>
         </table>
       </div>
     </section>
 
     <section id="import" aria-labelledby="import-title">
       <h2 id="import-title">Import a local price book</h2>
-      <p class="hint">Paste a JSON price book. Only local user-supplied data is accepted; imports are hashed and recorded in provenance.</p>
+      <p class="hint" id="import-hint">Paste a JSON price book. Only local user-supplied data is accepted; imports are hashed and recorded in provenance.</p>
       <label for="book-json">Price book JSON</label>
-      <textarea id="book-json" rows="10" spellcheck="false" placeholder='{"version":"my-book","cards":[]}'></textarea>
+      <textarea id="book-json" rows="10" spellcheck="false" aria-describedby="import-hint" placeholder='{"version":"my-book","cards":[]}'></textarea>
       <div class="actions">
         <button id="import-button" type="button">Import price book</button>
         <button id="load-sample" type="button">Load sample book</button>
@@ -95,10 +99,11 @@
       <h3>Snapshots</h3>
       <div class="table-wrap">
         <table id="snapshots-table">
+          <caption>Imported price book snapshots</caption>
           <thead>
-            <tr><th>Id</th><th>Version</th><th>Source</th><th>Cards</th><th>Observations</th><th>Active</th></tr>
+            <tr><th scope="col">Id</th><th scope="col">Version</th><th scope="col">Source</th><th scope="col">Cards</th><th scope="col">Observations</th><th scope="col">Active</th></tr>
           </thead>
-          <tbody></tbody>
+          <tbody><tr class="empty-row"><td colspan="6">No snapshots loaded yet.</td></tr></tbody>
         </table>
       </div>
     </section>

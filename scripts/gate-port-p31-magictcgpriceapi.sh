@@ -26,10 +26,10 @@ for r in rows:
     if r['status'] == 'pass' and ('todo' in r['test'].lower() or 'todo' in r['evidence'].lower()):
         sys.exit(f'todo marker in pass row {r["id"]}')
 ids = [r['id'] for r in rows]
-expected = [f'P31-{i:02d}' for i in range(1, 13)]
+expected = [f'P31-{i:02d}' for i in range(1, 14)]
 if ids != expected:
-    sys.exit(f'expected 12 combined inventory rows P31-01..P31-12, got {ids}')
-must = {f'P31-{i:02d}': 'pass' for i in range(1, 13)}
+    sys.exit(f'expected 13 combined inventory rows P31-01..P31-13, got {ids}')
+must = {f'P31-{i:02d}': 'pass' for i in range(1, 14)}
 must['P31-08'] = 'out-of-scope'
 for rid, status in must.items():
     got = next(r['status'] for r in rows if r['id'] == rid)
@@ -358,6 +358,7 @@ def legacy_quote(path, expected_bytes, expect_cache=None):
     payload, hdrs = req(path, raw=True)
     assert payload == expected_bytes, f"{path}: {payload!r} != {expected_bytes!r}"
     assert hdrs.get("Content-Type") == "application/json", hdrs.get("Content-Type")
+    assert hdrs.get("Cache-Control") == "no-cache", hdrs.get("Cache-Control")
     assert hdrs.get("X-Cache-TTL") == "300"
     if expect_cache is not None:
         assert hdrs.get("X-Cache") == expect_cache, hdrs.get("X-Cache")
@@ -397,6 +398,8 @@ assert index_h.get("Content-Type", "").startswith("text/html")
 index = index_bytes.decode()
 assert "MagicTCGPriceAPI" in index and 'id="quote-form"' in index and 'id="cardname"' in index
 assert 'id="history-table"' in index and 'id="import-button"' in index and 'id="status-panel"' in index
+assert 'class="skip-link"' in index and 'id="main"' in index and '<caption>' in index and 'scope="col"' in index
+assert 'class="empty-row"' in index and 'aria-describedby="import-hint"' in index
 assert '<script src="/static/app.js"></script>' in index and "https://" not in index and "http://" not in index
 ui_slash, _ = req("/ui/", raw=True)
 assert ui_slash == index_bytes
@@ -404,10 +407,12 @@ appjs_bytes, appjs_h = req("/static/app.js", raw=True)
 appjs = appjs_bytes.decode()
 assert "javascript" in appjs_h.get("Content-Type", "") and "fetch(" in appjs
 assert "/api/tcgplayer/price.json" in appjs and "URLSearchParams" in appjs and 'response.headers.get("x-cache")' in appjs
+assert "price-list" in appjs and "empty-row" in appjs and "Raw JSON" in appjs
 assert "https://" not in appjs and "http://" not in appjs
 css_bytes, css_h = req("/static/style.css", raw=True)
 css = css_bytes.decode()
 assert "text/css" in css_h.get("Content-Type", "") and "@media (max-width: 820px)" in css and "@media (max-width: 520px)" in css and "--accent" in css
+assert ".skip-link" in css and ":focus-visible" in css and ".price-value" in css
 shared, _ = req("/assets/README.txt", raw=True)
 assert shared, "shared port-ui asset missing"
 sample, _ = req("/api/sample-book")
@@ -459,8 +464,19 @@ assert status3["active_snapshot"]["version"] == "smoke-v2"
 final_book, _ = req("/api/export-book", raw=True)
 assert final_book == custom_raw
 
-err, _ = req("/api/tcgplayer/price.json", code=400)
-assert err["error"] == "bad_query", err
+# Original legacy shape: absent/blank cardname -> 200 empty-string arrays.
+for ep, want in [
+    ("/api/tcgplayer/price.json", b'["", "", ""]'),
+    ("/api/ebay/price.json", b'[""]'),
+    ("/api/cfb/price.json", b'[""]'),
+    ("/api/images/imageurl.json", b'[""]'),
+]:
+    payload, hdrs = req(ep + "?smoke=empty", raw=True)
+    assert payload == want, (ep, payload)
+    assert hdrs.get("Content-Type") == "application/json", hdrs.get("Content-Type")
+    assert hdrs.get("Cache-Control") == "no-cache", hdrs.get("Cache-Control")
+blank_payload, _ = req("/api/tcgplayer/price.json?cardname=%20%20&smoke=blank", raw=True)
+assert blank_payload == b'["", "", ""]', blank_payload
 err, _ = req("/api/tcgplayer/price.json?cardname=Nope", code=404)
 assert err["error"] == "price_not_found", err
 err, _ = req("/api/tcgplayer/price.json?cardname=Tarmogoyf&cardset=NoSuchSet", code=404)

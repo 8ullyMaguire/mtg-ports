@@ -9,9 +9,9 @@ use axum::{Json, Router};
 use clap::{Args as ClapArgs, Parser as ClapParser, Subcommand};
 use port_core::{health_payload, open_db, record_provenance, resolve_data_dir, sha256_hex};
 use port_p31_magictcgpriceapi::{
-    fixture_hashes, legacy_cache_key, parse_price_book, require_cardname, LegacyEndpoint,
-    Observation, ParsedBook, PriceIndex, QueryError, QuoteCache, ATTRIBUTION, CACHE_TTL_SECONDS,
-    FIXTURE_PRICE_BOOK, MIGRATION_SQL, PORT_ID, PROVIDERS, STATE_SCHEMA,
+    fixture_hashes, legacy_cache_key, legacy_empty_payload, parse_price_book, require_cardname,
+    LegacyEndpoint, Observation, ParsedBook, PriceIndex, QueryError, QuoteCache, ATTRIBUTION,
+    CACHE_TTL_SECONDS, FIXTURE_PRICE_BOOK, MIGRATION_SQL, PORT_ID, PROVIDERS, STATE_SCHEMA,
 };
 use rusqlite::{params, Connection, OptionalExtension};
 use rust_embed::RustEmbed;
@@ -809,6 +809,7 @@ fn legacy_body_response(body: String, cache_state: &'static str) -> Response {
         StatusCode::OK,
         [
             (header::CONTENT_TYPE, "application/json"),
+            (header::CACHE_CONTROL, "no-cache"),
             (HeaderName::from_static("x-cache"), cache_state),
             (HeaderName::from_static("x-cache-ttl"), "300"),
         ],
@@ -828,10 +829,10 @@ fn legacy_http(
         .or_else(|| params.get("setname"))
         .cloned()
         .unwrap_or_default();
-    let cardname = match require_cardname(&cardname_raw) {
-        Ok(name) => name,
-        Err(e) => return query_error_response(e),
-    };
+    // Original App Engine routes answered a missing/blank cardname with HTTP
+    // 200 and empty placeholder strings; keep that legacy shape (the CLI still
+    // validates the argument, as it is a local extension).
+    let cardname = cardname_raw.trim().to_string();
     let key = legacy_cache_key(endpoint, &cardname, &cardset);
     let now = now_ms();
     if let Ok(mut cache) = state.cache.lock() {
@@ -840,6 +841,9 @@ fn legacy_http(
         }
     }
     let result: Result<String> = (|| {
+        if cardname.is_empty() {
+            return Ok(legacy_empty_payload(endpoint).to_string());
+        }
         let conn = state.db.lock().map_err(|_| anyhow!("internal_error: lock poisoned"))?;
         let index = load_index(&conn)?;
         index

@@ -23,6 +23,26 @@ fn money_parsing_and_formatting() {
 }
 
 #[test]
+fn empty_cardname_matches_original_empty_arrays() {
+    assert_eq!(
+        legacy_empty_payload(LegacyEndpoint::Tcgplayer),
+        "[\"\", \"\", \"\"]"
+    );
+    assert_eq!(legacy_empty_payload(LegacyEndpoint::Ebay), "[\"\"]");
+    assert_eq!(legacy_empty_payload(LegacyEndpoint::Cfb), "[\"\"]");
+    assert_eq!(legacy_empty_payload(LegacyEndpoint::ImageUrl), "[\"\"]");
+    // The core quote helper (used by the local CLI) still requires a name;
+    // the HTTP legacy layer maps a blank/missing cardname to the arrays above.
+    assert_eq!(
+        fixture_index()
+            .legacy_payload(LegacyEndpoint::Tcgplayer, "  ", "")
+            .unwrap_err()
+            .code,
+        "bad_query"
+    );
+}
+
+#[test]
 fn python_json_dumps_matches_legacy_array_spacing() {
     let body = python_dumps_strings(&[
         "$97.25".to_string(),
