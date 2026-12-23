@@ -180,6 +180,7 @@ assert table.startswith('SEQ'), table
 lstats = run(['log', 'stats'])
 assert lstats['total'] >= 4 and lstats['errorCount'] >= 2 and lstats['avgTopConfidence'] is not None, lstats
 assert lstats['byDecision'].get('matched', 0) >= 2 and lstats['byDecision'].get('error', 0) >= 2
+assert 'ERROR' in table and 'bad_image' in table, table
 
 # --- collection opt-in, update, remove, export/import ----------------------
 json.dump({'queryingEnabled': True, 'collectionEnabled': True}, open(cfg_cli, 'w'))
@@ -362,10 +363,20 @@ try:
     assert '<meta name="viewport"' in html and 'MTG Card Analyzer' in html
     assert 'aria-live' in html and 'role="status"' in html
     assert 'scan-form' in html and 'analyze-form' in html and 'collection-form' in html
+    assert 'class="skip-link"' in html and '<main id="main">' in html
+    assert 'accept=".bmp,.png,.jpg,.jpeg,.gif"' in html and 'image/*' not in html
+    assert 'id="scan-summary"' in html and 'id="analyze-summary"' in html
+    assert 'id="scan-raw-wrap"' in html and 'id="analyze-raw-wrap"' in html
+    assert 'id="scan-query"' in html and 'id="scan-collection"' in html and 'id="scan-debug"' in html
+    assert 'id="log-stats"' in html and 'id="prov-summary"' in html
     assert '"/api/scan"' in js and 'data_base64' in js and 'btoa' in js
     assert '/api/analyze' in js and '/api/collection/update' in js
+    assert '/api/log/stats' in js and '/api/provenance' in js and 'method: "DELETE"' in js
+    assert 'innerHTML' not in js, 'app.js must render untrusted data via textContent/DOM APIs'
+    assert 'query: $("scan-query").checked' in js and 'enable_collection: $("scan-collection").checked' in js
+    assert 'btn-danger' in js and 'Remove ${entry.card_name}' in js
     assert '720px' in css and 'prefers-reduced-motion' in css and 'focus-visible' in css
-    assert 'prefers-color-scheme' in css
+    assert 'prefers-color-scheme' in css and '--accent-strong' in css
     for asset in (html, js, css):
         assert 'http://' not in asset and 'https://' not in asset, 'external URL in UI asset'
 
@@ -395,6 +406,30 @@ try:
     assert upload['persistence']['collection_entry']['quantity'] == 2
     http_request('POST', '/api/scan', {'data_base64': '!!!'}, expect=400)
     http_request('POST', '/api/scan', {}, expect=400)
+
+    # Per-scan JSON overrides mirror --query / --enable-collection / --debug / --no-local-cache.
+    suppressed, _ = http_request('POST', '/api/scan', {
+        'filename': 'pacifism_m20.bmp',
+        'data_base64': base64.b64encode(pac_bytes).decode(),
+        'query': False,
+        'enable_collection': True,
+    })
+    assert suppressed['decision'] == 'matched'
+    assert suppressed['persistence']['collection_written'] is False
+    assert suppressed['persistence']['collection_requested'] is False
+    http_request('POST', '/api/scan', {
+        'filename': 'pacifism_m20.bmp',
+        'data_base64': base64.b64encode(pac_bytes).decode(),
+        'query': 'yes',
+    }, expect=400)
+    no_cache, _ = http_request('POST', '/api/scan', {
+        'filename': 'pacifism_m20.bmp',
+        'data_base64': base64.b64encode(pac_bytes).decode(),
+        'no_local_cache': True,
+        'query': False,
+        'enable_collection': True,
+    })
+    assert no_cache['persistence']['local_cache_enabled'] is False
 
     coll_http, _ = http_request('GET', '/api/collection')
     assert coll_http['count'] == 1 and coll_http['entries'][0]['quantity'] == 2
@@ -476,6 +511,73 @@ finally:
     except subprocess.TimeoutExpired:
         server.kill()
     server.wait()
+
+# --- default-config server: browser opt-ins enable per-scan collection writes ---
+default_data = os.path.join(SMOKE, 'http_default_data')
+sock = socket.socket(); sock.bind(('127.0.0.1', 0)); port2 = sock.getsockname()[1]; sock.close()
+addr2 = f'127.0.0.1:{port2}'
+server2 = subprocess.Popen(
+    [BIN, '--data-dir', default_data, '--headless', 'serve', '--addr', addr2],
+    stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env,
+)
+base2 = f'http://{addr2}'
+
+def http2_request(method, path, body=None, expect=200):
+    data = None
+    headers = {}
+    if body is not None:
+        data = json.dumps(body).encode()
+        headers['content-type'] = 'application/json'
+    req = urllib.request.Request(base2 + path, data=data, headers=headers, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            raw = resp.read().decode(); status = resp.status
+    except urllib.error.HTTPError as exc:
+        raw = exc.read().decode(); status = exc.code
+    if status != expect:
+        raise SystemExit(f'HTTP2 {method} {path}: status={status} expect={expect} body={raw!r}')
+    try:
+        return json.loads(raw), raw
+    except json.JSONDecodeError:
+        return None, raw
+
+try:
+    h2 = None
+    for _ in range(100):
+        if server2.poll() is not None:
+            out, err = server2.communicate()
+            raise SystemExit(f'default server exited early rc={server2.returncode} stderr={err!r}')
+        try:
+            h2, _ = http2_request('GET', '/healthz')
+            break
+        except Exception:
+            time.sleep(0.05)
+    assert h2 is not None and h2['status'] == 'ok'
+    payload = {'filename': 'pacifism_m20.bmp', 'data_base64': base64.b64encode(pac_bytes).decode()}
+    dry, _ = http2_request('POST', '/api/scan', payload)
+    assert dry['persistence']['collection_written'] is False and dry['persistence']['collection_requested'] is False
+    opt, _ = http2_request('POST', '/api/scan', dict(payload, query=True, enable_collection=True, debug=True))
+    assert opt['persistence']['collection_requested'] is True
+    assert opt['persistence']['collection_written'] is True
+    assert opt['persistence']['collection_entry']['quantity'] == 1
+    one_opt, _ = http2_request('POST', '/api/scan', dict(payload, query=True, enable_collection=False))
+    assert one_opt['persistence']['collection_written'] is False
+    two_opt, _ = http2_request('POST', '/api/scan', dict(payload, query=False, enable_collection=True))
+    assert two_opt['persistence']['collection_written'] is False
+    coll2, _ = http2_request('GET', '/api/collection')
+    assert coll2['count'] == 1 and coll2['entries'][0]['quantity'] == 1, coll2
+    http2_request('POST', '/api/scan', dict(payload, debug='nope'), expect=400)
+    log2, _ = http2_request('GET', '/api/log?limit=10')
+    assert log2['count'] >= 4 and any(e['decision'] == 'matched' for e in log2['entries'])
+    stats2, _ = http2_request('GET', '/api/log/stats')
+    assert stats2['total'] >= 4
+finally:
+    server2.terminate()
+    try:
+        server2.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        server2.kill()
+    server2.wait()
 
 print('smoke walk: CLI + HTTP + UI + provenance PASSED')
 PY

@@ -677,6 +677,31 @@ fn scan_path(
     enable_collection: bool,
     debug: bool,
 ) -> Result<ScanOutcome> {
+    scan_path_with_cache(
+        conn,
+        data_dir,
+        config,
+        font,
+        path,
+        query_allowed,
+        enable_collection,
+        debug,
+        config.local_cache_enabled,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn scan_path_with_cache(
+    conn: &Connection,
+    data_dir: &FsPath,
+    config: &Config,
+    font: &port_p42_mtg_card_analyzer::Font,
+    path: &FsPath,
+    query_allowed: bool,
+    enable_collection: bool,
+    debug: bool,
+    log_enabled: bool,
+) -> Result<ScanOutcome> {
     let bytes = fs::read(path).with_context(|| format!("read {}", path.display()))?;
     scan_bytes(
         conn,
@@ -688,7 +713,7 @@ fn scan_path(
         query_allowed,
         enable_collection,
         debug,
-        config.local_cache_enabled,
+        log_enabled,
     )
 }
 
@@ -837,20 +862,31 @@ fn scan_config_overrides(
 
 fn table_log(entries: &[Value]) -> String {
     if entries.is_empty() {
-        return "No log entries.".to_string();
+        return "No operations logged yet.".to_string();
     }
-    let mut out = String::from("SEQ  LOGGED_AT                 DECISION         NAME                         FILE\n");
+    let mut out = String::from(
+        "SEQ  LOGGED_AT                 DECISION         NAME                         FILE                                               ERROR\n",
+    );
     for e in entries {
         out.push_str(&format!(
-            "{:<4} {:<26} {:<16} {:<28} {}\n",
+            "{:<4} {:<26} {:<16} {:<28} {:<50} {}\n",
             e.get("seq").and_then(|v| v.as_i64()).unwrap_or(0),
             e.get("loggedAt").and_then(|v| v.as_str()).unwrap_or(""),
             e.get("decision").and_then(|v| v.as_str()).unwrap_or(""),
             e.get("matchedName").and_then(|v| v.as_str()).unwrap_or("-"),
-            e.get("filePath").and_then(|v| v.as_str()).unwrap_or("")
+            e.get("filePath").and_then(|v| v.as_str()).unwrap_or(""),
+            e.get("error").and_then(|v| v.as_str()).unwrap_or("")
         ));
     }
     out
+}
+
+fn scan_bool_override(doc: &Value, key: &str, default: bool) -> Result<bool> {
+    match doc.get(key) {
+        None | Some(Value::Null) => Ok(default),
+        Some(Value::Bool(value)) => Ok(*value),
+        Some(_) => bail!("bad_request: scan option \"{key}\" must be a boolean"),
+    }
 }
 
 fn log_entries(conn: &Connection, limit: usize, since: Option<&str>) -> Result<Vec<Value>> {
@@ -2094,16 +2130,23 @@ async fn http_scan(State(state): State<AppState>, body: String) -> Response {
             .map_err(|e| anyhow!("bad_request: invalid JSON body: {e}"))?;
         let conn = state.db.lock().map_err(|_| anyhow!("lock_poisoned"))?;
         let font = port_p42_mtg_card_analyzer::parse_font(port_p42_mtg_card_analyzer::FIXTURE_FONT)?;
+        let query_allowed = scan_bool_override(&doc, "query", state.config.querying_enabled)?;
+        let enable_collection =
+            scan_bool_override(&doc, "enable_collection", state.config.collection_enabled)?;
+        let debug = scan_bool_override(&doc, "debug", state.config.debug_logging)?;
+        let no_local_cache = scan_bool_override(&doc, "no_local_cache", false)?;
+        let log_enabled = state.config.local_cache_enabled && !no_local_cache;
         if let Some(path) = doc.get("path").and_then(|v| v.as_str()) {
-            let outcome = scan_path(
+            let outcome = scan_path_with_cache(
                 &conn,
                 &state.data_dir,
                 &state.config,
                 &font,
                 FsPath::new(path),
-                state.config.querying_enabled,
-                state.config.collection_enabled,
-                state.config.debug_logging,
+                query_allowed,
+                enable_collection,
+                debug,
+                log_enabled,
             )?;
             return Ok(outcome.report);
         }
@@ -2120,10 +2163,10 @@ async fn http_scan(State(state): State<AppState>, body: String) -> Response {
                 &font,
                 &format!("upload:{filename}"),
                 &bytes,
-                state.config.querying_enabled,
-                state.config.collection_enabled,
-                state.config.debug_logging,
-                state.config.local_cache_enabled,
+                query_allowed,
+                enable_collection,
+                debug,
+                log_enabled,
             )?;
             return Ok(outcome.report);
         }
