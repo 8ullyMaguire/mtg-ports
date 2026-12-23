@@ -3535,27 +3535,28 @@ fn ui_response(path: &str) -> Response {
 section{border:1px solid #33384a;border-radius:8px;padding:1rem;margin:1rem 0;background:#1b1d25}
 input,button,textarea{font:inherit;margin:.2rem;padding:.35rem;border-radius:4px;border:1px solid #3b4255;background:#101218;color:#e8e8ee}
 button{background:#3157a6;cursor:pointer}pre{white-space:pre-wrap;background:#0c0d12;padding:.6rem;border-radius:6px;min-height:2rem}@media (max-width:720px){body{margin:.75rem}section{padding:.75rem}pre{overflow-x:auto}input,select,textarea,button{max-width:100%;box-sizing:border-box}}</style></head>
-<body><h1>P06 Cockatrice local port</h1>
+<body><main><h1>P06 Cockatrice local port</h1>
 <p>Rooms, table seats/life/counters, permanents/tokens, dice/coin, sideboard, chat, buddies, admin and replay share.</p>
 <section><h2>Rooms</h2>
-<form id="roomForm"><input id="roomName" placeholder="room name" required><input id="roomOwner" value="alice" placeholder="owner">
-<select id="roomVisibility"><option value="public">public</option><option value="private">private</option></select>
-<input id="roomPassword" placeholder="password (private)"><button>Create room</button></form>
-<form id="roomListForm"><input id="roomActor" value="alice" placeholder="actor"><button>List rooms</button></form>
+<form id="roomForm"><input id="roomName" placeholder="room name" required aria-label="Room name"><input id="roomOwner" value="alice" placeholder="owner" aria-label="Room owner">
+<select id="roomVisibility" aria-label="Room visibility"><option value="public">public</option><option value="private">private</option></select>
+<input id="roomPassword" placeholder="password (private)" aria-label="Room password"><button>Create room</button></form>
+<form id="roomListForm"><input id="roomActor" value="alice" placeholder="actor" aria-label="Room actor"><button>List rooms</button></form>
 <pre id="roomsOut"></pre></section>
 <section><h2>Table and chat</h2>
-<form id="chatForm"><input id="chatRoom" value="room-1" placeholder="room id"><input id="chatUser" value="alice" placeholder="user">
-<input id="chatMessage" placeholder="message" required><button>Send chat</button></form>
-<form id="diceForm"><input id="diceRoom" value="room-1" placeholder="room id"><input id="diceUser" value="alice" placeholder="user">
-<input id="diceSides" value="6" type="number"><button>Roll dice</button></form>
-<form id="joinForm"><input id="joinRoom" value="room-1" placeholder="room id"><input id="joinUser" value="bob" placeholder="user">
-<select id="joinRole"><option value="player">player</option><option value="spectator">spectator</option></select><button>Join room</button></form>
+<form id="chatForm"><input id="chatRoom" value="room-1" placeholder="room id" aria-label="Room id"><input id="chatUser" value="alice" placeholder="user" aria-label="Chat user">
+<input id="chatMessage" placeholder="message" required aria-label="Chat message"><button>Send chat</button></form>
+<form id="diceForm"><input id="diceRoom" value="room-1" placeholder="room id" aria-label="Room id"><input id="diceUser" value="alice" placeholder="user" aria-label="Dice user">
+<input id="diceSides" value="6" type="number" aria-label="Dice sides"><button>Roll dice</button></form>
+<form id="joinForm"><input id="joinRoom" value="room-1" placeholder="room id" aria-label="Room id"><input id="joinUser" value="bob" placeholder="user" aria-label="Join user">
+<select id="joinRole" aria-label="Join role"><option value="player">player</option><option value="spectator">spectator</option></select><button>Join room</button></form>
 <pre id="tableOut"></pre></section>
 <section><h2>History, log and replay</h2>
-<form id="historyForm"><input id="historyRoom" value="room-1" placeholder="room id"><input id="historyUser" value="alice" placeholder="viewer"><button>Chat history</button></form>
-<form id="replayForm"><input id="replayRoom" value="room-1" placeholder="room id"><button>Share replay</button></form>
-<form id="replayViewForm"><input id="replayToken" placeholder="replay token"><button>Open replay</button></form>
+<form id="historyForm"><input id="historyRoom" value="room-1" placeholder="room id" aria-label="Room id"><input id="historyUser" value="alice" placeholder="viewer" aria-label="Viewer"><button>Chat history</button></form>
+<form id="replayForm"><input id="replayRoom" value="room-1" placeholder="room id" aria-label="Room id"><button>Share replay</button></form>
+<form id="replayViewForm"><input id="replayToken" placeholder="replay token" aria-label="Replay token"><button>Open replay</button></form>
 <pre id="historyOut"></pre></section>
+</main>
 <script>
 const out=id=>document.getElementById(id);
 async function post(path,body){const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});return await r.json();}

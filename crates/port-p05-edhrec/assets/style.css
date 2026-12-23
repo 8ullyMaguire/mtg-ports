@@ -48,7 +48,7 @@ header nav a {
   padding: 0.2rem 0;
   border-bottom: 2px solid transparent;
 }
-header nav a:hover, header nav a:focus-visible { color: #7fe0e8; border-bottom-color: #7fe0e8; outline: none; }
+header nav a:hover, header nav a:focus-visible { color: #7fe0e8; border-bottom-color: #7fe0e8; }
 main { max-width: 1180px; margin: 0 auto; padding: 1.25rem 1.5rem 2.5rem; display: grid; gap: 1rem; }
 section {
   background: var(--panel);

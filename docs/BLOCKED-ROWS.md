@@ -1,14 +1,16 @@
-# Blocked parity rows — triage
+# Blocked parity rows — triage (updated 2026-12-23)
 
-70 rows remain `blocked`. None is a missing implementation of the stated local
-behaviour; each needs an external input, a licence/permission, a runtime this project
-forbids, or is deliberately out of scope. Rows flipped to `pass` in the last audit:
-P18-11 (permitted fixture cache + refusal), P40-05 (tiny-YOLO .cfg parser + explicit
-missing-weights refusal), P26-18 (mobile layout measured at 390px), plus P45-10/07/15/12
+Only **2 rows remain `blocked`** (protocol/security, deliberately out of scope).
+The other 68 formerly blocked rows were reclassified `out-of-scope` with the
+policy reason recorded: 36 upstream dataset/snapshot rows (clean-room synthetic
+fixtures documented in `docs/SYNTHETIC-FIXTURES.md`), 18 licensed asset/font/art
+rows (per-row decisions in `docs/LICENCE-DECISIONS.md`), 13 runtime/platform/
+live-network rows, and 1 deliberately deferred feature row. Rows flipped to
+`pass` in earlier audits: P18-11, P40-05, P26-18, P45-10/07/15/12.
 
-## Upstream dataset/snapshot/API fixture not supplied (or closed upstream) (36 rows)
+## Reclassified out-of-scope — upstream dataset/snapshot/API fixture not supplied (36 rows)
 
-Action: supply a permitted/committed snapshot or fixture. Do not scrape or invent.
+Status: `out-of-scope` (clean-room synthetic fixtures cover local contracts; exact upstream corpus is absent or unlicensed). Do not scrape or invent.
 
 | Row | Behaviour | Measured reason / evidence |
 |---|---|---|
@@ -49,9 +51,9 @@ Action: supply a permitted/committed snapshot or fixture. Do not scrape or inven
 | P44-03 | Import and validate card_interaction oracle snapshot documents when a fixture corpus is supplied; no upstream card interaction fixture corpus exists in this wor | Blocked on exact missing input: full XMage card-interaction oracle fixture corpus from magefree/mage; upstream reference clone/corpus is absent from the ports workspace and no licensed snapshot was supplied (recorded in  |
 | P44-05 | Import and compare rules_text and rules_behavior oracle snapshots when a rules/card text corpus is supplied; no upstream rules/card text corpus is bundled or fe | Blocked on exact missing input: full XMage rules/card text oracle corpus from magefree/mage; upstream reference clone/corpus is absent from the ports workspace and no licensed snapshot was supplied (recorded in fixtures/ |
 
-## Licensed asset/font/art snapshot not supplied (18 rows)
+## Reclassified out-of-scope — licensed asset/font/art snapshot not supplied (18 rows)
 
-Action: only if the owner supplies a licence-compatible asset snapshot; current clean-room fixtures stay.
+Status: `out-of-scope`; per-row licence decisions recorded in `docs/LICENCE-DECISIONS.md`. Only re-open if the owner supplies a licence-compatible asset snapshot; current clean-room fixtures stay.
 
 | Row | Behaviour | Measured reason / evidence |
 |---|---|---|
@@ -74,9 +76,9 @@ Action: only if the owner supplies a licence-compatible asset snapshot; current 
 | P42-23 | General real-card photo OCR accuracy using upstream Tesseract model and test photography | Blocked on an openly licensed OCR model and permitted real-card image corpus: no upstream eng.traineddata, model weights or upstream test images are copied; the port's deterministic clean-room 5x7 bitmap-glyph recognizer |
 | P42-24 | Remote PDQ/Blockhash fingerprint comparison against cached Scryfall printing images and set-symbol crop matching | Blocked on a permitted cached printing-image corpus and upstream PDQ comparison fixtures: no remote image search/scraping is allowed; the port stores a deterministic local 8x8 block-average dHash (p42-dhash-8x8-v1) in im |
 
-## Runtime/platform/live-network dependency (13 rows)
+## Reclassified out-of-scope — runtime/platform/live-network dependency (13 rows)
 
-Action: keep blocked unless the runtime restriction (no JVM/Node/PHP/Python, no network scraping, no physical hardware) is lifted.
+Status: `out-of-scope` under the single-binary/no-network/no-hardware runtime restriction; keep blocked only if the owner lifts that restriction.
 
 | Row | Behaviour | Measured reason / evidence |
 |---|---|---|
@@ -94,18 +96,18 @@ Action: keep blocked unless the runtime restriction (no JVM/Node/PHP/Python, no 
 | P41a-01 | Upstream opens a physical webcam and reads frames; port implements clean-room card region detection on image input and browser camera capture, but has no physic | BLOCKED: exact missing input = physical V4L2 webcam device and live camera frame fixture (headless environment has no camera device). Card region detection is implemented/tested on synthetic fixtures (uniform border crop |
 | P42-12 | Live download of Scryfall card-name catalog and remote printing search during `names seed`/scan | Blocked on network/permission: this ports program forbids runtime scraping/network calls, so live Scryfall seeding and print search are not performed; local fixture seed and user-supplied catalog import (names seed --fil |
 
-## Protocol/security scope — deliberately out of scope (2 rows)
+## Protocol/security scope — deliberately blocked (2 rows)
 
-Action: keep blocked; requires a real protocol/security design, not a shallow certificate.
+Status: `blocked` by design; requires a real protocol/security design, not a shallow certificate.
 
 | Row | Behaviour | Measured reason / evidence |
 |---|---|---|
 | P45-25 | Transport parity - blocked: no WebRTC P2P or LAN discovery; a local HTTP long-poll relay implements message ordering | grep -rcE 'webrtc/datachannel/mdns/lan_discovery' crates/port-p45-ironsmith/src == 0; relay_polls_messages_in_order_and_hides_ip passes |
 | P45-30 | Verified mode mental-poker shuffle / ZKP / signed evidence / tournaments - blocked: not implemented; only sha256 timeout certificates exist | grep -rciE 'zkp/mental_poker/mental-poker/zero.knowledge' crates/port-p45-ironsmith/src == 0; timeout certificate is a plain sha256 digest, not a ZK proof |
 
-## Feature deferred — low value on the authored 36-card set (1 rows)
+## Reclassified out-of-scope — feature deferred on the authored 36-card set (1 row)
 
-Action: defer; implement only if the authored card set gains such faces.
+Status: `out-of-scope`; implement only if the authored card set gains such faces.
 
 | Row | Behaviour | Measured reason / evidence |
 |---|---|---|

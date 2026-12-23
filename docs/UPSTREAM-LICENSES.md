@@ -7,6 +7,9 @@ note. This is a clean-room repository: upstream code, assets and data are not co
 unless a crate `NOTICE.md` records a permitted fixture with provenance. Upstream
 projects remain under their own licences; this file does not relicense upstream work.
 
+Asset/font/art licence decisions for the 18 formerly blocked rows (all reclassified
+`out-of-scope`, no upstream art redistributed) are recorded in `docs/LICENCE-DECISIONS.md`.
+
 | Port | Crate | Upstream reference | Upstream licence |
 |---|---|---|---|
 | P01 | `port-p01-scryfall` | Scryfall site/API | closed site/API (no open-source licence) |

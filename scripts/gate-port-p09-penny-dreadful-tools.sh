@@ -339,6 +339,9 @@ deckpage = request(f"/deck/{http_deck_id}").decode()
 assert "vote()" in deckpage and "comment()" in deckpage
 css = request("/static/app.css").decode()
 assert "color-scheme" in css and "@media" in css and "--accent" in css and "--bg" in css and "overflow-wrap" in css
+assert ".banner" in css and ".sidebar" in css and ".hero" in css and "grid-template-columns" in css
+assert 'class="banner"' in home and 'class="sidebar"' in home and 'class="hero"' in home and 'aria-label="Primary"' in home
+assert 'class="banner-search"' in home and 'placeholder="Search cards, decks, people"' in home
 assert "rust-embed" in request("/assets/README.txt").decode()
 print("HTTP smoke: health/seasons/legal/rotation/leagues/leaderboard/metagame/matchups/people/person/achievements/decks/vote/comments/admin/logs/bot/search/formats/import-export/UI/assets/404 PASS")
 PY

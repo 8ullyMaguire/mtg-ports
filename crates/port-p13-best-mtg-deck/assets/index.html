@@ -24,7 +24,7 @@ pre { white-space: pre-wrap; background: #8881; padding: .7rem; border-radius: 6
 <h1>P13 Best-MTG-Deck local port</h1>
 <p class="small">Collection-to-cost-to-complete for 13 format tiers, deck parser/formatter, USD/EUR prices, MTGA export. Fixtures only (Best-MTG-Deck Apache-2.0 clean-room behavior port); no scraping. <a href="/api/formats">API</a> · <a href="/sign">classic collection form</a> · <a href="/value">collection value</a> · <a href="/decklist_formatter">decklist formatter</a> · <a href="/healthz">/healthz</a></p>
 </header>
-
+<main>
 <section>
 <h2>Collection → cost to complete</h2>
 <form id="collectionForm">
@@ -86,6 +86,7 @@ Sideboard
 <button id="provenanceBtn" type="button">Show provenance</button>
 <pre id="savedOut" aria-live="polite"></pre>
 </section>
+</main>
 
 <script>
 const $ = id => document.getElementById(id);

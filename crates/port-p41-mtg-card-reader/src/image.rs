@@ -642,7 +642,7 @@ pub fn halve_if_wide(gray: &[u8], width: usize, height: usize) -> (Vec<u8>, usiz
     let mut cur = gray.to_vec();
     let mut w = width;
     let mut h = height;
-    while w > 1000 && w >= 2 && h >= 2 {
+    while w > 1000 && h >= 2 {
         let nw = w / 2;
         let nh = h / 2;
         let mut next = vec![0u8; nw * nh];

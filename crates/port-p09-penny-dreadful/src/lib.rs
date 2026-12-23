@@ -2729,8 +2729,16 @@ impl App {
     // ------------------------------------------------------------------- UI
 
     fn page(&self, title: &str, body: &str) -> String {
+        let nav = r#"<nav class="side-nav" aria-label="Primary">
+<div class="nav-group"><h2>Explore</h2><a href="/seasons">Seasons</a><a href="/rotation">Rotation</a><a href="/formats">Formats</a></div>
+<div class="nav-group"><h2>Play</h2><a href="/league">Leagues</a><a href="/leaderboard">Leaderboard</a><a href="/metagame">Metagame</a><a href="/archetypes">Archetypes</a><a href="/matchups">Matchups</a></div>
+<div class="nav-group"><h2>Community</h2><a href="/people">People</a><a href="/achievements">Achievements</a></div>
+<div class="nav-group"><h2>Decks</h2><a href="/decks">Decks</a><a href="/submit">Submit</a><a href="/search">Search</a></div>
+<div class="nav-group"><h2>System</h2><a href="/logs">Logs</a><a href="/bot">Bot</a><a href="/admin">Admin</a></div>
+</nav>"#;
         format!(
-            "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>{title} — Penny Dreadful Tools port</title><link rel=\"stylesheet\" href=\"/static/app.css\"></head><body><header><a href=\"/\">Penny Dreadful</a><a href=\"/seasons\">Seasons</a><a href=\"/rotation\">Rotation</a><a href=\"/league\">Leagues</a><a href=\"/leaderboard\">Leaderboard</a><a href=\"/metagame\">Metagame</a><a href=\"/archetypes\">Archetypes</a><a href=\"/matchups\">Matchups</a><a href=\"/people\">People</a><a href=\"/achievements\">Achievements</a><a href=\"/decks\">Decks</a><a href=\"/submit\">Submit</a><a href=\"/search\">Search</a><a href=\"/formats\">Formats</a><a href=\"/logs\">Logs</a><a href=\"/bot\">Bot</a><a href=\"/admin\">Admin</a></header><main><h1>{title}</h1>{body}</main></body></html>"
+            "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>{title} — Penny Dreadful Tools port</title><link rel=\"stylesheet\" href=\"/static/app.css\"></head><body><header class=\"banner\"><div class=\"banner-inner\"><div><a class=\"wordmark\" href=\"/\">Penny Dreadful</a><p class=\"tagline\">Clean-room local tools for the Penny Dreadful format</p></div><form class=\"banner-search\" action=\"/search\" method=\"get\"><label class=\"sr-only\" for=\"topq\">Search cards, decks, people</label><input id=\"topq\" name=\"q\" type=\"search\" placeholder=\"Search cards, decks, people\"><button type=\"submit\">Search</button></form></div></header><div class=\"shell\"><aside class=\"sidebar\">{nav}</aside><main><section class=\"hero\"><h1>{title}</h1><p class=\"hero-lead\">Seasons, legality, league results and deck tools from the local Penny Dreadful snapshot.</p></section>{body}</main></div></body></html>",
+            title = title, body = body, nav = nav
         )
     }
 

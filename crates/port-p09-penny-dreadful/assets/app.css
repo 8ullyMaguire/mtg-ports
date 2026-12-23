@@ -1,11 +1,26 @@
-/* P09 — clean-room light/cream palette matching Penny Dreadful upstream structure */
-:root { color-scheme: light; --bg: #f5efe2; --ink: #2a2620; --muted: #6b6255; --panel: #fffdf8; --border: #d8c9ae; --accent: #a34a22; --accent-ink: #fff8f0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+/* P09 — clean-room light/cream palette with upstream-style banner, sidebar and hero */
+:root { color-scheme: light; --bg: #f5efe2; --ink: #2a2620; --muted: #6b6255; --panel: #fffdf8; --border: #d8c9ae; --accent: #a34a22; --accent-ink: #fff8f0; --accent-soft: #f3dfc4; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.5; }
-header { background: linear-gradient(135deg, #a34a22 0%, #7d3418 100%); padding: 0.9rem 1.25rem; color: var(--accent-ink); border-bottom: 3px solid #d9a441; display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem 0.95rem; }
-header a { color: #fff8f0; margin-right: 0; text-decoration: none; font-weight: 600; padding: 0.15rem 0; border-bottom: 2px solid transparent; }
-header a:hover { border-bottom-color: #f3c77c; }
-main { max-width: 1120px; margin: 0 auto; padding: 1.25rem 1.25rem 3rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.banner { background: linear-gradient(120deg, #7d3418 0%, #a34a22 55%, #96401e 100%); color: var(--accent-ink); border-bottom: 4px solid #d9a441; }
+.banner-inner { max-width: 1220px; margin: 0 auto; padding: 0.95rem 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem 1.25rem; flex-wrap: wrap; }
+.wordmark { color: #fff8f0; font-family: Georgia, "Times New Roman", serif; font-weight: 700; font-size: 1.45rem; letter-spacing: 0.04em; text-decoration: none; text-transform: uppercase; }
+.tagline { margin: 0.1rem 0 0; color: #fff0e0; font-size: 0.78rem; }
+.banner-search { display: flex; gap: 0.4rem; flex: 1 1 280px; max-width: 430px; margin: 0; }
+.banner-search input { flex: 1; min-width: 0; font: inherit; padding: 0.45rem 0.6rem; border: 1px solid #e4c19c; border-radius: 6px; background: #fffaf3; color: var(--ink); }
+.banner-search button { font: inherit; font-weight: 600; padding: 0.45rem 0.8rem; border: 1px solid #6d2c14; border-radius: 6px; background: #5f2410; color: #fff8f0; cursor: pointer; }
+.shell { max-width: 1220px; margin: 0 auto; display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 1.1rem; padding: 1rem 1.25rem 3rem; }
+.sidebar { align-self: start; position: sticky; top: 0.75rem; }
+.side-nav { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 0.75rem 0.6rem; display: grid; gap: 0.6rem; }
+.nav-group { display: grid; gap: 0.1rem; }
+.nav-group h2 { margin: 0 0 0.15rem; padding: 0 0.45rem; font-size: 0.67rem; text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); font-family: system-ui, sans-serif; }
+.side-nav a { display: block; padding: 0.3rem 0.45rem; border-radius: 6px; color: #5c331d; text-decoration: none; font-size: 0.88rem; }
+.side-nav a:hover { background: var(--accent-soft); color: #3f2110; }
+main { min-width: 0; }
+.hero { background: linear-gradient(180deg, #fffdf8 0%, #f9efe0 100%); border: 1px solid var(--border); border-left: 5px solid var(--accent); border-radius: 10px; padding: 1rem 1.15rem; margin-bottom: 1rem; }
+.hero h1 { margin: 0 0 0.2rem; font-size: clamp(1.45rem, 3vw, 2rem); }
+.hero-lead { margin: 0; color: var(--muted); max-width: 68ch; }
 h1, h2 { color: #2a2620; font-family: Georgia, "Times New Roman", serif; }
 a { color: #8a3b1d; }
 table { border-collapse: collapse; width: 100%; margin: 0.75rem 0 1.5rem; background: var(--panel); }
@@ -24,10 +39,15 @@ button:hover { background: #8a3b1d; }
 .muted { color: var(--muted); }
 .card { border: 1px solid var(--border); border-radius: 8px; padding: 0.85rem 1rem; margin: 0.75rem 0; background: var(--panel); box-shadow: 0 2px 8px rgba(80,50,20,.06); }
 :focus-visible { outline: 3px solid #d9a441; outline-offset: 2px; }
-@media (max-width: 720px) {
-  body { padding: 0; }
-  header { padding: 0.65rem 0.8rem; }
-  main { padding: 0.85rem 0.8rem 2rem; min-width: 0; }
+@media (max-width: 820px) {
+  .shell { display: block; padding: 0.85rem 0.8rem 2rem; }
+  .sidebar { position: static; margin-bottom: 0.85rem; }
+  .side-nav { display: flex; flex-wrap: wrap; gap: 0.3rem; padding: 0.5rem; }
+  .nav-group { display: contents; }
+  .nav-group h2 { display: none; }
+  .side-nav a { background: #f4e6d0; padding: 0.28rem 0.5rem; }
+  .banner-inner { padding: 0.75rem 0.8rem; }
+  main { min-width: 0; }
   table { display: block; overflow-x: auto; white-space: nowrap; }
   pre { max-width: 100%; overflow-x: auto; }
   input, textarea, select, button { max-width: 100%; }

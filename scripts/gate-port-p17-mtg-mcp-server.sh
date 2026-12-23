@@ -292,7 +292,7 @@ arr = json.loads(b1)
 assert isinstance(arr, list) and len(arr) == 2 and len(arr[1]["result"]["tools"]) == 69
 ui, ctype = req("/")
 ui_text = ui.decode()
-assert "text/html" in ctype and "port-p17-mtg-mcp-server" in ui_text and "/mcp" in ui_text and "<label" not in ui_text and "name=\"viewport\"" in ui_text and "@media" in ui_text and "overflow-wrap" in ui_text
+assert "text/html" in ctype and "port-p17-mtg-mcp-server" in ui_text and "/mcp" in ui_text and 'aria-label="Tool name"' in ui_text and 'aria-label="Arguments JSON"' in ui_text and "name=\"viewport\"" in ui_text and "@media" in ui_text and "overflow-wrap" in ui_text
 assert "http://" not in ui_text and "https://" not in ui_text
 nf = jget("/does-not-exist", 404)
 assert nf["code"] == "not_found" and nf["status"] == 404

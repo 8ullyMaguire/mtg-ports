@@ -1114,7 +1114,7 @@ Upload a card image or use a browser camera, choose a set and press Identify.</p
 </section>\
 <section class=\"panel text-panel\">\
 <h3>Deck list</h3>\
-<textarea id=\"cardList\" class=\"card_list\" rows=\"18\" placeholder=\"Cards you add will appear here!\">{decklist}</textarea>\
+<textarea id=\"cardList\" class=\"card_list\" rows=\"18\" placeholder=\"Cards you add will appear here!\" aria-label=\"Card list\">{decklist}</textarea>\
 <div class=\"text_buttons\">\
 <button type=\"button\" id=\"sideboardButton\" class=\"sideboard_button text_button\">Start Sideboard</button>\
 <button type=\"button\" id=\"saveButton\" class=\"save_button text_button\">Save to File</button>\

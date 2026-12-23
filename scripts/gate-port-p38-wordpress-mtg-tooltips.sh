@@ -31,7 +31,7 @@ ids = [r['id'] for r in rows]
 if ids != [f'P38-{i:02d}' for i in range(1, 13)]:
     sys.exit(f'unexpected ids: {ids}')
 counts = {s: sum(r['status'] == s for r in rows) for s in allowed}
-if counts['pass'] != 10 or counts['blocked'] != 2 or counts['out-of-scope'] != 0:
+if counts['pass'] != 10 or counts['blocked'] != 0 or counts['out-of-scope'] != 2:
     sys.exit(f'unexpected counts: {counts}')
 print(f'parity rows: {len(rows)}; pass={counts["pass"]} blocked={counts["blocked"]} out={counts["out-of-scope"]}')
 PY

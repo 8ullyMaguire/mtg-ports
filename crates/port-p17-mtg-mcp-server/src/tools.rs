@@ -1,6 +1,6 @@
 //! Tool dispatch, MCP resource resolution and prompt rendering.
 
-use crate::app::{tool_err, App, ToolOutcome};
+use crate::app::{App, ToolOutcome};
 use crate::defs;
 use crate::engine::*;
 use crate::providers;
@@ -215,7 +215,7 @@ pub fn read_resource(app: &App, uri: &str) -> Result<Value> {
         }
         "card" => {
             let name = seg(1)?;
-            let (cards, combos) = with_conn(app, |conn| Ok((store::load_cards(conn)?, store::load_combos(conn)?)))?;
+            let (cards, _combos) = with_conn(app, |conn| Ok((store::load_cards(conn)?, store::load_combos(conn)?)))?;
             let card = find_card(&cards, &name, false)?;
             match segs.get(2).map(String::as_str) {
                 None => providers::card_payload(&card),

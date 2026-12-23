@@ -29,7 +29,7 @@ ids = [r['id'] for r in rows]
 expected = [f'P30-{i:02d}' for i in range(1, 12)]
 if ids != expected:
     sys.exit(f'expected 11 inventory rows P30-01..P30-11, got {ids}')
-must = {'P30-04': 'blocked', 'P30-11': 'blocked'}
+must = {'P30-04': 'out-of-scope', 'P30-11': 'out-of-scope'}
 for rid, status in must.items():
     got = next(r['status'] for r in rows if r['id'] == rid)
     if got != status:

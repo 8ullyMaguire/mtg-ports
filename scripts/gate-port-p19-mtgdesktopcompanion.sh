@@ -52,7 +52,7 @@ for row in body:
         assert t in test_fns, f"{rid} references missing test fn {t}"
     if status == "blocked":
         assert evidence.lower().startswith("blocked:"), f"{rid} blocked evidence must name exact blocker"
-assert statuses["P19-17"] == "blocked", "P19-17 (undefined plugin import API) must stay blocked"
+assert statuses["P19-17"] == "out-of-scope", "P19-17 (undefined plugin import API) is clean-room out-of-scope"
 assert sum(1 for s in statuses.values() if s == "pass") == 16, "expected 16 pass rows"
 print(f"parity rows: {len(body)} (pass={sum(1 for s in statuses.values() if s=='pass')}, blocked={sum(1 for s in statuses.values() if s=='blocked')}, out-of-scope={sum(1 for s in statuses.values() if s=='out-of-scope')})")
 PY

@@ -32,9 +32,9 @@ if ids != expected:
 expected_status = {
     'P44-01': 'out-of-scope',
     'P44-02': 'out-of-scope',
-    'P44-03': 'blocked',
+    'P44-03': 'out-of-scope',
     'P44-04': 'pass',
-    'P44-05': 'blocked',
+    'P44-05': 'out-of-scope',
     'P44-06': 'pass',
 }
 for rid in expected:

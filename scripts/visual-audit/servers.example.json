@@ -1,0 +1,4 @@
+[
+  {"name": "port-p01-scryfall", "port": 18201},
+  {"name": "port-p46-mtg-to-xmage", "port": 18246}
+]

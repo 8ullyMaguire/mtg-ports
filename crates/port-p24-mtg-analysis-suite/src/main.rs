@@ -8,6 +8,7 @@
 //! `--data-dir`, embedded migrations/assets/fixtures, and provenance hashing.
 //! No PHP/Node/Socket.IO/React runtime, no copied code, no scraping.
 
+#![allow(dead_code)] // retained parity helper surface shared with tests/fixtures
 mod core;
 mod store;
 

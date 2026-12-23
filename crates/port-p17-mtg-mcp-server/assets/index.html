@@ -24,6 +24,7 @@ input { max-width: 100%; }
 </style>
 </head>
 <body>
+<main>
 <h1>port-p17-mtg-mcp-server</h1>
 <p>Clean-room, single-binary local parity port of <code>j4th/mtg-mcp-server</code>.
 MCP JSON-RPC over stdio (<code>stdio</code> subcommand) or streamable HTTP
@@ -38,8 +39,8 @@ include provenance. No network calls, no scraping.</p>
 </div>
 <div class="card">
   <strong>Call a tool (MCP JSON-RPC via POST /mcp)</strong><br><br>
-  <input id="tool" value="ping" size="30">
-  <input id="args" value="{}" size="50">
+  <label for="tool">Tool name</label> <input id="tool" value="ping" size="30" aria-label="Tool name">
+  <label for="args">Arguments JSON</label> <input id="args" value="{}" size="50" aria-label="Arguments JSON">
   <button onclick="callTool()">Call</button>
   <pre id="result">—</pre>
 </div>
@@ -65,5 +66,6 @@ async function callTool() {
   const r = await fetch('/stats'); document.getElementById('counts').textContent = JSON.stringify(await r.json(), null, 2);
 })();
 </script>
+</main>
 </body>
 </html>

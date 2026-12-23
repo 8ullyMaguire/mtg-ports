@@ -1,5 +1,6 @@
 //! P04 Draftmancer clean-room parity port: CLI, HTTP/WebSocket server and smoke tests.
 
+#![allow(dead_code)] // retained parity helper surface shared with tests/fixtures
 mod core;
 mod draft;
 mod logs;

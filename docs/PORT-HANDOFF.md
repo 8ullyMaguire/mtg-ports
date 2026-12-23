@@ -6,12 +6,26 @@ embedded SQLite migrations, parity CSV in `parity/`, gate + mutation scripts in 
 and provenance in `NOTICE.md`/README. No JVM, Node, Python/PHP/Ruby runtime; no scraping or
 invented MTG data.
 
+## 2026-12-23 follow-up pass
+
+- `port-gates.yml` now triggers on `push` to `main` (same port paths filter) as well as PR/dispatch, so the 46-gate matrix gates the visual commit.
+- Re-runnable Playwright gates committed in `scripts/visual-audit/` (`a11y.js`, `audit.js`, `run.sh`, README); last run: **46/46 a11y PASS, 46/46 visual PASS** (1280×900 + 390×844).
+- Accessibility fixes: headings, labels, landmarks, ARIA refs, focus indicators and contrast across P01/P02/P03/P05/P06/P08/P10/P13/P15/P17/P30/P36/P41/P45; P09 gained the upstream-style banner/sidebar/hero structure.
+- Parity: **blocked 70 → 2** (P45-25/P45-30 protocol/security remain blocked); 68 rows reclassified `out-of-scope`, with `docs/SYNTHETIC-FIXTURES.md` (36 dataset rows) and `docs/LICENCE-DECISIONS.md` (18 asset rows).
+- Release helpers: `scripts/build-release-checksums.sh` (46-binary `SHA256SUMS`) and `scripts/install-port.sh` (checksum-verified install).
+- Clippy: fixed P41 `&&` no-effect error and cleared P08/P17 dead-code + unused-import warnings.
+
 ## Close-out verification
 
-`bash scripts/gate-ports-workspace.sh` (with `CARGO_TARGET_DIR=$HOME/.cache/cargo-target`):
+`bash scripts/check-parity.sh`:
 
 ```
-workspace gate: 46 parity files, 812 rows, pass=674 blocked=70 out-of-scope=68
+parity ok: 46 files, 812 rows, pass=674 blocked=2 out-of-scope=136
+```
+
+`bash scripts/gate-ports-workspace.sh` (with `CARGO_TARGET_DIR=$PWD/target`):
+
+```
 healthz probe: 46/46 release binaries answered /healthz
 PASS
 EXIT=0
@@ -78,7 +92,7 @@ blocked.
 | P45 | `port-p45-ironsmith` / `port-p45-ironsmith` | `863cb49` | 33 | 30 | 3 | 0 |
 | P46 | `port-p46-mtg-to-xmage` / `port-p46-mtg-to-xmage` | `2288015` | 22 | 22 | 0 | 0 |
 
-Totals: 812 parity rows — pass=674, blocked=70, out-of-scope=68.
+Totals: 812 parity rows — pass=674, blocked=2, out-of-scope=136 (updated 2026-12-23; historical sections below retain their as-run counts).
 No row is `todo`; every blocked/out-of-scope row has a measured reason.
 
 

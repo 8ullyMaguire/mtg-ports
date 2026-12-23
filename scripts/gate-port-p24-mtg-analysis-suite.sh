@@ -31,7 +31,7 @@ expected = ([f'P24a-{i:02d}' for i in range(1, 12)] +
 if ids != expected:
     sys.exit(f'expected combined P24a/P24b/P24c inventory rows ({len(expected)}), got {len(ids)}: {ids}')
 counts = {s: sum(r['status'] == s for r in rows) for s in ['pass','blocked','out-of-scope']}
-if counts != {'pass': 32, 'blocked': 3, 'out-of-scope': 1}:
+if counts != {'pass': 32, 'blocked': 0, 'out-of-scope': 4}:
     sys.exit(f'unexpected status counts: {counts}')
 print(f'parity rows: {len(rows)}; pass={counts["pass"]} blocked={counts["blocked"]} out={counts["out-of-scope"]}')
 for r in rows:

@@ -7,6 +7,7 @@
 //! image cache/import and JPEG validation. Embedded SQLite, migrations, fixtures
 //! and UI; CLI + HTTP; no Electron/Node and no network scraping.
 
+#![allow(dead_code)] // retained parity helper surface shared with tests/fixtures
 mod core;
 
 use anyhow::{anyhow, bail, Context, Result};

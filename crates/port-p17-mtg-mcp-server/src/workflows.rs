@@ -134,7 +134,7 @@ pub fn suggest_cuts(app: &App, args: &Value) -> Result<ToolOutcome> {
     let num_cuts = arg_usize(args, "num_cuts", 5)?;
     let concise = arg_fmt(args)? == "concise";
     let (main, _side) = deck_args(args, "decklist")?;
-    let (cards, combos) = with_conn(app, |conn| Ok((store::load_cards(conn)?, store::load_combos(conn)?)))?;
+    let (_cards, combos) = with_conn(app, |conn| Ok((store::load_cards(conn)?, store::load_combos(conn)?)))?;
     let staples = if app.config.enable_edhrec {
         staple_map(app, &commander)?
     } else {
@@ -1969,7 +1969,7 @@ pub fn rules_interaction(app: &App, args: &Value) -> Result<ToolOutcome> {
     let lb = b.to_lowercase();
     let pair = format!("{la}|{lb}");
     let mut notes = Vec::new();
-    if (pair.contains("deathtouch") && pair.contains("trample")) {
+    if pair.contains("deathtouch") && pair.contains("trample") {
         notes.push("Deathtouch + trample: assign only 1 damage to each blocker as lethal, then the rest to the defending player or planeswalker. (Rules 702.2, 702.19, 510.4)".to_string());
     } else if pair.contains("deathtouch") && (pair.contains("first strike") || pair.contains("double strike")) {
         notes.push("Deathtouch + first strike: 1 damage is lethal; the blocker is destroyed in the first strike damage step before it can deal regular combat damage. (Rules 702.2, 702.5)".to_string());

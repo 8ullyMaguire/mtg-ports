@@ -2,6 +2,9 @@
 //! j4th/mtg-mcp-server. MCP stdio + streamable HTTP JSON-RPC, tools, prompts,
 //! resources, local fixture-backed providers and a CLI for headless use.
 
+// Parity helper surface shared with fixtures/tests; not every helper is called from main.
+#![allow(dead_code)]
+
 mod app;
 mod defs;
 mod engine;
@@ -11,7 +14,7 @@ mod tools;
 mod util;
 mod workflows;
 
-use anyhow::{anyhow, Context, Result};
+use anyhow::{Context, Result};
 use app::{Config, App, PORT_ID};
 use axum::extract::{Path as AxPath, State};
 use axum::http::{HeaderMap, StatusCode};
@@ -20,11 +23,9 @@ use axum::routing::{get, post};
 use axum::{Json, Router};
 use clap::{Parser as ClapParser, Subcommand};
 use port_core::{health_payload, open_db, resolve_data_dir};
-use rusqlite::Connection;
 use serde_json::{json, Value};
 use std::io::{BufRead, Write};
 use std::path::PathBuf;
-use std::sync::{Arc, Mutex};
 
 const MIGRATION: (&str, &str) = ("0001_init", include_str!("../migrations/0001_init.sql"));
 const ATTRIBUTION: &str = "Clean-room parity port of j4th/mtg-mcp-server (MIT) running entirely on embedded/local fixtures; no Python runtime, no network calls, no scraping, no copied upstream code.";

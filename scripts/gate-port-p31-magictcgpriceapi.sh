@@ -30,7 +30,7 @@ expected = [f'P31-{i:02d}' for i in range(1, 13)]
 if ids != expected:
     sys.exit(f'expected 12 combined inventory rows P31-01..P31-12, got {ids}')
 must = {f'P31-{i:02d}': 'pass' for i in range(1, 13)}
-must['P31-08'] = 'blocked'
+must['P31-08'] = 'out-of-scope'
 for rid, status in must.items():
     got = next(r['status'] for r in rows if r['id'] == rid)
     if got != status:

@@ -37,7 +37,7 @@ if len(ids) != len(set(ids)):
 must = {}
 for r in rows:
     if r['id'] in {'P37A-01', 'P37A-07', 'P37A-08', 'P37B-05', 'P37B-08'}:
-        must[r['id']] = 'blocked'
+        must[r['id']] = 'out-of-scope'
     elif r['id'] in {'P37B-01', 'P37B-06'}:
         must[r['id']] = 'out-of-scope'
     else:

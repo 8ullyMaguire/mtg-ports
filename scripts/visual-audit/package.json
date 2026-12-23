@@ -1,0 +1,13 @@
+{
+  "name": "mtg-ports-visual-audit",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Playwright visual and accessibility audit tooling for the 46 mtg-ports embedded UIs",
+  "dependencies": {
+    "playwright-core": "^1.51.0"
+  },
+  "scripts": {
+    "a11y": "node a11y.js",
+    "audit": "node audit.js"
+  }
+}

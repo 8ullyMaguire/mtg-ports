@@ -4,6 +4,8 @@
 //! SQLite under `--data-dir`. No Java/Node/Python runtime and no network.
 
 #![recursion_limit = "256"]
+// Parity helper surface shared with fixtures/tests; not every helper is called from main.
+#![allow(dead_code)]
 mod codec;
 mod engine;
 mod fixtures;

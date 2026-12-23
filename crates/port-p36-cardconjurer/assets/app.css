@@ -12,6 +12,7 @@ header { background: #0b110d; color: #eaf5ea; padding: 16px 22px; border-bottom:
 header h1 { margin: 0 0 8px; font-size: 20px; }
 nav a { color: #b7e0c0; margin-right: 14px; text-decoration: none; }
 nav a:hover { text-decoration: underline; }
+main a { color: #9fd3ff; }
 main { padding: 18px 22px 60px; max-width: 1280px; margin: 0 auto; }
 .editor { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 14px; }
 .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }

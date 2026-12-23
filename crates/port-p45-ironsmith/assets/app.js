@@ -499,7 +499,7 @@ async function onNewGame(ev) {
   if (puzzleId) {
     body = { puzzle_id: puzzleId };
   } else {
-    const players = $('players').value.split(',').map(s => s.trim()).filter(Boolean);
+    const players = $('playerNames').value.split(',').map(s => s.trim()).filter(Boolean);
     body = { seed: parseInt($('seed').value, 10) || 45, players };
   }
   body.goldfish = Boolean($('goldfish') && $('goldfish').checked);
