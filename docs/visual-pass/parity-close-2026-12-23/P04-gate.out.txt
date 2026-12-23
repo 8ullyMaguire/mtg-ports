@@ -1,0 +1,76 @@
+== parity contract: crates/port-p04-draftmancer ==
+parity: 33 rows, columns OK, statuses OK, all referenced tests present
+== cargo test -p port-p04-draftmancer ==
+warning: unnecessary parentheses around assigned value
+    --> crates/port-p04-draftmancer/src/draft.rs:2012:34
+     |
+2012 |             let packs_per_team = (room.boosters_per_player.max(1) as usize);
+     |                                  ^                                        ^
+     |
+     = note: `#[warn(unused_parens)]` (part of `#[warn(unused)]`) on by default
+help: remove these parentheses
+     |
+2012 -             let packs_per_team = (room.boosters_per_player.max(1) as usize);
+2012 +             let packs_per_team = room.boosters_per_player.max(1) as usize;
+     |
+
+warning: variable does not need to be mutable
+    --> crates/port-p04-draftmancer/src/draft.rs:1288:9
+     |
+1288 |     let mut take = |rarity: Option<&str>, picked: &mut Vec<String>, rng: &mut Rng| {
+     |         ----^^^^
+     |         |
+     |         help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+  --> crates/port-p04-draftmancer/src/tests.rs:14:56
+   |
+14 | fn make_room(conn: &Connection, id: &str, owner: &str, mut extra: Value) -> Value {
+   |                                                        ----^^^^^
+   |                                                        |
+   |                                                        help: remove this `mut`
+
+
+running 33 tests
+.................................
+test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.67s
+
+== cargo build --release -p port-p04-draftmancer ==
+warning: unnecessary parentheses around assigned value
+    --> crates/port-p04-draftmancer/src/draft.rs:2012:34
+     |
+2012 |             let packs_per_team = (room.boosters_per_player.max(1) as usize);
+     |                                  ^                                        ^
+     |
+     = note: `#[warn(unused_parens)]` (part of `#[warn(unused)]`) on by default
+help: remove these parentheses
+     |
+2012 -             let packs_per_team = (room.boosters_per_player.max(1) as usize);
+2012 +             let packs_per_team = room.boosters_per_player.max(1) as usize;
+     |
+
+warning: variable does not need to be mutable
+    --> crates/port-p04-draftmancer/src/draft.rs:1288:9
+     |
+1288 |     let mut take = |rarity: Option<&str>, picked: &mut Vec<String>, rng: &mut Rng| {
+     |         ----^^^^
+     |         |
+     |         help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+== CLI smoke (actual release binary) ==
+cli smoke: ok (provenance, cards, room flow, options, ready, start, suggest, pick, log/import byte-exact, stats, deck exports, pause/resume)
+== HTTP + WebSocket smoke (actual release binary) ==
+http+ws smoke: ok (healthz, healthCheck, UI/assets, named 404, room/pick/redaction, log/csv/stats/suggest, WS handshake/hello/ping-pong/event/named-unsupported)
+== mutation battery ==
+MUTATION KILLED: local bot colour weight dropped to zero
+MUTATION KILLED: hidePicks no longer hides other players pools and picks
+MUTATION KILLED: maxPlayers admission guard disabled
+MUTATION KILLED: tournament timer ladder collapsed to zero
+MUTATION KILLED: embedded draft client pick prompt removed
+MUTATION KILLED: draft client double-click pick wired out
+mutation kills: 6/6
+P04 gate: PASS

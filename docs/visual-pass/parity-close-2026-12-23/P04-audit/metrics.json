@@ -1,0 +1,41 @@
+[
+ {
+  "name": "port-p04-draftmancer",
+  "port": 19104,
+  "desktop": {
+   "title": "Draftmancer port (P04)",
+   "sw": 1280,
+   "cw": 1280,
+   "bg": "rgb(32, 32, 32)",
+   "color": "rgb(221, 221, 221)",
+   "font": "\"Helvetica Neue\", Helvetica, Arial, sans-serif",
+   "sheets": 1,
+   "styles": 1,
+   "links": 0,
+   "vp": "width=device-width, initial-scale=1",
+   "h1": "Welcome to Draftmancer.com!",
+   "text": "Skip to draft\nUser Name\nCard Language\nEnglish\nDeutsch\nEspañol\nFrançais\nItaliano\nPortuguês\n日本語\nGAME LOGS\nRust · SQLite · ",
+   "bad": [],
+   "inputs": 57,
+   "tables": 0
+  },
+  "mobile": {
+   "title": "Draftmancer port (P04)",
+   "sw": 390,
+   "cw": 390,
+   "bg": "rgb(32, 32, 32)",
+   "color": "rgb(221, 221, 221)",
+   "font": "\"Helvetica Neue\", Helvetica, Arial, sans-serif",
+   "sheets": 1,
+   "styles": 1,
+   "links": 0,
+   "vp": "width=device-width, initial-scale=1",
+   "h1": "Welcome to Draftmancer.com!",
+   "text": "Skip to draft\nUser Name\nCard Language\nEnglish\nDeutsch\nEspañol\nFrançais\nItaliano\nPortuguês\n日本語\nGAME LOGS\nDRAFTMANCERP04\nS",
+   "bad": [],
+   "inputs": 57,
+   "tables": 0
+  },
+  "ok": true
+ }
+]

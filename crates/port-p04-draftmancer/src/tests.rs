@@ -1441,3 +1441,106 @@ fn p04_custom_list_no_editor_boundary() {
     .unwrap_err();
     assert_eq!(err.code, "invalid_custom_card_list");
 }
+
+#[test]
+fn p04_ui_draft_client_workflow() {
+    // Clean-room embedded draft client: observed original lobby/draft/deck/settings/log flow.
+    for needle in [
+        "<!doctype html>",
+        "viewport",
+        "Draftmancer port (P04)",
+        "no Node runtime",
+        "WS /ws",
+        "--accent",
+        "@media (max-width: 720px)",
+        "role=\"banner\"",
+        "<main id=\"main\"",
+        "Welcome to Draftmancer.com!",
+        "Additional Session Settings",
+        "Game Logs",
+        "Your Pack",
+        "Pack #",
+        "Pick a card",
+        "Deck (0 + 0)",
+        "Sideboard (0)",
+        "Bot Suggestions",
+        "local_simple_bot",
+        "MTGA",
+        "MTGO .DEK",
+        "Draft Log",
+        "data-index",
+        "<span id=\"pick-prompt\" class=\"prompt\">Pick a card</span>",
+        "btn.addEventListener(\"dblclick\", function (ev) { ev.preventDefault(); doPick(index); });",
+        "doPick(index)",
+        "/api/rooms",
+        "/pick",
+        "/suggest",
+        "/options",
+        "/log?user=",
+        "/deck?user=",
+        "/api/logs",
+        "/ws?room=",
+        "aria-live",
+        "focus-visible",
+    ] {
+        assert!(UI_HTML.contains(needle), "UI_HTML missing clean-room client needle: {needle}");
+    }
+    // Every interactive input has an explicit label/aria-label.
+    for id in [
+        "user-name",
+        "select-language",
+        "session-id",
+        "set-select",
+        "bots",
+        "timer",
+        "mode-select",
+        "opt-public",
+        "opt-description",
+        "opt-spectators",
+        "opt-maxplayers",
+        "opt-hidepicks",
+        "opt-boosters",
+        "opt-cards",
+        "opt-maxtimer",
+        "opt-review",
+        "opt-tournament",
+        "opt-disable-suggest",
+        "opt-distribution",
+        "opt-personal",
+        "opt-recipients",
+        "opt-team",
+    ] {
+        let id_attr = format!("id=\"{id}\"");
+        assert!(UI_HTML.contains(&id_attr), "missing control {id}");
+        let labelled = UI_HTML.contains(&format!("for=\"{id}\"")) || UI_HTML.contains(&format!("aria-label="));
+        assert!(labelled, "control {id} has no label");
+        if !UI_HTML.contains(&format!("for=\"{id}\"")) {
+            // controls without a <label for> must carry a direct aria-label near their id
+            let pos = UI_HTML.find(&id_attr).unwrap();
+            let window = &UI_HTML[pos.saturating_sub(160)..(pos + 160).min(UI_HTML.len())];
+            assert!(window.contains("aria-label"), "control {id} lacks label/aria-label");
+        }
+    }
+    // All original-observed modes are selectable from the UI.
+    for mode in [
+        "booster", "sealed", "winston", "winchester", "housman", "solomon", "grid",
+        "rochester", "rotisserie", "minesweeper", "silent_auction", "team_sealed",
+        "team_draft", "jumpstart",
+    ] {
+        assert!(UI_HTML.contains(&format!("data-mode=\"{mode}\"")), "mode button missing: {mode}");
+        assert!(UI_HTML.contains(&format!("value=\"{mode}\"")), "mode option missing: {mode}");
+    }
+    // Clean-room / offline guarantees: no external requests, scripts, fonts, art or scraping.
+    for banned in [
+        "cards.scryfall.io",
+        "scryfall.com",
+        "<script src",
+        "<link rel=\"stylesheet\"",
+        "fonts.googleapis",
+        "cdn.",
+        "fetch(\"http",
+        "WebSocket(\"http",
+    ] {
+        assert!(!UI_HTML.contains(banned), "UI must stay offline/clean-room, found: {banned}");
+    }
+}
