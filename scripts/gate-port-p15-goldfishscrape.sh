@@ -36,7 +36,7 @@ expected = {
     'fixtures/formats.json': '280ee01780d7b1135abe10a0272b84d80aa92f51d36daceb934933c78efb189c',
     'fixtures/prices.json': '194fd85d2f8e22e368c45293a36e882f551b20caa2dd5390d84d046c9f1bf515',
     'fixtures/sources.json': '2595e695c81fe94942ac9403c6355e3e30095bcec7d6d1362c1cc8709f6be63f',
-    'assets/app.css': '26c2a796557ad4bbae2fb0c9e69eaed07eac58767034b384aeba5d5b93e194a0',
+    'assets/app.css': 'b83a8865275b27401d1ea7e346989d05c4217b9cc47439368fa8c36092c5de7b',
     'migrations/0001_init.sql': '03bb1b782dcd86f64b88f1e394cf0c1bfa596b76c87c0a3856bd9c04fe394bc4',
 }
 print('fixture hashes:')
@@ -376,19 +376,31 @@ for path in [
     assert "<html" in html and "/static/app.css" in html, f"bad UI page {path}"
 home = request("/").decode()
 assert "<form" in home and "GoldfishScrape" in home
+assert "<h1>GoldfishScrape Homepage</h1>" in home and "Popular decks" in home and "Tools &amp; features" in home
+assert 'class="skip-link"' in home and '<nav class="site-nav" aria-label="Main">' in home and 'role="search"' in home
 deck_page = request("/decks/fixture-standard-mono-red").decode()
 assert "Mono-Red Aggro" in deck_page and "Lightning Bolt" in deck_page and "legal" in deck_page
 import_page = request("/import").decode()
 assert "/api/parse-decklist" in import_page and "clean-database" in import_page and "mtggoldfish" in import_page
+for id in ["parseText", "importText", "datasetText"]:
+    assert f'<label for="{id}">' in import_page, f"missing label for {id}"
+assert 'aria-live="polite"' in import_page
 sources_page = request("/sources").decode()
 assert "mtggoldfish" in sources_page and "disabled" in sources_page
 format_page = request("/formats/standard").decode()
 assert "Standard" in format_page and "Mono-Red Aggro" in format_page and "Control" in format_page
 price_page = request("/prices/Lightning%20Bolt").decode()
 assert "Lightning Bolt" in price_page and "$1.25" in price_page
+provenance_page = request("/provenance").decode()
+assert 'class="data-table hash-table"' in provenance_page and 'class="path"' in provenance_page
+for path in ["/decks", "/prices", "/formats", "/sources", "/import", "/provenance", "/decks/fixture-standard-mono-red", "/prices/Lightning%20Bolt", "/formats/standard"]:
+    html = request(path).decode()
+    assert html.count("<h1") == 1, f"expected one h1 on {path}"
+    assert 'aria-current="page"' in html, f"missing aria-current on {path}"
 css = request("/static/app.css").decode()
 assert "@media" in css and "overflow-wrap" in css and "max-width: 720px" in css
 assert "color-scheme" in css
+assert "--brand: #ee9746" in css and ".hash-table" in css and "--link: #0068db" in css
 assert "rust-embed" in request("/assets/README.txt").decode()
 assert jget("/nope", code=404)["error"] == "not_found"
 assert jget("/static/nope.css", code=404)["error"] == "not_found"
