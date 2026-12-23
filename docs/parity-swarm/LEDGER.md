@@ -88,6 +88,10 @@ Rules: 1 port per isolated git worktree; originals observed strictly as black bo
 - P35 MTG Printable Labels — agent-25 (parity/p35-mtg-printable-labels; black-box app/Wayback best effort)
 - P41 MTG Card Reader — agent-26 (parity/p41-mtg-card-reader; live/packaged original best effort)
 - P30 MTG Hunter — agent-27 (parity/p30-mtg-hunter; black-box packaged/CLI best effort)
+- P17 MTG MCP Server — agent-28 (parity/p17-mtg-mcp-server; black-box API/CLI best effort)
+- P22 MTG SSM — agent-29 (parity/p22-mtg-ssm; black-box API/CLI best effort)
+- P23 Macaco — agent-30 (parity/p23-macaco; black-box API/CLI best effort)
+- P27 Manabase — agent-31 (parity/p27-manabase; black-box app/CLI best effort)
 
 ## Turn log (append one line per turn with commit/gate; do not rewrite history)
 
