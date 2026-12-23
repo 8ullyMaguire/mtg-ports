@@ -1,0 +1,188 @@
+{
+  "agent": 27,
+  "port": "P30",
+  "crate": "port-p30-mtg-hunter",
+  "branch": "parity/p30-mtg-hunter",
+  "commit": "17cf262a70d8f0cede0ddae0e60d1e4dca564a82",
+  "original_method": "Strictly black-box rendered-UI observation; no upstream source, checkout, bundle or asset was read, grepped or copied. Live https://mtg-hunter.com/ returns only a static 'down for refurbishment' page (curl: HTTP 200, 2127 bytes, Last-Modified 2021-07-07, no app UI), so the original app was observed in the Wayback Machine: https://web.archive.org/web/20171019042635/http://mtg-hunter.com/ rendered the React/Searchkit app in headless Chromium (title '🐴 MtG: Hunter', brand 'MtG:Hunter / Made with Searchkit', Donate + About buttons, search placeholder 'Search card names. Use AND, OR and NOT e.g. (fire OR ice) AND a* NOT \"sword of\"', 21 filter panels enumerated in the rendered DOM, sort select with 14 options, 'Clear all filters', '0 results found in 0ms', 'Loading, please wait...', Wizards footer; computed tokens top bar rgb(42,68,102) height 60, canvas rgb(51,51,51), font Open Sans). About was clicked to observe the rendered dialog text. The 2016 capture renders an empty #app; the archived Elasticsearch backend is dead so live result cards/facet execution could not be observed. After-orig re-capture at desktop/mobile came from the same-era capture https://web.archive.org/web/20170508034404/http://mtg-hunter.com/ (21 panels, top bar rgb(42,68,102) h=60, bg rgb(51,51,51), desktop sw=cw=1280, mobile sw=cw=980) because the 2017-10-19 replay was returning Wayback 503 for static/index.js at that moment. browser_exec headless Chromium session swarm-p30 with cdp('Emulation.setDeviceMetricsOverride') at 1280x900 (mobile=False) and 390x844 (mobile=True); desktop computer_use/X11 unavailable.",
+  "original_url": "https://web.archive.org/web/20171019042635/http://mtg-hunter.com/ (before); https://web.archive.org/web/20170508034404/http://mtg-hunter.com/ (after reference; same app); live https://mtg-hunter.com/ = maintenance placeholder",
+  "build_launch": {
+    "build": "CARGO_TARGET_DIR=$PWD/target cargo build --release -p port-p30-mtg-hunter",
+    "launch": "./target/release/port-p30-mtg-hunter --data-dir <scratch data dir> serve --addr 127.0.0.1:18300",
+    "healthz": "GET /healthz 200: port=p30-mtg-hunter, status=ok, cards=12, printings=20, legalities=72, rulings=10, imports=1, routes=19, runtime=rust-single-binary, network=disabled, fixture_hashes for cards.json / expected-search-bolt.json / 0001_init.sql; data dir 0700, port.sqlite3/WAL/SHM 0600",
+    "browser": "browser_exec headless Chromium session swarm-p30, CDP device metrics 1280x900 and 390x844; desktop computer_use/X11 not reachable"
+  },
+  "surfaces_walked": [
+    "local GET / Card search desktop 1280x900 (12 result cards, meta 'N results found in Nms', 15 facet groups + 3 range + 3 text panels)",
+    "local GET / mobile 390x844 (Filters disclosure closed by default, results start y=381, no horizontal overflow)",
+    "local mobile Filters disclosure open + panel expansion; panels stay closed until clicked",
+    "local About dialog open/close (button, close button, Escape/backdrop handlers), desktop + mobile",
+    "local Power facet filter (power=2) -> 1 result Grizzly Bears, meta '1 result found in 4ms'; Clear all filters restores 12",
+    "local facet AND/OR select change re-runs search; collapsed panel open state survives re-render",
+    "local card detail dialog (Lightning Bolt) desktop; modal at mobile no overflow",
+    "local Deals view desktop + mobile (20 of 20 printing quotes; 7-col table scrolls inside .table-wrap at 390)",
+    "local Hunter alerts view desktop (empty state + form); local Import view desktop",
+    "local search table mode at mobile; alerts/import views at mobile (all sw=390)",
+    "original archived search page desktop 1280x900 + mobile 390x844 (sw=980), About dialog opened and read, 21 filter panels/14-option sort/placeholders enumerated from rendered DOM"
+  ],
+  "gaps": [
+    {
+      "id": "P30-G1",
+      "severity": "P2",
+      "type": "visual/look-and-feel",
+      "evidence": "Original archived render computed tokens: top bar rgb(42,68,102) height 60 with brand tile rgb(52,84,127) reading 'MtG:Hunter' + 'Made with Searchkit', canvas rgb(51,51,51), font 'Open Sans', lowercase 'search' submit, centred legal footer, 16px white search input. Before local: navy/gold dark theme (--bg #14161a, accent #e2b04a, topbar not slate-blue), brand 'MtG Hunter', left-aligned footer, no About control. Screenshots P30-before-orig-search-desktop.png vs P30-before-local-search-desktop.png; after P30-after-local-search-desktop.png, P30-after-local-about-desktop.png, P30-after-orig-search-desktop.png.",
+      "files": [
+        "crates/port-p30-mtg-hunter/assets/style.css",
+        "crates/port-p30-mtg-hunter/assets/index.html"
+      ],
+      "fix": "Clean-room stylesheet rewrite to the observed language: #2a4466 top bar + #34547f brand tile, #333 canvas, #1e1e1e panels, #444 borders, Open Sans/system stack, white-on-slate search input with the observed placeholder, lowercase 'search' submit, centred muted footer, 3px #ffd166 focus outline, AA-checked text colours.",
+      "status": "fixed"
+    },
+    {
+      "id": "P30-G2",
+      "severity": "P1",
+      "type": "functional/missing facet",
+      "evidence": "Original rendered DOM enumerates 21 filter panels including 'AndOr Power' and 'AndOr Toughness' (panel classes filter--power, filter--toughness) between colour identity and rarity. Before local FACET_CONFIG had 13 groups with no power or toughness facet and SearchQuery had no power/toughness fields. After local: CLI search --power 2 --toughness 2 -> 1 hit grizzly-bears; GET /api/search?toughness=2 -> total 2; GET /api/facets -> powers {0:1,1:1,2:1}, toughnesses {1:1,2:2}; invalid power_op=xor -> 400 bad_query; sidebar Power/Toughness checkboxes render counts and filter results (P30-after-local-search-power-filter-desktop.png).",
+      "files": [
+        "crates/port-p30-mtg-hunter/src/lib.rs",
+        "crates/port-p30-mtg-hunter/src/main.rs",
+        "crates/port-p30-mtg-hunter/src/tests.rs",
+        "crates/port-p30-mtg-hunter/assets/app.js",
+        "scripts/gate-port-p30-mtg-hunter.sh",
+        "scripts/mutate-p30-mtg-hunter.sh"
+      ],
+      "fix": "Added SearchQuery.powers/power_op/toughnesses/toughness_op with validation and card_power_values/card_toughness_values matching, powers/toughnesses facet buckets, CLI --power/--toughness/--power-op/--toughness-op, HTTP params (power|powers, toughness|toughnesses, power_op, toughness_op), sidebar facet groups, tests::power_and_toughness_filters_and_facets, gate CLI/HTTP assertions and 3 new mutations (all killed).",
+      "status": "fixed"
+    },
+    {
+      "id": "P30-G3",
+      "severity": "P2",
+      "type": "missing surface/interaction",
+      "evidence": "Original archived app has an About button in the top bar that opens a role=dialog panel (observed text: 'MtG:Hunter is made with ReactJS, Searchkit and a veritable smorgasbord of webpack doing unholy things with CSS files. / To report a bug or request a feature, send a message to admin@mtg-hunter.com'); captured in P30-before-orig-about-desktop.png and P30-after-orig-about-desktop.png. Before local had no About control or dialog. After local #about-btn opens #about-dialog (role=dialog aria-modal=true), Close button + Escape/backdrop close it, focus moves to the close button.",
+      "files": [
+        "crates/port-p30-mtg-hunter/assets/index.html",
+        "crates/port-p30-mtg-hunter/assets/app.js",
+        "scripts/gate-port-p30-mtg-hunter.sh"
+      ],
+      "fix": "Added top-bar About button and accessible dialog with clean-room project/credit/clean-room content text (no upstream markup copied); JS open/close handlers + Escape/backdrop; gate asserts about-btn/about-dialog hooks; screenshots P30-after-local-about-{desktop,mobile}.png.",
+      "status": "fixed"
+    },
+    {
+      "id": "P30-G4",
+      "severity": "P2",
+      "type": "responsive/layout",
+      "evidence": "Original is a desktop app (390px emulation yields 980px layout viewport). Before local mobile 390x844 page height was 7524px because all 13 facet groups (plus ranges/text) were always expanded above results. After local all filter panels are native <details>/<summary> (collapse/expand, open state preserved across re-render), desktop keeps panels open, mobile collapses the whole sidebar behind one Filters disclosure: page height 4329px, results meta at y=381px, filters open 0/21 inner panels until clicked (P30-after-local-search-mobile.png, P30-after-local-filters-open-mobile.png).",
+      "files": [
+        "crates/port-p30-mtg-hunter/assets/index.html",
+        "crates/port-p30-mtg-hunter/assets/style.css",
+        "crates/port-p30-mtg-hunter/assets/app.js"
+      ],
+      "fix": "Rebuilt sidebar with <details class=panel>/<details class=facet-group> named after the observed panels (Converted Cost, Paper Price, MTGO Price, Rules text, Flavour text, Type text, Colours, Colour Identity, Power, Toughness, Rarity, Set, Formats, Banned / restricted, Supertype, Type, Subtype, Symbols, Mana Cost, Colour Count, Artist name), facet open-state map in JS, #filters-disclosure wrapper open on desktop and closed on <900px.",
+      "status": "fixed"
+    },
+    {
+      "id": "P30-G5",
+      "severity": "P2",
+      "type": "responsive/overflow defect",
+      "evidence": "Manual mobile probe found Deals view document scrollWidth 554 vs clientWidth 390 at 390x844 (7-column deals table plus 6-column card-detail printings table and 5-column search table mode not wrapped). After wrapping tables in .table-wrap{overflow-x:auto} all views measure sw=390 cw=390: search, deals, alerts, import, search table mode, card-detail modal, About modal (P30-after-local-deals-mobile.png).",
+      "files": [
+        "crates/port-p30-mtg-hunter/assets/app.js",
+        "crates/port-p30-mtg-hunter/assets/style.css"
+      ],
+      "fix": "Wrapped dynamic tables (deals, card-detail printings, search table mode) in div.table-wrap with overflow-x:auto; verified every view at 390x844 has no page-level horizontal overflow.",
+      "status": "fixed"
+    },
+    {
+      "id": "P30-G6",
+      "severity": "P3",
+      "type": "copy/control parity",
+      "evidence": "Original results chrome reads 'N results found in Nms' with a 'Clear all filters' link; range/text panels are titled Converted Cost/Paper Price/MTGO Price/Rules text/Flavour text/Type text with placeholders 'Use ~ for cardname', 'Search flavour text', 'E.g. Elf AND (spirit OR ally)'. Before local showed '12 cards · page 1 of 1 · limit 12' with a 'Reset filters' button in the form and all text/range inputs in the top form. After local meta is '12 results found in 6ms · page 1 of 1 · limit 12' (measured around fetch+facets), a 'Clear all filters' button-link resets facets/only/ranges/text/sort, and the three text panels + three range min/max panels live in the sidebar with the observed placeholders; sort/order/limit and view switch moved to the results toolbar with the 14-option equivalent split across Sort + Order selects.",
+      "files": [
+        "crates/port-p30-mtg-hunter/assets/index.html",
+        "crates/port-p30-mtg-hunter/assets/app.js",
+        "crates/port-p30-mtg-hunter/assets/style.css"
+      ],
+      "fix": "Renamed/reset control and moved into results toolbar, added elapsed-ms result phrase, moved Rules/Flavour/Type text and CMC/Paper/MTGO ranges into collapsible sidebar panels with observed placeholders, Enter in sidebar inputs runs the search, sort/order/limit change re-runs search, grid/list/table switch retained.",
+      "status": "fixed"
+    },
+    {
+      "id": "P30-G7",
+      "severity": "P3",
+      "type": "security/storage permissions",
+      "evidence": "Baseline data dir /home/alvaro/.hermes/profiles/coding/cache/scratch/p30-data.xWBHTO showed -rw-r--r-- (0644) on port.sqlite3-wal and port.sqlite3-shm while port.sqlite3 and provenance.jsonl were 0600; after the fix data dirs show -rw------- (0600) on both sidecars (p30-data-final.5D32qu), and tests::sqlite_sidecar_files_are_private + the gate HTTP smoke assert existence and 0600 on WAL and SHM while the server is live.",
+      "files": [
+        "crates/port-p30-mtg-hunter/src/lib.rs",
+        "crates/port-p30-mtg-hunter/src/tests.rs",
+        "scripts/gate-port-p30-mtg-hunter.sh"
+      ],
+      "fix": "harden_sqlite_sidecars() in open_store() chmods port.sqlite3-wal and port.sqlite3-shm to 0600 after seeding; unit test and gate assertion added.",
+      "status": "fixed"
+    }
+  ],
+  "screenshots": {
+    "before": {
+      "local": [
+        "docs/visual-pass/parity-close-2026-12-23/P30-before-local-search-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P30-before-local-search-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P30-before-local-carddetail-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P30-before-local-deals-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P30-before-local-alerts-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P30-before-local-import-desktop.png"
+      ],
+      "orig": [
+        "docs/visual-pass/parity-close-2026-12-23/P30-before-orig-search-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P30-before-orig-search-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P30-before-orig-about-desktop.png"
+      ]
+    },
+    "after": {
+      "local": [
+        "docs/visual-pass/parity-close-2026-12-23/P30-after-local-search-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P30-after-local-search-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P30-after-local-filters-open-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P30-after-local-about-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P30-after-local-about-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P30-after-local-search-power-filter-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P30-after-local-carddetail-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P30-after-local-deals-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P30-after-local-deals-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P30-after-local-alerts-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P30-after-local-import-desktop.png"
+      ],
+      "orig": [
+        "docs/visual-pass/parity-close-2026-12-23/P30-after-orig-search-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P30-after-orig-search-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P30-after-orig-about-desktop.png"
+      ]
+    },
+    "extra": [
+      "docs/visual-pass/parity-close-2026-12-23/P30-a11y/latest.json",
+      "docs/visual-pass/parity-close-2026-12-23/P30-audit/metrics.json",
+      "docs/visual-pass/parity-close-2026-12-23/P30-audit/port-p30-mtg-hunter-desktop.png",
+      "docs/visual-pass/parity-close-2026-12-23/P30-audit/port-p30-mtg-hunter-mobile.png"
+    ],
+    "workspace_shots": "/home/alvaro/.hermes/profiles/coding/cache/scratch/parity-close-2026-12-23/shots/P30-*.png and shots/P30-a11y/, shots/P30-audit/ (25 P30 entries)"
+  },
+  "scores": {
+    "visual": 0.8,
+    "functional": 0.92,
+    "a11y": 1.0,
+    "notes": "Palette/top bar/brand tile/panel names/placeholders/results wording/About dialog/centred footer now follow the archived render; visual score is held below 1 because the archived original's live result cards, artwork, facet interaction and painted sidebar were unobservable (dead ES backend, 21 panels only present in DOM while 'Loading, please wait...'), the original was desktop-only (980px layout at mobile) while the local port adds responsive behaviour and extra views, and Cycles/sliders are not replicated. Functional checks ran against the real release binary (CLI + HTTP + browser) and pass; a11y audit is clean."
+  },
+  "parity_rows_added_or_changed": "No rows added or removed (11 rows: P30-01..P30-11, statuses unchanged). Updated behavior/test/evidence of P30-02 (power and toughness facets, new test + gate smoke), P30-09 (restyle, About dialog, collapsible panels, results timing/Clear all filters, mobile disclosure, table-wrap) and P30-10 (0600 WAL/SHM sidecars). bash scripts/check-parity.sh -> 'parity ok: 46 files, 833 rows, pass=695 blocked=2 out-of-scope=136'.",
+  "gates": {
+    "gate": "CARGO_TARGET_DIR=$PWD/target bash scripts/gate-port-p30-mtg-hunter.sh -> exit 0; 'parity rows: 11; pass=9 blocked=0 out=2'; fixture hashes OK; cargo test 11 passed, 0 failed; release build OK; 'CLI search/detail/deals/alerts smoke PASS'; 'CLI import/export/provenance/errors/permissions smoke PASS'; 'HTTP health/UI/search/facets/card/deals/alerts/import/export/provenance/errors smoke PASS'; 'mutation battery: 11/11 killed'; 'P30 gate PASS' (log: scratch/parity-close-2026-12-23/p30-gate-final.log)",
+    "mutation": "Inside the gate: 11/11 killed, including new mutations 'power filter ignored', 'toughness filter ignored', 'power facet buckets dropped' plus the 8 pre-existing mutations; restored source sha256 f2bb759c2b7af06fcc84b2fa95e6195948771c374eecb59226a825d638edf724",
+    "a11y": "NODE_PATH=.../node_modules_tmp/node_modules SERVERS=scratch/p30-servers.json OUT_DIR=docs/visual-pass/parity-close-2026-12-23/P30-a11y node scripts/visual-audit/a11y.js -> 'PASS port-p30-mtg-hunter issues=0'; 'AUDITED 1 passed=1 failed=0'; ok=true, headings=23, focusables=150, first 8 tab stops outlineStyle=solid outlineWidth=3; extra DOM probe: no unlabeled visible input/select/textarea/button in default, About-open and card-detail-open states; no heading-level skips; mobile 390x844 no overflow on search/deals/alerts/import/table mode/modals",
+    "visual": "NODE_PATH=... SERVERS=scratch/p30-servers.json OUT_DIR=docs/visual-pass/parity-close-2026-12-23/P30-audit node scripts/visual-audit/audit.js -> 'PASS port-p30-mtg-hunter'; 'AUDITED 1 passed=1 failed=0'; desktop sw=cw=1280, mobile sw=cw=390, bg rgb(51,51,51), colour rgb(238,238,238), h1 'MtG:Hunter', inputs=148, bad=[]; manual mobile probe of all 4 views + table mode + modals all sw=390 cw=390",
+    "check_parity": "bash scripts/check-parity.sh -> exit 0; 'parity ok: 46 files, 833 rows, pass=695 blocked=2 out-of-scope=136' (log: scratch/parity-close-2026-12-23/p30-check-parity.log)"
+  },
+  "blocked": [
+    "Live original https://mtg-hunter.com/ is a static 'down for refurbishment' placeholder (HTTP 200, 2127 bytes, Last-Modified 2021-07-07); observed original only through Wayback Machine.",
+    "Wayback 2016 capture renders an empty #app; the 2017-10-19 replay intermittently returned 503 for static/index.js so after-orig reference used the 2017-05-08 capture of the same app; the archived Elasticsearch backend is dead, so the original always shows '0 results found in 0ms' / 'Loading, please wait...' — live result cards, artwork, pagination and facet execution of the original could not be observed.",
+    "Filter sidebar panels exist in the archived rendered DOM (21 enumerated with labels/placeholders) but are not painted in the desktop capture while loading; parity of panel names/placeholders rests on DOM enumeration, not a painted screenshot.",
+    "Desktop computer_use/X11 not reachable in this environment; all captures used browser_exec headless Chromium + CDP device metrics.",
+    "P30-04 (card artwork) and P30-11 (upstream Elasticsearch index) remain out-of-scope as before; Cycles facet and original slider-style range widgets are not implemented (no cycle data; min/max number inputs used instead); local-only Deals/Alerts/Import/card-detail views are kept as documented extensions because the archived original exposed only the search page."
+  ],
+  "escalation": "None required to commit. If a future pass needs closer pixel parity it would require an original build with a live search backend (unavailable) or observing the archived app's painted sidebar/result cards, which the archive cannot provide; upstream source/CSS/bundles must not be copied. Gate log and eval artifacts are under scratch/parity-close-2026-12-23/ (p30-gate-final.log, p30-check-parity.log, shots/P30-*)."
+}

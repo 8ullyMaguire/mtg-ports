@@ -1,0 +1,175 @@
+{
+ "agent": "agent-25",
+ "port": "P35",
+ "crate": "port-p35-mtg-printable-labels",
+ "branch": "parity/p35-mtg-printable-labels",
+ "commit": "2aaa09d4b5a21023e30a53040b7be9f362eaee75",
+ "original_method/url": "Black-box only, no upstream source inspected. https://github.com/mariofmachado/MTG-Printable-Labels is a static GitHub repository (README + rendered image-only PDFs + design sources), not a running app/site. Observed rendered repo page and README text in headless Chromium (session swarm-p35-orig) at 1280x900 and 390x844, and observed the public rendered PDF artifacts MTG-Set-Labels-2020.pdf, MTG-Set-Labels-2020--uncommon.pdf and MTG-Set-Labels-2020--rare.pdf downloaded from raw.githubusercontent (black-box output only): sha256 b60eabe4c67925648e87e2c257e7b03f1b4e95d6dc18c519384b3a2e436ca6ab / 4aefc1b39f53419db6dbf23e4f35419636f63956da8fec4cde8123a4a022921b / ec39ef437041e1ca664510f97d888ad03902a1eb48cec0f3eaa18b0a204ecb16. Exact commands used: `curl -sL -o MTG-Set-Labels-2020.pdf https://github.com/mariofmachado/MTG-Printable-Labels/raw/master/MTG-Set-Labels-2020.pdf`; `pdfinfo MTG-Set-Labels-2020.pdf` (Pages: 4, Page size: 3301 x 2550 pts); `pdftoppm -r 120 -png -f 1 -l 1 MTG-Set-Labels-2020.pdf orig120`; variant pages rendered via pdftoppm at 40dpi and sampled with PIL. Rendered pages show 4x15 borderless label grid, text left / symbol right, CODE \u2022 Month YYYY detail, margin cut ticks, three ink variants.",
+ "original_url": "https://github.com/mariofmachado/MTG-Printable-Labels",
+ "build": "CARGO_TARGET_DIR=$PWD/target cargo build --release -p port-p35-mtg-printable-labels -> Finished `release` profile [optimized] (binary target/release/port-p35-mtg-printable-labels); cargo test -p port-p35-mtg-printable-labels --quiet -> 11 passed, 0 failed",
+ "launch": "./target/release/port-p35-mtg-printable-labels --data-dir <scratch>/p35-work/data-after --headless serve --addr 127.0.0.1:35935; /healthz -> status ok, port p35-mtg-printable-labels, version 0.1.0, layouts 3, variants 3, sets 51, ui_assets 4, symbol_available false, runtime rust-single-binary. Server stopped after capture.",
+ "surfaces_walked": [
+  "Local / (desktop 1280x900 + mobile 390x844): brand header/nav, form, summary, download links, preview, labels table, generate sheet, printing tips, import JSON; overflow 0 both viewports",
+  "Local /?sets=uma&layout=sheet: compact 4x15 preview (2 SVG rects = white page + reserved slot, 42 cut ticks), summary, CODE \u2022 Month YYYY detail; overflow 0",
+  "Local browser functional flow: changed format to svg and clicked Generate sheet -> 'Open saved sheet #1 \u2014 svg, 1 page(s), 1 label(s), 4586 bytes'; opened /sheets/1 with saved SVG preview and Download svg link (/sheets/1/download)",
+  "Local /sets?group=ftv: group select filter, preview-labels links, table; /sheets list with download links; mobile tables wrapped with overflow 0",
+  "Local /sheets/1/download: HTTP 200 artifact bytes + Content-Disposition attachment; /sheets/9999/download -> 404 not_found (gate smoke)",
+  "Original rendered GitHub repo page desktop/mobile; rendered upstream PDF pages 1-4 and default/uncommon/rare variant page 1 (black-box rendered output only)"
+ ],
+ "gaps": [
+  {
+   "id": "P35-G1",
+   "severity": "P1",
+   "type": "visual/print-layout",
+   "evidence": "Original rendered PDF pages show a compact 4x15 borderless label grid (60/page on 4-page 3301x2550 pt sheets, printed scaled to US Letter per README) with text block left, set symbol right of text, CODE \u2022 Month YYYY detail line, no label boxes, and short cut tick marks on row/column boundaries in the margins. Before local only had divider (2x5 boxed card with left accent spine) and card (2x3 header band) layouts; no compact grid, no margin cut ticks, no text-left/symbol-right arrangement (P35-before-local-home-sheet did not exist; P35-before-local-home-desktop.png).",
+   "files": [
+    "crates/port-p35-mtg-printable-labels/src/lib.rs",
+    "crates/port-p35-mtg-printable-labels/src/render.rs",
+    "crates/port-p35-mtg-printable-labels/src/tests.rs",
+    "scripts/gate-port-p35-mtg-printable-labels.sh",
+    "parity/P35-mtg-printable-labels.csv"
+   ],
+   "fix": "Added clean-room `sheet` layout (4 columns x 15 rows = 60/page on US Letter landscape; labels 178.92x29.376 pt at 25.2,25.2 pt), borderless cells, bold set name + CODE \u2022 Month YYYY left, reserved dashed symbol slot right, 42 margin cut ticks (16 row boundaries x 2 + 5 column boundaries x 2), rows validation raised to 16, CLI/HTTP/UI selectable. Tested by p35_sheet_layout_matches_observed_compact_grid + gate smoke (SVG 42 ticks / 2 rects, PDF, PNG) and mutations (columns 4->2 killed, cut ticks disabled killed).",
+   "status": "fixed"
+  },
+  {
+   "id": "P35-G2",
+   "severity": "P2",
+   "type": "visual/color-parity",
+   "evidence": "Sampled rendered upstream PDFs: default ink #111111, uncommon slate #707883, rare brass #a48f4c (applied to text/symbol/tick ink across the sheet). Before local accent palette was default #2b2f36, uncommon #6b7280, rare #a8791a, so variants did not match the original's observable ink treatment.",
+   "files": [
+    "crates/port-p35-mtg-printable-labels/src/lib.rs",
+    "crates/port-p35-mtg-printable-labels/src/tests.rs",
+    "crates/port-p35-mtg-printable-labels/fixtures/golden/*",
+    "scripts/gate-port-p35-mtg-printable-labels.sh",
+    "scripts/mutate-p35-mtg-printable-labels.sh",
+    "parity/P35-mtg-printable-labels.csv"
+   ],
+   "fix": "Aligned variant_accent_rgb to observed values (#111111 / #707883 / #a48f4c); compact sheet uses the variant ink for text and cut ticks; regenerated clean-room goldens (uma_divider svg 438d294b..., pdf de43fb4c..., png fbf0bf71...; multi_card.svg 702efae7...) and updated tests/gate/mutation anchors. Vividly verified in SVG/PDF/PNG and layout JSON.",
+   "status": "fixed"
+  },
+  {
+   "id": "P35-G3",
+   "severity": "P2",
+   "type": "functional/ux",
+   "evidence": "Before UI had no way to persist a generated sheet from the browser (only /api/generate existed), /sheets/{id} exposed no link to its stored artifact, and changing form fields updated only the summary text (download links stayed stale). Original README workflow is print/save sheets; local sheet history existed but was unreachable from the UI.",
+   "files": [
+    "crates/port-p35-mtg-printable-labels/src/main.rs",
+    "crates/port-p35-mtg-printable-labels/assets/app.js",
+    "scripts/gate-port-p35-mtg-printable-labels.sh"
+   ],
+   "fix": "Added Generate sheet control (POST /api/generate with current label form + format, links saved sheet), /sheets/{id}/download artifact endpoint with content type/disposition, dynamic download-link rewrites on form change, saved SVG inline preview on sheet detail, empty state, and printing tips. Live browser flow created sheet #1 via the button and downloaded/detail-previewed it; gate smoke asserts 200/bytes/filename and 404 for missing sheet.",
+   "status": "fixed"
+  },
+  {
+   "id": "P35-G4",
+   "severity": "P2",
+   "type": "visual/a11y",
+   "evidence": "Before UI was an unstyled dev page: header 'P35 mtg-printable-labels local port', flat flex form with misaligned All-sets checkbox, no active nav state, no skip link/focus-visible ring (a11y before: focus outlineStyle auto, 1px; 3 headings; 23 focusables), free-text Sets group input, no table wrapper; mobile risked table overflow. Original artifact is a clean printable-utility surface with clear hierarchy.",
+   "files": [
+    "crates/port-p35-mtg-printable-labels/src/main.rs",
+    "crates/port-p35-mtg-printable-labels/assets/index.html",
+    "crates/port-p35-mtg-printable-labels/assets/app.css",
+    "scripts/gate-port-p35-mtg-printable-labels.sh"
+   ],
+   "fix": "Redesigned clean-room server + embedded UI: MTG Printable Labels brand header with tagline/port badge, active nav aria-current, skip link, label-form grid (cols/rows/label width/height inputs, inputmode hints, inline checkbox), summary/status live region, action buttons, preview-card with caption, table-wrap scroll containers, group select + Preview labels links on Sets, empty sheets state, footer attribution/offline note. a11y after: issues=0, 7 headings, 26 focusables, focus-visible solid 2px; overflow 0 on desktop 1280x900 and mobile 390x844 for home/sheet/sets/sheets/detail.",
+   "status": "fixed"
+  },
+  {
+   "id": "P35-G5",
+   "severity": "P3",
+   "type": "print/detail",
+   "evidence": "Before detail text was only 'Group - YYYY-MM-DD' (e.g. Masters - 2018-12-07); original rendered sheet prints CODE \u2022 Month YYYY under the set name (e.g. UMA \u2022 December 2018). PDF text escaper converted non-ASCII to '?' and PNG font lacked a bullet glyph.",
+   "files": [
+    "crates/port-p35-mtg-printable-labels/src/lib.rs",
+    "crates/port-p35-mtg-printable-labels/src/render.rs",
+    "crates/port-p35-mtg-printable-labels/src/png.rs",
+    "crates/port-p35-mtg-printable-labels/src/tests.rs"
+   ],
+   "fix": "Added month_year() parsing for compact sheet detail_line; PDF WinAnsi octal \\225 for bullet; 5x7 PNG bullet glyph; tests assert UMA \u2022 December 2018 in layout JSON/SVG/PDF (UMA \\225 December 2018) and valid PNG.",
+   "status": "fixed"
+  },
+  {
+   "id": "P35-G6",
+   "severity": "P3",
+   "type": "scope/blocked",
+   "evidence": "Original symbols are Keyrune SVG glyph artwork (third-party GPL-3.0) and the design sources are PSD/INDD; neither may be copied into the clean-room port. Local labels reserve a dashed symbol slot and claim no exact upstream template parity.",
+   "files": [
+    "parity/P35-mtg-printable-labels.csv",
+    "docs/BLOCKED-ROWS.md"
+   ],
+   "fix": "Kept existing blocked/out-of-scope scope P35-02 (Keyrune glyphs not bundled) and P35-10 (exact upstream template/art byte parity not claimed); expanded P35-10 evidence with the black-box observation that informed the clean-room compact layout; no glyph/art/font bytes copied or invented.",
+   "status": "blocked (existing, unchanged)"
+  }
+ ],
+ "screenshots": {
+  "before": [
+   "docs/visual-pass/parity-close-2026-12-23/P35-before-local-home-desktop.png",
+   "docs/visual-pass/parity-close-2026-12-23/P35-before-local-home-mobile.png",
+   "docs/visual-pass/parity-close-2026-12-23/P35-before-local-sets-desktop.png",
+   "docs/visual-pass/parity-close-2026-12-23/P35-before-local-sets-mobile.png",
+   "docs/visual-pass/parity-close-2026-12-23/P35-before-local-sheets-desktop.png",
+   "docs/visual-pass/parity-close-2026-12-23/P35-before-local-sheets-mobile.png",
+   "docs/visual-pass/parity-close-2026-12-23/P35-before-local-sheet-detail-desktop.png",
+   "docs/visual-pass/parity-close-2026-12-23/P35-before-local-sheet-detail-mobile.png",
+   "docs/visual-pass/parity-close-2026-12-23/P35-before-orig-repo-desktop.png",
+   "docs/visual-pass/parity-close-2026-12-23/P35-before-orig-repo-mobile.png",
+   "docs/visual-pass/parity-close-2026-12-23/P35-before-orig-labels-desktop.png",
+   "docs/visual-pass/parity-close-2026-12-23/P35-before-orig-labels-mobile.png"
+  ],
+  "after": [
+   "docs/visual-pass/parity-close-2026-12-23/P35-after-local-home-desktop.png",
+   "docs/visual-pass/parity-close-2026-12-23/P35-after-local-home-mobile.png",
+   "docs/visual-pass/parity-close-2026-12-23/P35-after-local-home-sheet-desktop.png",
+   "docs/visual-pass/parity-close-2026-12-23/P35-after-local-home-sheet-mobile.png",
+   "docs/visual-pass/parity-close-2026-12-23/P35-after-local-sets-desktop.png",
+   "docs/visual-pass/parity-close-2026-12-23/P35-after-local-sets-mobile.png",
+   "docs/visual-pass/parity-close-2026-12-23/P35-after-local-sheets-desktop.png",
+   "docs/visual-pass/parity-close-2026-12-23/P35-after-local-sheets-mobile.png",
+   "docs/visual-pass/parity-close-2026-12-23/P35-after-local-sheet-detail-desktop.png",
+   "docs/visual-pass/parity-close-2026-12-23/P35-after-local-sheet-detail-mobile.png",
+   "docs/visual-pass/parity-close-2026-12-23/P35-after-orig-repo-desktop.png",
+   "docs/visual-pass/parity-close-2026-12-23/P35-after-orig-repo-mobile.png",
+   "docs/visual-pass/parity-close-2026-12-23/P35-after-orig-labels-desktop.png",
+   "docs/visual-pass/parity-close-2026-12-23/P35-after-orig-labels-mobile.png"
+  ],
+  "notes": "All paired local/original shots captured at 1280x900 (desktop) and 390x844 (mobile) in browser_exec sessions swarm-p35 / swarm-p35-orig; originals are static artifacts so before-orig == after-orig (identical rendered repo/PDF evidence), kept paired for completeness. Copies in workspace shots/."
+ },
+ "scores": {
+  "visual": 0.82,
+  "functional": 0.88,
+  "a11y": 1.0,
+  "notes": "Printable output now matches the observable upstream arrangement and variant ink treatment on a clean-room 4x15 compact sheet (borderless, text left, reserved symbol slot right, cut ticks, CODE \u2022 Month YYYY); exact upstream artwork/fonts/Keyrune glyphs remain unavailable/blocked, so visual is capped. Local UI is a clean-room dark utility redesign (not copied); no overflow at 390px. Functional: sheet layout/preview/download PDF-SVG-PNG, saved-sheet generation + artifact download, history, sets filter/import/export, pagination/validation verified; original has no interactive app to parity-test, and the fixture catalog is 51 clean-room sets vs the original's larger historic catalog (no invented data). a11y audit issues=0 on all audited surfaces with visible 2px focus rings."
+ },
+ "parity_rows_added_or_changed": {
+  "added": [
+   "P35-11 compact 4x15 borderless sheet layout with margin cut ticks, CODE \u2022 Month YYYY detail, variant ink palette (pass)"
+  ],
+  "changed": [
+   "P35-01 evidence PDF golden hash + sheet bullet note",
+   "P35-03 test/evidence compact detail line",
+   "P35-04 behavior/evidence variant ink palette",
+   "P35-05 behavior/evidence rows<=16 and UI geometry controls",
+   "P35-06 evidence regenerated golden hashes (svg/pdf/png/multi_card)",
+   "P35-08 surface/evidence artifact download endpoint + UI generate flow",
+   "P35-09 evidence layouts 3 + UI a11y/additions",
+   "P35-10 evidence black-box observation note; status remains out-of-scope/blocked"
+  ],
+  "counts": "P35 CSV now 11 rows (pass=9, out=2); check-parity: parity ok: 46 files, 834 rows, pass=696 blocked=2 out-of-scope=136"
+ },
+ "gates": {
+  "gate": "PASS: `bash scripts/gate-port-p35-mtg-printable-labels.sh` -> parity rows: 11; pass=9 blocked=0 out=2; fixture hashes printed; cargo test 11 passed/0 failed; release build Finished; CLI walk PASS; HTTP walk PASS; restart persistence PASS; smoke walk PASS; P35 gate: PASS",
+  "mutation": "9/9 killed: pagination page number forced to first page; landscape orientation swap disabled; set selection release-date ordering reversed; rare variant accent colour replaced with black; compact sheet grid columns reduced from four to two; sheet cut ticks disabled; divider SVG name text replaced by set code; SVG multi-page canvas height ignores page count; PNG deflate end-of-block symbol replaced. Battery restores lib.rs/render.rs/png.rs SHA-256 verified.",
+  "a11y": "PASS `NODE_PATH=<swarm>/node_modules_tmp/node_modules SERVERS=... OUT_DIR=.../a11y-after node scripts/visual-audit/a11y.js` -> 'PASS port-p35-mtg-printable-labels issues=0; AUDITED 1 passed=1 failed=0'; before run also 0 issues but focus outline was auto/1px and 3 headings/23 focusables; after 7 headings/26 focusables with solid 2px outline.",
+  "visual": "PASS `NODE_PATH=... node scripts/visual-audit/audit.js` -> 'PASS port-p35-mtg-printable-labels; AUDITED 1 passed=1 failed=0'; metrics overflow 0 at desktop 1280x900 and mobile 390x844 for home/home-sheet/sets/sheets/sheet-detail (measured via CDP scrollWidth-clientWidth plus audit metrics); visual review of before/after PNGs via vision_analyze.",
+  "check_parity": "PASS: `bash scripts/check-parity.sh` -> parity ok: 46 files, 834 rows, pass=696 blocked=2 out-of-scope=136"
+ },
+ "blocked": [
+  "Original is not a runnable app/site: mariofmachado/MTG-Printable-Labels is a static GitHub repo of rendered image-only PDFs plus PSD/INDD design sources. Observed strictly black-box via rendered GitHub repo page (desktop/mobile) and rendered public PDFs (4 pages, 3301x2550 pt; sha256 b60e.../4aef.../ec39...). No upstream source, PSD, Keyrune glyph or font bytes were read or copied.",
+  "X11 desktop computer_use unavailable on this host (recorded tooling constraint); headless Chromium browser_exec sessions swarm-p35 (local) and swarm-p35-orig (original) at 1280x900 + 390x844 were used instead.",
+  "P35-02 existing out-of-scope/blocked: Keyrune set-symbol SVG glyph artwork (third-party GPL-3.0) not bundled; reserved dashed symbol slot only (symbol_source.available=false, asset=null).",
+  "P35-10 existing out-of-scope/blocked: exact upstream template/fonts/artwork byte parity intentionally not claimed; clean-room goldens pin only this port's own deterministic output.",
+  "Clean-room fixture catalog remains 51 sets; the original PDF covers a larger historic set catalog. No data was invented or scraped into the port."
+ ],
+ "escalation": "None required. All claimed fixes are backed by paired before/after screenshots, live browser interaction (sheet generated and downloaded via UI), gate PASS with 11 tests, mutation battery 9/9 killed, a11y/visual audit PASS, and check-parity PASS. Existing P35-02/P35-10 input/art limitations remain documented blocked/out-of-scope rows rather than fabricated parity; no merge or push performed (commit on parity/p35-mtg-printable-labels only)."
+}

@@ -1,0 +1,198 @@
+{
+  "agent": 24,
+  "port": "P21",
+  "crate": "port-p21-mtgtools",
+  "branch": "parity/p21-mtgtools",
+  "worktree": "/home/alvaro/code-local/rust/mtg-ports-parity-wt/p21-mtgtools",
+  "commit": "e881ac647523b958e61233842012235add073c69",
+  "original_method": "Strictly black-box: isolated venv in scratch installed PyPI mtgtools 0.9.72 (pip show mtgtools: Version 0.9.72); no upstream source/checkout read, grepped, cat'd or copied. Observed packaged library only via public imports/signatures/behavior; rendered GitHub README (and PyPI docs text) as reference. Original has no web UI and no CLI entry point (`python -m mtgtools` -> No module named mtgtools.__main__). PyPI rendered in headless Chromium hit a Client Challenge page, so rendered GitHub README was used for reference screenshots. Desktop computer_use unavailable (X11 unreachable); headless Chromium via browser_exec session swarm-p21 at 1280x900 and 390x844.",
+  "original_url": "https://pypi.org/project/mtgtools/ ; https://github.com/EskoSalaka/mtgtools",
+  "build_launch": "CARGO_TARGET_DIR=$PWD/target cargo build --release -p port-p21-mtgtools; ./target/release/port-p21-mtgtools --headless --data-dir <scratch>/p21-work/final4-data.S1PE serve --addr 127.0.0.1:18426; /healthz 200 {status: ok, port: p21-mtgtools, version: 0.1.0, runtime: rust-single-binary, cards: 35, sets: 9, network: disabled, scraping: disabled, routes: 28, ui_assets: 4}. Gate ran its own ephemeral CLI/HTTP smoke.",
+  "surfaces_walked": [
+    "Original (black-box): pip package metadata/version 0.9.72, absence of CLI entry point, public PCard/PCardList/PSet signatures, where/where_exactly loose vs exact semantics, invert, grouped_by_type/color/cmc keys, deck_str type/set-code rendering, random_pack/random_sample lengths, download_images_from_scryfall and create_proxies signatures (P21-blackbox-probes.txt); rendered GitHub README desktop/mobile.",
+    "Local before: / home desktop+mobile, query loose/exact/group, sets, deck parse/render/save, random sample/pack, saved lists/decks refresh, stats/provenance; DOM probe confirmed missing media/list/import/export/saved-action controls; vision review.",
+    "Local after: / desktop+mobile with live chips; query loose name=were (2), numeric power<=2 (9), grouped type, sets (9); deck parse 14+3 with rendered deck_str; random booster pack (15); images download 2 files; proxy sheet build 1 page for 2 cards; save list (3 main, 1 sideboard), saved table view/delete actions, detail tables (main+sideboard); stats/provenance, export backup (35 cards,9 sets,2 saved records), import restore; all visual states screenshotted."
+  ],
+  "gaps": [
+    {
+      "id": "P21-G1",
+      "severity": "P1",
+      "type": "functional/UI coverage",
+      "evidence": "Before (P21-before-local-home-desktop.png, DOM probe): UI had 5 sections and 12 buttons; no controls for image materialization, proxy sheets, list creation, saved-item view/delete, or backup import/export even though API routes existed; deleteButtons=0 in Saved section.",
+      "files": [
+        "crates/port-p21-mtgtools/assets/index.html",
+        "crates/port-p21-mtgtools/assets/app.js",
+        "crates/port-p21-mtgtools/assets/style.css"
+      ],
+      "fix": "Added Images and proxy sheets section (image type/card ids/overwrite, proxy text/scaling/margins/cut space/file prefix), Save list by ids form, saved list/deck View/Delete actions with card/sideboard detail tables, storage Export backup + Import JSON form, and live catalog chips; wired all to existing API routes.",
+      "status": "fixed"
+    },
+    {
+      "id": "P21-G2",
+      "severity": "P2",
+      "type": "functional/query parity",
+      "evidence": "Before query form exposed only name, oracle text, set, rarity, mode, group, sort, invert, all_faces; missing type_line, collector_number, cmc, power_num, toughness_num, loyalty_num filters and extra sort keys (power/toughness/loyalty/type_line/id) that core.rs already supports.",
+      "files": [
+        "crates/port-p21-mtgtools/assets/index.html",
+        "crates/port-p21-mtgtools/assets/app.js"
+      ],
+      "fix": "Added all existing query fields and sort options with concise labels; verified loose name=were -> 2 cards, numeric power<=2 -> 9 cards, grouped type -> groups section, exact/loose mode retained; added UI assertions in tests.rs and gate.",
+      "status": "fixed"
+    },
+    {
+      "id": "P21-G3",
+      "severity": "P2",
+      "type": "visual/UX",
+      "evidence": "Before vision review: narrow left-aligned column with wide empty right margin, default underlined links, unstyled native selects, no branding/imagery, utilitarian developer-tool feel (P21-before-local-home-desktop.png).",
+      "files": [
+        "crates/port-p21-mtgtools/assets/index.html",
+        "crates/port-p21-mtgtools/assets/style.css"
+      ],
+      "fix": "Rebuilt embedded UI with branded dark-teal header, distinct primary/section navigation, live stat chips, full-width panel cards, consistent form grid/controls, primary/secondary buttons, captioned tables and styled raw output; rechecked with vision at desktop/mobile.",
+      "status": "fixed"
+    },
+    {
+      "id": "P21-G4",
+      "severity": "P1",
+      "type": "a11y/responsive",
+      "evidence": "Before generated tables had no caption/scope and no scroll wrapper; no skip link; during after-drive long status paths caused document scrollWidth 430 vs clientWidth 390 on mobile (Images/Saved/Storage).",
+      "files": [
+        "crates/port-p21-mtgtools/assets/index.html",
+        "crates/port-p21-mtgtools/assets/style.css",
+        "crates/port-p21-mtgtools/assets/app.js"
+      ],
+      "fix": "Added skip link (#main), :focus-visible outlines, visible table captions + scope='col' + keyboard-focusable .table-wrap horizontal scroll regions, overflow-wrap:anywhere for status/path text, responsive grid/table sizing. First Tab focuses skip link (top 11px, solid 3px outline); desktop 1280/1280, mobile 390/390 on every surface; a11y.js 0 issues fresh and populated-state.",
+      "status": "fixed"
+    },
+    {
+      "id": "P21-G5",
+      "severity": "P3",
+      "type": "docs/parity accuracy",
+      "evidence": "NOTICE named upstream 0.9.90 while pip show mtgtools / PyPI 0.9.72 is the observed packaged release; P21-13 wording said upstream CLI parity blocked without noting the observed no-CLI fact; rulings surface absent from parity inventory.",
+      "files": [
+        "crates/port-p21-mtgtools/NOTICE.md",
+        "parity/P21-mtgtools.csv",
+        "scripts/gate-port-p21-mtgtools.sh",
+        "crates/port-p21-mtgtools/src/tests.rs"
+      ],
+      "fix": "Updated NOTICE to 0.9.72 + black-box observation provenance; clarified P21-13 as out-of-scope with exact no-console-script/python -m failure evidence; added P21-14 blocked for unimplemented PRuling/rulings; updated P21-03/07/12 evidence; gate inventory 13->14 rows and UI/route assertions.",
+      "status": "fixed"
+    },
+    {
+      "id": "P21-G6",
+      "severity": "P3",
+      "type": "scope/clean-room",
+      "evidence": "Upstream packaged 0.9.72 is a Python library with no web UI and no CLI entry point (python -m mtgtools fails: no __main__); remote Scryfall downloads, ZODB, Python API, provider adapters and rulings are unavailable/out-of-scope under port policy and no source was inspected.",
+      "files": [
+        "crates/port-p21-mtgtools/NOTICE.md",
+        "parity/P21-mtgtools.csv"
+      ],
+      "fix": "Kept embedded Rust UI as documented extension; recorded original visual parity as not applicable and P21-14 blocked; remote download rows remain out-of-scope; no upstream source or assets copied.",
+      "status": "left-accepted (documented)"
+    }
+  ],
+  "screenshots": {
+    "before": [
+      "P21-before-local-home-desktop.png",
+      "P21-before-local-home-mobile.png",
+      "P21-before-local-query-desktop.png",
+      "P21-before-local-query-group-desktop.png",
+      "P21-before-local-query-mobile.png",
+      "P21-before-local-sets-desktop.png",
+      "P21-before-local-sets-mobile.png",
+      "P21-before-local-deck-desktop.png",
+      "P21-before-local-deck-mobile.png",
+      "P21-before-local-random-desktop.png",
+      "P21-before-local-random-mobile.png",
+      "P21-before-local-saved-desktop.png",
+      "P21-before-local-saved-mobile.png",
+      "P21-before-local-storage-desktop.png",
+      "P21-before-local-storage-mobile.png",
+      "P21-before-orig-readme-desktop.png",
+      "P21-before-orig-readme-mobile.png"
+    ],
+    "after": [
+      "P21-after-local-home-desktop.png",
+      "P21-after-local-home-mobile.png",
+      "P21-after-local-query-desktop.png",
+      "P21-after-local-query-group-desktop.png",
+      "P21-after-local-query-mobile.png",
+      "P21-after-local-sets-desktop.png",
+      "P21-after-local-sets-mobile.png",
+      "P21-after-local-deck-desktop.png",
+      "P21-after-local-deck-mobile.png",
+      "P21-after-local-random-desktop.png",
+      "P21-after-local-random-mobile.png",
+      "P21-after-local-media-desktop.png",
+      "P21-after-local-media-mobile.png",
+      "P21-after-local-saved-desktop.png",
+      "P21-after-local-saved-mobile.png",
+      "P21-after-local-storage-desktop.png",
+      "P21-after-local-storage-mobile.png",
+      "P21-after-orig-readme-desktop.png",
+      "P21-after-orig-readme-mobile.png"
+    ],
+    "location_worktree": "docs/visual-pass/parity-close-2026-12-23/ (35 P21-*.png); a11y-p21/, a11y-p21-populated/, audit-p21/; P21-blackbox-probes.txt; P21-gate-final.log; P21-mutation-final.log; P21-check-parity-final.log",
+    "location_workspace": "shots/ (35 P21-*.png plus a11y-p21, a11y-p21-populated, audit-p21 copied)"
+  },
+  "scores": {
+    "visual": {
+      "before": 5,
+      "after": 8.5,
+      "notes": "Before: narrow left column, default links/selects, no branding. After: branded header/nav/chips, full-width panels, consistent grid/buttons, captioned scrollable tables; vision check passed desktop/mobile; table min-width 680px creates intended inner scroll on mobile with no page overflow."
+    },
+    "functional": {
+      "before": 6,
+      "after": 9,
+      "notes": "All existing endpoints now have reachable UI: query numeric/type/face filters, sets, deck parse/render/save, random sample/card/pack, image download, proxy sheets, id list creation, saved view/delete, stats/provenance/export/import. Verified in browser and API; export status bug caught and fixed during re-drive."
+    },
+    "a11y": {
+      "before": "baseline a11y passed but lacked skip link/table captions/scroll regions",
+      "after": "a11y.js 0 issues fresh and populated-state; first Tab focuses visible skip link; captions/scope present, 0 duplicate ids, 0 unlabeled controls; headings H1,H2...H3 without skips; contrast check clean; audit.js desktop 1280/1280 mobile 390/390 bad=0."
+    },
+    "notes": "Original is a Python library with no visual UI, so before/after visual comparison is local-before vs local-after plus rendered upstream README reference. Desktop computer_use unavailable (X11); headless Chromium used. P21-14 rulings blocked; remote download/ZODB/Python API remain documented out-of-scope."
+  },
+  "parity_rows_added_or_changed": [
+    "P21-03 (evidence: UI lists/saves/views/deletes)",
+    "P21-07 (evidence: UI proxy form + upstream jpeg default limitation)",
+    "P21-12 (evidence: UI assertions/table-wrap/forms)",
+    "P21-13 (wording: no CLI entry point, out-of-scope)",
+    "P21-14 (new blocked: PRuling/rulings)"
+  ],
+  "gates": {
+    "gate": {
+      "command": "bash scripts/gate-port-p21-mtgtools.sh",
+      "exit": 0,
+      "exact": "parity rows: 14; pass=6 blocked=1 out=7\ntest result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.58s\n    Finished `release` profile [optimized] target(s) in 0.07s\nCLI smoke assertions: PASS\nHTTP smoke assertions: PASS\nrestart persistence assertions: PASS\nmutation killed: unknown set reference accepted on snapshot import\nmutation killed: exact list equality collapsed to always-match\nmutation killed: loose numeric comparison made strict greater-than\nmutation killed: mythic rare-slot upgrade disabled\nmutation killed: sideboard prefix spacing changed\nmutation battery: 5/5 killed\nP21 gate: PASS"
+    },
+    "mutation": {
+      "command": "bash scripts/mutate-p21-mtgtools.sh",
+      "exit": 0,
+      "exact": "mutation killed: unknown set reference accepted on snapshot import\nmutation killed: exact list equality collapsed to always-match\nmutation killed: loose numeric comparison made strict greater-than\nmutation killed: mythic rare-slot upgrade disabled\nmutation killed: sideboard prefix spacing changed\nrestored source sha256: 333b1ece7f42cd179e8a88157e9e6e8312456631d110304b9dd4be9b929be257\nmutation battery: 5/5 killed"
+    },
+    "a11y": {
+      "command": "NODE_PATH=.../node_modules_tmp/node_modules SERVERS=... node scripts/visual-audit/a11y.js (also POPULATE=1 variant)",
+      "exit": 0,
+      "exact": "PASS p21-mtgtools issues=0\nAUDITED 1 passed=1 failed=0",
+      "fresh": "docs/visual-pass/parity-close-2026-12-23/a11y-p21/latest.json",
+      "populated": "docs/visual-pass/parity-close-2026-12-23/a11y-p21-populated/latest.json"
+    },
+    "visual": {
+      "command": "SERVERS=... OUT_DIR=... node scripts/visual-audit/audit.js + browser_exec DOM/overflow probes",
+      "exit": 0,
+      "exact": "PASS p21-mtgtools\nAUDITED 1 passed=1 failed=0",
+      "metrics": "docs/visual-pass/parity-close-2026-12-23/audit-p21/metrics.json",
+      "dom_checks": "desktop 1265/1265 (scrollbar gutter; innerWidth 1280), mobile 390/390; populated tables 7, captions 7, scope=col all th, duplicate ids 0, unlabeled controls 0"
+    },
+    "check_parity": {
+      "command": "bash scripts/check-parity.sh",
+      "exit": 0,
+      "exact": "parity ok: 46 files, 834 rows, pass=695 blocked=3 out-of-scope=136"
+    }
+  },
+  "blocked": [
+    "Original visual/browser comparison blocked: packaged mtgtools 0.9.72 has no web UI and no CLI entry point (`python -m mtgtools` -> No module named mtgtools.__main__; package has no __main__), so only packaged-library black-box probing and rendered README reference were possible. PyPI page in headless Chromium hit a Client Challenge page; rendered GitHub README used for orig reference shots.",
+    "P21-14 M23 oracle rulings blocked: upstream 0.9.72 exposes PRuling/rulings via Scryfall; local port network disabled, no ruling fixtures supplied, no rulings table in SQLite snapshot schema; not implemented or fabricated."
+  ],
+  "escalation": "None required. Record P21-14 as blocked and retain remote Scryfall image/download/provider/ZODB/Python-API boundaries as documented out-of-scope (P21-01,06,08,09,10,11,13)."
+}

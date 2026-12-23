@@ -4,7 +4,7 @@ State list for the /goal swarm. Read this file first each turn. Reach rank is th
 
 Rules: 1 port per isolated git worktree; originals observed strictly as black boxes via rendered UI/user workflows (never inspect/copy upstream source); build, launch, drive both UIs via browser/CDP (desktop computer_use unavailable: X11 not reachable), paired screenshots, diff matrix, plan/fix, gate + mutation + a11y/visual, merge passing branches; record blocked with exact evidence.
 
-## Open (24/46 closed)
+## Open (28/46 closed)
 
 | Rank | Port | Crate | Worktree status | Gate | Matrix |
 |---:|---|---|---|---|---|
@@ -27,11 +27,11 @@ Rules: 1 port per isolated git worktree; originals observed strictly as black bo
 | 17 | P04 | `port-p04-draftmancer` | CLOSED (merge ff67b94; gate PASS 33 tests, 6/6 mutations, a11y/visual PASS; +1 row P04-33) | `scripts/gate-port-p04-draftmancer.sh` | parity/P04-*.csv |
 | 18 | P26 | `port-p26-landlord` | CLOSED (merge 49a88ad; gate PASS 13 tests, 6/6 mutations, a11y/visual PASS) | `scripts/gate-port-p26-landlord.sh` | parity/P26-*.csv |
 | 19 | P31 | `port-p31-magictcgpriceapi` | CLOSED (merge f393c88; gate PASS 14 tests, 7/7 mutations, a11y/visual PASS; +1 row P31-13) | `scripts/gate-port-p31-magictcgpriceapi.sh` | parity/P31-*.csv |
-| 20 | P21 | `port-p21-mtgtools` | OPEN | `scripts/gate-port-p21-mtgtools.sh` | parity/P21-*.csv |
-| 21 | P35 | `port-p35-mtg-printable-labels` | OPEN | `scripts/gate-port-p35-mtg-printable-labels.sh` | parity/P35-*.csv |
+| 20 | P21 | `port-p21-mtgtools` | CLOSED (merge b9e812c; gate PASS 9 tests, 5/5 mutations, a11y/visual PASS; +1 blocked row P21-14) | `scripts/gate-port-p21-mtgtools.sh` | parity/P21-*.csv |
+| 21 | P35 | `port-p35-mtg-printable-labels` | CLOSED (merge fed86d4; gate PASS 11 tests, 9/9 mutations, a11y/visual PASS; +1 row P35-11) | `scripts/gate-port-p35-mtg-printable-labels.sh` | parity/P35-*.csv |
 | 22 | P29 | `port-p29-magic-search-engine` | CLOSED (merge 9570515; gate PASS 15 tests, 6/6 mutations, a11y/visual PASS; +3 rows P29-15..17) | `scripts/gate-port-p29-magic-search-engine.sh` | parity/P29-*.csv |
-| 23 | P41 | `port-p41-mtg-card-reader` | OPEN | `scripts/gate-port-p41-mtg-card-reader.sh` | parity/P41-*.csv |
-| 24 | P30 | `port-p30-mtg-hunter` | OPEN | `scripts/gate-port-p30-mtg-hunter.sh` | parity/P30-*.csv |
+| 23 | P41 | `port-p41-mtg-card-reader` | CLOSED (merge 5ac4035; gate PASS 10 tests, 4/4 mutations, a11y/visual PASS) | `scripts/gate-port-p41-mtg-card-reader.sh` | parity/P41-*.csv |
+| 24 | P30 | `port-p30-mtg-hunter` | CLOSED (merge 6e353f0; gate PASS 11 tests, 11/11 mutations, a11y/visual PASS) | `scripts/gate-port-p30-mtg-hunter.sh` | parity/P30-*.csv |
 | 25 | P17 | `port-p17-mtg-mcp-server` | OPEN | `scripts/gate-port-p17-mtg-mcp-server.sh` | parity/P17-*.csv |
 | 26 | P22 | `port-p22-mtg-ssm` | OPEN | `scripts/gate-port-p22-mtg-ssm.sh` | parity/P22-*.csv |
 | 27 | P23 | `port-p23-macaco` | OPEN | `scripts/gate-port-p23-macaco.sh` | parity/P23-*.csv |
@@ -57,6 +57,10 @@ Rules: 1 port per isolated git worktree; originals observed strictly as black bo
 
 ## Done
 
+- P21 mtgtools — closed 2026-12-23 (agent-24 e881ac6, merge b9e812c); packaged library black-box; rebuilt UI wiring query/media/proxy/saved/import; P21-14 oracle rulings recorded blocked; reports/agent-24.*
+- P35 MTG Printable Labels — closed 2026-12-23 (agent-25 2aaa09d, merge fed86d4); rendered PDF/GitHub black-box; sheet layout 4x15, inks, sheet generate/download UI; reports/agent-25.*
+- P41 MTG Card Reader — closed 2026-12-23 (agent-26 141a1d6, merge 5ac4035); Wayback snapshot black-box (live dead); Skeleton UI, info dialog, notification banner, set selector, mobile fixes; reports/agent-26.*
+- P30 MTG Hunter — closed 2026-12-23 (agent-27 17cf262, merge 6e353f0); Wayback black-box; archived palette, Power/Toughness facets, About, collapsible panels, mobile table overflow, WAL perms; reports/agent-27.*
 - P20 MTG Arena Tool — closed 2026-12-23 (agent-20 c136ac3, merge cba554a); packaged AppImage 7.2.4 + app.mtgatool.com black-box; dark tabbed shell, deckbuild/collection/history/settings; reports/agent-20.*
 - P25 RyanSaxe mtg — closed 2026-12-23 (agent-21 31e5f62, merge c9886e7); rendered README docs black-box (no runnable original); tabbed console wiring 23 routes, deckbuilder/draft/explore/data/models; reports/agent-21.*
 - P40 MTG Card Detector — closed 2026-12-23 (agent-22 3236c2e, merge bb798b4); packaged CLI black-box; annotated PNG renderer, sample fixtures, overlay/cards/confidence UI; reports/agent-22.*
@@ -84,10 +88,6 @@ Rules: 1 port per isolated git worktree; originals observed strictly as black bo
 
 ## In flight (isolated worktrees, background subagents; report in scratch parity-close-2026-12-23/reports/)
 
-- P21 mtgtools — agent-24 (parity/p21-mtgtools; black-box packaged/CLI best effort)
-- P35 MTG Printable Labels — agent-25 (parity/p35-mtg-printable-labels; black-box app/Wayback best effort)
-- P41 MTG Card Reader — agent-26 (parity/p41-mtg-card-reader; live/packaged original best effort)
-- P30 MTG Hunter — agent-27 (parity/p30-mtg-hunter; black-box packaged/CLI best effort)
 - P17 MTG MCP Server — agent-28 (parity/p17-mtg-mcp-server; black-box API/CLI best effort)
 - P22 MTG SSM — agent-29 (parity/p22-mtg-ssm; black-box API/CLI best effort)
 - P23 Macaco — agent-30 (parity/p23-macaco; black-box API/CLI best effort)
@@ -109,3 +109,5 @@ Rules: 1 port per isolated git worktree; originals observed strictly as black bo
 - Turn 6: wave 4 verified independently (P09/P10/P16/P38 gates rerun PASS) and merged: P09 8435bbc, P10 e6b91b8, P16 7fc681b, P38 04289ca; parity 833 rows, pass=695 blocked=2 out=136; reports agent-16..19 committed.
 
 - Turn 7: wave 5 verified independently (P20/P25/P40/P31 gates rerun PASS) and merged: P20 cba554a, P25 c9886e7, P40 bb798b4, P31 f393c88; parity 834 rows, pass=696 blocked=2 out=136; reports agent-20..23 committed.
+
+- Turn 8: wave 6 verified independently (P21/P35/P41/P30 gates rerun PASS) and merged: P21 b9e812c, P35 fed86d4, P41 5ac4035, P30 6e353f0 (README conflict resolved combining P40 + P30); parity 836 rows, pass=697 blocked=3 out=136 (P21-14 newly blocked: upstream oracle rulings); reports agent-24..27 committed.

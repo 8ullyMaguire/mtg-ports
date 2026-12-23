@@ -1,0 +1,167 @@
+{
+  "agent": 26,
+  "port": "P41",
+  "crate": "port-p41-mtg-card-reader",
+  "branch": "parity/p41-mtg-card-reader",
+  "commit": "141a1d618e674ef0c487b79a9e9c5e5e5ef18ab7",
+  "original_method": "Strictly black-box rendered-UI observation. Live homepage https://mtg-cr.tk is dead (curl -I: (6) Could not resolve host: mtg-cr.tk; same for www). Wayback Machine has one capture: https://web.archive.org/web/20220225070056/https://www.mtg-cr.tk/ . Saved that archived HTML (7,323 bytes) and served it as a local snapshot at http://127.0.0.1:18142/ for headless Chromium rendering; observed rendered DOM, controls, visible text and getComputedStyle tokens. Wayback did not archive upstream static/main.css, modal.css, notif.css, set_list.css or static/*.js (HTTP 404), while CDN Skeleton/Choices/FileSaver CSS/JS loaded from jsdelivr, so the snapshot renders the original info content and Skeleton base styling, with the info modal visible by default because modal.css is missing. No upstream source or checkout was read, grepped, copied or inspected; no upstream assets/fonts/CSS/markup were copied. P41a desktop PyQt original was not runnable here (no packaged release available; only source distribution exists and source inspection is forbidden by the brief).",
+  "original_url": "https://web.archive.org/web/20220225070056/https://www.mtg-cr.tk/ (live https://mtg-cr.tk unreachable via DNS; local black-box snapshot http://127.0.0.1:18142/)",
+  "build_launch": {
+    "build": "CARGO_TARGET_DIR=$PWD/target cargo build --release -p port-p41-mtg-card-reader",
+    "launch": "./target/release/port-p41-mtg-card-reader --data-dir /home/alvaro/.hermes/profiles/coding/cache/scratch/parity-close-2026-12-23/p41-work/data --headless serve --addr 127.0.0.1:18141",
+    "healthz": "{\"api\":\"/api\",\"cards\":4,\"collection_copies\":0,\"ocr_model\":\"absent-fixture-tokens-only\",\"port\":\"p41-mtg-card-reader\",\"runtime\":\"rust-single-binary\",\"scans\":0,\"sets\":2,\"status\":\"ok\",\"ui_assets\":5,\"version\":\"0.1.0\"}",
+    "browser": "browser_exec headless Chromium session swarm-p41, viewports 1280x900 and 390x844 via cdp('Emulation.setDeviceMetricsOverride'); desktop computer_use/X11 unavailable"
+  },
+  "surfaces_walked": [
+    "local GET / reader (desktop + mobile)",
+    "local Information dialog (open, close-x, Escape, backdrop; desktop + mobile)",
+    "local Test Notification banner (show, close; desktop)",
+    "local upload fixture -> Identify with default/empty and fixed set -> add 4 -> wrong-set refusal reset (card back restored, add disabled)",
+    "local GET /scan/1 recognized result with preview/overlay/candidates (desktop + mobile)",
+    "local GET /scan/2 refused result without card data (desktop + mobile)",
+    "local GET /history with table/list (desktop + mobile, overflow measured)",
+    "local GET /collection with table and deck list text (desktop + mobile)",
+    "local static assets /assets/app.css, /assets/app.js, /assets/cardback.svg, /static/app.js via gate",
+    "original archived snapshot GET / including rendered Information modal, Instructions/Tools, app controls, footer and computed styles; scrolled app section desktop + mobile"
+  ],
+  "gaps": [
+    {
+      "id": "P41-G1",
+      "severity": "P2",
+      "type": "visual/look-and-feel",
+      "evidence": "Before local used beige #f5f3ee background, navy header, rounded card panels, mixed-case buttons, blue #3158a8 primary and decorative add/remove borders. Original archived rendered snapshot exposes white background, Raleway/Helvetica 15px body, 42px weight-300 h2, cyan rgb(51,195,240) primary button with white uppercase Arial 11px/600 text, bordered uppercase secondary buttons height 38px radius 4px, 960px container and open three-column layout on white. Screenshots: P41-before-local-index-{desktop,mobile}.png vs P41-before-orig-index-*.png, P41-before-orig-app-desktop.png; after P41-after-local-index-*.png.",
+      "files": ["crates/port-p41-mtg-card-reader/assets/app.css", "crates/port-p41-mtg-card-reader/src/main.rs"],
+      "fix": "Clean-room restyle to the observed visual language: white page, 15px Helvetica/sans stack, 2.2rem/300 headings, 960-1000px container, light header with uppercase accent nav, open three-column grid, uppercase 11px/600 letter-spaced buttons, primary teal #0d7496 (white contrast 5.31:1 for WCAG AA instead of original 2.06:1 cyan), secondary white/gray buttons, monospace textarea 13px, accent links, hidden empty pre.",
+      "status": "fixed"
+    },
+    {
+      "id": "P41-G2",
+      "severity": "P2",
+      "type": "missing surface/interaction",
+      "evidence": "Original rendered DOM includes a modal with heading Information, sections '📋 Instructions' and '🔨 Tools' (list of project tools), close controls, and a footer Info button. Before local had only static footer disclaimer, no Info control/modal. After local dialog opens from footer Info button, has Instructions/Tools, close-x, Close, Escape/backdrop dismissal; verified open/closed via browser DOM.",
+      "files": ["crates/port-p41-mtg-card-reader/src/main.rs", "crates/port-p41-mtg-card-reader/assets/app.js", "crates/port-p41-mtg-card-reader/assets/app.css", "scripts/gate-port-p41-mtg-card-reader.sh"],
+      "fix": "Added accessible native <dialog id=infoModal role=dialog aria-modal=true> in shared page shell with clean-room Instructions and local-stack Tools, footer Info + Upstream project links, showModal/close JS, close-x, Close button, Escape/backdrop handlers, h2->h3 heading order and focus styling.",
+      "status": "fixed"
+    },
+    {
+      "id": "P41-G3",
+      "severity": "P2",
+      "type": "missing control/state transition",
+      "evidence": "Original rendered snapshot has a 'Test Notification' button and a hidden notif row containing notification text plus a Close button. Before local had no notification control/banner. After local Test Notification shows role=status aria-live banner above the grid and Close hides it; verified hidden:false with message text then hidden:true.",
+      "files": ["crates/port-p41-mtg-card-reader/src/main.rs", "crates/port-p41-mtg-card-reader/assets/app.js", "crates/port-p41-mtg-card-reader/assets/app.css"],
+      "fix": "Added #notification status banner, #testNotification and #closeNotification controls, show/hide handlers with 6s auto-dismiss and manual close.",
+      "status": "fixed"
+    },
+    {
+      "id": "P41-G4",
+      "severity": "P3",
+      "type": "copy/control parity",
+      "evidence": "Original default set option is 'Please Select a Set'; Save to File and Clear All carry 💾 and 💣 labels. Before local showed 'All sets' and plain labels. After local renders 'Please Select a Set', 'Save to File 💾', 'Clear All 💣' while preserving empty-value all-set backend behavior.",
+      "files": ["crates/port-p41-mtg-card-reader/src/main.rs", "scripts/gate-port-p41-mtg-card-reader.sh"],
+      "fix": "Changed default option to Please Select a Set (empty value still searches all sets), added emoji labels, added gate assertions and negative check for old placeholder.",
+      "status": "fixed"
+    },
+    {
+      "id": "P41-G5",
+      "severity": "P1",
+      "type": "responsive/layout overflow",
+      "evidence": "Before local /history at 390x844 had document scrollWidth 731 vs clientWidth 390 (page-level horizontal overflow from 9-column table); collection/result tables similarly exceeded viewport. After local /history, /collection, /scan/1, /scan/2 all measure sw=390 cw=390; tables scroll inside .table-wrap containers while page stays fixed.",
+      "files": ["crates/port-p41-mtg-card-reader/src/main.rs", "crates/port-p41-mtg-card-reader/assets/app.css", "scripts/gate-port-p41-mtg-card-reader.sh"],
+      "fix": "Wrapped result/history/collection tables in div.table-wrap with overflow-x:auto, min-width 640px tables and touch scrolling; added gate assertions for table-wrap on all three pages.",
+      "status": "fixed"
+    },
+    {
+      "id": "P41-G6",
+      "severity": "P2",
+      "type": "visual/usability defects",
+      "evidence": "Before screenshots showed an empty dark <pre id=opResult> rendering as a black bar under deck buttons, inline crop labels/inputs wrapping unevenly on mobile, camera error pushed below the upload/crop block, and an empty camera select with no fallback. After local pre:empty is display:none, crop fields use a 2-column grid with labels above inputs, camera status moved directly under video, and camera select shows 'No camera detected' when no devices exist.",
+      "files": ["crates/port-p41-mtg-card-reader/assets/app.css", "crates/port-p41-mtg-card-reader/assets/app.js", "crates/port-p41-mtg-card-reader/src/main.rs"],
+      "fix": "CSS pre:empty{display:none}, .crop-grid 2-col field wrappers, status placement, JS no-camera option, lighter output pre styling, responsive media rules; verified in desktop/mobile screenshots and DOM.",
+      "status": "fixed"
+    },
+    {
+      "id": "P41-G7",
+      "severity": "P2",
+      "type": "functional UI state bug",
+      "evidence": "Before JS refusal path cleared name/link and disabled add buttons but left the previous identified preview image in #cardImage. After wrong-set Identify refusal, #cardImage src is /assets/cardback.svg, cardName is blank, add buttons disabled, status 'No card match found.'.",
+      "files": ["crates/port-p41-mtg-card-reader/assets/app.js"],
+      "fix": "Reset currentCardId and set #cardImage src back to /assets/cardback.svg on non-OK identify response.",
+      "status": "fixed"
+    },
+    {
+      "id": "P41-G8",
+      "severity": "P2",
+      "type": "accessibility",
+      "evidence": "Before/after audit: modal originally would skip h2->h4; added h3 sections and focus-visible 3px accent outline, reduced-motion-free simple dialog. scripts/visual-audit/a11y.js reports PASS issues=0 (single h1, labels, alt, no duplicate ids, focus ring, contrast); custom DOM checks across /, /history, /collection, /scan/1, /scan/2 at both viewports show h1=1, no duplicate ids, no unlabeled inputs, no missing alt, no empty links, sw=cw.",
+      "files": ["crates/port-p41-mtg-card-reader/assets/app.css", "crates/port-p41-mtg-card-reader/src/main.rs", "crates/port-p41-mtg-card-reader/src/main.rs tests"],
+      "fix": "Focus-visible outlines, AA primary/link contrast (#0d7496 on white 5.31:1), h3 modal subheads, aria-live statuses, aria-haspopup on Info, label associations preserved; added unit test p41_page_shell_modal_notification_and_assets.",
+      "status": "fixed"
+    }
+  ],
+  "screenshots": {
+    "before": {
+      "local": [
+        "docs/visual-pass/parity-close-2026-12-23/P41-before-local-index-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P41-before-local-index-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P41-before-local-history-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P41-before-local-history-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P41-before-local-collection-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P41-before-local-collection-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P41-before-local-scan-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P41-before-local-scan-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P41-before-local-refused-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P41-before-local-refused-mobile.png"
+      ],
+      "orig": [
+        "docs/visual-pass/parity-close-2026-12-23/P41-before-orig-index-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P41-before-orig-index-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P41-before-orig-app-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P41-before-orig-app-mobile.png"
+      ]
+    },
+    "after": {
+      "local": [
+        "docs/visual-pass/parity-close-2026-12-23/P41-after-local-index-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P41-after-local-index-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P41-after-local-info-modal-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P41-after-local-info-modal-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P41-after-local-notification-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P41-after-local-history-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P41-after-local-history-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P41-after-local-collection-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P41-after-local-collection-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P41-after-local-scan-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P41-after-local-scan-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P41-after-local-refused-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P41-after-local-refused-mobile.png"
+      ],
+      "orig": [
+        "docs/visual-pass/parity-close-2026-12-23/P41-after-orig-index-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P41-after-orig-index-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P41-after-orig-app-desktop.png"
+      ]
+    },
+    "workspace_shots": "/home/alvaro/.hermes/profiles/coding/cache/scratch/parity-close-2026-12-23/shots/P41-*.png"
+  },
+  "scores": {
+    "visual": 0.88,
+    "functional": 0.95,
+    "a11y": 1.0,
+    "notes": "Visual parity anchored to the rendered archived original's real Skeleton base styles and computed tokens, but upstream static/main.css/modal.css/notif.css/JSON/JS were not archived so exact original pixel styling of those files could not be observed or matched; clean-room AA teal deliberately differs from non-accessible original cyan. Functional and a11y checks are directly verified on local."
+  },
+  "parity_rows_added_or_changed": "Updated evidence/description of P41b-08 only (Info dialog, Test Notification, Please Select a Set, Save/Clear emoji labels, responsive table wrappers); no rows added or removed, 17 rows unchanged. check-parity.sh passes: 46 files, 833 rows, pass=695 blocked=2 out-of-scope=136.",
+  "gates": {
+    "gate": "bash scripts/gate-port-p41-mtg-card-reader.sh -> EXIT:0; 'parity rows: 17; pass=14 blocked=0 out=3'; cargo tests 8 passed + 2 passed; 'smoke: 212 checks passed; CLI + HTTP + UI + restart OK'; PASS",
+    "mutation": "bash scripts/mutate-p41-mtg-card-reader.sh -> KILLED 4/4 (descriptor ratio-test, decklist quantity/name swap, set:collector selector parsing, recognition confidence); 'mutation kills: 4/4'",
+    "a11y": "NODE_PATH=.../node_modules_tmp/node_modules SERVERS=.../servers.json OUT_DIR=.../p41-work/a11y node scripts/visual-audit/a11y.js -> 'PASS port-p41-mtg-card-reader issues=0'; 'AUDITED 1 passed=1 failed=0'; custom DOM checks across 5 pages x 2 viewports: h1=1, no duplicate ids, no unlabeled controls, no missing alt, no page overflow",
+    "visual": "NODE_PATH=... SERVERS=... OUT_DIR=.../p41-work/audit node scripts/visual-audit/audit.js -> 'PASS port-p41-mtg-card-reader'; 'AUDITED 1 passed=1 failed=0'",
+    "check_parity": "bash scripts/check-parity.sh -> EXIT:0; 'parity ok: 46 files, 833 rows, pass=695 blocked=2 out-of-scope=136'"
+  },
+  "blocked": [
+    "Live original https://mtg-cr.tk unreachable (DNS resolution failed: curl: (6) Could not resolve host: mtg-cr.tk / www.mtg-cr.tk); used sole Wayback capture 20220225070056.",
+    "Wayback snapshot lacks upstream static/main.css, modal.css, notif.css, set_list.css and static/*.js (HTTP 404 on Wayback), so original CSS-specific pixels/animations/Choices behavior could not be observed; Skeleton CDN base CSS loaded and was observed via rendered DOM/computed styles.",
+    "P41a desktop PyQt original not run: no packaged release, and upstream source/checkout inspection is forbidden by brief; no physical V4L2 camera in headless environment (existing blocked rows P41a-01, P41a-03, P41a-09 remain out-of-scope/blocked for the same reasons).",
+    "No camera device in browser (NotFoundError: Requested device not found); camera UI verified via DOM/JS presence and clean error fallback, not live frames."
+  ],
+  "escalation": "None required to commit. Optional for exact pixel parity in a future pass: obtain a packaged original release or an archive capture including static/main.css/modal.css/notif.css/Choices config and a camera frame fixture; no upstream source/assets were or should be copied."
+}
