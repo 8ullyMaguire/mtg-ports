@@ -2263,18 +2263,48 @@ impl App {
         let status = self.status_summary()?;
         let sources = self.sources_summary()?;
         let format_options = self.format_options("")?;
+        let mut popular = String::new();
+        let decks = self.list_decks_filtered(None, None)?;
+        if let Some(arr) = decks["decks"].as_array() {
+            for d in arr.iter().take(4) {
+                popular.push_str(&deck_card(d, "h3"));
+            }
+        }
         let body = format!(
-            "<h2>GoldfishScrape (P15)</h2><p class=\"muted\">Local clean-room deck / price / format pages computed from the embedded permitted fixture corpus. No live-site scraping; source modes are explicit.</p><div class=\"card\"><h2>Corpus status</h2><table><tr><th>Decks</th><td>{}</td></tr><tr><th>Price printings</th><td>{}</td></tr><tr><th>Formats</th><td>{}</td></tr><tr><th>Sources</th><td>{} ({} enabled / {} disabled)</td></tr><tr><th>Provenance entries</th><td>{}</td></tr></table></div><form method=\"get\" action=\"/decks\"><label>Browse decks by format: <select name=\"format\"><option value=\"\">All formats</option>{}</select></label><button>Show decks</button></form><ul><li><a href=\"/decks\">Deck pages</a></li><li><a href=\"/prices\">Price pages</a></li><li><a href=\"/formats\">Format pages</a></li><li><a href=\"/sources\">Source modes</a></li><li><a href=\"/import\">Import and parse decklists</a></li><li><a href=\"/provenance\">Provenance</a></li></ul>",
+            "<div class=\"page-head\"><div><h1>GoldfishScrape Homepage</h1><p class=\"lead\">Local clean-room deck, price and format pages computed from the embedded permitted fixture corpus. No live-site scraping; source modes are explicit.</p></div></div>\
+<div class=\"home-grid\">\
+<div class=\"card\"><h2>Corpus status</h2><dl class=\"stat-grid\">\
+<div class=\"stat\"><dt>Decks</dt><dd>{}</dd></div>\
+<div class=\"stat\"><dt>Deck cards</dt><dd>{}</dd></div>\
+<div class=\"stat\"><dt>Price printings</dt><dd>{}</dd></div>\
+<div class=\"stat\"><dt>Formats</dt><dd>{}</dd></div>\
+<div class=\"stat\"><dt>Sources</dt><dd>{}<span class=\"stat-note\">{} disabled</span></dd></div>\
+<div class=\"stat\"><dt>Provenance entries</dt><dd>{}</dd></div>\
+</dl></div>\
+<div class=\"card\"><h2>Browse decks</h2><p class=\"muted\">Filter the embedded fixture corpus by format.</p><form class=\"inline-form\" method=\"get\" action=\"/decks\"><div class=\"field\"><label for=\"home-format\">Format</label><select id=\"home-format\" name=\"format\"><option value=\"\">All formats</option>{}</select></div><button type=\"submit\">Show decks</button></form><p><a href=\"/decks\">See all decks</a></p></div>\
+</div>\
+<div class=\"section-head\"><h2>Popular decks</h2><a href=\"/decks\">See all decks</a></div>\
+<div class=\"deck-grid\">{}</div>\
+<div class=\"section-head\"><h2>Tools &amp; features</h2></div>\
+<div class=\"feature-grid\">\
+<a class=\"feature-card\" href=\"/decks\"><strong>Deck pages</strong><span>Counts, legality, prices and card lists</span></a>\
+<a class=\"feature-card\" href=\"/prices\"><strong>Price pages</strong><span>Fixture printings and best USD prices</span></a>\
+<a class=\"feature-card\" href=\"/formats\"><strong>Format pages</strong><span>Meta shares, archetypes and banned lists</span></a>\
+<a class=\"feature-card\" href=\"/sources\"><strong>Source modes</strong><span>Explicit sources; live scraping disabled</span></a>\
+<a class=\"feature-card\" href=\"/import\"><strong>Import and parse decklists</strong><span>Parse, import, clean and dedupe</span></a>\
+<a class=\"feature-card\" href=\"/provenance\"><strong>Provenance</strong><span>SHA-256 records for seeds and imports</span></a>\
+</div>",
             status["decks"],
+            status["deck_cards"],
             status["prices"],
             status["formats"],
-            sources["count"],
             sources["enabled_count"],
             sources["disabled_count"],
             self.provenance()?["count"],
-            format_options
+            format_options,
+            popular
         );
-        Ok(page("Home", &body))
+        Ok(page("GoldfishScrape Homepage", "home", &body))
     }
 
     fn format_options(&self, selected: &str) -> Result<String> {
@@ -2302,27 +2332,20 @@ impl App {
         let mut rows = String::new();
         if let Some(arr) = doc["decks"].as_array() {
             for d in arr {
-                rows.push_str(&format!(
-                    "<tr><td><a href=\"/decks/{}\">{}</a></td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{} (${:.2})</td></tr>",
-                    esc(d["slug"].as_str().unwrap_or("")),
-                    esc(d["name"].as_str().unwrap_or("")),
-                    esc(d["author"].as_str().unwrap_or("")),
-                    esc(d["format"].as_str().unwrap_or("")),
-                    esc(d["archetype"].as_str().unwrap_or("")),
-                    esc(d["date"].as_str().unwrap_or("")),
-                    d["counts"]["total"],
-                    d["total_usd_cents"].as_i64().unwrap_or(0) as f64 / 100.0
-                ));
+                rows.push_str(&deck_card(d, "h2"));
             }
         }
+        let count = doc["count"].as_i64().unwrap_or(0);
         let format_options = self.format_options(filter)?;
         let body = format!(
-            "<h1>Decks</h1><form method=\"get\" action=\"/decks\"><label>Format <select name=\"format\"><option value=\"\">All formats</option>{}</select></label><button>Filter</button></form><p class=\"muted\">{} deck(s)</p><table><tr><th>Deck</th><th>Author</th><th>Format</th><th>Archetype</th><th>Date</th><th>Cards / value</th></tr>{}</table>",
+            "<div class=\"page-head\"><div><h1>Decks</h1><p class=\"lead\">Legal and priced deck pages computed from the embedded fixture corpus.</p></div></div>\
+<form class=\"inline-form\" method=\"get\" action=\"/decks\"><div class=\"field\"><label for=\"deck-format\">Format</label><select id=\"deck-format\" name=\"format\"><option value=\"\">All formats</option>{}</select></div><button type=\"submit\">Filter</button></form>\
+<p class=\"muted\">{}</p><div class=\"deck-grid\">{}</div>",
             format_options,
-            doc["count"],
+            count_label(count, "deck"),
             rows
         );
-        Ok(page("Decks", &body))
+        Ok(page("Decks", "decks", &body))
     }
 
     fn ui_prices(&self, q: Option<&str>) -> Result<String> {
@@ -2333,7 +2356,7 @@ impl App {
                 let name = c["card_name"].as_str().unwrap_or("");
                 let best = c["best_usd"]
                     .as_f64()
-                    .map(|v| format!("${:.2}", v))
+                    .map(|v| format!("<strong>${:.2}</strong>", v))
                     .unwrap_or_else(|| "n/a".to_string());
                 rows.push_str(&format!(
                     "<tr><td><a href=\"/prices/{}\">{}</a></td><td>{}</td><td>{}</td></tr>",
@@ -2344,14 +2367,25 @@ impl App {
                 ));
             }
         }
+        let count = doc["count"].as_i64().unwrap_or(0);
+        let printings = doc["printing_count"].as_i64().unwrap_or(0);
+        let table = if rows.is_empty() {
+            "<p class=\"muted\">No cards match this filter.</p>".to_string()
+        } else {
+            format!(
+                "<div class=\"table-wrap\"><table class=\"data-table\"><thead><tr><th scope=\"col\">Card</th><th scope=\"col\">Printings</th><th scope=\"col\">Best USD</th></tr></thead><tbody>{rows}</tbody></table></div>"
+            )
+        };
         let body = format!(
-            "<h1>Prices</h1><form method=\"get\" action=\"/prices\"><label>Card filter <input name=\"q\" value=\"{}\"></label><button>Search</button></form><p class=\"muted\">{} card(s), {} printing(s), prices computed from the embedded fixture corpus.</p><table><tr><th>Card</th><th>Printings</th><th>Best USD</th></tr>{}</table>",
+            "<div class=\"page-head\"><div><h1>Prices</h1><p class=\"lead\">Fixture printings and best USD prices; no live price API is contacted.</p></div></div>\
+<form class=\"inline-form\" method=\"get\" action=\"/prices\"><div class=\"field\"><label for=\"price-q\">Card filter</label><input id=\"price-q\" name=\"q\" value=\"{}\" type=\"search\"></div><button type=\"submit\">Search</button></form>\
+<p class=\"muted\">{} and {}.</p>{}",
             esc(q.unwrap_or("")),
-            doc["count"],
-            doc["printing_count"],
-            rows
+            count_label(count, "card"),
+            count_label(printings, "printing"),
+            table
         );
-        Ok(page("Prices", &body))
+        Ok(page("Prices", "prices", &body))
     }
 
     fn ui_formats(&self) -> Result<String> {
@@ -2360,33 +2394,41 @@ impl App {
         if let Some(arr) = doc["formats"].as_array() {
             for f in arr {
                 let code = f["code"].as_str().unwrap_or("");
+                let deck_count = f["deck_count"].as_i64().unwrap_or(0);
                 let mut meta = String::new();
                 if let Some(archs) = f["archetypes"].as_array() {
                     for a in archs {
+                        let share = a["share"].as_f64().unwrap_or(0.0) * 100.0;
                         meta.push_str(&format!(
-                            "<li>{} — {} deck(s) ({:.1}%)</li>",
+                            "<li>{} — {} <span class=\"share-bar\" aria-hidden=\"true\"><span style=\"width:{:.1}%\"></span></span>{:.1}%</li>",
                             esc(a["name"].as_str().unwrap_or("")),
-                            a["decks"],
-                            a["share"].as_f64().unwrap_or(0.0) * 100.0
+                            count_label(a["decks"].as_i64().unwrap_or(0), "deck"),
+                            share,
+                            share
                         ));
                     }
                 }
+                let meta_html = if meta.is_empty() {
+                    "<p class=\"muted\">No decks in the embedded fixture corpus yet.</p>".to_string()
+                } else {
+                    format!("<ul class=\"meta-list\">{meta}</ul>")
+                };
                 cards.push_str(&format!(
-                    "<div class=\"card\"><h2><a href=\"/formats/{}\">{}</a> <span class=\"muted\">{}</span></h2><p>{} deck(s); banned: {}</p><ul>{}</ul></div>",
+                    "<article class=\"card\"><h2><a href=\"/formats/{}\">{}</a> <span class=\"chip\">{}</span></h2><p>{} · Banned: {}</p>{}</article>",
                     esc(code),
                     esc(f["name"].as_str().unwrap_or("")),
                     esc(code),
-                    f["deck_count"],
+                    count_label(deck_count, "deck"),
                     esc(&join_strings(&f["banned"])),
-                    meta
+                    meta_html
                 ));
             }
         }
         let body = format!(
-            "<h1>Formats</h1><p class=\"muted\">Meta shares and legality are computed from the embedded fixture decks and banned lists.</p>{}",
+            "<div class=\"page-head\"><div><h1>Formats</h1><p class=\"lead\">Meta shares and legality are computed from the embedded fixture decks and banned lists.</p></div></div>{}",
             cards
         );
-        Ok(page("Formats", &body))
+        Ok(page("Formats", "formats", &body))
     }
 
     fn ui_sources(&self) -> Result<String> {
@@ -2404,12 +2446,19 @@ impl App {
                 ));
             }
         }
+        let enabled = doc["enabled_count"].as_i64().unwrap_or(0);
+        let disabled = doc["disabled_count"].as_i64().unwrap_or(0);
         let body = format!(
-            "<h1>Source modes</h1><p>{}</p><table><tr><th>Source</th><th>State</th><th>Reason</th></tr>{}</table>",
+            "<div class=\"page-head\"><div><h1>Source modes</h1><p class=\"lead\">Explicit source modes for local imports; disabled live-scraping sources are refused by name.</p></div></div>\
+<div class=\"notice\"><strong>No default network scraping.</strong> {}</div>\
+<p class=\"muted\">{} and {}.</p>\
+<div class=\"table-wrap\"><table class=\"data-table\"><thead><tr><th scope=\"col\">Source</th><th scope=\"col\">State</th><th scope=\"col\">Reason</th></tr></thead><tbody>{}</tbody></table></div>",
             esc(doc["policy"].as_str().unwrap_or("")),
+            count_label(enabled, "enabled source"),
+            count_label(disabled, "disabled source"),
             rows
         );
-        Ok(page("Sources", &body))
+        Ok(page("Sources", "sources", &body))
     }
 
     fn ui_import(&self) -> Result<String> {
@@ -2428,11 +2477,11 @@ impl App {
                 ));
             }
         }
-        let body = r#"<h1>Import, parse and clean</h1><p class="muted">Explicit source mode required. Disabled live-scraping sources (mtggoldfish, aetherhub, mtgazone) are refused by name; no network call is ever made.</p>
-<section class="card"><h2>Parse decklist</h2><form id="parseForm"><textarea id="parseText" name="decklist" placeholder="4 Lightning Bolt (M10) 146"></textarea><button>Parse decklist</button></form><pre id="parseOut"></pre></section>
-<section class="card"><h2>Import decklist</h2><form id="importForm"><label>Source <select id="importSource">__OPTIONS__</select></label><label>Name <input id="importName" value="Imported Deck"></label><label>Author <input id="importAuthor" value="unknown"></label><label>Format <input id="importFormat" value="standard"></label><label>Archetype <input id="importArchetype" value="Unknown"></label><textarea id="importText" name="decklist"></textarea><button>Import decklist</button></form><pre id="importOut"></pre></section>
-<section class="card"><h2>Import dataset JSON</h2><form id="datasetForm"><label>Source <select id="datasetSource">__OPTIONS__</select></label><textarea id="datasetText" name="dataset" placeholder='{"prices":[]}'></textarea><button>Import dataset</button></form><pre id="datasetOut"></pre></section>
-<section class="card"><h2>Clean database</h2><p class="muted">Applies clean_database() card-name cleanup rules and merges duplicates.</p><button id="cleanDry">Dry run</button><button id="cleanApply">Apply</button><pre id="cleanOut"></pre></section>
+        let body = r#"<div class="page-head"><div><h1>Import, parse and clean</h1><p class="lead">Explicit source mode required. Disabled live-scraping sources (mtggoldfish, aetherhub, mtgazone) are refused by name; no network call is ever made.</p></div></div>
+<section class="card"><h2>Parse decklist</h2><form id="parseForm"><div class="field"><label for="parseText">Decklist text</label><textarea id="parseText" name="decklist" placeholder="4 Lightning Bolt (M10) 146"></textarea></div><button type="submit">Parse decklist</button></form><pre id="parseOut" role="status" aria-live="polite"></pre></section>
+<section class="card"><h2>Import decklist</h2><form id="importForm"><div class="field-row"><div class="field"><label for="importSource">Source</label><select id="importSource">__OPTIONS__</select></div><div class="field"><label for="importName">Name</label><input id="importName" value="Imported Deck"></div><div class="field"><label for="importAuthor">Author</label><input id="importAuthor" value="unknown"></div><div class="field"><label for="importFormat">Format</label><input id="importFormat" value="standard"></div><div class="field"><label for="importArchetype">Archetype</label><input id="importArchetype" value="Unknown"></div></div><div class="field"><label for="importText">Decklist text</label><textarea id="importText" name="decklist"></textarea></div><button type="submit">Import decklist</button></form><pre id="importOut" role="status" aria-live="polite"></pre></section>
+<section class="card"><h2>Import dataset JSON</h2><form id="datasetForm"><div class="field"><label for="datasetSource">Source</label><select id="datasetSource">__OPTIONS__</select></div><div class="field"><label for="datasetText">Dataset JSON</label><textarea id="datasetText" name="dataset" placeholder='{"prices":[]}'></textarea></div><button type="submit">Import dataset</button></form><pre id="datasetOut" role="status" aria-live="polite"></pre></section>
+<section class="card"><h2>Clean database</h2><p class="muted">Applies clean_database() card-name cleanup rules and merges duplicates.</p><button type="button" id="cleanDry" class="secondary">Dry run</button> <button type="button" id="cleanApply">Apply</button><pre id="cleanOut" role="status" aria-live="polite"></pre></section>
 <script>
 const out=id=>document.getElementById(id);
 const call=async(method,url,body,contentType)=>{const r=await fetch(url,{method,headers:body?{'Content-Type':contentType||'application/json'}:{},body:body?body:undefined});return await r.text();};
@@ -2443,7 +2492,7 @@ out('cleanDry').onclick=async()=>{out('cleanOut').textContent=await call('POST',
 out('cleanApply').onclick=async()=>{out('cleanOut').textContent=await call('POST','/api/clean-database',JSON.stringify({apply:true}));};
 </script>"#
             .replace("__OPTIONS__", &options);
-        Ok(page("Import", &body))
+        Ok(page("Import", "import", &body))
     }
 
     fn ui_provenance(&self) -> Result<String> {
@@ -2452,7 +2501,7 @@ out('cleanApply').onclick=async()=>{out('cleanOut').textContent=await call('POST
         if let Some(arr) = doc["entries"].as_array() {
             for e in arr {
                 rows.push_str(&format!(
-                    "<tr><td>{}</td><td><code>{}</code></td><td>{}</td></tr>",
+                    "<tr><td>{}</td><td><code class=\"hash\">{}</code></td><td>{}</td></tr>",
                     esc(e["source"].as_str().unwrap_or("")),
                     esc(e["sha256"].as_str().unwrap_or("")),
                     e["bytes"]
@@ -2460,12 +2509,38 @@ out('cleanApply').onclick=async()=>{out('cleanOut').textContent=await call('POST
             }
         }
         let body = format!(
-            "<h1>Provenance</h1><p class=\"muted\">SHA-256 records for every embedded fixture seed and import ({})</p><table><tr><th>Source</th><th>SHA-256</th><th>Bytes</th></tr>{}</table>",
+            "<div class=\"page-head\"><div><h1>Provenance</h1><p class=\"lead\">SHA-256 records for every embedded fixture seed and import.</p></div></div>\
+<p class=\"muted\">Record file: <code class=\"path\">{}</code></p>\
+<div class=\"table-wrap\"><table class=\"data-table hash-table\"><thead><tr><th scope=\"col\">Source</th><th scope=\"col\">SHA-256</th><th scope=\"col\">Bytes</th></tr></thead><tbody>{}</tbody></table></div>",
             esc(doc["path"].as_str().unwrap_or("")),
             rows
         );
-        Ok(page("Provenance", &body))
+        Ok(page("Provenance", "provenance", &body))
     }
+}
+
+fn count_label(n: i64, noun: &str) -> String {
+    if n == 1 {
+        format!("1 {noun}")
+    } else {
+        format!("{n} {noun}s")
+    }
+}
+
+fn deck_card(d: &Value, heading_tag: &str) -> String {
+    let slug = esc(d["slug"].as_str().unwrap_or(""));
+    let name = esc(d["name"].as_str().unwrap_or(""));
+    let format = esc(d["format"].as_str().unwrap_or(""));
+    let archetype = esc(d["archetype"].as_str().unwrap_or(""));
+    let author = esc(d["author"].as_str().unwrap_or(""));
+    let date = esc(d["date"].as_str().unwrap_or(""));
+    let cards = d["counts"]["total"].as_i64().unwrap_or(0);
+    let price = d["total_usd_cents"].as_i64().unwrap_or(0) as f64 / 100.0;
+    format!(
+        "<article class=\"deck-card\"><{heading_tag}><a href=\"/decks/{slug}\">{name}</a></{heading_tag}><p class=\"meta\">{format} · {archetype}</p><p class=\"meta\">{author} · {date}</p><dl class=\"deck-stats\"><div><dt>Cards</dt><dd class=\"plain\">{}</dd></div><div><dt>Tabletop</dt><dd>${:.2}</dd></div></dl></article>",
+        count_label(cards, "card"),
+        price
+    )
 }
 
 fn render_canonical_decklist(parsed: &ParsedDeck) -> String {
@@ -2559,12 +2634,32 @@ fn join_strings(value: &Value) -> String {
         .unwrap_or_default()
 }
 
-fn page(title: &str, body: &str) -> String {
+fn page(title: &str, active: &str, body: &str) -> String {
+    let mut nav = String::new();
+    for (key, href, label) in [
+        ("decks", "/decks", "Decks"),
+        ("prices", "/prices", "Prices"),
+        ("formats", "/formats", "Formats"),
+        ("sources", "/sources", "Sources"),
+        ("import", "/import", "Import"),
+        ("provenance", "/provenance", "Provenance"),
+    ] {
+        nav.push_str(&format!(
+            "<a href=\"{}\"{}>{}</a>",
+            href,
+            if key == active { " aria-current=\"page\"" } else { "" },
+            label
+        ));
+    }
+    if active == "home" {
+        // Home is represented by the brand link; keep the nav landmarks stable.
+    }
     format!(
-        "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>{} — GoldfishScrape P15</title><link rel=\"stylesheet\" href=\"/static/app.css\"></head><body><header><a href=\"/\">GoldfishScrape</a><a href=\"/decks\">Decks</a><a href=\"/prices\">Prices</a><a href=\"/formats\">Formats</a><a href=\"/sources\">Sources</a><a href=\"/import\">Import</a><a href=\"/provenance\">Provenance</a></header><main><h1>{}</h1>{}</main></body></html>",
-        esc(title),
-        esc(title),
-        body
+        "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>{title} — GoldfishScrape P15</title><link rel=\"stylesheet\" href=\"/static/app.css\"></head><body><a class=\"skip-link\" href=\"#content\">Skip to content</a><header class=\"site-header\"><div class=\"header-inner\"><a class=\"brand\" href=\"/\"{home_current}><span class=\"brand-mark\" aria-hidden=\"true\">GS</span><span>GoldfishScrape<span class=\"brand-tag\">Decks · Prices · Formats</span></span></a><nav class=\"site-nav\" aria-label=\"Main\">{nav}</nav><form class=\"nav-search\" method=\"get\" action=\"/prices\" role=\"search\"><label class=\"sr-only\" for=\"nav-q\">Search card prices</label><input id=\"nav-q\" name=\"q\" type=\"search\" placeholder=\"Search cards or prices...\"><button type=\"submit\">Search</button></form></div></header><main id=\"content\">{body}</main><footer class=\"site-footer\"><div class=\"inner\">Local clean-room GoldfishScrape port · fixture corpus and explicit imports only · no live scraping or network client.</div></footer></body></html>",
+        title = esc(title),
+        home_current = if active == "home" { " aria-current=\"page\"" } else { "" },
+        nav = nav,
+        body = body
     )
 }
 
@@ -2579,7 +2674,7 @@ fn ui_deck_page(detail: &Value) -> Result<String> {
         if arr.is_empty() {
             continue;
         }
-        cards.push_str(&format!("<h2>{label}</h2><table><tr><th>Qty</th><th>Card</th><th>Set</th><th>Collector</th><th>Foil</th></tr>"));
+        cards.push_str(&format!("<h2>{label}</h2><div class=\"table-wrap\"><table class=\"data-table\"><thead><tr><th scope=\"col\">Qty</th><th scope=\"col\">Card</th><th scope=\"col\">Set</th><th scope=\"col\">Collector</th><th scope=\"col\">Foil</th></tr></thead><tbody>"));
         for c in arr {
             cards.push_str(&format!(
                 "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
@@ -2590,7 +2685,7 @@ fn ui_deck_page(detail: &Value) -> Result<String> {
                 if c["foil"].as_bool().unwrap_or(false) { "yes" } else { "no" }
             ));
         }
-        cards.push_str("</table>");
+        cards.push_str("</tbody></table></div>");
     }
     let legal = detail["legality"]["legal"].as_bool().unwrap_or(false);
     let mut violations = String::new();
@@ -2604,7 +2699,7 @@ fn ui_deck_page(detail: &Value) -> Result<String> {
         }
     }
     let body = format!(
-        "<p><a href=\"/decks\">Back to decks</a></p><div class=\"card\"><h2>{}</h2><p>Author: {} · Format: <a href=\"/formats/{}\">{}</a> · Archetype: {} · Date: {} · Event: {}</p><p>Cards: {}/{} · Deck hash: <code>{}</code></p><p>Legality: <span class=\"badge {}\">{}</span></p>{}<p>Fixture price total: <strong>${:.2}</strong> ({} missing priced)</p><p class=\"muted\">Source: {} · Source sha256: <code>{}</code></p></div>{}",
+        "<p><a href=\"/decks\">← Back to decks</a></p><div class=\"card\"><h1>{}</h1><p>Author: {} · Format: <a href=\"/formats/{}\">{}</a> · Archetype: {} · Date: {} · Event: {}</p><p>Cards: {}/{} · Deck hash: <code class=\"hash\">{}</code></p><p>Legality: <span class=\"badge {}\">{}</span></p>{}<p>Fixture price total: <strong>${:.2}</strong> ({} missing priced)</p><p class=\"muted\">Source: {} · Source sha256: <code class=\"hash\">{}</code></p></div>{}",
         esc(detail["name"].as_str().unwrap_or("")),
         esc(detail["author"].as_str().unwrap_or("")),
         esc(detail["format"].as_str().unwrap_or("")),
@@ -2628,7 +2723,7 @@ fn ui_deck_page(detail: &Value) -> Result<String> {
         esc(detail["source_sha256"].as_str().unwrap_or("")),
         cards
     );
-    Ok(page(detail["name"].as_str().unwrap_or("Deck"), &body))
+    Ok(page(detail["name"].as_str().unwrap_or("Deck"), "decks", &body))
 }
 
 fn ui_price_page(detail: &Value) -> Result<String> {
@@ -2651,13 +2746,13 @@ fn ui_price_page(detail: &Value) -> Result<String> {
         .map(|v| format!("${:.2}", v))
         .unwrap_or_else(|| "n/a".to_string());
     let body = format!(
-        "<p><a href=\"/prices\">Back to prices</a></p><h2>{}</h2><p>Best USD: <strong>{}</strong> · {} printing(s)</p><table><tr><th>Set</th><th>Collector</th><th>Vendor</th><th>USD</th><th>Tix</th><th>EUR</th></tr>{}</table><p class=\"muted\">Prices are fixture data; no live price API is contacted.</p>",
+        "<p><a href=\"/prices\">← Back to prices</a></p><div class=\"page-head\"><div><h1>{}</h1><p class=\"lead\">Best USD: <strong>{}</strong> · {}</p></div></div><div class=\"table-wrap\"><table class=\"data-table\"><thead><tr><th scope=\"col\">Set</th><th scope=\"col\">Collector</th><th scope=\"col\">Vendor</th><th scope=\"col\">USD</th><th scope=\"col\">Tix</th><th scope=\"col\">EUR</th></tr></thead><tbody>{}</tbody></table></div><p class=\"muted\">Prices are fixture data; no live price API is contacted.</p>",
         esc(detail["card_name"].as_str().unwrap_or("")),
         best,
-        detail["printing_count"],
+        count_label(detail["printing_count"].as_i64().unwrap_or(0), "printing"),
         rows
     );
-    Ok(page(detail["card_name"].as_str().unwrap_or("Price"), &body))
+    Ok(page(detail["card_name"].as_str().unwrap_or("Price"), "prices", &body))
 }
 
 fn ui_format_page(detail: &Value) -> Result<String> {
@@ -2688,18 +2783,21 @@ fn ui_format_page(detail: &Value) -> Result<String> {
         }
     }
     let body = format!(
-        "<p><a href=\"/formats\">Back to formats</a></p><h2>{} ({})</h2><p>Legal sets: {}</p><p>Banned: {}</p><p>Decks: {} ({} legal / {} illegal)</p><h3>Meta archetypes</h3><table><tr><th>Archetype</th><th>Decks</th><th>Share</th></tr>{}</table><h3>Decks</h3><table><tr><th>Deck</th><th>Author</th><th>Archetype</th><th>Legality</th></tr>{}</table>",
+        "<p><a href=\"/formats\">← Back to formats</a></p><div class=\"page-head\"><div><h1>{} <span class=\"chip\">{}</span></h1><p class=\"lead\">Legal sets: {} · Banned: {}</p></div></div>\
+<p class=\"muted\">{} · {} legal / {} illegal</p>\
+<div class=\"card\"><h2>Meta archetypes</h2><div class=\"table-wrap\"><table class=\"data-table\"><thead><tr><th scope=\"col\">Archetype</th><th scope=\"col\">Decks</th><th scope=\"col\">Share</th></tr></thead><tbody>{}</tbody></table></div></div>\
+<div class=\"card\"><h2>Decks</h2><div class=\"table-wrap\"><table class=\"data-table\"><thead><tr><th scope=\"col\">Deck</th><th scope=\"col\">Author</th><th scope=\"col\">Archetype</th><th scope=\"col\">Legality</th></tr></thead><tbody>{}</tbody></table></div></div>",
         esc(detail["name"].as_str().unwrap_or("")),
         esc(detail["code"].as_str().unwrap_or("")),
         esc(&join_strings(&detail["legal_sets"])),
         esc(&join_strings(&detail["banned"])),
-        detail["deck_count"],
+        count_label(detail["deck_count"].as_i64().unwrap_or(0), "deck"),
         detail["legal_decks"],
         detail["illegal_decks"],
         arch_rows,
         deck_rows
     );
-    Ok(page(detail["name"].as_str().unwrap_or("Format"), &body))
+    Ok(page(detail["name"].as_str().unwrap_or("Format"), "formats", &body))
 }
 
 #[cfg(test)]
@@ -3285,11 +3383,22 @@ mod tests {
                 html.contains("<html") && html.contains("/static/app.css"),
                 "bad UI page {path}"
             );
+            assert_eq!(html.matches("<h1").count(), 1, "expected one h1 on {path}");
+            assert!(html.contains("<nav class=\"site-nav\" aria-label=\"Main\">"));
+            assert!(html.contains("aria-current=\"page\""));
+            assert!(html.contains("class=\"skip-link\""));
+            assert!(html.contains("<main id=\"content\">"));
+            assert!(html.contains("class=\"site-footer\""));
+            assert!(html.contains("role=\"search\""));
         }
         let home = app.render_page("/", &empty).unwrap().unwrap();
         assert!(home.contains("<form"));
         assert!(home.contains("GoldfishScrape"));
         assert!(home.contains("permitted"));
+        assert!(home.contains("<h1>GoldfishScrape Homepage</h1>"));
+        assert!(home.contains("Popular decks"));
+        assert!(home.contains("Tools &amp; features"));
+        assert!(home.contains("class=\"deck-card\""));
         let deck = app
             .render_page("/decks/fixture-standard-mono-red", &empty)
             .unwrap()
@@ -3301,9 +3410,23 @@ mod tests {
         assert!(import_page.contains("/api/parse-decklist"));
         assert!(import_page.contains("clean-database"));
         assert!(import_page.contains("mtggoldfish"));
+        for id in ["parseText", "importText", "datasetText"] {
+            assert!(
+                import_page.contains(&format!("<label for=\"{id}\">")),
+                "missing label for {id}"
+            );
+        }
+        assert!(import_page.contains("aria-live=\"polite\""));
         let sources = app.render_page("/sources", &empty).unwrap().unwrap();
         assert!(sources.contains("mtggoldfish"));
         assert!(sources.contains("disabled"));
+        assert!(sources.contains("No default network scraping."));
+        let provenance = app.render_page("/provenance", &empty).unwrap().unwrap();
+        assert!(provenance.contains("class=\"data-table hash-table\""));
+        assert!(provenance.contains("class=\"path\""));
+        assert!(APP_CSS.contains("--brand: #ee9746"));
+        assert!(APP_CSS.contains(".hash-table"));
+        assert!(APP_CSS.contains("@media (max-width: 720px)"));
 
         let mut query = HashMap::new();
         query.insert("format".to_string(), "standard".to_string());
