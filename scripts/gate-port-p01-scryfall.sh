@@ -84,12 +84,15 @@ assert jget('/bulk-data')['object'] == 'list'
 assert jget('/prices')['object'] == 'list'
 assert jget('/cards/autocomplete?q=dark')['data'] == ['The Darkhold']
 assert jget('/cards/search?q=name:%22unterminated', 400)['code'] == 'bad_query'
+assert jget('/cards/search?q=name:Darkhold%20cmc%3C%3D3')['total_cards'] == 1
 assert jget('/cards/named?exact=Definitely%20Missing', 404)['code'] == 'not_found'
 manifest = json.loads((urllib.request.urlopen(urllib.request.Request(base + '/cards/manifest', data=b'{}', headers={'Content-Type':'application/json'}, method='POST'), timeout=5)).read())
 assert manifest['object'] == 'manifest'
 assert jget('/cards/migrations')['object'] == 'list'
 ui = get('/').decode()
 assert '<form' in ui and 'Scryfall' in ui and '<style' in ui and '@media' in ui and '--bg' in ui
+for needle in ['Advanced Search','Syntax Guide','All Sets','Random Card','id="advanced-panel"','id="syntax-panel"','id="sets-panel"','id="random-panel"','aria-label="Primary"','data-action="advanced"','data-action="syntax"','data-action="sets"','data-action="random"','data-workflow=sets-panel']:
+    assert needle in ui, f'UI missing {needle}'
 print('smoke walk: p01-scryfall CLI search/named/export + HTTP health/cards/sets/symbology/catalog/bulk/prices/autocomplete/errors/manifest/migrations/UI PASS')
 PY
 bash "$ROOT/scripts/mutate-p01-scryfall.sh"
