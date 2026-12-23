@@ -1155,15 +1155,42 @@ fn escape_html(input: &str) -> String {
         .replace('\'', "&#39;")
 }
 
-fn page_shell(title: &str, body: &str) -> String {
+fn page_shell(title: &str, active: &str, body: &str) -> String {
+    let link = |href: &str, label: &str, key: &str| {
+        format!(
+            "<a href=\"{href}\"{}>{label}</a>",
+            if active == key {
+                " aria-current=\"page\""
+            } else {
+                ""
+            }
+        )
+    };
+    let nav = [
+        link("/", "Home", "home"),
+        link("/creator", "Creator", "creator"),
+        link("/cards", "Cards", "cards"),
+        link("/templates", "Templates", "templates"),
+        link("/sheet", "Card sheet", "sheet"),
+        link("/fonts", "Fonts &amp; mana", "fonts"),
+        link("/about", "About", "about"),
+    ]
+    .join(" ");
+    let footer = "<footer class=\"site-footer\">\
+<div><p class=\"footer-title\">Card Conjurer</p>\
+<p>P36 clean-room local port: custom card editor, layout templates, print sheets and embedded font/mana assets in one Rust single binary.</p></div>\
+<div><p class=\"footer-title\">Explore</p><a href=\"/creator\">Creator</a><a href=\"/cards\">Cards</a><a href=\"/templates\">Templates</a><a href=\"/sheet\">Card sheet</a><a href=\"/fonts\">Fonts &amp; mana</a><a href=\"/about\">About</a></div>\
+<div><p class=\"footer-title\">Local API</p><a href=\"/api/status\">Status API</a><a href=\"/api/cards\">Cards API</a><a href=\"/api/templates\">Templates API</a><a href=\"/api/provenance\">Provenance</a><p>Embedded SQLite &middot; offline fixtures &middot; no runtime CDN.</p></div>\
+</footer>";
     format!(
         "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">\
 <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\
-<title>{title} — P36 cardconjurer</title><link rel=\"stylesheet\" href=\"/assets/app.css\"></head>\
-<body><header><h1>P36 cardconjurer local port</h1>\
-<nav><a href=\"/\">Card editor</a> <a href=\"/cards\">Cards</a> <a href=\"/templates\">Templates</a> \
-<a href=\"/sheet\">Card sheet</a> <a href=\"/fonts\">Fonts &amp; mana</a> <a href=\"/api/status\">Status API</a></nav></header>\
-<main>{body}</main><script src=\"/assets/app.js\"></script></body></html>"
+<title>{} — P36 cardconjurer</title><link rel=\"stylesheet\" href=\"/assets/app.css\"></head>\
+<body><header class=\"site-header\"><div class=\"brand\"><span class=\"brand-mark\" aria-hidden=\"true\">CC</span>\
+<h1>Card Conjurer <span class=\"brand-sub\">P36 cardconjurer local port</span></h1></div>\
+<nav aria-label=\"Primary\">{nav}</nav></header>\
+<main>{body}</main>{footer}<script src=\"/assets/app.js\"></script></body></html>",
+        escape_html(title)
     )
 }
 
@@ -1184,6 +1211,7 @@ fn card_editor_html(
     rec: Option<&CardRecord>,
     templates: &[Template],
     fonts: &[FontAsset],
+    show_hero: bool,
 ) -> String {
     let spec = rec.map(|r| r.spec.clone()).unwrap_or_default();
     let card_id = rec.map(|r| r.id.to_string()).unwrap_or_default();
@@ -1242,6 +1270,17 @@ fn card_editor_html(
     let title = rec.map(|r| r.name.clone()).unwrap_or_else(|| "New card".to_string());
 
     let mut body = String::new();
+    if show_hero && rec.is_none() {
+        body.push_str(
+            "<section class=\"hero\" aria-labelledby=\"heroHeading\"><div>\
+<p class=\"eyebrow\">Clean-room card studio</p>\
+<h2 id=\"heroHeading\">Design, preview and export custom cards</h2>\
+<p>Compose frames, mana costs, rules text, artwork and watermarks, then render SVG, PNG or print-ready PDF sheets — all inside one local binary.</p>\
+<a class=\"hero-cta\" href=\"#cardForm\">Start creating</a></div>\
+<a class=\"hero-art\" href=\"/cards/1\" aria-label=\"Open an example rendered fixture card\">\
+<img src=\"/api/cards/1/render?format=svg\" alt=\"Example rendered fixture card\"></a></section>",
+        );
+    }
     body.push_str(&format!("<h2>{heading}</h2>"));
     body.push_str(&format!(
         "<p class=\"muted\">Canvas 745×1040 · clean-room procedural frames · <a href=\"/api/status\">status</a> · <a href=\"/templates\">templates</a></p>"
@@ -1421,16 +1460,18 @@ fn card_editor_html(
     }
     body.push_str("</div>");
 
-    body.push_str(
+    let link_hidden = if rec.is_some() { "" } else { " hidden" };
+    let delete_disabled = if rec.is_some() { "" } else { " disabled" };
+    body.push_str(&format!(
         "<div class=\"actions\"><button type=\"submit\" id=\"saveBtn\">Save card</button> \
 <button type=\"button\" id=\"previewBtn\">Render preview</button> \
-<button type=\"button\" id=\"deleteBtn\">Delete card</button> \
-<a id=\"svgLink\" target=\"_blank\" rel=\"noopener\">SVG</a> \
-<a id=\"pngLink\" target=\"_blank\" rel=\"noopener\">PNG</a> \
-<a id=\"pdfLink\" target=\"_blank\" rel=\"noopener\">PDF</a></div>",
-    );
+<button type=\"button\" id=\"deleteBtn\"{delete_disabled}>Delete card</button> \
+<a id=\"svgLink\" target=\"_blank\" rel=\"noopener\"{link_hidden}>SVG</a> \
+<a id=\"pngLink\" target=\"_blank\" rel=\"noopener\"{link_hidden}>PNG</a> \
+<a id=\"pdfLink\" target=\"_blank\" rel=\"noopener\"{link_hidden}>PDF</a></div>",
+    ));
     body.push_str("</form>");
-    body.push_str("<section class=\"preview\" aria-labelledby=\"previewHeading\"><div class=\"preview-head\"><h3 id=\"previewHeading\">Preview</h3><span class=\"preview-badge\">745×1040</span></div><p class=\"preview-note\">Live preview updates after edits. Press Render preview or save the card.</p><div class=\"preview-stage\"><div id=\"previewBox\" aria-live=\"polite\"><p class=\"muted\" id=\"previewHint\">Press Render preview or save the card.</p></div></div></section></div>");
+    body.push_str("<section class=\"preview\" aria-labelledby=\"previewHeading\"><div class=\"preview-head\"><h3 id=\"previewHeading\">Preview</h3><span class=\"preview-badge\">745×1040</span></div><p class=\"preview-note\">Live preview updates after edits. Press Render preview or save the card.</p><p class=\"preview-status\" id=\"previewStatus\" aria-live=\"polite\"></p><div class=\"preview-stage\"><div id=\"previewBox\" aria-live=\"polite\"><p class=\"muted\" id=\"previewHint\">Press Render preview or save the card.</p></div></div></section></div>");
     body.push_str("<pre id=\"saveResult\" aria-live=\"polite\"></pre>");
     if let Some(r) = rec {
         body.push_str(&format!(
@@ -1441,11 +1482,19 @@ fn card_editor_html(
     }
     let _ = back;
     let _ = title;
-    page_shell(&heading, &body)
+    let active = if rec.is_some() {
+        "cards"
+    } else if show_hero {
+        "home"
+    } else {
+        "creator"
+    };
+    page_shell(&heading, active, &body)
 }
 
 async fn ui_editor(
     State(state): State<Shared>,
+    uri: Uri,
     Query(q): Query<HashMap<String, String>>,
 ) -> Response {
     let result = (|| -> PortResult<String> {
@@ -1456,9 +1505,10 @@ async fn ui_editor(
             let rec = app
                 .get_card(sel)?
                 .ok_or_else(|| PortError::new("not_found", format!("no card `{sel}`")))?;
-            return Ok(card_editor_html(Some(&rec), &templates, &fonts));
+            return Ok(card_editor_html(Some(&rec), &templates, &fonts, false));
         }
-        Ok(card_editor_html(None, &templates, &fonts))
+        let show_hero = uri.path() == "/";
+        Ok(card_editor_html(None, &templates, &fonts, show_hero))
     })();
     match result {
         Ok(html) => Html(html).into_response(),
@@ -1477,7 +1527,7 @@ async fn ui_card_edit(
             .ok_or_else(|| PortError::new("not_found", format!("no card `{selector}`")))?;
         let templates = app.list_templates()?;
         let fonts = fixture_fonts()?;
-        Ok(card_editor_html(Some(&rec), &templates, &fonts))
+        Ok(card_editor_html(Some(&rec), &templates, &fonts, false))
     })();
     match result {
         Ok(html) => Html(html).into_response(),
@@ -1542,7 +1592,7 @@ async fn ui_card_detail(
             rec.id,
             escape_html(&rec.name)
         ));
-        Ok(page_shell(&rec.name, &body))
+        Ok(page_shell(&rec.name, "cards", &body))
     })();
     match result {
         Ok(html) => Html(html).into_response(),
@@ -1602,7 +1652,7 @@ async fn ui_cards(
             ));
         }
         body.push_str("</tbody></table>");
-        Ok(page_shell("Cards", &body))
+        Ok(page_shell("Cards", "cards", &body))
     })();
     match result {
         Ok(html) => Html(html).into_response(),
@@ -1616,7 +1666,7 @@ async fn ui_templates(State(state): State<Shared>) -> Response {
         let templates = app.list_templates()?;
         let mut body = String::new();
         body.push_str("<h2>Templates</h2>");
-        body.push_str("<p><a href=\"/templates/new\">New custom template</a> · <a href=\"/\">Card editor</a></p>");
+        body.push_str("<p><a class=\"button-link\" href=\"/templates/new\">New custom template</a> · <a href=\"/\">Card editor</a></p>");
         body.push_str("<p class=\"muted\">Built-in templates are clean-room layouts with editable coordinates; custom templates can be edited and deleted.</p>");
         body.push_str("<table><thead><tr><th>ID</th><th>Name</th><th>Style</th><th>Border</th><th>Frame</th><th>Font</th><th>Kind</th><th>Preview</th><th>Actions</th></tr></thead><tbody>");
         for t in &templates {
@@ -1631,7 +1681,8 @@ async fn ui_templates(State(state): State<Shared>) -> Response {
             };
             body.push_str(&format!(
                 "<tr><td><code>{}</code></td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td>\
-<td><a href=\"/api/templates/{}/preview?format=svg\">SVG</a> · <a href=\"/api/templates/{}/preview?format=png\">PNG</a></td><td>{edit}</td></tr>",
+<td><a href=\"/api/templates/{}/preview?format=png\" target=\"_blank\" rel=\"noopener\"><img class=\"tplthumb\" src=\"/api/templates/{}/preview?format=svg\" alt=\"Template preview: {}\" loading=\"lazy\"></a>\
+<a href=\"/api/templates/{}/preview?format=svg\">SVG</a> · <a href=\"/api/templates/{}/preview?format=png\">PNG</a></td><td>{edit}</td></tr>",
                 escape_html(&t.id),
                 escape_html(&t.name),
                 escape_html(&t.frame_style),
@@ -1640,12 +1691,15 @@ async fn ui_templates(State(state): State<Shared>) -> Response {
                 escape_html(t.font.as_deref().unwrap_or("default")),
                 if t.built_in { "built-in" } else { "custom" },
                 escape_html(&t.id),
+                escape_html(&t.id),
+                escape_html(&t.name),
+                escape_html(&t.id),
                 escape_html(&t.id)
             ));
         }
         body.push_str("</tbody></table>");
         body.push_str("<section class=\"card\"><h3>Template JSON API</h3><p>POST <code>/api/templates</code> with <code>{name, frame_style, border, title_y, art_box:{x,y,w,h}, text_box:{x,y,w,h}, accent, font}</code> to create a custom template; PUT <code>/api/templates/{id}</code> to update; DELETE to remove custom templates.</p></section>");
-        Ok(page_shell("Templates", &body))
+        Ok(page_shell("Templates", "templates", &body))
     })();
     match result {
         Ok(html) => Html(html).into_response(),
@@ -1748,7 +1802,7 @@ async fn ui_template_edit(
             escape_html(&tpl.name)
         ));
         body.push_str("<pre id=\"templateResult\" aria-live=\"polite\"></pre>");
-        Ok(page_shell("Template editor", &body))
+        Ok(page_shell("Template editor", "templates", &body))
     })();
     match result {
         Ok(html) => Html(html).into_response(),
@@ -1798,7 +1852,7 @@ async fn ui_template_new(State(_state): State<Shared>) -> Response {
         body.push_str("</div>");
         body.push_str("<div class=\"actions\"><button type=\"submit\" id=\"saveTemplateBtn\">Create template</button> <a href=\"/templates\">Back to templates</a></div></form>");
         body.push_str("<pre id=\"templateResult\" aria-live=\"polite\"></pre>");
-        Ok(page_shell("New template", &body))
+        Ok(page_shell("New template", "templates", &body))
     })();
     match result {
         Ok(html) => Html(html).into_response(),
@@ -1847,7 +1901,7 @@ async fn ui_sheet(
             escape_html(&ids_join)
         ));
         body.push_str("<pre id=\"sheetResult\" aria-live=\"polite\"></pre>");
-        Ok(page_shell("Card sheet", &body))
+        Ok(page_shell("Card sheet", "sheet", &body))
     })();
     match result {
         Ok(html) => Html(html).into_response(),
@@ -1863,7 +1917,7 @@ async fn ui_fonts() -> Response {
     body.push_str("<table><thead><tr><th>ID</th><th>Name</th><th>Family</th><th>Advance</th><th>Line height</th><th>Glyphs</th><th>Preview</th></tr></thead><tbody>");
     for f in &fonts {
         body.push_str(&format!(
-            "<tr><td><code>{}</code></td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td><a href=\"/api/fonts/{}/preview.svg\"><img src=\"/api/fonts/{}/preview.svg\" alt=\"Font preview {}\" width=\"260\"></a></td></tr>",
+            "<tr><td><code>{}</code></td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td><a href=\"/api/fonts/{}/preview.svg\"><img class=\"fontpreview\" src=\"/api/fonts/{}/preview.svg\" alt=\"Font preview {}\" width=\"260\" loading=\"lazy\"></a></td></tr>",
             escape_html(&f.id),
             escape_html(&f.name),
             escape_html(&f.family),
@@ -1882,13 +1936,23 @@ async fn ui_fonts() -> Response {
         let id = sym.get("id").and_then(|v| v.as_str()).unwrap_or("");
         let encoded = id.replace('/', "%2F");
         body.push_str(&format!(
-            "<figure><a href=\"/api/mana/symbol?symbol={}\"><img src=\"/api/mana/symbol?symbol={}\" alt=\"Mana symbol {}\" width=\"48\" height=\"48\"></a><figcaption>{}</figcaption></figure>",
+            "<figure><a href=\"/api/mana/symbol?symbol={}\"><img src=\"/api/mana/symbol?symbol={}\" alt=\"Mana symbol {}\" width=\"56\" height=\"56\" loading=\"lazy\"></a><figcaption>{}</figcaption></figure>",
             encoded, encoded, escape_html(id), escape_html(id)
         ));
     }
     body.push_str("</div>");
     body.push_str("<section class=\"card\"><h3>Font API</h3><p>GET <code>/api/fonts</code>, <code>/api/fonts/{id}</code>, <code>/api/fonts/{id}/preview.svg</code>; mana catalog at <code>/api/mana/symbols</code> and <code>/api/mana/symbol?symbol=W%2FU</code>.</p></section>");
-    Html(page_shell("Fonts & mana", &body)).into_response()
+    Html(page_shell("Fonts & mana", "fonts", &body)).into_response()
+}
+
+async fn ui_about() -> Response {
+    let mut body = String::new();
+    body.push_str("<h2>About this local port</h2>");
+    body.push_str("<p class=\"muted\">P36 CardConjurer is a clean-room Rust single-binary port of a custom trading-card creator workflow. It ships procedural frames, authored fixture cards, layout templates, print-sheet PDF generation and embedded font/mana assets.</p>");
+    body.push_str("<section class=\"panel\"><h3>What is Card Conjurer?</h3><p>Card Conjurer is a free, web-based custom card creator: choose or build templates, add card text and art, then export images, PDFs or sheets. This local port reproduces that workflow offline in one binary.</p><p>The UI runs with no JavaScript framework, no Node/Python backend and no external CDN. Data lives in embedded SQLite under <code>--data-dir</code>; every fixture import is recorded in <code>provenance.jsonl</code>.</p></section>");
+    body.push_str("<section class=\"panel\"><h3>Surfaces</h3><p><a href=\"/creator\">Creator</a> edits cards and previews renders; <a href=\"/cards\">Cards</a> searches fixtures; <a href=\"/templates\">Templates</a> browses and edits layouts; <a href=\"/sheet\">Card sheet</a> builds A4 print pages; <a href=\"/fonts\">Fonts &amp; mana</a> shows font previews and the 49-symbol catalog; <a href=\"/api/status\">Status API</a> reports counts and source policy.</p></section>");
+    body.push_str("<section class=\"panel\"><h3>Asset boundary</h3><p>Upstream CardConjurer template artwork, frame images, WotC mana symbol PNGs and third-party fonts are not redistributed or copied. Exact upstream asset parity is recorded as out-of-scope in <code>parity/P36-cardconjurer.csv</code> (P36-15); this port pins its own clean-room SVG/PNG/PDF fixtures instead.</p></section>");
+    Html(page_shell("About", "about", &body)).into_response()
 }
 
 async fn static_asset(AxPath(path): AxPath<String>) -> Response {
@@ -1974,15 +2038,18 @@ fn build_router(state: Shared) -> Router {
         .route("/api/export", get(api_export))
         .route("/api/provenance", get(api_provenance))
         .route("/", get(ui_editor))
+        .route("/creator", get(ui_editor))
         .route("/cards", get(ui_cards))
         .route("/cards/new", get(ui_editor))
         .route("/cards/{selector}", get(ui_card_detail))
         .route("/cards/{selector}/edit", get(ui_card_edit))
         .route("/templates", get(ui_templates))
+        .route("/template", get(ui_templates))
         .route("/templates/new", get(ui_template_new))
         .route("/templates/{id}/edit", get(ui_template_edit))
         .route("/sheet", get(ui_sheet))
         .route("/fonts", get(ui_fonts))
+        .route("/about", get(ui_about))
         .route("/assets/{*path}", get(static_asset))
         .fallback(fallback)
         .with_state(state)

@@ -564,6 +564,18 @@ try:
     ui('/templates/http-layout/edit', ['Template editor: HTTP Layout II', 'data-template-id="http-layout"', 'Save template'])
     ui('/sheet', ['Card sheet / print layout', 'id="sheetForm"', 'id="sheetPdfBtn"', 'Aether Test Subject', '63×88 mm'])
     ui('/fonts', ['Font assets', 'Mana symbols', 'port-serif', 'port-sans', 'W/P', 'advance=9' if False else '95'])
+    root_shell = ui('/', ['class="site-header"', 'class="brand-mark"', 'aria-current="page">Home',
+                          'class="hero"', 'class="hero-cta"', 'id="previewStatus"', 'class="site-footer"',
+                          '<a id="svgLink" target="_blank" rel="noopener" hidden>',
+                          '<button type="button" id="deleteBtn" disabled>'])
+    assert 'Start creating' in root_shell and 'Design, preview and export custom cards' in root_shell
+    ui('/about', ['<h2>About this local port</h2>', 'What is Card Conjurer?', 'Asset boundary', 'P36-15'])
+    ui('/creator', ['id="cardForm"', '<h2>New custom card</h2>', 'aria-current="page">Creator'])
+    assert b'class="hero"' not in raw('GET', '/creator')[0]
+    ui('/template', ['<h2>Templates</h2>', 'gold-showcase', 'New custom template'])
+    ui('/templates', ['class="tplthumb"', 'Template preview: Gold Showcase'])
+    ui('/fonts', ['class="fontpreview"', 'width="56" height="56"'])
+    ui(f'/cards/{aether_id}/edit', ['aria-current="page">Cards', '<a id="svgLink" target="_blank" rel="noopener">SVG</a>'])
     p36html = raw('GET', '/assets/index.html')[0]
     assert b'P36 cardconjurer local port' in p36html
     assert b'id="cardForm"' in p36html
@@ -572,9 +584,12 @@ try:
     p36css = raw('GET', '/assets/app.css')[0]
     assert b':root' in p36css and b'@media (max-width: 720px)' in p36css and b'--bg: #111813' in p36css and b'overflow-wrap' in p36css
     assert b'.workspace' in p36css and b'grid-template-areas: "editor preview"' in p36css and b'position: sticky' in p36css
+    assert b'.site-header' in p36css and b'--header-top: #2e7d4f' in p36css and b'.site-footer' in p36css
+    assert b'.hero' in p36css and b'.preview-status' in p36css and b'linear-gradient(45deg' in p36css
     p36js = raw('GET', '/assets/app.js')[0]
     assert b'fetch("/api/render' in p36js
     assert b'saveCard' in p36js and b'saveTemplate' in p36js and b'schedulePreview' in p36js
+    assert b'previewStatus' in p36js and b'el.hidden = true' in p36js
     assert b'Static assets for mtg-ports are embedded' in raw('GET', '/assets/README.txt')[0]
     assert b'404 not found' in raw('GET', '/no-such-page', expect=404)[0]
     assert jreq('GET', '/api/nope', expect=404)['error'] == 'not_found'
