@@ -76,6 +76,10 @@ Rules: 1 port per isolated git worktree; originals observed strictly as black bo
 - P26 Landlord — agent-13 (parity/p26-landlord; live mtgoncurve.com)
 - P29 Magic Search Engine — agent-14 (parity/p29-magic-search-engine; live mtg.wtf)
 - P33 What's in Standard — agent-15 (parity/p33-whatsinstandard; live whatsinstandard.com)
+- P09 Penny Dreadful — agent-16 (parity/p09-penny-dreadful; live pennydreadfulmagic.com)
+- P10 Gatherling — agent-17 (parity/p10-gatherling; live gatherling.com)
+- P16 Validator Badaro — agent-18 (parity/p16-validator-badaro; live badaro.github.io/validator)
+- P38 WordPress MTG Tooltips — agent-19 (parity/p38-wordpress-mtg-tooltips; deckbox/live plugin black-box)
 
 ## Turn log (append one line per turn with commit/gate; do not rewrite history)
 
