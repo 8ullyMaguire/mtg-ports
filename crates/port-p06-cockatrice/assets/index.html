@@ -1,0 +1,1539 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cockatrice port (P06)</title>
+<style>
+:root{
+  --bg:#14161b; --bg2:#1c1f27; --panel:#1b1e26; --panel2:#212530; --line:#3a4153;
+  --ink:#eef1f6; --muted:#c4cbd8; --soft:#a9b2c3;
+  --green1:#237a3a; --green2:#17602c; --green-ink:#ffffff;
+  --accent:#8fe0a8; --focus:#7ee2a8;
+  --chrome:#e9ecf1; --chrome2:#d7dbe2; --chrome-ink:#161a22;
+}
+*{box-sizing:border-box}
+html,body{max-width:100%;overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif;font-size:16px;line-height:1.45}
+[hidden]{display:none!important}
+:focus{outline:2px solid var(--focus);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+.chrome{position:sticky;top:0;z-index:30;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.menubar{display:flex;align-items:center;gap:.15rem;background:var(--chrome);color:var(--chrome-ink);padding:.15rem .5rem;overflow-x:auto;white-space:nowrap}
+.menu{position:relative}
+.menu>summary{list-style:none;cursor:pointer;padding:.35rem .65rem;border-radius:4px;color:var(--chrome-ink);font-size:.92rem}
+.menu>summary::-webkit-details-marker{display:none}
+.menu>summary:hover,.menu[open]>summary{background:#c9ced8}
+.menu-pop{position:absolute;top:calc(100% + .2rem);left:0;min-width:13.5rem;max-width:calc(100vw - 1rem);background:#f7f8fb;color:var(--chrome-ink);border:1px solid #b7bdc9;border-radius:6px;padding:.3rem;box-shadow:0 8px 22px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:.1rem;z-index:40}
+.menu-pop button{text-align:left;background:transparent;border:0;color:var(--chrome-ink);padding:.42rem .6rem;border-radius:4px;font:inherit;font-size:.9rem;cursor:pointer}
+.menu-pop button:hover{background:#dfe4ec}
+.tabstrip{display:flex;align-items:center;justify-content:space-between;gap:.5rem;background:var(--chrome2);padding:0 .4rem;min-height:2.35rem}
+.tabs{display:flex;align-items:center;gap:.15rem;overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
+[role="tab"]{background:transparent;border:0;border-bottom:3px solid transparent;color:var(--chrome-ink);padding:.5rem .8rem;font:inherit;font-size:.9rem;cursor:pointer;border-radius:5px 5px 0 0}
+[role="tab"]:hover{background:#c5cbd6}
+[role="tab"][aria-selected="true"]{background:#ffffff;border-bottom-color:#237a3a;font-weight:700;color:#0e3d20}
+.chrome-actions{display:flex;align-items:center;gap:.45rem;flex:0 0 auto}
+.conn-chip{font-size:.78rem;padding:.18rem .55rem;border-radius:999px;background:#f3f5f9;border:1px solid #9aa3b4;color:#1d2430;white-space:nowrap}
+.conn-chip.online{background:#d9f2e2;border-color:#237a3a;color:#0d3d1f}
+.icon-btn{background:#f5f7fa;border:1px solid #9aa3b4;color:#1b2230;border-radius:5px;padding:.2rem .5rem;font-size:1rem;cursor:pointer;line-height:1.2}
+
+main{max-width:1180px;margin:0 auto;padding:1.1rem 1.1rem 3rem}
+.page-head{display:flex;align-items:center;gap:.9rem;margin:.2rem 0 1rem;flex-wrap:wrap}
+.brand{flex:0 0 auto;width:3rem;height:3rem;border-radius:12px;background:linear-gradient(180deg,var(--green1),var(--green2));display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.65rem;font-weight:800;box-shadow:inset 0 0 0 2px rgba(255,255,255,.18),0 4px 12px rgba(0,0,0,.45);text-shadow:0 1px 2px rgba(0,0,0,.55)}
+.page-head h1{margin:0;font-size:1.45rem;letter-spacing:.01em}
+.page-head .sub{margin:.15rem 0 0;color:var(--muted);font-size:.92rem;max-width:64ch}
+.panel{margin:0 0 1rem}
+.section-title{font-size:1.05rem;margin:1.25rem 0 .55rem;color:#f4f6fa}
+h2{font-size:1.15rem;margin:.2rem 0 .6rem;color:#f6f8fb}
+h3{font-size:1rem;margin:1.15rem 0 .45rem;color:#eef1f6}
+p{margin:.45rem 0}
+.hint,.muted{color:var(--muted);font-size:.86rem}
+code{background:#0e1015;border:1px solid var(--line);border-radius:4px;padding:.05rem .3rem;font-size:.86em;color:#e9edf4}
+a{color:var(--accent)}
+
+.home-stage{background:radial-gradient(ellipse at 50% 0%,#272c38 0%,#181b22 60%,#111318 100%);border:1px solid var(--line);border-radius:14px;padding:1.4rem 1rem 1.6rem;display:flex;flex-direction:column;align-items:center;gap:.9rem}
+.home-brand{width:5.2rem;height:5.2rem;border-radius:22px;background:linear-gradient(180deg,#2b8f45,#17602c);display:flex;align-items:center;justify-content:center;font-size:2.4rem;color:#fff;box-shadow:inset 0 0 0 3px rgba(255,255,255,.18),0 8px 20px rgba(0,0,0,.5);text-shadow:0 2px 3px rgba(0,0,0,.55)}
+.home-actions{display:flex;flex-direction:column;gap:.55rem;width:min(30rem,100%)}
+.home-btn{font:inherit;font-size:1rem;font-weight:700;padding:.62rem 1rem;border-radius:10px;border:2px solid #0d3d1e;background:linear-gradient(180deg,var(--green1),var(--green2));color:#fff;cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,.55);box-shadow:0 2px 0 #0b3219,0 4px 12px rgba(0,0,0,.35)}
+.home-btn:hover{filter:brightness(1.08)}
+.home-btn:active{transform:translateY(1px)}
+.feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem;margin-top:.6rem}
+.feature-card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:.75rem .85rem}
+.feature-card h3{margin:.1rem 0 .3rem;font-size:.95rem}
+.feature-card p{margin:.2rem 0;font-size:.87rem;color:var(--muted)}
+
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:.85rem .9rem;min-width:0}
+.card h2{margin-top:.1rem}
+.form-grid{display:flex;flex-wrap:wrap;gap:.55rem .8rem;align-items:flex-end}
+.field{display:flex;flex-direction:column;gap:.2rem;min-width:8.5rem;flex:1 1 10rem}
+.field label{font-size:.78rem;color:var(--muted)}
+.field input,.field select,.field textarea{width:100%}
+input,select,textarea{font:inherit;font-size:.88rem;padding:.38rem .5rem;border-radius:6px;border:1px solid #59627a;background:#0f1218;color:var(--ink)}
+input::placeholder,textarea::placeholder{color:#9aa4b6}
+select option{background:#0f1218;color:var(--ink)}
+textarea{min-height:4.2rem;resize:vertical}
+.inline-check{display:flex;align-items:center;gap:.4rem;font-size:.85rem;color:var(--ink);padding-bottom:.35rem}
+.inline-check input{width:auto}
+.inline-label{font-size:.78rem;color:var(--muted)}
+.btn{font:inherit;font-size:.86rem;padding:.38rem .75rem;border-radius:6px;border:1px solid #66708a;background:#2b3140;color:#f4f6fa;cursor:pointer;white-space:nowrap}
+.btn:hover{background:#353d50}
+.btn.primary{background:linear-gradient(180deg,var(--green1),var(--green2));border-color:#0f4420;color:#fff;font-weight:700;text-shadow:0 1px 1px rgba(0,0,0,.45)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.danger{border-color:#8a3b3b;background:#3a2024;color:#ffe3e3}
+.btn.small{padding:.2rem .45rem;font-size:.75rem}
+.btn-row{display:flex;flex-wrap:wrap;gap:.45rem;margin:.65rem 0}
+.toolbar{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin:.4rem 0}
+
+.table-wrap{max-width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:8px;margin:.5rem 0;background:#12151b}
+table{width:100%;border-collapse:collapse;font-size:.86rem}
+th,td{padding:.45rem .55rem;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+th{background:#252a36;color:#eef1f6;font-weight:600;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td .btn{margin:.05rem .15rem .05rem 0}
+
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0d0f14;border:1px solid var(--line);border-radius:8px;padding:.65rem;min-height:2.1rem;margin:.5rem 0;font-size:.8rem;color:#e6eaf2;max-height:22rem;overflow:auto}
+pre.err{border-color:#8a3b3b;color:#ffd9d9}
+
+.seat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem;margin:.5rem 0}
+.seat-card{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:.6rem;min-height:7.6rem;display:flex;flex-direction:column;gap:.25rem}
+.seat-card.empty{border-style:dashed;color:var(--muted)}
+.seat-card.occupied{border-color:#4d7a5c}
+.seat-head{display:flex;justify-content:space-between;gap:.4rem;font-size:.78rem;color:var(--muted)}
+.seat-user{color:#eef1f6;font-weight:600;overflow-wrap:anywhere}
+.seat-life-row{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+.life{font-size:1.5rem;font-weight:800;color:#fff}
+.life-label{font-size:.72rem;color:var(--muted)}
+.swatch{display:inline-block;width:.85rem;height:.85rem;border-radius:50%;border:1px solid #fff;background:#7b8496}
+.counters{display:flex;flex-wrap:wrap;gap:.25rem}
+.counter-chip{font-size:.72rem;background:#2e3546;border:1px solid #4a5468;border-radius:999px;padding:.05rem .4rem;color:#f0f3f8}
+.seat-btns{display:flex;flex-wrap:wrap;gap:.25rem;margin-top:auto}
+.status-badge{display:inline-block;font-size:.72rem;padding:.05rem .4rem;border-radius:999px;border:1px solid #59627a;background:#2b3140;color:#eef1f6}
+.status-badge.token{border-color:#8a7a2e;background:#3a3419;color:#ffe9a8}
+.status-badge.tapped{border-color:#6b5b8a;background:#2f2740;color:#e2d4ff}
+.msg-row{padding:.35rem 0;border-bottom:1px solid var(--line);font-size:.88rem}
+.msg-row:last-child{border-bottom:0}
+.msg-user{font-weight:700;color:var(--accent)}
+.msg-time{font-size:.72rem;color:var(--soft);margin-left:.4rem}
+
+.modal-backdrop{position:fixed;inset:0;background:rgba(4,6,10,.72);display:flex;align-items:flex-start;justify-content:center;padding:1.2rem .7rem;z-index:100;overflow-y:auto}
+.modal{background:#1e222c;border:1px solid #59627a;border-radius:12px;padding:1rem 1.1rem 1.15rem;width:min(34rem,100%);box-shadow:0 18px 50px rgba(0,0,0,.65);color:var(--ink)}
+.modal h2{margin-top:0}
+.modal fieldset{border:1px solid var(--line);border-radius:8px;padding:.6rem .75rem .75rem;margin:.6rem 0}
+.modal legend{padding:0 .35rem;color:#dfe5f0;font-size:.85rem;font-weight:600}
+.modal-actions{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.75rem}
+.status-line{font-size:.86rem;color:var(--muted)}
+
+#toast{position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);max-width:calc(100vw - 1.5rem);background:#223047;border:1px solid #5b7aa8;color:#f2f6ff;padding:.5rem .85rem;border-radius:8px;z-index:200;box-shadow:0 6px 18px rgba(0,0,0,.5);font-size:.88rem}
+#toast.err{border-color:#9b4a4a;background:#3a2226}
+
+@media (max-width:720px){
+  main{padding:.8rem .7rem 2.5rem}
+  .page-head{gap:.6rem}
+  .brand{width:2.5rem;height:2.5rem;font-size:1.35rem}
+  .page-head h1{font-size:1.2rem}
+  .seat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .feature-grid{grid-template-columns:1fr}
+  .grid-2{grid-template-columns:1fr}
+  .form-grid{gap:.5rem}
+  .field{flex:1 1 100%;min-width:0}
+  input,select,textarea,button{max-width:100%}
+  .modal{padding:.85rem}
+  .chrome-actions{gap:.25rem}
+  .conn-chip{font-size:.7rem;padding:.12rem .4rem}
+}
+@media (max-width:400px){.seat-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="chrome">
+  <nav class="menubar" aria-label="Application menus">
+    <details class="menu">
+      <summary>Cockatrice</summary>
+      <div class="menu-pop" role="group" aria-label="Cockatrice menu">
+        <button type="button" aria-label="Connect to Server" data-open="connectModal">Connect to Server</button>
+        <button type="button" aria-label="Create or Join a Room" data-goto="lobby">Create or Join a Room</button>
+        <button type="button" aria-label="Open Table" data-goto="table">Open Table</button>
+        <button type="button" aria-label="Settings" data-open="settingsModal">Settings</button>
+        <button type="button" aria-label="About Cockatrice Port" data-open="aboutModal">About Cockatrice Port</button>
+      </div>
+    </details>
+    <details class="menu">
+      <summary>Card Database</summary>
+      <div class="menu-pop" role="group" aria-label="Card Database menu">
+        <button type="button" aria-label="Search Card Registry" data-goto="admin">Search Card Registry</button>
+        <button type="button" aria-label="Check Server Health" id="menuHealth">Check Server Health</button>
+      </div>
+    </details>
+    <details class="menu">
+      <summary>Tabs</summary>
+      <div class="menu-pop" role="group" aria-label="Tabs menu">
+        <button type="button" aria-label="Home" data-goto="home">Home</button>
+        <button type="button" aria-label="Rooms" data-goto="lobby">Rooms</button>
+        <button type="button" aria-label="Table" data-goto="table">Table</button>
+        <button type="button" aria-label="Sideboard" data-goto="sideboard">Sideboard</button>
+        <button type="button" aria-label="Game Replays" data-goto="replays">Game Replays</button>
+        <button type="button" aria-label="Admin" data-goto="admin">Admin</button>
+      </div>
+    </details>
+    <details class="menu">
+      <summary>Help</summary>
+      <div class="menu-pop" role="group" aria-label="Help menu">
+        <button type="button" aria-label="About Cockatrice Port" data-open="aboutModal">About Cockatrice Port</button>
+        <button type="button" aria-label="Tip of the Day" id="menuTip">Tip of the Day</button>
+        <button type="button" aria-label="Focus Card Search" id="menuFocusSearch">Focus Card Search</button>
+      </div>
+    </details>
+  </nav>
+  <div class="tabstrip">
+    <div class="tabs" role="tablist" aria-label="Workspace tabs">
+      <button role="tab" id="tab-home" aria-controls="panel-home" aria-selected="true" data-tab="home">Home</button>
+      <button role="tab" id="tab-lobby" aria-controls="panel-lobby" aria-selected="false" tabindex="-1" data-tab="lobby">Rooms</button>
+      <button role="tab" id="tab-table" aria-controls="panel-table" aria-selected="false" tabindex="-1" data-tab="table">Table</button>
+      <button role="tab" id="tab-sideboard" aria-controls="panel-sideboard" aria-selected="false" tabindex="-1" data-tab="sideboard">Sideboard</button>
+      <button role="tab" id="tab-replays" aria-controls="panel-replays" aria-selected="false" tabindex="-1" data-tab="replays">Game Replays</button>
+      <button role="tab" id="tab-admin" aria-controls="panel-admin" aria-selected="false" tabindex="-1" data-tab="admin">Admin</button>
+    </div>
+    <div class="chrome-actions">
+      <span id="connState" class="conn-chip">Disconnected</span>
+      <button type="button" id="settingsBtn" class="icon-btn" aria-label="Open settings" title="Settings">&#9881;</button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <div class="page-head">
+    <div class="brand" aria-hidden="true">&#9822;</div>
+    <div>
+      <h1>Cockatrice port</h1>
+      <p class="sub">P06 clean-room local tabletop: rooms, seats, life and counters, permanents and tokens, dice and coin, sideboard, chat, buddies, replays, admin and an embedded WebSocket lobby.</p>
+    </div>
+  </div>
+
+  <section id="panel-home" role="tabpanel" aria-labelledby="tab-home" class="panel">
+    <div class="home-stage">
+      <div class="home-brand" aria-hidden="true">&#9822;</div>
+      <p class="muted" id="homeUser">Not connected. Open Connect to Server to sign in.</p>
+      <div class="home-actions">
+        <button type="button" class="home-btn" data-open="connectModal">Connect to Server</button>
+        <button type="button" class="home-btn" data-goto="lobby">Create or Join a Room</button>
+        <button type="button" class="home-btn" data-goto="table">Open Table View</button>
+        <button type="button" class="home-btn" data-goto="sideboard">Sideboard</button>
+        <button type="button" class="home-btn" data-goto="replays">Game Replays</button>
+        <button type="button" class="home-btn" data-goto="admin">Card Registry and Admin</button>
+        <button type="button" class="home-btn" id="homeHealthBtn">Refresh Server Status</button>
+        <button type="button" class="home-btn" id="homeSettingsBtn">Settings</button>
+      </div>
+    </div>
+    <h2 class="section-title">Session status</h2>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <h3>Local server</h3>
+        <pre id="homeHealth" aria-live="polite">Contacting /healthz...</pre>
+      </div>
+      <div class="feature-card">
+        <h3>Tip of the day</h3>
+        <p id="tipText">Rooms live in the Rooms tab; seat, life and counter controls are in the Table tab.</p>
+        <p><button type="button" class="btn small" id="nextTipBtn">Next tip</button></p>
+      </div>
+      <div class="feature-card">
+        <h3>Server address</h3>
+        <p><code id="serverAddrLabel">http://127.0.0.1</code></p>
+        <p>All state is stored in the embedded SQLite database under --data-dir.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="panel-lobby" role="tabpanel" aria-labelledby="tab-lobby" class="panel" hidden>
+    <h2>Rooms</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Create a room</h3>
+        <form id="roomForm" class="form-grid">
+          <div class="field"><label for="roomName">Room name</label><input id="roomName" placeholder="Friday Night Table" required></div>
+          <div class="field"><label for="roomOwner">Owner</label><input id="roomOwner" value="alice"></div>
+          <div class="field"><label for="roomVisibility">Visibility</label><select id="roomVisibility"><option value="public">public</option><option value="private">private</option></select></div>
+          <div class="field"><label for="roomPassword">Password (private only)</label><input id="roomPassword" type="password" placeholder="optional"></div>
+          <div class="field"><label for="roomSpectator">Spectators</label><select id="roomSpectator"><option value="all">all</option><option value="none">none</option><option value="allowlist">allowlist</option></select></div>
+          <div class="field"><label for="roomMotd">Table MOTD</label><input id="roomMotd" placeholder="optional welcome text"></div>
+          <div class="field"><button class="btn primary" type="submit">Create room</button></div>
+        </form>
+        <pre id="roomsOut" aria-live="polite"></pre>
+      </div>
+      <div class="card">
+        <h3>Join a room</h3>
+        <form id="joinForm" class="form-grid">
+          <div class="field"><label for="joinRoom">Room id</label><input id="joinRoom" value="room-1"></div>
+          <div class="field"><label for="joinUser">Player name</label><input id="joinUser" value="bob"></div>
+          <div class="field"><label for="joinRole">Role</label><select id="joinRole"><option value="player">player</option><option value="spectator">spectator</option></select></div>
+          <div class="field"><label for="joinSeat">Seat (optional, 1-8)</label><input id="joinSeat" type="number" min="1" max="8" placeholder="auto"></div>
+          <div class="field"><label for="joinPassword">Room password</label><input id="joinPassword" type="password" placeholder="if private"></div>
+          <div class="field"><button class="btn primary" type="submit">Join room</button></div>
+        </form>
+        <form id="leaveForm" class="form-grid">
+          <div class="field"><label for="leaveRoom">Room id</label><input id="leaveRoom" value="room-1"></div>
+          <div class="field"><label for="leaveUser">Player name</label><input id="leaveUser" value="bob"></div>
+          <div class="field"><button class="btn" type="submit">Leave room</button></div>
+        </form>
+        <form id="allowSpectatorForm" class="form-grid">
+          <div class="field"><label for="spectRoom">Room id</label><input id="spectRoom" value="room-1"></div>
+          <div class="field"><label for="spectActor">Owner or admin</label><input id="spectActor" value="alice"></div>
+          <div class="field"><label for="spectUser">Spectator</label><input id="spectUser" value="carol"></div>
+          <div class="field"><button class="btn" type="submit">Allow spectator</button></div>
+        </form>
+        <pre id="joinOut" aria-live="polite"></pre>
+      </div>
+    </div>
+
+    <h3>Room list</h3>
+    <form id="roomListForm" class="form-grid">
+      <div class="field"><label for="roomActor">Viewer / actor</label><input id="roomActor" value="alice"></div>
+      <div class="field"><button class="btn" type="submit">List rooms</button></div>
+    </form>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Name</th><th scope="col">Id</th><th scope="col">Owner</th><th scope="col">Visibility</th><th scope="col">Spectators</th><th scope="col">Seats</th><th scope="col">Status</th><th scope="col">Use</th></tr></thead>
+        <tbody id="roomsTable"><tr><td colspan="8">Loading rooms...</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="panel-table" role="tabpanel" aria-labelledby="tab-table" class="panel" hidden>
+    <h2>Table</h2>
+    <form id="tableLoadForm" class="form-grid">
+      <div class="field"><label for="tableRoom">Room id</label><input id="tableRoom" value="room-1"></div>
+      <div class="field"><label for="tableActor">Viewer / actor</label><input id="tableActor" value="alice"></div>
+      <div class="field"><button class="btn primary" type="submit">Refresh table</button></div>
+    </form>
+    <p class="hint" id="tableMeta">No room loaded yet.</p>
+    <div class="toolbar">
+      <button type="button" class="btn" id="startBtn">Start game</button>
+      <button type="button" class="btn" id="restartBtn">Restart game</button>
+      <button type="button" class="btn" id="undoBtn">Undo</button>
+      <button type="button" class="btn" id="redoBtn">Redo</button>
+      <label class="inline-label" for="concedeUser">Concede player</label>
+      <input id="concedeUser" value="bob" placeholder="player">
+      <button type="button" class="btn danger" id="concedeBtn">Concede</button>
+    </div>
+
+    <h3>Seats, life and counters</h3>
+    <div id="seatGrid" class="seat-grid" aria-live="polite"></div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Adjust seat</h3>
+        <form id="seatLifeForm" class="form-grid">
+          <div class="field"><label for="seatLifeSeat">Seat</label><input id="seatLifeSeat" type="number" min="1" max="8" value="1"></div>
+          <div class="field"><label for="seatLifeDelta">Life delta</label><input id="seatLifeDelta" type="number" value="-1"></div>
+          <div class="field"><button class="btn" type="submit">Adjust life</button></div>
+        </form>
+        <form id="seatCounterForm" class="form-grid">
+          <div class="field"><label for="seatCounterSeat">Seat</label><input id="seatCounterSeat" type="number" min="1" max="8" value="1"></div>
+          <div class="field"><label for="seatCounterName">Counter name</label><input id="seatCounterName" value="poison"></div>
+          <div class="field"><label for="seatCounterDelta">Counter delta</label><input id="seatCounterDelta" type="number" value="1"></div>
+          <div class="field"><button class="btn" type="submit">Apply counter</button></div>
+        </form>
+        <form id="seatColorForm" class="form-grid">
+          <div class="field"><label for="seatColorSeat">Seat</label><input id="seatColorSeat" type="number" min="1" max="8" value="1"></div>
+          <div class="field"><label for="seatColor">Seat colour (hex)</label><input id="seatColor" value="#123456"></div>
+          <div class="field"><button class="btn" type="submit">Set colour</button></div>
+        </form>
+      </div>
+      <div class="card">
+        <h3>Assign seat</h3>
+        <form id="seatAssignForm" class="form-grid">
+          <div class="field"><label for="seatAssignSeat">Seat</label><input id="seatAssignSeat" type="number" min="1" max="8" value="2"></div>
+          <div class="field"><label for="seatAssignUser">Player</label><input id="seatAssignUser" value="bob"></div>
+          <div class="field"><label for="seatAssignColor">Colour (optional)</label><input id="seatAssignColor" placeholder="#c0392b"></div>
+          <div class="field"><button class="btn" type="submit">Assign seat</button></div>
+        </form>
+        <form id="diceForm" class="form-grid">
+          <div class="field"><label for="diceRoom">Room id</label><input id="diceRoom" value="room-1"></div>
+          <div class="field"><label for="diceUser">Player</label><input id="diceUser" value="alice"></div>
+          <div class="field"><label for="diceSides">Sides</label><input id="diceSides" type="number" min="2" max="1000" value="6"></div>
+          <div class="field"><label for="diceCount">Count</label><input id="diceCount" type="number" min="1" max="100" value="2"></div>
+          <div class="field"><button class="btn" type="submit">Roll dice</button></div>
+        </form>
+        <form id="coinForm" class="form-grid">
+          <div class="field"><label for="coinRoom">Room id</label><input id="coinRoom" value="room-1"></div>
+          <div class="field"><label for="coinUser">Player</label><input id="coinUser" value="alice"></div>
+          <div class="field"><label for="coinCount">Coins</label><input id="coinCount" type="number" min="1" max="100" value="1"></div>
+          <div class="field"><button class="btn" type="submit">Flip coin</button></div>
+        </form>
+      </div>
+    </div>
+
+    <h3>Permanents and tokens</h3>
+    <form id="permCreateForm" class="form-grid">
+      <div class="field"><label for="permUser">Player</label><input id="permUser" value="bob"></div>
+      <div class="field"><label for="permName">Card name</label><input id="permName" placeholder="Grizzly Bears"></div>
+      <div class="field"><label for="permCardId">Card id or oracle id</label><input id="permCardId" placeholder="or leave blank"></div>
+      <div class="field"><label for="permPt">Power/toughness</label><input id="permPt" placeholder="2/2"></div>
+      <div class="field"><label for="permAnnotation">Annotation</label><input id="permAnnotation" placeholder="optional"></div>
+      <div class="field"><label class="inline-check" for="permToken"><input id="permToken" type="checkbox"> Token</label></div>
+      <div class="field"><button class="btn primary" type="submit">Create permanent</button></div>
+    </form>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Name</th><th scope="col">P/T</th><th scope="col">State</th><th scope="col">Annotation</th><th scope="col">Counters</th><th scope="col">Attached</th><th scope="col">Actions</th></tr></thead>
+        <tbody id="permList"><tr><td colspan="7">Load a room to see permanents.</td></tr></tbody>
+      </table>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Update permanent</h3>
+        <form id="permUpdateForm" class="form-grid">
+          <div class="field"><label for="permId">Permanent id</label><input id="permId" placeholder="perm-1"></div>
+          <div class="field"><label for="permPtUpdate">New P/T</label><input id="permPtUpdate" placeholder="4/5"></div>
+          <div class="field"><label for="permAnnotationUpdate">New annotation</label><input id="permAnnotationUpdate"></div>
+          <div class="field"><label for="permTapped">Tapped state</label><select id="permTapped"><option value="">unchanged</option><option value="true">tapped</option><option value="false">untapped</option></select></div>
+          <div class="field"><button class="btn" type="submit">Update permanent</button></div>
+        </form>
+        <form id="permCounterForm" class="form-grid">
+          <div class="field"><label for="permCounterId">Permanent id</label><input id="permCounterId" placeholder="perm-1"></div>
+          <div class="field"><label for="permCounterName">Counter name</label><input id="permCounterName" value="+1/+1"></div>
+          <div class="field"><label for="permCounterDelta">Counter delta</label><input id="permCounterDelta" type="number" value="1"></div>
+          <div class="field"><button class="btn" type="submit">Apply permanent counter</button></div>
+        </form>
+      </div>
+      <div class="card">
+        <h3>Attach and detach</h3>
+        <form id="attachForm" class="form-grid">
+          <div class="field"><label for="attachCard">Card permanent id</label><input id="attachCard" placeholder="perm-1"></div>
+          <div class="field"><label for="attachTarget">Target id or seat:N</label><input id="attachTarget" placeholder="perm-2 or seat:1"></div>
+          <div class="field"><button class="btn" type="submit">Attach</button></div>
+        </form>
+        <form id="detachForm" class="form-grid">
+          <div class="field"><label for="detachCard">Card permanent id</label><input id="detachCard" placeholder="perm-1"></div>
+          <div class="field"><button class="btn" type="submit">Detach</button></div>
+        </form>
+        <pre id="tableOut" aria-live="polite"></pre>
+      </div>
+    </div>
+
+    <h3>Chat</h3>
+    <form id="chatForm" class="form-grid">
+      <div class="field"><label for="chatRoom">Room id</label><input id="chatRoom" value="room-1"></div>
+      <div class="field"><label for="chatUser">Player</label><input id="chatUser" value="alice"></div>
+      <div class="field"><label for="chatMessage">Message</label><input id="chatMessage" placeholder="say something" required></div>
+      <div class="field"><button class="btn primary" type="submit">Send chat</button></div>
+    </form>
+    <form id="historyForm" class="form-grid">
+      <div class="field"><label for="historyRoom">Room id</label><input id="historyRoom" value="room-1"></div>
+      <div class="field"><label for="historyUser">Viewer</label><input id="historyUser" value="alice"></div>
+      <div class="field"><button class="btn" type="submit">Chat history</button></div>
+    </form>
+    <div id="chatList" class="card" aria-live="polite"><p class="muted">No messages loaded.</p></div>
+    <pre id="historyOut" aria-live="polite"></pre>
+  </section>
+
+  <section id="panel-sideboard" role="tabpanel" aria-labelledby="tab-sideboard" class="panel" hidden>
+    <h2>Sideboard</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Change sideboard</h3>
+        <form id="sideboardForm" class="form-grid">
+          <div class="field"><label for="sbRoom">Room id</label><input id="sbRoom" value="room-1"></div>
+          <div class="field"><label for="sbUser">Player</label><input id="sbUser" value="bob"></div>
+          <div class="field"><label for="sbCard">Card</label><input id="sbCard" placeholder="The Darkhold"></div>
+          <div class="field"><label for="sbQty">Quantity</label><input id="sbQty" type="number" value="1"></div>
+          <div class="field"><label for="sbAction">Action</label><select id="sbAction"><option value="add">add</option><option value="remove">remove</option></select></div>
+          <div class="field"><button class="btn primary" type="submit">Update sideboard</button></div>
+        </form>
+        <pre id="sideboardOut" aria-live="polite"></pre>
+      </div>
+      <div class="card">
+        <h3>Load sideboard</h3>
+        <form id="sideboardListForm" class="form-grid">
+          <div class="field"><label for="sbListRoom">Room id</label><input id="sbListRoom" value="room-1"></div>
+          <div class="field"><label for="sbListUser">Player</label><input id="sbListUser" value="bob"></div>
+          <div class="field"><button class="btn" type="submit">Load sideboard</button></div>
+        </form>
+        <p class="hint" id="sideboardTotal">No sideboard loaded.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Card</th><th scope="col">Quantity</th><th scope="col">Remove</th></tr></thead>
+            <tbody id="sideboardTable"><tr><td colspan="3">No sideboard loaded.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="panel-replays" role="tabpanel" aria-labelledby="tab-replays" class="panel" hidden>
+    <h2>Game Replays</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Share a replay</h3>
+        <form id="replayForm" class="form-grid">
+          <div class="field"><label for="replayRoom">Room id</label><input id="replayRoom" value="room-1"></div>
+          <div class="field"><label for="replayActor">Actor</label><input id="replayActor" value="alice"></div>
+          <div class="field"><button class="btn primary" type="submit">Share replay</button></div>
+        </form>
+        <pre id="replayShareOut" aria-live="polite"></pre>
+      </div>
+      <div class="card">
+        <h3>Open a replay</h3>
+        <form id="replayViewForm" class="form-grid">
+          <div class="field"><label for="replayToken">Replay token</label><input id="replayToken" placeholder="replay-..."></div>
+          <div class="field"><button class="btn" type="submit">Open replay</button></div>
+        </form>
+        <p class="hint" id="replayMeta">No replay loaded.</p>
+        <pre id="replayOut" aria-live="polite"></pre>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">#</th><th scope="col">Kind</th><th scope="col">Actor</th><th scope="col">Payload</th><th scope="col">Recorded</th></tr></thead>
+        <tbody id="replayEvents"><tr><td colspan="5">No replay loaded.</td></tr></tbody>
+      </table>
+    </div>
+    <h3>Room log and JSONL export</h3>
+    <form id="logForm" class="form-grid">
+      <div class="field"><label for="logRoom">Room id</label><input id="logRoom" value="room-1"></div>
+      <div class="field"><button class="btn" type="submit">Load room log</button></div>
+      <div class="field"><button class="btn" type="button" id="logDownload" disabled>Download JSONL</button></div>
+    </form>
+    <pre id="logOut" aria-live="polite">No room log loaded.</pre>
+  </section>
+
+  <section id="panel-admin" role="tabpanel" aria-labelledby="tab-admin" class="panel" hidden>
+    <h2>Admin, Social and Cards</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Message of the day</h3>
+        <form id="motdGetForm" class="form-grid">
+          <div class="field"><label for="motdRoom">Room id (optional)</label><input id="motdRoom" placeholder="room-1"></div>
+          <div class="field"><button class="btn" type="submit">Get MOTD</button></div>
+        </form>
+        <form id="motdForm" class="form-grid">
+          <div class="field"><label for="motdActor">Admin actor</label><input id="motdActor" value="root"></div>
+          <div class="field"><label for="motdText">MOTD text</label><input id="motdText" placeholder="Welcome to the table"></div>
+          <div class="field"><button class="btn" type="submit">Set MOTD</button></div>
+        </form>
+        <pre id="motdOut" aria-live="polite"></pre>
+      </div>
+      <div class="card">
+        <h3>Roles</h3>
+        <form id="roleForm" class="form-grid">
+          <div class="field"><label for="roleActor">Admin actor</label><input id="roleActor" value="root"></div>
+          <div class="field"><label for="roleUser">User</label><input id="roleUser" value="bob"></div>
+          <div class="field"><label for="roleSelect">Role</label><select id="roleSelect"><option value="user">user</option><option value="admin">admin</option></select></div>
+          <div class="field"><button class="btn" type="submit">Set role</button></div>
+        </form>
+        <pre id="adminOut" aria-live="polite"></pre>
+      </div>
+    </div>
+
+    <h3>Bans</h3>
+    <div class="grid-2">
+      <div class="card">
+        <form id="banAddForm" class="form-grid">
+          <div class="field"><label for="banActor">Admin actor</label><input id="banActor" value="root"></div>
+          <div class="field"><label for="banUser">User (optional)</label><input id="banUser" placeholder="bob"></div>
+          <div class="field"><label for="banIp">IP (optional)</label><input id="banIp" placeholder="10.0.0.5"></div>
+          <div class="field"><label for="banReason">Reason</label><input id="banReason" placeholder="spam"></div>
+          <div class="field"><label for="banExpiresIn">Expires in seconds (optional)</label><input id="banExpiresIn" type="number" placeholder="3600"></div>
+          <div class="field"><button class="btn" type="submit">Add ban</button></div>
+        </form>
+        <form id="banListForm" class="form-grid">
+          <div class="field"><label for="banListActor">Admin actor</label><input id="banListActor" value="root"></div>
+          <div class="field"><button class="btn" type="submit">Load bans</button></div>
+        </form>
+        <form id="banRemoveForm" class="form-grid">
+          <div class="field"><label for="banRemoveActor">Admin actor</label><input id="banRemoveActor" value="root"></div>
+          <div class="field"><label for="banId">Ban id</label><input id="banId" type="number" value="1"></div>
+          <div class="field"><button class="btn danger" type="submit">Remove ban</button></div>
+        </form>
+        <pre id="banOut" aria-live="polite"></pre>
+      </div>
+      <div class="card">
+        <h3>Audit log</h3>
+        <form id="auditForm" class="form-grid">
+          <div class="field"><label for="auditActor">Admin actor</label><input id="auditActor" value="root"></div>
+          <div class="field"><button class="btn" type="submit">Load audit</button></div>
+        </form>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Id</th><th scope="col">Actor</th><th scope="col">Action</th><th scope="col">Detail</th><th scope="col">At</th></tr></thead>
+            <tbody id="auditTable"><tr><td colspan="5">No audit entries loaded.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Id</th><th scope="col">User</th><th scope="col">IP</th><th scope="col">Reason</th><th scope="col">Expires</th><th scope="col">Active</th><th scope="col">Expired</th><th scope="col">By</th></tr></thead>
+        <tbody id="bansTable"><tr><td colspan="8">No bans loaded.</td></tr></tbody>
+      </table>
+    </div>
+
+    <h3>Buddies, ignores and notifications</h3>
+    <div class="grid-2">
+      <div class="card">
+        <form id="buddyAddForm" class="form-grid">
+          <div class="field"><label for="buddyAddUser">User</label><input id="buddyAddUser" value="alice"></div>
+          <div class="field"><label for="buddyAddTarget">Buddy</label><input id="buddyAddTarget" value="bob"></div>
+          <div class="field"><button class="btn" type="submit">Add buddy</button></div>
+        </form>
+        <form id="buddyRemoveForm" class="form-grid">
+          <div class="field"><label for="buddyRemoveUser">User</label><input id="buddyRemoveUser" value="alice"></div>
+          <div class="field"><label for="buddyRemoveTarget">Buddy</label><input id="buddyRemoveTarget" value="bob"></div>
+          <div class="field"><button class="btn" type="submit">Remove buddy</button></div>
+        </form>
+        <form id="buddyListForm" class="form-grid">
+          <div class="field"><label for="buddyListUser">User</label><input id="buddyListUser" value="alice"></div>
+          <div class="field"><button class="btn" type="submit">Load buddies</button></div>
+        </form>
+      </div>
+      <div class="card">
+        <form id="ignoreAddForm" class="form-grid">
+          <div class="field"><label for="ignoreAddUser">User</label><input id="ignoreAddUser" value="alice"></div>
+          <div class="field"><label for="ignoreAddTarget">Ignored user</label><input id="ignoreAddTarget" value="carol"></div>
+          <div class="field"><button class="btn" type="submit">Add ignore</button></div>
+        </form>
+        <form id="ignoreRemoveForm" class="form-grid">
+          <div class="field"><label for="ignoreRemoveUser">User</label><input id="ignoreRemoveUser" value="alice"></div>
+          <div class="field"><label for="ignoreRemoveTarget">Ignored user</label><input id="ignoreRemoveTarget" value="carol"></div>
+          <div class="field"><button class="btn" type="submit">Remove ignore</button></div>
+        </form>
+        <form id="ignoreListForm" class="form-grid">
+          <div class="field"><label for="ignoreListUser">User</label><input id="ignoreListUser" value="alice"></div>
+          <div class="field"><button class="btn" type="submit">Load ignores</button></div>
+        </form>
+        <form id="notifyForm" class="form-grid">
+          <div class="field"><label for="notifyUser">User</label><input id="notifyUser" value="alice"></div>
+          <div class="field"><button class="btn" type="submit">Load notifications</button></div>
+        </form>
+      </div>
+    </div>
+    <pre id="socialOut" aria-live="polite"></pre>
+
+    <h3>Card registry</h3>
+    <div class="grid-2">
+      <div class="card">
+        <form id="cardSearchForm" class="form-grid">
+          <div class="field"><label for="cardQuery">Search query</label><input id="cardQuery" placeholder="Darkhold"></div>
+          <div class="field"><button class="btn" type="submit">Search cards</button></div>
+        </form>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Name</th><th scope="col">Id</th><th scope="col">Oracle id</th></tr></thead>
+            <tbody id="cardsTable"><tr><td colspan="3">No cards loaded.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <form id="cardImportForm" class="form-grid">
+          <div class="field"><label for="cardImportJsonl">Card JSONL lines</label><textarea id="cardImportJsonl" placeholder='{"id":"user-card-1","name":"User Sample Card"}'></textarea></div>
+          <div class="field"><button class="btn" type="submit">Import cards</button></div>
+        </form>
+        <pre id="cardsOut" aria-live="polite"></pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="modal-backdrop" id="connectModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="connectTitle">
+    <h2 id="connectTitle">Connect to Server</h2>
+    <form id="connectForm">
+      <fieldset>
+        <legend>Server</legend>
+        <p class="hint">Local server: <code id="serverAddr">http://127.0.0.1</code></p>
+        <div class="form-grid">
+          <div class="field"><label for="loginUser">Player name</label><input id="loginUser" value="alice" required></div>
+          <div class="field"><label for="loginPassword">Password</label><input id="loginPassword" type="password" required></div>
+          <div class="field"><label for="loginRole">Account role</label><select id="loginRole"><option value="user">user</option><option value="admin">admin</option></select></div>
+          <div class="field"><label for="regActor">Existing admin actor (admin registration)</label><input id="regActor" placeholder="root"></div>
+        </div>
+      </fieldset>
+      <p class="hint">Register the first admin with no actor when no admin exists yet; later admin registrations need an existing admin actor.</p>
+      <div class="modal-actions">
+        <button type="submit" class="btn primary" id="loginBtn">Connect</button>
+        <button type="button" class="btn" id="registerBtn">Register</button>
+        <button type="button" class="btn" id="logoutBtn">Disconnect</button>
+        <button type="button" class="btn" data-close>Cancel</button>
+      </div>
+    </form>
+    <p id="connectOut" class="status-line" role="status" aria-live="polite"></p>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="settingsModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <h2 id="settingsTitle">Settings</h2>
+    <form id="settingsForm">
+      <fieldset>
+        <legend>Startup and defaults</legend>
+        <div class="form-grid">
+          <div class="field"><label for="prefUser">Default player</label><input id="prefUser" value="alice"></div>
+          <div class="field"><label for="prefRoom">Default room id</label><input id="prefRoom" value="room-1"></div>
+          <div class="field"><label for="prefStartTab">Startup tab</label><select id="prefStartTab"><option value="home">Home</option><option value="lobby">Rooms</option><option value="table">Table</option><option value="sideboard">Sideboard</option><option value="replays">Game Replays</option><option value="admin">Admin</option></select></div>
+          <div class="field"><label class="inline-check" for="prefTips"><input id="prefTips" type="checkbox" checked> Show the tip card on Home</label></div>
+        </div>
+      </fieldset>
+      <div class="modal-actions">
+        <button type="submit" class="btn primary">Save settings</button>
+        <button type="button" class="btn" data-close>Close</button>
+      </div>
+    </form>
+    <p class="status-line">Settings are stored in this browser only; the port server keeps all game state in SQLite.</p>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="aboutModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+    <h2 id="aboutTitle">About Cockatrice Port</h2>
+    <p>Clean-room P06 local tabletop and lobby server. Not affiliated with the original project; no upstream assets or protocol code are bundled.</p>
+    <pre id="aboutHealth" aria-live="polite">Loading /healthz...</pre>
+    <p class="status-line">Original reference observed as a packaged Flatpak desktop app (black-box UI only) and rendered public pages; this port ships a single embedded web UI.</p>
+    <div class="modal-actions"><button type="button" class="btn" data-close>Close</button></div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(function(){
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const S = { user: 'alice', room: 'room-1', token: null, role: null, loginUser: null, lastLog: null };
+
+  function prefs(){
+    try { return JSON.parse(localStorage.getItem('p06.prefs') || '{}'); } catch (e) { return {}; }
+  }
+  function savePrefs(p){
+    try { localStorage.setItem('p06.prefs', JSON.stringify(p)); } catch (e) {}
+  }
+
+  function h(tag, props, ...kids){
+    const e = document.createElement(tag);
+    props = props || {};
+    for (const k of Object.keys(props)) {
+      const v = props[k];
+      if (v === null || v === undefined || v === false) continue;
+      if (k === 'class') e.className = v;
+      else if (k === 'text') e.textContent = v;
+      else if (k === 'style') Object.assign(e.style, v);
+      else if (k === 'testid') e.setAttribute('data-testid', v);
+      else if (k.startsWith('on') && typeof v === 'function') e.addEventListener(k.slice(2), v);
+      else e.setAttribute(k, v === true ? '' : String(v));
+    }
+    for (const kid of kids.flat()) {
+      if (kid === null || kid === undefined) continue;
+      e.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+    }
+    return e;
+  }
+
+  let toastTimer = null;
+  function toast(msg, isErr){
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.toggle('err', !!isErr);
+    t.hidden = false;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.hidden = true; }, 3200);
+  }
+
+  function showOut(id, value, isErr){
+    const el = $(id);
+    if (!el) return;
+    el.textContent = typeof value === 'string' ? value : JSON.stringify(value, null, 2);
+    el.classList.toggle('err', !!isErr);
+  }
+
+  async function api(method, path, body){
+    const opt = { method: method, headers: {} };
+    if (body !== undefined) {
+      opt.headers['Content-Type'] = 'application/json';
+      opt.body = JSON.stringify(body);
+    }
+    try {
+      const r = await fetch(path, opt);
+      const text = await r.text();
+      let data = null;
+      if (text) { try { data = JSON.parse(text); } catch (e) { data = { raw: text }; } }
+      return { ok: r.ok, status: r.status, data: data };
+    } catch (e) {
+      return { ok: false, status: 0, data: { error: 'network', message: String(e) } };
+    }
+  }
+
+  function errText(r){
+    const d = r.data || {};
+    return (d.error || 'error') + ': ' + (d.message || ('HTTP ' + r.status));
+  }
+
+  /* Tabs */
+  const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+  const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+  function showTab(name, focusTab){
+    if (!panels.some(p => p.id === 'panel-' + name)) name = 'home';
+    tabs.forEach(t => {
+      const on = t.dataset.tab === name;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      if (on && focusTab) t.focus();
+    });
+    panels.forEach(p => { p.hidden = p.id !== 'panel-' + name; });
+    document.querySelectorAll('details.menu').forEach(d => { d.open = false; });
+    if (name === 'lobby') refreshRooms();
+    if (name === 'table') refreshTable();
+  }
+  tabs.forEach((t, idx) => {
+    t.addEventListener('click', () => showTab(t.dataset.tab, false));
+    t.addEventListener('keydown', e => {
+      let next = null;
+      if (e.key === 'ArrowRight') next = (idx + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft') next = (idx - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = tabs.length - 1;
+      if (next !== null) {
+        e.preventDefault();
+        showTab(tabs[next].dataset.tab, true);
+      }
+    });
+  });
+
+  /* Menus and modals */
+  let lastFocus = null;
+  function openModal(id){
+    document.querySelectorAll('details.menu').forEach(d => { d.open = false; });
+    const m = $(id);
+    if (!m) return;
+    lastFocus = document.activeElement;
+    m.hidden = false;
+    const f = m.querySelector('input:not([type=hidden]), select, textarea, button');
+    if (f) f.focus();
+  }
+  function closeModal(id){
+    const m = $(id);
+    if (!m) return;
+    m.hidden = true;
+    if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
+  }
+  document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => openModal(b.dataset.open)));
+  document.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => showTab(b.dataset.goto, false)));
+  document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => {
+    const bg = b.closest('.modal-backdrop');
+    if (bg) closeModal(bg.id);
+  }));
+  document.querySelectorAll('.modal-backdrop').forEach(bg => bg.addEventListener('mousedown', e => {
+    if (e.target === bg) closeModal(bg.id);
+  }));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal-backdrop:not([hidden])').forEach(m => closeModal(m.id));
+    }
+  });
+  document.querySelectorAll('details.menu').forEach(d => d.addEventListener('toggle', () => {
+    if (d.open) document.querySelectorAll('details.menu').forEach(o => { if (o !== d) o.open = false; });
+  }));
+
+  /* Defaults and prefs */
+  const USER_INPUTS = ['roomOwner','roomActor','tableActor','chatUser','diceUser','coinUser','historyUser','permUser','sbUser','sbListUser','buddyAddUser','buddyListUser','buddyRemoveUser','ignoreAddUser','ignoreListUser','ignoreRemoveUser','notifyUser'];
+  const ROOM_INPUTS = ['tableRoom','chatRoom','diceRoom','coinRoom','historyRoom','sbRoom','sbListRoom','replayRoom','logRoom','joinRoom','leaveRoom','spectRoom'];
+  function syncDefaults(force){
+    USER_INPUTS.forEach(id => { const el = $(id); if (el && (force || !el.value)) el.value = S.user; });
+    ROOM_INPUTS.forEach(id => { const el = $(id); if (el && (force || !el.value)) el.value = S.room; });
+    if ($('loginUser') && (force || !$('loginUser').value)) $('loginUser').value = S.user;
+  }
+  function applyPrefs(){
+    const p = prefs();
+    if (p.user) S.user = p.user;
+    if (p.room) S.room = p.room;
+    if ($('prefUser')) $('prefUser').value = S.user;
+    if ($('prefRoom')) $('prefRoom').value = S.room;
+    if ($('prefStartTab')) $('prefStartTab').value = p.startup || 'home';
+    if ($('prefTips')) $('prefTips').checked = p.tips !== false;
+    $('tipText').hidden = p.tips === false;
+  }
+  $('settingsForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const p = prefs();
+    p.user = $('prefUser').value.trim() || 'alice';
+    p.room = $('prefRoom').value.trim() || 'room-1';
+    p.startup = $('prefStartTab').value;
+    p.tips = $('prefTips').checked;
+    savePrefs(p);
+    S.user = p.user; S.room = p.room;
+    syncDefaults(true);
+    $('tipText').hidden = p.tips === false;
+    toast('Settings saved');
+    closeModal('settingsModal');
+  });
+
+  /* Tips */
+  const TIPS = [
+    'Rooms live in the Rooms tab; seat, life and counter controls are in the Table tab.',
+    'Join a room as a player or spectator, then use Assign seat in the Table tab to pick a seat colour.',
+    'Create permanents and tokens from a card name, card id or the card registry; attach auras to a permanent id or seat:N.',
+    'Share a replay from the Game Replays tab to get a token link and a JSONL room log export.',
+    'Admins can set the MOTD, promote users and manage bans from the Admin tab.'
+  ];
+  let tipIndex = 0;
+  function cycleTip(){
+    tipIndex = (tipIndex + 1) % TIPS.length;
+    $('tipText').textContent = TIPS[tipIndex];
+    toast('Tip ' + (tipIndex + 1) + '/' + TIPS.length);
+  }
+  $('nextTipBtn').addEventListener('click', cycleTip);
+  $('menuTip').addEventListener('click', () => { showTab('home', false); cycleTip(); });
+  $('menuHealth').addEventListener('click', () => { loadHealth(); toast('Server status refreshed'); });
+  $('menuFocusSearch').addEventListener('click', () => {
+    showTab('admin', false);
+    if ($('cardQuery')) $('cardQuery').focus();
+  });
+  $('homeSettingsBtn').addEventListener('click', () => openModal('settingsModal'));
+  $('settingsBtn').addEventListener('click', () => openModal('settingsModal'));
+  $('homeHealthBtn').addEventListener('click', () => { loadHealth(); toast('Server status refreshed'); });
+
+  /* Health */
+  async function loadHealth(){
+    const r = await api('GET', '/healthz');
+    if (r.ok) {
+      showOut('homeHealth', r.data);
+      showOut('aboutHealth', r.data);
+    } else {
+      showOut('homeHealth', errText(r), true);
+      showOut('aboutHealth', errText(r), true);
+    }
+  }
+
+  /* Session / connect */
+  function updateSessionUI(){
+    const chip = $('connState');
+    if (S.token && S.loginUser) {
+      chip.textContent = 'Connected: ' + S.loginUser;
+      chip.classList.add('online');
+      $('homeUser').textContent = 'Signed in as ' + S.loginUser + (S.role ? ' (' + S.role + ')' : '') + '. Default room ' + S.room + '.';
+    } else {
+      chip.textContent = 'Disconnected';
+      chip.classList.remove('online');
+      $('homeUser').textContent = 'Not connected. Open Connect to Server to sign in.';
+    }
+  }
+  $('connectForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const user = $('loginUser').value.trim();
+    const password = $('loginPassword').value;
+    const r = await api('POST', '/api/login', { user: user, password: password });
+    if (!r.ok) { showOut('connectOut', errText(r), true); toast('Login failed', true); return; }
+    S.token = r.data.token; S.role = r.data.role; S.loginUser = r.data.user; S.user = r.data.user;
+    showOut('connectOut', r.data);
+    syncDefaults(true);
+    updateSessionUI();
+    toast('Connected as ' + r.data.user);
+  });
+  $('registerBtn').addEventListener('click', async () => {
+    const user = $('loginUser').value.trim();
+    const password = $('loginPassword').value;
+    const role = $('loginRole').value;
+    const body = { user: user, password: password, role: role };
+    if (role === 'admin' && $('regActor').value.trim()) body.actor = $('regActor').value.trim();
+    const r = await api('POST', '/api/register', body);
+    if (!r.ok) { showOut('connectOut', errText(r), true); toast('Register failed', true); return; }
+    showOut('connectOut', r.data);
+    toast('Registered ' + r.data.user + ' as ' + r.data.role);
+  });
+  $('logoutBtn').addEventListener('click', async () => {
+    const body = S.token ? { token: S.token, user: S.loginUser } : { user: $('loginUser').value.trim() };
+    const r = await api('POST', '/api/logout', body);
+    if (!r.ok) { showOut('connectOut', errText(r), true); return; }
+    S.token = null; S.loginUser = null; S.role = null;
+    showOut('connectOut', r.data);
+    updateSessionUI();
+    toast('Disconnected');
+  });
+
+  /* Rooms */
+  function useRoom(id){
+    ROOM_INPUTS.forEach(input => { if ($(input)) $(input).value = id; });
+    if ($('logRoom')) $('logRoom').value = id;
+    if ($('motdRoom')) $('motdRoom').value = id;
+    S.room = id;
+    toast('Room id ' + id + ' filled into room forms');
+  }
+  async function refreshRooms(){
+    const actor = ($('roomActor') && $('roomActor').value.trim()) || S.user;
+    const r = await api('GET', '/api/rooms?actor=' + encodeURIComponent(actor));
+    if (!r.ok) { showOut('roomsOut', errText(r), true); return; }
+    showOut('roomsOut', r.data);
+    const tbody = $('roomsTable');
+    tbody.textContent = '';
+    const rooms = r.data.rooms || [];
+    if (!rooms.length) {
+      tbody.append(h('tr', {}, h('td', { colspan: '8', text: 'No visible rooms yet. Create a room to begin.' })));
+      return;
+    }
+    rooms.forEach(room => {
+      const seatCount = (room.seats || []).length;
+      const tr = h('tr', {},
+        h('td', { text: room.name || '' }),
+        h('td', { text: room.id || '' }),
+        h('td', { text: room.owner || '' }),
+        h('td', { text: room.visibility || '' }),
+        h('td', { text: room.spectator_policy || '' }),
+        h('td', { text: seatCount + '/8' }),
+        h('td', { text: room.started ? 'game started' : 'lobby' }),
+        h('td', {}, h('button', { type: 'button', class: 'btn small', 'aria-label': 'Use room ' + (room.name || room.id), onclick: () => useRoom(room.id) }, 'Use'))
+      );
+      tbody.append(tr);
+    });
+  }
+  $('roomForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const body = {
+      name: $('roomName').value.trim(),
+      owner: $('roomOwner').value.trim(),
+      visibility: $('roomVisibility').value,
+      spectator_policy: $('roomSpectator').value
+    };
+    if ($('roomPassword').value) body.password = $('roomPassword').value;
+    if ($('roomMotd').value.trim()) body.motd = $('roomMotd').value.trim();
+    const r = await api('POST', '/api/rooms', body);
+    if (!r.ok) { showOut('roomsOut', errText(r), true); toast('Could not create room', true); return; }
+    showOut('roomsOut', r.data);
+    if (r.data && r.data.id) { useRoom(r.data.id); $('tableRoom').value = r.data.id; $('joinRoom').value = r.data.id; }
+    toast('Room created: ' + (r.data.name || ''));
+    refreshRooms();
+  });
+  $('roomListForm').addEventListener('submit', e => { e.preventDefault(); refreshRooms(); });
+  $('joinForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const room = $('joinRoom').value.trim();
+    const body = { user: $('joinUser').value.trim(), role: $('joinRole').value };
+    if ($('joinSeat').value) body.seat = Number($('joinSeat').value);
+    if ($('joinPassword').value) body.password = $('joinPassword').value;
+    const r = await api('POST', '/api/rooms/' + encodeURIComponent(room) + '/join', body);
+    if (!r.ok) { showOut('joinOut', errText(r), true); toast('Join failed', true); return; }
+    showOut('joinOut', r.data);
+    toast('Joined ' + room + ' as ' + r.data.role);
+    refreshRooms();
+  });
+  $('leaveForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const room = $('leaveRoom').value.trim();
+    const r = await api('POST', '/api/rooms/' + encodeURIComponent(room) + '/leave', { user: $('leaveUser').value.trim() });
+    if (!r.ok) { showOut('joinOut', errText(r), true); return; }
+    showOut('joinOut', r.data);
+    toast('Left ' + room);
+    refreshRooms();
+  });
+  $('allowSpectatorForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const room = $('spectRoom').value.trim();
+    const r = await api('POST', '/api/rooms/' + encodeURIComponent(room) + '/spectators/allow', {
+      actor: $('spectActor').value.trim(), user: $('spectUser').value.trim()
+    });
+    if (!r.ok) { showOut('joinOut', errText(r), true); return; }
+    showOut('joinOut', r.data);
+    toast('Spectator allowed');
+  });
+
+  /* Table */
+  function apiRoom(){ return ($('tableRoom') && $('tableRoom').value.trim()) || S.room; }
+  function apiActor(){ return ($('tableActor') && $('tableActor').value.trim()) || S.user; }
+
+  function renderSeats(seats){
+    const grid = $('seatGrid');
+    grid.textContent = '';
+    for (let i = 1; i <= 8; i++) {
+      const seat = (seats || []).find(s => Number(s.seat) === i);
+      if (!seat) {
+        grid.append(h('article', { class: 'seat-card empty', 'aria-label': 'Seat ' + i + ' empty' },
+          h('div', { class: 'seat-head' }, h('span', { text: 'Seat ' + i }), h('span', { text: 'Empty' }))));
+        continue;
+      }
+      const swatch = h('span', { class: 'swatch', title: 'Seat colour' });
+      if (/^#[0-9a-fA-F]{3,8}$/.test(seat.color || '')) swatch.style.background = seat.color;
+      const counters = seat.counters && typeof seat.counters === 'object' ? Object.entries(seat.counters) : [];
+      const card = h('article', { class: 'seat-card occupied', 'aria-label': 'Seat ' + i + ' ' + (seat.user || '') },
+        h('div', { class: 'seat-head' }, h('span', { text: 'Seat ' + i }), h('span', { class: 'seat-user', text: seat.user || '' })),
+        h('div', { class: 'seat-life-row' }, h('span', { class: 'life', text: String(seat.life) }), h('span', { class: 'life-label', text: 'life' }), swatch),
+        h('div', { class: 'counters' }, counters.length ? counters.map(([k, v]) => h('span', { class: 'counter-chip', text: k + ' ' + v })) : h('span', { class: 'hint', text: 'no counters' })),
+        h('div', { class: 'seat-btns' },
+          h('button', { type: 'button', class: 'btn small', 'aria-label': 'Seat ' + i + ' life minus 1', 'data-act': 'life', 'data-seat': i, 'data-delta': '-1' }, '\u22121'),
+          h('button', { type: 'button', class: 'btn small', 'aria-label': 'Seat ' + i + ' life plus 1', 'data-act': 'life', 'data-seat': i, 'data-delta': '1' }, '+1'),
+          h('button', { type: 'button', class: 'btn small', 'aria-label': 'Seat ' + i + ' add poison counter', 'data-act': 'poison', 'data-seat': i }, 'Poison +1')
+        )
+      );
+      grid.append(card);
+    }
+  }
+
+  function renderPermanents(perms){
+    const tbody = $('permList');
+    tbody.textContent = '';
+    const list = perms || [];
+    if (!list.length) {
+      tbody.append(h('tr', {}, h('td', { colspan: '7', text: 'No permanents on this table yet.' })));
+      return;
+    }
+    list.forEach(p => {
+      const badges = [];
+      if (p.is_token) badges.push(h('span', { class: 'status-badge token', text: 'token' }));
+      if (p.tapped) badges.push(h('span', { class: 'status-badge tapped', text: 'tapped' }));
+      const counters = p.counters && typeof p.counters === 'object' ? Object.entries(p.counters).map(([k, v]) => k + ' ' + v).join(', ') : '';
+      const tr = h('tr', {},
+        h('td', {}, h('div', { text: p.name || '' }), h('div', { class: 'hint', text: p.id || '' }), badges.length ? h('div', {}, badges) : null),
+        h('td', { text: p.pt || (p.power || p.toughness ? (p.power || '?') + '/' + (p.toughness || '?') : '\u2014') }),
+        h('td', { text: p.tapped ? 'tapped' : 'ready' }),
+        h('td', { text: p.annotation || '' }),
+        h('td', { text: counters || '\u2014' }),
+        h('td', { text: p.attached_to || '\u2014' }),
+        h('td', {},
+          h('button', { type: 'button', class: 'btn small', 'data-perm-act': 'tap', 'data-id': p.id, 'aria-label': (p.tapped ? 'Untap ' : 'Tap ') + (p.name || p.id) }, p.tapped ? 'Untap' : 'Tap'),
+          h('button', { type: 'button', class: 'btn small', 'data-perm-act': 'counter', 'data-id': p.id, 'aria-label': 'Add +1/+1 counter to ' + (p.name || p.id) }, '+1/+1'),
+          h('button', { type: 'button', class: 'btn small', 'data-perm-act': 'detach', 'data-id': p.id, 'aria-label': 'Detach ' + (p.name || p.id) }, 'Detach'),
+          h('button', { type: 'button', class: 'btn small danger', 'data-perm-act': 'delete', 'data-id': p.id, 'aria-label': 'Delete ' + (p.name || p.id) }, 'Delete')
+        )
+      );
+      tbody.append(tr);
+      if ($('permId') && !$('permId').value) $('permId').value = p.id;
+    });
+  }
+
+  function renderChat(messages){
+    const list = $('chatList');
+    list.textContent = '';
+    const msgs = messages || [];
+    if (!msgs.length) { list.append(h('p', { class: 'muted', text: 'No messages yet.' })); return; }
+    msgs.forEach(m => {
+      list.append(h('div', { class: 'msg-row' },
+        h('span', { class: 'msg-user', text: m.user || '' }),
+        h('span', { class: 'msg-time', text: m.created_at || '' }),
+        h('div', { text: m.message || '' })
+      ));
+    });
+  }
+
+  async function refreshTable(){
+    const room = apiRoom();
+    if (!room) return;
+    const actor = apiActor();
+    const r = await api('GET', '/api/rooms/' + encodeURIComponent(room) + '?actor=' + encodeURIComponent(actor));
+    if (!r.ok) {
+      $('tableMeta').textContent = 'Room ' + room + ' could not be loaded (' + errText(r) + '). Create or join a room in Rooms first.';
+      $('seatGrid').textContent = '';
+      renderPermanents([]);
+      renderChat([]);
+      showOut('tableOut', r.data, true);
+      return;
+    }
+    const d = r.data;
+    S.room = room;
+    $('tableMeta').textContent = 'Room ' + d.id + ' "' + d.name + '" \u00b7 owner ' + d.owner + ' \u00b7 ' + d.visibility + ' \u00b7 spectators ' + d.spectator_policy + ' \u00b7 ' + (d.started ? 'game started' : 'lobby') + ' \u00b7 ' + (d.seats || []).length + '/8 seats' + (d.motd ? ' \u00b7 MOTD: ' + d.motd : '');
+    renderSeats(d.seats || []);
+    renderPermanents(d.permanents || []);
+    renderChat(d.chat || []);
+  }
+
+  $('tableLoadForm').addEventListener('submit', e => { e.preventDefault(); refreshTable(); });
+  $('seatGrid').addEventListener('click', async e => {
+    const b = e.target.closest('button[data-act]');
+    if (!b) return;
+    const room = apiRoom();
+    const seat = Number(b.dataset.seat);
+    let r;
+    if (b.dataset.act === 'life') {
+      r = await api('POST', '/api/rooms/' + encodeURIComponent(room) + '/seat/life', { seat: seat, delta: Number(b.dataset.delta) });
+    } else if (b.dataset.act === 'poison') {
+      r = await api('POST', '/api/rooms/' + encodeURIComponent(room) + '/seat/counter', { seat: seat, name: 'poison', delta: 1 });
+    }
+    if (r) {
+      if (!r.ok) { toast(errText(r), true); showOut('tableOut', r.data, true); return; }
+      showOut('tableOut', r.data);
+      refreshTable();
+    }
+  });
+  $('permList').addEventListener('click', async e => {
+    const b = e.target.closest('button[data-perm-act]');
+    if (!b) return;
+    const id = b.dataset.id;
+    const act = b.dataset.permAct;
+    let r;
+    if (act === 'counter') r = await api('POST', '/api/permanents/' + encodeURIComponent(id) + '/counter', { name: '+1/+1', delta: 1 });
+    else if (act === 'delete') r = await api('DELETE', '/api/permanents/' + encodeURIComponent(id));
+    else if (act === 'detach') r = await api('POST', '/api/rooms/' + encodeURIComponent(apiRoom()) + '/detach', { card: id });
+    else if (act === 'tap') {
+      const row = b.closest('tr');
+      const txt = row ? row.textContent : '';
+      r = await api('POST', '/api/permanents/' + encodeURIComponent(id), { tapped: !/tapped/.test(txt) });
+    }
+    if (r) {
+      if (!r.ok) { toast(errText(r), true); showOut('tableOut', r.data, true); return; }
+      showOut('tableOut', r.data);
+      refreshTable();
+    }
+  });
+
+  async function tablePost(suffix, body, okMsg){
+    const room = apiRoom();
+    const r = await api('POST', '/api/rooms/' + encodeURIComponent(room) + '/' + suffix, body);
+    if (!r.ok) { showOut('tableOut', errText(r), true); toast(errText(r), true); return; }
+    showOut('tableOut', r.data);
+    if (okMsg) toast(okMsg);
+    refreshTable();
+  }
+  $('startBtn').addEventListener('click', () => tablePost('start', { actor: apiActor() }, 'Game started'));
+  $('restartBtn').addEventListener('click', () => tablePost('restart', { actor: apiActor() }, 'Game restarted'));
+  $('undoBtn').addEventListener('click', () => tablePost('undo', { actor: apiActor() }, 'Undone'));
+  $('redoBtn').addEventListener('click', () => tablePost('redo', { actor: apiActor() }, 'Redone'));
+  $('concedeBtn').addEventListener('click', () => tablePost('concede', { user: $('concedeUser').value.trim() || apiActor() }, 'Conceded'));
+
+  $('seatLifeForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const r = await api('POST', '/api/rooms/' + encodeURIComponent(apiRoom()) + '/seat/life', { seat: Number($('seatLifeSeat').value), delta: Number($('seatLifeDelta').value) });
+    if (!r.ok) { showOut('tableOut', errText(r), true); return; }
+    showOut('tableOut', r.data); toast('Life updated'); refreshTable();
+  });
+  $('seatCounterForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const r = await api('POST', '/api/rooms/' + encodeURIComponent(apiRoom()) + '/seat/counter', { seat: Number($('seatCounterSeat').value), name: $('seatCounterName').value.trim(), delta: Number($('seatCounterDelta').value) });
+    if (!r.ok) { showOut('tableOut', errText(r), true); return; }
+    showOut('tableOut', r.data); toast('Counter applied'); refreshTable();
+  });
+  $('seatColorForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const r = await api('POST', '/api/rooms/' + encodeURIComponent(apiRoom()) + '/seat/color', { seat: Number($('seatColorSeat').value), color: $('seatColor').value.trim() });
+    if (!r.ok) { showOut('tableOut', errText(r), true); return; }
+    showOut('tableOut', r.data); toast('Seat colour set'); refreshTable();
+  });
+  $('seatAssignForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const body = { seat: Number($('seatAssignSeat').value), user: $('seatAssignUser').value.trim() };
+    if ($('seatAssignColor').value.trim()) body.color = $('seatAssignColor').value.trim();
+    const r = await api('POST', '/api/rooms/' + encodeURIComponent(apiRoom()) + '/seat', body);
+    if (!r.ok) { showOut('tableOut', errText(r), true); return; }
+    showOut('tableOut', r.data); toast('Seat assigned'); refreshTable();
+  });
+  $('permCreateForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const body = { user: $('permUser').value.trim(), token: $('permToken').checked };
+    if ($('permName').value.trim()) body.name = $('permName').value.trim();
+    if ($('permCardId').value.trim()) body.card_id = $('permCardId').value.trim();
+    if ($('permPt').value.trim()) body.pt = $('permPt').value.trim();
+    if ($('permAnnotation').value.trim()) body.annotation = $('permAnnotation').value.trim();
+    const r = await api('POST', '/api/rooms/' + encodeURIComponent(apiRoom()) + '/permanents', body);
+    if (!r.ok) { showOut('tableOut', errText(r), true); toast('Could not create permanent', true); return; }
+    showOut('tableOut', r.data); toast('Permanent created'); refreshTable();
+  });
+  $('permUpdateForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const id = $('permId').value.trim();
+    const body = {};
+    if ($('permPtUpdate').value.trim()) body.pt = $('permPtUpdate').value.trim();
+    if ($('permAnnotationUpdate').value.trim()) body.annotation = $('permAnnotationUpdate').value.trim();
+    if ($('permTapped').value) body.tapped = $('permTapped').value === 'true';
+    const r = await api('POST', '/api/permanents/' + encodeURIComponent(id), body);
+    if (!r.ok) { showOut('tableOut', errText(r), true); return; }
+    showOut('tableOut', r.data); toast('Permanent updated'); refreshTable();
+  });
+  $('permCounterForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const id = $('permCounterId').value.trim();
+    const r = await api('POST', '/api/permanents/' + encodeURIComponent(id) + '/counter', { name: $('permCounterName').value.trim(), delta: Number($('permCounterDelta').value) });
+    if (!r.ok) { showOut('tableOut', errText(r), true); return; }
+    showOut('tableOut', r.data); toast('Permanent counter applied'); refreshTable();
+  });
+  $('attachForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const r = await api('POST', '/api/rooms/' + encodeURIComponent(apiRoom()) + '/attach', { card: $('attachCard').value.trim(), target: $('attachTarget').value.trim() });
+    if (!r.ok) { showOut('tableOut', errText(r), true); return; }
+    showOut('tableOut', r.data); toast('Card attached'); refreshTable();
+  });
+  $('detachForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const r = await api('POST', '/api/rooms/' + encodeURIComponent(apiRoom()) + '/detach', { card: $('detachCard').value.trim() });
+    if (!r.ok) { showOut('tableOut', errText(r), true); return; }
+    showOut('tableOut', r.data); toast('Card detached'); refreshTable();
+  });
+  $('diceForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const r = await api('POST', '/api/rooms/' + encodeURIComponent($('diceRoom').value.trim()) + '/dice', { user: $('diceUser').value.trim(), sides: Number($('diceSides').value), count: Number($('diceCount').value) });
+    if (!r.ok) { showOut('tableOut', errText(r), true); return; }
+    showOut('tableOut', r.data); toast('Rolled ' + (r.data.values || []).join(', '));
+  });
+  $('coinForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const r = await api('POST', '/api/rooms/' + encodeURIComponent($('coinRoom').value.trim()) + '/coin', { user: $('coinUser').value.trim(), count: Number($('coinCount').value) });
+    if (!r.ok) { showOut('tableOut', errText(r), true); return; }
+    showOut('tableOut', r.data); toast('Flipped ' + (r.data.results || []).join(', '));
+  });
+  $('chatForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const room = $('chatRoom').value.trim();
+    const r = await api('POST', '/api/rooms/' + encodeURIComponent(room) + '/chat', { user: $('chatUser').value.trim(), message: $('chatMessage').value.trim() });
+    if (!r.ok) { showOut('tableOut', errText(r), true); return; }
+    showOut('tableOut', r.data);
+    $('chatMessage').value = '';
+    toast('Message sent');
+    if ($('tableRoom').value.trim() === room) refreshTable();
+  });
+  $('historyForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const r = await api('GET', '/api/rooms/' + encodeURIComponent($('historyRoom').value.trim()) + '/chat?user=' + encodeURIComponent($('historyUser').value.trim()));
+    if (!r.ok) { showOut('historyOut', errText(r), true); return; }
+    showOut('historyOut', r.data);
+    if ($('tableRoom').value.trim() === $('historyRoom').value.trim()) renderChat(r.data.messages || []);
+    toast('Chat history refreshed');
+  });
+
+  /* Sideboard */
+  function renderSideboard(data){
+    const tbody = $('sideboardTable');
+    tbody.textContent = '';
+    const cards = (data && data.cards) || [];
+    $('sideboardTotal').textContent = data ? ('Sideboard for ' + data.user + ' in ' + data.room_id + ': ' + data.total + ' cards') : 'No sideboard loaded.';
+    if (!cards.length) { tbody.append(h('tr', {}, h('td', { colspan: '3', text: 'Sideboard is empty.' }))); return; }
+    cards.forEach(c => {
+      tbody.append(h('tr', {},
+        h('td', { text: c.card }),
+        h('td', { text: String(c.qty) }),
+        h('td', {}, h('button', { type: 'button', class: 'btn small danger', 'aria-label': 'Remove all copies of ' + c.card, 'data-sb-card': c.card, onclick: () => removeSideboard(c.card) }, 'Remove all'))
+      ));
+    });
+  }
+  async function loadSideboard(){
+    const room = $('sbListRoom').value.trim();
+    const user = $('sbListUser').value.trim();
+    const r = await api('GET', '/api/rooms/' + encodeURIComponent(room) + '/sideboard?user=' + encodeURIComponent(user));
+    if (!r.ok) { showOut('sideboardOut', errText(r), true); return; }
+    showOut('sideboardOut', r.data);
+    renderSideboard(r.data);
+  }
+  async function removeSideboard(card){
+    const room = $('sbListRoom').value.trim();
+    const user = $('sbListUser').value.trim();
+    const r = await api('POST', '/api/rooms/' + encodeURIComponent(room) + '/sideboard', { action: 'remove', user: user, card: card });
+    if (!r.ok) { showOut('sideboardOut', errText(r), true); return; }
+    showOut('sideboardOut', r.data);
+    toast('Removed ' + card);
+    loadSideboard();
+  }
+  $('sideboardForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const room = $('sbRoom').value.trim();
+    const body = { user: $('sbUser').value.trim(), card: $('sbCard').value.trim(), qty: Number($('sbQty').value) };
+    if ($('sbAction').value === 'remove') body.action = 'remove';
+    const r = await api('POST', '/api/rooms/' + encodeURIComponent(room) + '/sideboard', body);
+    if (!r.ok) { showOut('sideboardOut', errText(r), true); return; }
+    showOut('sideboardOut', r.data);
+    toast('Sideboard updated');
+    $('sbListRoom').value = room;
+    $('sbListUser').value = body.user;
+    loadSideboard();
+  });
+  $('sideboardListForm').addEventListener('submit', e => { e.preventDefault(); loadSideboard(); });
+
+  /* Replays */
+  function renderReplay(data){
+    $('replayMeta').textContent = data ? ('Replay ' + data.share_token + ' \u00b7 room ' + data.room_id + ' \u00b7 ' + data.event_count + ' events \u00b7 shared by ' + (data.created_by || 'system')) : 'No replay loaded.';
+    const tbody = $('replayEvents');
+    tbody.textContent = '';
+    const events = (data && data.events) || [];
+    if (!events.length) { tbody.append(h('tr', {}, h('td', { colspan: '5', text: 'No replay events.' }))); return; }
+    events.forEach(ev => {
+      tbody.append(h('tr', {},
+        h('td', { text: String(ev.id) }),
+        h('td', { text: ev.kind || '' }),
+        h('td', { text: ev.actor || '\u2014' }),
+        h('td', { text: JSON.stringify(ev.payload) }),
+        h('td', { text: ev.created_at || '' })
+      ));
+    });
+  }
+  $('replayForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const room = $('replayRoom').value.trim();
+    const r = await api('POST', '/api/rooms/' + encodeURIComponent(room) + '/replay', { actor: $('replayActor').value.trim() });
+    if (!r.ok) { showOut('replayShareOut', errText(r), true); return; }
+    showOut('replayShareOut', r.data);
+    if (r.data.share_token) $('replayToken').value = r.data.share_token;
+    toast('Replay shared: ' + (r.data.share_token || ''));
+  });
+  $('replayViewForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const token = $('replayToken').value.trim();
+    const r = await api('GET', '/api/replays/' + encodeURIComponent(token));
+    if (!r.ok) { showOut('replayOut', errText(r), true); return; }
+    showOut('replayOut', r.data);
+    renderReplay(r.data);
+    toast('Replay loaded');
+  });
+  $('logForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const room = $('logRoom').value.trim();
+    const r = await api('GET', '/api/rooms/' + encodeURIComponent(room) + '/log');
+    if (!r.ok) { showOut('logOut', errText(r), true); $('logDownload').disabled = true; return; }
+    showOut('logOut', r.data);
+    S.lastLog = r.data.events || [];
+    $('logDownload').disabled = S.lastLog.length === 0;
+    toast('Loaded ' + S.lastLog.length + ' events');
+  });
+  $('logDownload').addEventListener('click', () => {
+    if (!S.lastLog || !S.lastLog.length) return;
+    const lines = S.lastLog.map(ev => JSON.stringify(ev)).join('\n') + '\n';
+    const blob = new Blob([lines], { type: 'application/x-ndjson' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'p06-room-log.jsonl';
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast('Downloaded room log JSONL');
+  });
+
+  /* Admin and cards */
+  $('motdGetForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const room = $('motdRoom').value.trim();
+    const r = await api('GET', '/api/motd' + (room ? '?room=' + encodeURIComponent(room) : ''));
+    if (!r.ok) { showOut('motdOut', errText(r), true); return; }
+    showOut('motdOut', r.data);
+  });
+  $('motdForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const r = await api('POST', '/api/motd', { actor: $('motdActor').value.trim(), text: $('motdText').value.trim() });
+    if (!r.ok) { showOut('motdOut', errText(r), true); return; }
+    showOut('motdOut', r.data); toast('MOTD set');
+  });
+  $('roleForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const r = await api('POST', '/api/users/role', { actor: $('roleActor').value.trim(), user: $('roleUser').value.trim(), role: $('roleSelect').value });
+    if (!r.ok) { showOut('adminOut', errText(r), true); return; }
+    showOut('adminOut', r.data); toast('Role updated');
+  });
+  async function loadBans(){
+    const r = await api('GET', '/api/bans?actor=' + encodeURIComponent($('banListActor').value.trim()));
+    if (!r.ok) { showOut('banOut', errText(r), true); return; }
+    showOut('banOut', r.data);
+    const tbody = $('bansTable');
+    tbody.textContent = '';
+    const bans = r.data.bans || [];
+    if (!bans.length) { tbody.append(h('tr', {}, h('td', { colspan: '8', text: 'No bans recorded.' }))); return; }
+    bans.forEach(b => {
+      tbody.append(h('tr', {},
+        h('td', { text: String(b.id) }),
+        h('td', { text: b.user || '\u2014' }),
+        h('td', { text: b.ip || '\u2014' }),
+        h('td', { text: b.reason || '' }),
+        h('td', { text: b.expires_at ? String(b.expires_at) : 'never' }),
+        h('td', { text: b.active ? 'yes' : 'no' }),
+        h('td', { text: b.expired ? 'yes' : 'no' }),
+        h('td', { text: b.created_by || '' })
+      ));
+    });
+  }
+  $('banAddForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const body = { actor: $('banActor').value.trim() };
+    if ($('banUser').value.trim()) body.user = $('banUser').value.trim();
+    if ($('banIp').value.trim()) body.ip = $('banIp').value.trim();
+    if ($('banReason').value.trim()) body.reason = $('banReason').value.trim();
+    if ($('banExpiresIn').value) body.expires_in = Number($('banExpiresIn').value);
+    const r = await api('POST', '/api/bans', body);
+    if (!r.ok) { showOut('banOut', errText(r), true); return; }
+    showOut('banOut', r.data); toast('Ban added'); loadBans();
+  });
+  $('banListForm').addEventListener('submit', e => { e.preventDefault(); loadBans(); });
+  $('banRemoveForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const r = await api('POST', '/api/bans/remove', { actor: $('banRemoveActor').value.trim(), id: Number($('banId').value) });
+    if (!r.ok) { showOut('banOut', errText(r), true); return; }
+    showOut('banOut', r.data); toast('Ban removed'); loadBans();
+  });
+  $('auditForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const r = await api('GET', '/api/audit?actor=' + encodeURIComponent($('auditActor').value.trim()));
+    if (!r.ok) { showOut('socialOut', errText(r), true); return; }
+    const tbody = $('auditTable');
+    tbody.textContent = '';
+    const entries = r.data.entries || [];
+    if (!entries.length) tbody.append(h('tr', {}, h('td', { colspan: '5', text: 'No audit entries.' })));
+    else entries.forEach(en => {
+      tbody.append(h('tr', {},
+        h('td', { text: String(en.id) }),
+        h('td', { text: en.actor || '\u2014' }),
+        h('td', { text: en.action || '' }),
+        h('td', { text: en.detail || '' }),
+        h('td', { text: en.created_at || '' })
+      ));
+    });
+    showOut('socialOut', { entries: entries.length });
+    toast('Loaded ' + entries.length + ' audit entries');
+  });
+  function socialHandler(formId, path, bodyFn){
+    $(formId).addEventListener('submit', async e => {
+      e.preventDefault();
+      const r = await api('POST', path, bodyFn());
+      if (!r.ok) { showOut('socialOut', errText(r), true); return; }
+      showOut('socialOut', r.data);
+      toast('Updated');
+    });
+  }
+  function socialList(formId, pathFn, label){
+    $(formId).addEventListener('submit', async e => {
+      e.preventDefault();
+      const r = await api('GET', pathFn());
+      if (!r.ok) { showOut('socialOut', errText(r), true); return; }
+      showOut('socialOut', r.data);
+      toast('Loaded ' + label);
+    });
+  }
+  socialHandler('buddyAddForm', '/api/buddies', () => ({ user: $('buddyAddUser').value.trim(), buddy: $('buddyAddTarget').value.trim() }));
+  socialHandler('buddyRemoveForm', '/api/buddies/remove', () => ({ user: $('buddyRemoveUser').value.trim(), buddy: $('buddyRemoveTarget').value.trim() }));
+  socialList('buddyListForm', () => '/api/buddies?user=' + encodeURIComponent($('buddyListUser').value.trim()), 'buddies');
+  socialHandler('ignoreAddForm', '/api/ignores', () => ({ user: $('ignoreAddUser').value.trim(), ignored: $('ignoreAddTarget').value.trim() }));
+  socialHandler('ignoreRemoveForm', '/api/ignores/remove', () => ({ user: $('ignoreRemoveUser').value.trim(), ignored: $('ignoreRemoveTarget').value.trim() }));
+  socialList('ignoreListForm', () => '/api/ignores?user=' + encodeURIComponent($('ignoreListUser').value.trim()), 'ignores');
+  socialList('notifyForm', () => '/api/notifications?user=' + encodeURIComponent($('notifyUser').value.trim()), 'notifications');
+
+  $('cardSearchForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const q = $('cardQuery').value.trim();
+    const r = await api('GET', '/api/cards?q=' + encodeURIComponent(q));
+    if (!r.ok) { showOut('cardsOut', errText(r), true); return; }
+    showOut('cardsOut', r.data);
+    const tbody = $('cardsTable');
+    tbody.textContent = '';
+    const cards = r.data.data || [];
+    if (!cards.length) { tbody.append(h('tr', {}, h('td', { colspan: '3', text: 'No cards matched.' }))); return; }
+    cards.forEach(c => tbody.append(h('tr', {},
+      h('td', { text: c.name || '' }),
+      h('td', { text: c.id || '' }),
+      h('td', { text: c.oracle_id || '\u2014' })
+    )));
+    toast('Found ' + cards.length + ' cards');
+  });
+  $('cardImportForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const r = await api('POST', '/api/cards', { jsonl: $('cardImportJsonl').value });
+    if (!r.ok) { showOut('cardsOut', errText(r), true); return; }
+    showOut('cardsOut', r.data);
+    toast('Imported ' + r.data.imported + ' cards');
+  });
+
+  /* Boot */
+  applyPrefs();
+  syncDefaults(true);
+  S.user = ($('roomOwner') && $('roomOwner').value) || S.user;
+  S.room = ($('tableRoom') && $('tableRoom').value) || S.room;
+  const addr = location.origin;
+  $('serverAddr').textContent = addr;
+  $('serverAddrLabel').textContent = addr;
+  updateSessionUI();
+  const startTab = prefs().startup || 'home';
+  showTab(startTab, false);
+  loadHealth();
+  refreshRooms();
+  refreshTable();
+})();
+</script>
+</body>
+</html>
