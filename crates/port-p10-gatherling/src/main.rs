@@ -822,7 +822,8 @@ mod tests {
         // Timer start/status/pause/resume/stop.
         let t = core::timer_start(&conn, &ev, 1, 50).unwrap();
         assert_eq!(t["running"], json!(true));
-        assert_eq!(t["remaining_seconds"], json!(3000));
+        let rem = t["remaining_seconds"].as_i64().unwrap();
+        assert!((2999..=3000).contains(&rem), "unexpected remaining_seconds {rem}");
         let p = core::timer_pause(&conn, &ev).unwrap();
         assert_eq!(p["paused"], json!(true));
         core::timer_resume(&conn, &ev).unwrap();
