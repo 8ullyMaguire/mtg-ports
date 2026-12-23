@@ -1,0 +1,2996 @@
+[
+ {
+  "name": "port-p01-scryfall",
+  "port": 60739,
+  "issues": [],
+  "counts": {
+   "headings": 4,
+   "focusables": 5
+  },
+  "focus": [
+   {
+    "tag": "input",
+    "name": "Card search query",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Search",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "set:mdd",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "name:darkhold",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Abrupt Decay",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "summary",
+    "name": "Raw JSON response",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "port-p02-archidekt",
+  "port": 33833,
+  "issues": [],
+  "counts": {
+   "headings": 8,
+   "focusables": 54
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "Browse",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Editor",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Account",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Import/Export",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Folders",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "Search public decks",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Search",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "Username",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "port-p03-cubecobra",
+  "port": 35467,
+  "issues": [],
+  "counts": {
+   "headings": 13,
+   "focusables": 135
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "Browse",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Cube",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Cards",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Analytics",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Compare",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "History",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Playtest",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Draft",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "port-p04-draftmancer",
+  "port": 48467,
+  "issues": [],
+  "counts": {
+   "headings": 3,
+   "focusables": 0
+  },
+  "focus": [],
+  "ok": true
+ },
+ {
+  "name": "port-p05-edhrec",
+  "port": 56905,
+  "issues": [],
+  "counts": {
+   "headings": 6,
+   "focusables": 20
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "Commanders",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Cards",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Decks",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Tags",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Top",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "High synergy",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Combos",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Provenance",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "port-p06-cockatrice",
+  "port": 41843,
+  "issues": [],
+  "counts": {
+   "headings": 4,
+   "focusables": 26
+  },
+  "focus": [
+   {
+    "tag": "input",
+    "name": "Room name",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "Room owner",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "select",
+    "name": "Room visibility",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "Room password",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Create room",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "Room actor",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "List rooms",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "Room id",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "port-p07-forge",
+  "port": 48553,
+  "issues": [],
+  "counts": {
+   "headings": 2,
+   "focusables": 89
+  },
+  "focus": [
+   {
+    "tag": "button",
+    "name": "Shop",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Quest",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Puzzle",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Tutorial",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Gauntlet",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Planar Conquest",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Variants",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "AI & Decks",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "port-p08-phase",
+  "port": 35213,
+  "issues": [],
+  "counts": {
+   "headings": 6,
+   "focusables": 33
+  },
+  "focus": [
+   {
+    "tag": "input",
+    "name": "game seed",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "host name",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Create game",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "game code",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "join name",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Join game",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "List lobby",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "state game code",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "port-p09-penny-dreadful",
+  "port": 51327,
+  "issues": [],
+  "counts": {
+   "headings": 6,
+   "focusables": 26
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "PENNY DREADFUL",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "q",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Search",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Seasons",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Rotation",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Formats",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Leagues",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Leaderboard",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "port-p10-gatherling",
+  "port": 49869,
+  "issues": [],
+  "counts": {
+   "headings": 5,
+   "focusables": 61
+  },
+  "focus": [
+   {
+    "tag": "button",
+    "name": "Home",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "port-p11-legality-checker",
+  "port": 43003,
+  "issues": [],
+  "counts": {
+   "headings": 2,
+   "focusables": 6
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "MTG Legality Checker",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Search",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Validator",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Formats",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "q",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Search",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "port-p12-heirloom",
+  "port": 45443,
+  "issues": [],
+  "counts": {
+   "headings": 4,
+   "focusables": 20
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "Heirloom Port",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "v1 Checker",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "v2 Search",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Legal List",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Deck Check",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Prices",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Trends",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "History",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "port-p13-best-mtg-deck",
+  "port": 44229,
+  "issues": [],
+  "counts": {
+   "headings": 5,
+   "focusables": 22
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "API",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "classic collection form",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "collection value",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "decklist formatter",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "/healthz",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "textarea",
+    "name": "collectionText",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "select",
+    "name": "All format tiers\nStandard (2, Arena)\nMod",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "select",
+    "name": "EUR (€)\nUSD ($)",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "port-p14-deck-migration-tool",
+  "port": 41235,
+  "issues": [],
+  "counts": {
+   "headings": 3,
+   "focusables": 30
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "Browse precons",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Precon card pool",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Status API",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "q",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "type",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "set",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "format",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "category",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "port-p15-goldfishscrape",
+  "port": 35391,
+  "issues": [],
+  "counts": {
+   "headings": 3,
+   "focusables": 15
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "GoldfishScrape",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Decks",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Prices",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Formats",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Sources",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Import",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Provenance",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "select",
+    "name": "All formats\nStandard\nModern\nPioneer\nComm",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "port-p16-validator-badaro",
+  "port": 54465,
+  "issues": [],
+  "counts": {
+   "headings": 5,
+   "focusables": 15
+  },
+  "focus": [
+   {
+    "tag": "select",
+    "name": "Old School (93/94) (oldschool)\nPremodern",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "textarea",
+    "name": "decklist",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Validate deck",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "select",
+    "name": "Old School (93/94) (oldschool)\nPremodern",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "card",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "quantity",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "set",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Check card",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "port-p17-mtg-mcp-server",
+  "port": 60013,
+  "issues": [],
+  "counts": {
+   "headings": 1,
+   "focusables": 10
+  },
+  "focus": [
+   {
+    "tag": "button",
+    "name": "Refresh",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "/provenance",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "/config",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "/stats",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "/api/tools",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "/api/prompts",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "/api/resources",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "Tool name",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "port-p18-deckscraper",
+  "port": 36787,
+  "issues": [],
+  "counts": {
+   "headings": 4,
+   "focusables": 15
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "Reverse search",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Decks JSON",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Cubes JSON",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Provenance",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "textarea",
+    "name": "own",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Load sample collection",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "select",
+    "name": "auto\ndeckbox\ndeckstats\nmanabox\nmoxfield\n",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "min_owned_pct",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "port-p19-mtgdesktopcompanion",
+  "port": 51925,
+  "issues": [],
+  "counts": {
+   "headings": 13,
+   "focusables": 88
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "Skip to main content",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Search",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Collection",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Decks",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Prices",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Wishlist",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Stock",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Trades",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "port-p20-mtgap",
+  "port": 54695,
+  "issues": [],
+  "counts": {
+   "headings": 7,
+   "focusables": 18
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "Overview",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Collection JSON",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Decks JSON",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Matches JSON",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Provenance",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Refresh summary",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "textarea",
+    "name": "log",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "source",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "port-p21-mtgtools",
+  "port": 32817,
+  "issues": [],
+  "counts": {
+   "headings": 6,
+   "focusables": 35
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "Tools",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Cards JSON",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Sets JSON",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Decks JSON",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Provenance",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "name",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "oracle_text",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "set",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "port-p22-mtg-ssm",
+  "port": 57063,
+  "issues": [],
+  "counts": {
+   "headings": 6,
+   "focusables": 18
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "Status JSON",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Provenance JSON",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Health",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "q",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "set",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "select",
+    "name": "any\ncore\nexpansion\nmasters\npromo",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "layout",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Search",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "port-p23-macaco",
+  "port": 48605,
+  "issues": [],
+  "counts": {
+   "headings": 10,
+   "focusables": 41
+  },
+  "focus": [
+   {
+    "tag": "input",
+    "name": "folder",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "remember",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Open collection",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "q",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Apply filter",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "q",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Search",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "edition",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "port-p24-mtg-analysis-suite",
+  "port": 41215,
+  "issues": [],
+  "counts": {
+   "headings": 11,
+   "focusables": 52
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "Life counter",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Tabletop",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Lobby",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Deck builder",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Provenance",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Rooms JSON",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "code",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "select",
+    "name": "senseis-top life counter\nmtgas tabletop\n",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "port-p25-mtg-ryansaxe",
+  "port": 41145,
+  "issues": [],
+  "counts": {
+   "headings": 6,
+   "focusables": 17
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "Draft helper",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Deckbuilder",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Explore",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Charts",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Health",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "textarea",
+    "name": "pack",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "textarea",
+    "name": "pool",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "position",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "port-p26-landlord",
+  "port": 43583,
+  "issues": [],
+  "counts": {
+   "headings": 5,
+   "focusables": 24
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "MTG on Curve",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Calculator",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "About",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Status JSON",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Health",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "textarea",
+    "name": "deck-code",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "select",
+    "name": "Never Mulligan\nMulligan down to 6 cards\n",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "port-p27-manabase",
+  "port": 33525,
+  "issues": [],
+  "counts": {
+   "headings": 3,
+   "focusables": 18
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "Manabase",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Simulator",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "About",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Status JSON",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Health",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "textarea",
+    "name": "deck-code",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "trials",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "maxturns",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "port-p28-mtgrecommender",
+  "port": 36401,
+  "issues": [],
+  "counts": {
+   "headings": 9,
+   "focusables": 33
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "MTG Recommender",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Workbench",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "About",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Status JSON",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Health",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Refresh status",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Show corpus",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Show feature pipeline",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "port-p29-magic-search-engine",
+  "port": 33813,
+  "issues": [],
+  "counts": {
+   "headings": 1,
+   "focusables": 24
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "mtg.wtf port",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "q",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Search",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Cards",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Sets",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Formats",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Random",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Syntax",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "port-p30-mtg-hunter",
+  "port": 53989,
+  "issues": [],
+  "counts": {
+   "headings": 16,
+   "focusables": 139
+  },
+  "focus": [
+   {
+    "tag": "button",
+    "name": "Card search",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Deals",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Hunter alerts",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Import",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "q",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "oracle",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "type",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "flavor",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "port-p31-magictcgpriceapi",
+  "port": 48241,
+  "issues": [],
+  "counts": {
+   "headings": 7,
+   "focusables": 18
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "Quote lookup",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Price history",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Cards",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Import",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Status",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "cardname",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "cardset",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "select",
+    "name": "TCGPlayer (low / mid / high)\neBay (lowes",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "port-p32-mtg-mazz3rr",
+  "port": 47805,
+  "issues": [],
+  "counts": {
+   "headings": 3,
+   "focusables": 11
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "Import",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Cards",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Decks",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Sources",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Provenance",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "textarea",
+    "name": "decklist",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "select",
+    "name": "user-supplied\npermitted-fixture\npermitte",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "name",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "port-p33-whatsinstandard",
+  "port": 43355,
+  "issues": [],
+  "counts": {
+   "headings": 16,
+   "focusables": 17
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "API v6 JSON",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Toggle recently dropped",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Announcement",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Announcement",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Announcement",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Announcement",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Announcement",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Announcement",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "port-p34-magic-preconstructed-decks",
+  "port": 51785,
+  "issues": [],
+  "counts": {
+   "headings": 3,
+   "focusables": 30
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "Browse precons",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Precon card pool",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Sets & annotations",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Status API",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "q",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "type",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "set",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "format",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "port-p35-mtg-printable-labels",
+  "port": 43055,
+  "issues": [],
+  "counts": {
+   "headings": 3,
+   "focusables": 23
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "Label sheets",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Sets",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Generated sheets",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Status API",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "sets",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "all",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "select",
+    "name": "divider\ncard",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "select",
+    "name": "letter\na4\nlegal",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "port-p36-cardconjurer",
+  "port": 43431,
+  "issues": [],
+  "counts": {
+   "headings": 8,
+   "focusables": 52
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "Card editor",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Cards",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Templates",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Card sheet",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Fonts & mana",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Status API",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "status",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "templates",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "port-p37-mana-suite",
+  "port": 42041,
+  "issues": [],
+  "counts": {
+   "headings": 4,
+   "focusables": 19
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "/api/symbols",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "mana.css",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "mtg-font.css",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "/api/css/mana.css",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "/api/react",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "provenance",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "preview-symbol",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "select",
+    "name": "2x\n3x\n4x\n5x\n6x",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "port-p38-wordpress-mtg-tooltips",
+  "port": 39413,
+  "issues": [],
+  "counts": {
+   "headings": 7,
+   "focusables": 28
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "Playground",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Cards",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Shortcode reference",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Settings",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Status API",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "textarea",
+    "name": "shortcodeInput",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Render shortcodes",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Use example",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "port-p39-decker",
+  "port": 54145,
+  "issues": [],
+  "counts": {
+   "headings": 4,
+   "focusables": 14
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "Decks",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Status API",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Export all deck JSON",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "q",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "game",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Search",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Sample Magic",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "TTS JSON",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "port-p40-mtg-card-detector",
+  "port": 50757,
+  "issues": [],
+  "counts": {
+   "headings": 4,
+   "focusables": 13
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "Detect & identify",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Index API",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Limitations API",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Status API",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "image",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "select",
+    "name": "Identify cards\nDetect bounding boxes",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Run",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Fixture Card A",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "port-p41-mtg-card-reader",
+  "port": 43745,
+  "issues": [],
+  "counts": {
+   "headings": 5,
+   "focusables": 26
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "Reader",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Scan history",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Collection",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Status API",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "select",
+    "name": "cameraSelect",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Reload Video",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "imageFile",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "cropX",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "port-p42-mtg-card-analyzer",
+  "port": 34801,
+  "issues": [],
+  "counts": {
+   "headings": 6,
+   "focusables": 16
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "Scan",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Analyze",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Collection",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Log",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Diagnostics",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "file",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Analyze image",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "name",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "port-p43-mtg-scanner",
+  "port": 48877,
+  "issues": [],
+  "counts": {
+   "headings": 6,
+   "focusables": 13
+  },
+  "focus": [
+   {
+    "tag": "input",
+    "name": "scanFile",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "scanPath",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "textarea",
+    "name": "ocrText",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Scan image",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Parse OCR text",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Refresh history",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "filterIndex",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "select",
+    "name": "(any)\nC — common\nU — uncommon\nR — rare\nM",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "port-p44-mage-xmage",
+  "port": 57913,
+  "issues": [],
+  "counts": {
+   "headings": 9,
+   "focusables": 9
+  },
+  "focus": [
+   {
+    "tag": "button",
+    "name": "Refresh status and lists",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "textarea",
+    "name": "oracle_json",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Import oracle snapshot",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "textarea",
+    "name": "engine_json",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Import engine snapshot",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "oracle_id",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "engine_id",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "select",
+    "name": "all surfaces\ncard_interaction\nrules_text",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "port-p45-ironsmith",
+  "port": 58265,
+  "issues": [],
+  "counts": {
+   "headings": 8,
+   "focusables": 47
+  },
+  "focus": [
+   {
+    "tag": "input",
+    "name": "seed",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "playerNames",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "select",
+    "name": "— random game —\nLethal with burn (puzzle",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "select",
+    "name": "Priority holder (auto)",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "goldfish",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Create game",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Pass priority (Space)",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Declare attackers (A)",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "port-p46-mtg-to-xmage",
+  "port": 52987,
+  "issues": [],
+  "counts": {
+   "headings": 6,
+   "focusables": 12
+  },
+  "focus": [
+   {
+    "tag": "select",
+    "name": "Moxfield\nMTGGoldfish\nArchidekt\nTappedOut",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "username",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Fetch and convert",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Refresh decks",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "select",
+    "name": "Moxfield\nMTGGoldfish\nArchidekt\nTappedOut",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "importUser",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "importDeckId",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "textarea",
+    "name": "importPayload",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ }
+]

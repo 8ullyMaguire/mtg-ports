@@ -21,7 +21,8 @@
   <main>
     <h2>New custom card</h2>
     <p class="muted">Embedded static UI (no JS/Node runtime, no CDN). Card rendering defaults to clean-room procedural frames at 745×1040.</p>
-    <form id="cardForm" data-card-id="" data-card-slug="" class="editor">
+    <div class="workspace">
+      <form id="cardForm" data-card-id="" data-card-slug="" class="editor">
       <div class="panel">
         <h3>Text &amp; identity</h3>
         <div><label for="name">Card name</label><input id="name" name="name" required></div>
@@ -55,8 +56,16 @@
         <button type="button" id="previewBtn">Render preview</button>
         <button type="button" id="deleteBtn">Delete card</button>
       </div>
-    </form>
-    <section class="preview"><h3>Preview</h3><div id="previewBox" aria-live="polite"><p class="muted" id="previewHint">Press Render preview or save the card.</p></div></section>
+      </form>
+      <section class="preview" aria-labelledby="previewHeading">
+        <div class="preview-head">
+          <h3 id="previewHeading">Preview</h3>
+          <span class="preview-badge">745×1040</span>
+        </div>
+        <p class="preview-note">Live preview updates after edits. Press Render preview or save the card.</p>
+        <div class="preview-stage"><div id="previewBox" aria-live="polite"><p class="muted" id="previewHint">Press Render preview or save the card.</p></div></div>
+      </section>
+    </div>
     <pre id="saveResult" aria-live="polite"></pre>
   </main>
   <script src="/assets/app.js"></script>

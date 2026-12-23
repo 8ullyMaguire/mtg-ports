@@ -7,8 +7,8 @@ shipped in the port binaries.
 ## Requirements
 
 - Node.js + `npm install` in this directory (installs `playwright-core`)
-- Chromium binary; set `CHROME_BIN` or have a Playwright Chromium install in
-  `~/.cache/ms-playwright/`
+- Chromium binary: `npx playwright-core install chromium --with-deps` (or set
+  `CHROME_BIN` to an existing Chromium executable)
 - Release binaries built with `CARGO_TARGET_DIR=$PWD/target cargo build --release --workspace`
 
 ## Run against the 46 local ports

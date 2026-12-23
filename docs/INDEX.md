@@ -6,7 +6,8 @@ and a gate script in `scripts/`. Upstream licence notes: `docs/UPSTREAM-LICENSES
 Parity triage: `docs/BLOCKED-ROWS.md`; clean-room fixture/asset decisions: `docs/SYNTHETIC-FIXTURES.md`, `docs/LICENCE-DECISIONS.md`. Full handoff: `docs/PORT-HANDOFF.md`.
 Visual audit (all 46 embedded UIs at 1280×900 + 390×844, zero horizontal overflow):
 `docs/visual-pass/audit-2026-12-22/` (per-port desktop/mobile screenshots, contact sheets, live comparisons).
-Re-runnable Playwright visual + accessibility gates: `scripts/visual-audit/` (46/46 a11y PASS, 46/46 visual PASS as of the last run).
+Re-runnable Playwright visual + accessibility gates: `scripts/visual-audit/` (46/46 a11y PASS, 46/46 visual PASS as of the last run) and `.github/workflows/a11y.yml`.
+Latest screenshots: `docs/visual-pass/audit-2026-12-23/`; accessibility baseline: `docs/visual-pass/a11y/latest.json`.
 
 | Port | Crate | Binary | Rows | Pass | Blocked | Out-of-scope | Gate |
 |---|---|---|---:|---:|---:|---:|---|

@@ -1,53 +1,215 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Gatherling port (P10)</title>
-<style>body{font-family:system-ui,sans-serif;margin:0;background:#14151a;color:#e8e8ee;line-height:1.45}h1{font-size:1.35rem;margin:0;padding:1.2rem 1.5rem;background:linear-gradient(100deg,#3a1714 0%,#1d1b24 70%);border-bottom:3px solid #a33b2a;color:#f6e7dc}
-section{border:1px solid #3a3340;border-radius:8px;padding:1rem;margin:1rem 1.5rem;background:#1b1d25}
-h2{color:#f0d9c8}
-input,button,textarea,select{font:inherit;margin:.2rem;padding:.35rem;border-radius:4px;border:1px solid #3b4255;background:#101218;color:#e8e8ee}
-button{background:#a33b2a;color:#fff3ec;border-color:#7d281d;cursor:pointer}button:hover{background:#8a2f21}pre{white-space:pre-wrap;background:#0c0d12;padding:.6rem;border-radius:6px;min-height:2rem}@media (max-width:720px){h1{padding:.85rem;font-size:1.2rem}section{margin:.75rem;padding:.75rem;min-width:0}pre{overflow-x:auto;max-width:100%}input,select,textarea,button{max-width:100%;box-sizing:border-box}table{display:block;overflow-x:auto;white-space:nowrap}}</style></head>
-<body><main><h1>P10 Gatherling local port</h1>
-<p>Tournament runner: players, series/events, registration, deck submission and validation, pairings, standings/tiebreaks, rounds, match reports, exports, timer/coverage, judge calls, invitations and ratings.</p>
-<section><h2>Players and series</h2>
-<form id="playerForm"><input id="playerName" placeholder="player name" required aria-label="Player name"><input id="playerPassword" placeholder="password" value="pw" aria-label="Password"><input id="playerEmail" placeholder="email" aria-label="Email"><button>Register player</button></form>
-<form id="seriesForm"><input id="seriesName" placeholder="series name" required aria-label="Series name"><input id="seriesOrganizer" placeholder="organizer" value="root" aria-label="Series organizer"><input id="seriesFormat" placeholder="season format" value="Modern" aria-label="Season format"><button>Create series</button></form>
-<pre id="playerOut"></pre></section>
-<section><h2>Events, registration and decks</h2>
-<form id="eventForm"><input id="eventName" placeholder="event name (e.g. PDM 1.01)" required aria-label="Event name"><input id="eventSeries" placeholder="series" required aria-label="Event series"><input id="eventFormat" value="Modern" placeholder="format" aria-label="Event format"><input id="eventHost" value="root" placeholder="host" aria-label="Event host"><input id="eventSeason" type="number" value="1" aria-label="Event season"><input id="eventNumber" type="number" value="1" aria-label="Event number"><input id="eventRounds" type="number" value="2" title="main rounds" aria-label="Main rounds"><button>Create event</button></form>
-<form id="regForm"><input id="regEvent" placeholder="event" required aria-label="Event"><input id="regPlayer" placeholder="player" required aria-label="Player"><input id="regArchetype" placeholder="archetype" value="Unclassified" aria-label="Archetype"><textarea id="regDeck" rows="4" placeholder="4 Whir of Invention&#10;4 Swarmyard" aria-label="Decklist">4 Whir of Invention
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gatherling port (P10)</title>
+<style>
+:root {
+  --bg: #14151a;
+  --panel: #1b1d25;
+  --panel-2: #222530;
+  --border: #3a3340;
+  --ink: #e8e8ee;
+  --muted: #c3bac5;
+  --accent: #a33b2a;
+  --accent-strong: #7d281d;
+  --accent-ink: #fff3ec;
+  --focus: #f2c14e;
+}
+* { box-sizing: border-box; }
+body { font-family: system-ui, sans-serif; margin: 0; background: var(--bg); color: var(--ink); line-height: 1.45; }
+.banner { background: linear-gradient(100deg, #3a1714 0%, #1d1b24 70%); border-bottom: 3px solid var(--accent); color: #f6e7dc; padding: 1.2rem 1.5rem 0; }
+.banner h1 { font-size: 1.35rem; margin: 0; }
+.banner p { margin: .25rem 0 .8rem; color: #f0d9c8; font-size: .9rem; }
+nav.tabs { display: flex; flex-wrap: wrap; gap: .35rem; }
+nav.tabs button { font: inherit; margin: 0; padding: .5rem .9rem; border-radius: 6px 6px 0 0; border: 1px solid var(--border); border-bottom: 0; background: #242632; color: #f0d9c8; cursor: pointer; }
+nav.tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent-strong); font-weight: 700; }
+nav.tabs button:hover { background: #4a2520; }
+nav.tabs button[aria-selected="true"]:hover { background: var(--accent); }
+main { padding: 1rem 1.5rem 2rem; }
+section.tabpanel { border: 1px solid var(--border); border-radius: 8px; padding: 1rem; background: var(--panel); margin: 0 0 1rem; }
+section.tabpanel:not([hidden]) { display: block; }
+h2 { color: #f0d9c8; margin: .1rem 0 .6rem; }
+h3 { color: #f0d9c8; margin: .2rem 0 .5rem; font-size: 1rem; }
+.portal-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.portal-card { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: .9rem; min-width: 0; }
+.portal-card ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .45rem; }
+.portal-card li { border-bottom: 1px dashed var(--border); padding-bottom: .4rem; }
+.portal-card li:last-child { border-bottom: 0; }
+.event-name { font-weight: 700; color: #fff3ec; }
+.event-meta { display: block; color: var(--muted); font-size: .82rem; }
+.hero-note { color: var(--muted); margin: .2rem 0 .9rem; }
+form[hidden], .tabpanel[hidden] { display: none !important; }
+form { background: #171920; border: 1px solid var(--border); border-radius: 6px; padding: .55rem; margin: .5rem 0; }
+input, button, textarea, select { font: inherit; margin: .2rem; padding: .35rem; border-radius: 4px; border: 1px solid #3b4255; background: #101218; color: var(--ink); }
+button { background: var(--accent); color: var(--accent-ink); border-color: var(--accent-strong); cursor: pointer; }
+button:hover { background: #8a2f21; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+pre { white-space: pre-wrap; background: #0c0d12; color: var(--ink); padding: .6rem; border-radius: 6px; min-height: 2rem; }
+@media (max-width: 720px) {
+  .banner { padding: .85rem .85rem 0; }
+  .banner h1 { font-size: 1.2rem; }
+  main { padding: .75rem; }
+  section.tabpanel { margin: 0 0 .75rem; padding: .75rem; min-width: 0; }
+  .portal-grid { grid-template-columns: minmax(0, 1fr); }
+  pre { overflow-x: auto; max-width: 100%; }
+  input, select, textarea, button { max-width: 100%; }
+  table { display: block; overflow-x: auto; white-space: nowrap; }
+}
+</style>
+</head>
+<body>
+<header class="banner">
+  <h1>P10 Gatherling local port</h1>
+  <p>Tournament runner: players, series/events, registration, deck submission and validation, pairings, standings/tiebreaks, rounds, match reports, exports, timer/coverage, judge calls, invitations and ratings.</p>
+  <nav class="tabs" role="tablist" aria-label="Gatherling portal">
+    <button type="button" role="tab" id="tab-home" aria-controls="panel-home" aria-selected="true" tabindex="0" data-tab="home">Home</button>
+    <button type="button" role="tab" id="tab-events" aria-controls="panel-events" aria-selected="false" tabindex="-1" data-tab="events">Events</button>
+    <button type="button" role="tab" id="tab-players" aria-controls="panel-players" aria-selected="false" tabindex="-1" data-tab="players">Players &amp; series</button>
+    <button type="button" role="tab" id="tab-admin" aria-controls="panel-admin" aria-selected="false" tabindex="-1" data-tab="admin">Admin &amp; coverage</button>
+  </nav>
+</header>
+<main>
+  <section id="panel-home" class="tabpanel" role="tabpanel" aria-labelledby="tab-home">
+    <h2>Tournament portal</h2>
+    <p class="hero-note">Active events, upcoming events and recent winners from the local tournament database.</p>
+    <div class="portal-grid">
+      <article class="portal-card">
+        <h3>Active events</h3>
+        <ul id="activeEvents"><li class="event-meta">Loading events…</li></ul>
+      </article>
+      <article class="portal-card">
+        <h3>Upcoming events</h3>
+        <ul id="upcomingEvents"><li class="event-meta">Loading events…</li></ul>
+      </article>
+      <article class="portal-card">
+        <h3>Recent winners</h3>
+        <ul id="recentWinners"><li class="event-meta">Loading events…</li></ul>
+      </article>
+    </div>
+    <p id="portalNote" class="hero-note" role="status"></p>
+  </section>
+
+  <section id="panel-events" class="tabpanel" role="tabpanel" aria-labelledby="tab-events" hidden>
+    <h2>Events, registration and decks</h2>
+    <form id="eventForm"><input id="eventName" placeholder="event name (e.g. PDM 1.01)" required aria-label="Event name"><input id="eventSeries" placeholder="series" required aria-label="Event series"><input id="eventFormat" value="Modern" placeholder="format" aria-label="Event format"><input id="eventHost" value="root" placeholder="host" aria-label="Event host"><input id="eventSeason" type="number" value="1" aria-label="Event season"><input id="eventNumber" type="number" value="1" aria-label="Event number"><input id="eventRounds" type="number" value="2" title="main rounds" aria-label="Main rounds"><button>Create event</button></form>
+    <form id="regForm"><input id="regEvent" placeholder="event" required aria-label="Event"><input id="regPlayer" placeholder="player" required aria-label="Player"><input id="regArchetype" placeholder="archetype" value="Unclassified" aria-label="Archetype"><textarea id="regDeck" rows="4" placeholder="4 Whir of Invention&#10;4 Swarmyard" aria-label="Decklist">4 Whir of Invention
 4 Swarmyard
 4 Mesa Enchantress
 4 Abrupt Decay
 3 Pteramander</textarea><textarea id="regSideboard" rows="2" placeholder="sideboard" aria-label="Sideboard">1 Pteramander</textarea><button>Submit deck and register</button></form>
-<pre id="eventOut"></pre></section>
-<section><h2>Start, pairings, match reports and standings</h2>
-<form id="startForm"><input id="startEvent" placeholder="event" required aria-label="Event"><button>Start event</button></form>
-<form id="pairForm"><input id="pairEvent" placeholder="event" required aria-label="Event"><input id="pairRound" type="number" value="1" placeholder="round" aria-label="Round"><input id="pairA" placeholder="player a" aria-label="Player A"><input id="pairB" placeholder="player b" aria-label="Player B"><select id="pairResult" aria-label="Pairing result"><option value="P">P (paired)</option><option value="2-0">2-0</option><option value="2-1">2-1</option><option value="0-2">0-2</option><option value="1-2">1-2</option><option value="D">D (draw)</option></select><button>Add pairing / result</button></form>
-<form id="reportForm"><input id="reportMatch" type="number" placeholder="match id" required aria-label="Match id"><select id="reportPlayer" aria-label="Reported player"><option value="a">player a</option><option value="b">player b</option></select><select id="reportResult" aria-label="Match result"><option value="W20">W20</option><option value="W21">W21</option><option value="L20">L20</option><option value="L21">L21</option><option value="D">D</option></select><button>Submit match report</button></form>
-<form id="standingsForm"><input id="standingsEvent" placeholder="event" required aria-label="Event"><button>Show standings / event</button></form>
-<pre id="standingsOut"></pre></section>
-<section><h2>Exports, judge calls, timer, coverage and invitations</h2>
-<form id="exportForm"><input id="exportEvent" placeholder="event" required aria-label="Event"><select id="exportKind" aria-label="Export kind"><option value="event">event</option><option value="standings">standings</option><option value="pairings">pairings</option><option value="decks">decks</option></select><select id="exportFormat" aria-label="Export format"><option value="json">json</option><option value="csv">csv</option><option value="text">text</option></select><button>Export</button></form>
-<form id="judgeForm"><input id="judgeEvent" placeholder="event" required aria-label="Event"><input id="judgeRound" type="number" value="1" aria-label="Round"><input id="judgePlayer" placeholder="player" aria-label="Player"><input id="judgeReason" placeholder="reason" required aria-label="Reason"><button>Open judge call</button></form>
-<form id="timerForm"><input id="timerEvent" placeholder="event" required aria-label="Event"><input id="timerRound" type="number" value="1" aria-label="Round"><input id="timerMinutes" type="number" value="50" aria-label="Minutes"><button>Start timer</button></form>
-<form id="inviteForm"><input id="inviteEvent" placeholder="event" required aria-label="Event"><input id="invitePlayer" placeholder="player" required aria-label="Player"><input id="inviteMessage" placeholder="message" aria-label="Message"><button>Queue invitation</button></form>
-<form id="coverageForm"><input id="coverageEvent" placeholder="event" required aria-label="Event"><input id="coverageKind" placeholder="feature/match/note" value="note" aria-label="Coverage kind"><input id="coverageNote" placeholder="coverage note" required aria-label="Coverage note"><button>Add coverage</button></form>
-<pre id="opsOut"></pre></section>
+    <pre id="eventOut"></pre>
+    <h2>Start, pairings, match reports and standings</h2>
+    <form id="startForm"><input id="startEvent" placeholder="event" required aria-label="Event"><button>Start event</button></form>
+    <form id="pairForm"><input id="pairEvent" placeholder="event" required aria-label="Event"><input id="pairRound" type="number" value="1" placeholder="round" aria-label="Round"><input id="pairA" placeholder="player a" aria-label="Player A"><input id="pairB" placeholder="player b" aria-label="Player B"><select id="pairResult" aria-label="Pairing result"><option value="P">P (paired)</option><option value="2-0">2-0</option><option value="2-1">2-1</option><option value="0-2">0-2</option><option value="1-2">1-2</option><option value="D">D (draw)</option></select><button>Add pairing / result</button></form>
+    <form id="reportForm"><input id="reportMatch" type="number" placeholder="match id" required aria-label="Match id"><select id="reportPlayer" aria-label="Reported player"><option value="a">player a</option><option value="b">player b</option></select><select id="reportResult" aria-label="Match result"><option value="W20">W20</option><option value="W21">W21</option><option value="L20">L20</option><option value="L21">L21</option><option value="D">D</option></select><button>Submit match report</button></form>
+    <form id="standingsForm"><input id="standingsEvent" placeholder="event" required aria-label="Event"><button>Show standings / event</button></form>
+    <pre id="standingsOut"></pre>
+  </section>
+
+  <section id="panel-players" class="tabpanel" role="tabpanel" aria-labelledby="tab-players" hidden>
+    <h2>Players and series</h2>
+    <form id="playerForm"><input id="playerName" placeholder="player name" required aria-label="Player name"><input id="playerPassword" placeholder="password" value="pw" aria-label="Password"><input id="playerEmail" placeholder="email" aria-label="Email"><button>Register player</button></form>
+    <form id="seriesForm"><input id="seriesName" placeholder="series name" required aria-label="Series name"><input id="seriesOrganizer" placeholder="organizer" value="root" aria-label="Series organizer"><input id="seriesFormat" placeholder="season format" value="Modern" aria-label="Season format"><button>Create series</button></form>
+    <pre id="playerOut"></pre>
+  </section>
+
+  <section id="panel-admin" class="tabpanel" role="tabpanel" aria-labelledby="tab-admin" hidden>
+    <h2>Exports, judge calls, timer, coverage and invitations</h2>
+    <form id="exportForm"><input id="exportEvent" placeholder="event" required aria-label="Event"><select id="exportKind" aria-label="Export kind"><option value="event">event</option><option value="standings">standings</option><option value="pairings">pairings</option><option value="decks">decks</option></select><select id="exportFormat" aria-label="Export format"><option value="json">json</option><option value="csv">csv</option><option value="text">text</option></select><button>Export</button></form>
+    <form id="judgeForm"><input id="judgeEvent" placeholder="event" required aria-label="Event"><input id="judgeRound" type="number" value="1" aria-label="Round"><input id="judgePlayer" placeholder="player" aria-label="Player"><input id="judgeReason" placeholder="reason" required aria-label="Reason"><button>Open judge call</button></form>
+    <form id="timerForm"><input id="timerEvent" placeholder="event" required aria-label="Event"><input id="timerRound" type="number" value="1" aria-label="Round"><input id="timerMinutes" type="number" value="50" aria-label="Minutes"><button>Start timer</button></form>
+    <form id="inviteForm"><input id="inviteEvent" placeholder="event" required aria-label="Event"><input id="invitePlayer" placeholder="player" required aria-label="Player"><input id="inviteMessage" placeholder="message" aria-label="Message"><button>Queue invitation</button></form>
+    <form id="coverageForm"><input id="coverageEvent" placeholder="event" required aria-label="Event"><input id="coverageKind" placeholder="feature/match/note" value="note" aria-label="Coverage kind"><input id="coverageNote" placeholder="coverage note" required aria-label="Coverage note"><button>Add coverage</button></form>
+    <pre id="opsOut"></pre>
+  </section>
 </main>
 <script>
-const out=id=>document.getElementById(id);
-const call=async(method,url,body)=>{const r=await fetch(url,{method,headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});return await r.text();};
-out('playerForm').onsubmit=async e=>{e.preventDefault();out('playerOut').textContent=await call('POST','/api/players',{name:out('playerName').value,password:out('playerPassword').value,email:out('playerEmail').value});};
-out('seriesForm').onsubmit=async e=>{e.preventDefault();out('playerOut').textContent=await call('POST','/api/series',{name:out('seriesName').value,organizer:out('seriesOrganizer').value,format:out('seriesFormat').value});};
-out('eventForm').onsubmit=async e=>{e.preventDefault();out('eventOut').textContent=await call('POST','/api/events',{name:out('eventName').value,series:out('eventSeries').value,format:out('eventFormat').value,host:out('eventHost').value,season:+out('eventSeason').value,number:+out('eventNumber').value,mainrounds:+out('eventRounds').value});};
-out('regForm').onsubmit=async e=>{e.preventDefault();out('eventOut').textContent=await call('POST','/api/events/'+encodeURIComponent(out('regEvent').value)+'/register',{player:out('regPlayer').value,archetype:out('regArchetype').value,decklist:out('regDeck').value,sideboard:out('regSideboard').value});};
-out('startForm').onsubmit=async e=>{e.preventDefault();out('standingsOut').textContent=await call('POST','/api/events/'+encodeURIComponent(out('startEvent').value)+'/start',{});};
-out('pairForm').onsubmit=async e=>{e.preventDefault();out('standingsOut').textContent=await call('POST','/api/events/'+encodeURIComponent(out('pairEvent').value)+'/pair',{round:+out('pairRound').value,player_a:out('pairA').value,player_b:out('pairB').value,result:out('pairResult').value});};
-out('reportForm').onsubmit=async e=>{e.preventDefault();out('standingsOut').textContent=await call('POST','/api/match/'+out('reportMatch').value+'/report',{player:out('reportPlayer').value,result:out('reportResult').value});};
-out('standingsForm').onsubmit=async e=>{e.preventDefault();out('standingsOut').textContent=await call('GET','/api/events/'+encodeURIComponent(out('standingsEvent').value));};
-out('exportForm').onsubmit=async e=>{e.preventDefault();out('opsOut').textContent=await call('GET','/api/events/'+encodeURIComponent(out('exportEvent').value)+'/export?kind='+out('exportKind').value+'&format='+out('exportFormat').value);};
-out('judgeForm').onsubmit=async e=>{e.preventDefault();out('opsOut').textContent=await call('POST','/api/events/'+encodeURIComponent(out('judgeEvent').value)+'/judge-calls',{round:+out('judgeRound').value,player:out('judgePlayer').value,reason:out('judgeReason').value});};
-out('timerForm').onsubmit=async e=>{e.preventDefault();out('opsOut').textContent=await call('POST','/api/events/'+encodeURIComponent(out('timerEvent').value)+'/timer',{round:+out('timerRound').value,minutes:+out('timerMinutes').value});};
-out('inviteForm').onsubmit=async e=>{e.preventDefault();out('opsOut').textContent=await call('POST','/api/events/'+encodeURIComponent(out('inviteEvent').value)+'/invite',{player:out('invitePlayer').value,message:out('inviteMessage').value});};
-out('coverageForm').onsubmit=async e=>{e.preventDefault();out('opsOut').textContent=await call('POST','/api/events/'+encodeURIComponent(out('coverageEvent').value)+'/coverage',{kind:out('coverageKind').value,note:out('coverageNote').value});};
+const out = id => document.getElementById(id);
+const call = async (method, url, body) => {
+  const r = await fetch(url, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+  return await r.text();
+};
+const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+function selectTab(tab) {
+  tabs.forEach(t => {
+    const selected = t === tab;
+    t.setAttribute('aria-selected', selected ? 'true' : 'false');
+    t.tabIndex = selected ? 0 : -1;
+    const panel = out(t.getAttribute('aria-controls'));
+    if (panel) panel.hidden = !selected;
+  });
+  tab.focus();
+}
+tabs.forEach((tab, i) => {
+  tab.addEventListener('click', () => selectTab(tab));
+  tab.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      selectTab(tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]);
+    }
+  });
+});
+function item(name, meta) {
+  const li = document.createElement('li');
+  const strong = document.createElement('span');
+  strong.className = 'event-name';
+  strong.textContent = name;
+  const detail = document.createElement('span');
+  detail.className = 'event-meta';
+  detail.textContent = meta;
+  li.appendChild(strong);
+  li.appendChild(detail);
+  return li;
+}
+function fillList(id, entries, emptyText) {
+  const ul = out(id);
+  ul.replaceChildren();
+  if (!entries.length) {
+    const li = document.createElement('li');
+    li.className = 'event-meta';
+    li.textContent = emptyText;
+    ul.appendChild(li);
+    return;
+  }
+  entries.forEach(e => ul.appendChild(e));
+}
+async function refreshPortal() {
+  try {
+    const [evResp, plResp] = await Promise.all([fetch('/api/events'), fetch('/api/players')]);
+    const ev = await evResp.json();
+    const pl = await plResp.json();
+    if (!evResp.ok || !plResp.ok) throw new Error((ev.error || pl.error || 'portal request failed'));
+    const events = Array.isArray(ev.events) ? ev.events : [];
+    const active = events.filter(e => Number(e.active) === 1 && Number(e.finalized) !== 1);
+    const upcoming = events.filter(e => Number(e.active) !== 1 && Number(e.finalized) !== 1);
+    const finished = events.filter(e => Number(e.finalized) === 1);
+    fillList('activeEvents', active.map(e => item(e.name, `${e.series || 'series'} · ${e.format || 'format'} · round ${e.current_round || 1}/${e.mainrounds || 0}`)), 'No active events. Create one in Events.');
+    fillList('upcomingEvents', upcoming.map(e => item(e.name, `${e.series || 'series'} · ${e.format || 'format'} · starts ${e.start || 'TBD'}`)), 'No upcoming events.');
+    fillList('recentWinners', finished.map(e => {
+      const winner = (Array.isArray(e.finalists) && e.finalists[0]) ? (e.finalists[0].player || e.finalists[0].name || 'winner') : 'winner';
+      return item(winner, `${e.name} · ${e.series || 'series'}`);
+    }), 'No recent winners yet.');
+    out('portalNote').textContent = `${pl.count || 0} registered players · ${events.length} events`;
+  } catch (err) {
+    out('portalNote').textContent = 'Portal data unavailable: ' + err.message;
+  }
+}
+out('playerForm').onsubmit = async e => { e.preventDefault(); out('playerOut').textContent = await call('POST', '/api/players', { name: out('playerName').value, password: out('playerPassword').value, email: out('playerEmail').value }); refreshPortal(); };
+out('seriesForm').onsubmit = async e => { e.preventDefault(); out('playerOut').textContent = await call('POST', '/api/series', { name: out('seriesName').value, organizer: out('seriesOrganizer').value, format: out('seriesFormat').value }); refreshPortal(); };
+out('eventForm').onsubmit = async e => { e.preventDefault(); out('eventOut').textContent = await call('POST', '/api/events', { name: out('eventName').value, series: out('eventSeries').value, format: out('eventFormat').value, host: out('eventHost').value, season: +out('eventSeason').value, number: +out('eventNumber').value, mainrounds: +out('eventRounds').value }); refreshPortal(); };
+out('regForm').onsubmit = async e => { e.preventDefault(); out('eventOut').textContent = await call('POST', '/api/events/' + encodeURIComponent(out('regEvent').value) + '/register', { player: out('regPlayer').value, archetype: out('regArchetype').value, decklist: out('regDeck').value, sideboard: out('regSideboard').value }); };
+out('startForm').onsubmit = async e => { e.preventDefault(); out('standingsOut').textContent = await call('POST', '/api/events/' + encodeURIComponent(out('startEvent').value) + '/start', {}); refreshPortal(); };
+out('pairForm').onsubmit = async e => { e.preventDefault(); out('standingsOut').textContent = await call('POST', '/api/events/' + encodeURIComponent(out('pairEvent').value) + '/pair', { round: +out('pairRound').value, player_a: out('pairA').value, player_b: out('pairB').value, result: out('pairResult').value }); };
+out('reportForm').onsubmit = async e => { e.preventDefault(); out('standingsOut').textContent = await call('POST', '/api/match/' + out('reportMatch').value + '/report', { player: out('reportPlayer').value, result: out('reportResult').value }); };
+out('standingsForm').onsubmit = async e => { e.preventDefault(); out('standingsOut').textContent = await call('GET', '/api/events/' + encodeURIComponent(out('standingsEvent').value)); };
+out('exportForm').onsubmit = async e => { e.preventDefault(); out('opsOut').textContent = await call('GET', '/api/events/' + encodeURIComponent(out('exportEvent').value) + '/export?kind=' + out('exportKind').value + '&format=' + out('exportFormat').value); };
+out('judgeForm').onsubmit = async e => { e.preventDefault(); out('opsOut').textContent = await call('POST', '/api/events/' + encodeURIComponent(out('judgeEvent').value) + '/judge-calls', { round: +out('judgeRound').value, player: out('judgePlayer').value, reason: out('judgeReason').value }); };
+out('timerForm').onsubmit = async e => { e.preventDefault(); out('opsOut').textContent = await call('POST', '/api/events/' + encodeURIComponent(out('timerEvent').value) + '/timer', { round: +out('timerRound').value, minutes: +out('timerMinutes').value }); };
+out('inviteForm').onsubmit = async e => { e.preventDefault(); out('opsOut').textContent = await call('POST', '/api/events/' + encodeURIComponent(out('inviteEvent').value) + '/invite', { player: out('invitePlayer').value, message: out('inviteMessage').value }); };
+out('coverageForm').onsubmit = async e => { e.preventDefault(); out('opsOut').textContent = await call('POST', '/api/events/' + encodeURIComponent(out('coverageEvent').value) + '/coverage', { kind: out('coverageKind').value, note: out('coverageNote').value }); };
+refreshPortal();
 </script>
-</body></html>
+</body>
+</html>

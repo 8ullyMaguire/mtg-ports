@@ -15,6 +15,12 @@ invented MTG data.
 - Release helpers: `scripts/build-release-checksums.sh` (46-binary `SHA256SUMS`) and `scripts/install-port.sh` (checksum-verified install).
 - Clippy: fixed P41 `&&` no-effect error and cleared P08/P17 dead-code + unused-import warnings.
 
+## 2026-12-23 follow-up pass 2
+
+- Added `.github/workflows/a11y.yml` to build all 46 release binaries, install Playwright Chromium, and run `scripts/visual-audit/run.sh a11y` on push/PR/dispatch; added `.github/workflows/release.yml` to publish a checksummed 46-binary tarball plus `SHA256SUMS` and `install-port.sh` on `v*` tags.
+- Structural parity: P10 now has a branded banner, tabbed Home/Events/Players/Admin portal with API-backed Active/Upcoming/Winners cards; P36 card editor now has a sticky right-hand preview card with 745×1040 stage and debounced live preview (preview first on mobile). Screenshots refreshed under `docs/visual-pass/audit-2026-12-23/`; accessibility baseline committed at `docs/visual-pass/a11y/latest.json`.
+- Visual/a11y re-run after structural changes: visual **46/46 PASS**, accessibility **46/46 PASS**.
+
 ## Close-out verification
 
 `bash scripts/check-parity.sh`:

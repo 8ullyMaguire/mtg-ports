@@ -1,0 +1,52 @@
+name: a11y
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'crates/port-**'
+      - 'scripts/visual-audit/**'
+      - 'scripts/gate-port-**'
+      - '.github/workflows/a11y.yml'
+  pull_request:
+    paths:
+      - 'crates/port-**'
+      - 'scripts/visual-audit/**'
+      - 'scripts/gate-port-**'
+      - '.github/workflows/a11y.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  a11y:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build 46 release binaries
+        run: CARGO_TARGET_DIR="$PWD/target" cargo build --release --workspace --bins --locked
+      - name: Install Playwright Chromium
+        working-directory: scripts/visual-audit
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright-core install --with-deps chromium
+      - name: Run accessibility gate across all 46 ports
+        run: |
+          NODE_PATH="$PWD/scripts/visual-audit/node_modules" \
+          OUT_DIR="$PWD/docs/visual-pass/a11y" \
+          bash scripts/visual-audit/run.sh a11y
+      - name: Upload a11y report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: a11y-report
+          path: docs/visual-pass/a11y/latest.json
+          if-no-files-found: ignore
+          retention-days: 14

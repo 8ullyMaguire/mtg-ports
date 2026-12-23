@@ -98,6 +98,9 @@
     });
   }
 
+  var previewTimer = 0;
+  var lastPreviewUrl = "";
+
   async function renderPreview() {
     var spec = collectCardSpec();
     if (!spec.name || !spec.type_line) {
@@ -125,10 +128,19 @@
         img.src = url;
         box.appendChild(img);
       }
+      if (lastPreviewUrl) URL.revokeObjectURL(lastPreviewUrl);
+      lastPreviewUrl = url;
       setText("saveResult", "preview rendered (" + blob.size + " bytes)");
     } catch (err) {
       setText("saveResult", "render error: " + err);
     }
+  }
+
+  function schedulePreview() {
+    if (previewTimer) clearTimeout(previewTimer);
+    previewTimer = setTimeout(function () {
+      if (val("name") && val("typeLine")) renderPreview();
+    }, 450);
   }
 
   async function saveCard(ev) {
@@ -179,6 +191,8 @@
     var form = byId("cardForm");
     if (!form) return;
     form.addEventListener("submit", saveCard);
+    form.addEventListener("input", schedulePreview);
+    form.addEventListener("change", schedulePreview);
     var previewBtn = byId("previewBtn");
     if (previewBtn) previewBtn.addEventListener("click", renderPreview);
     var deleteBtn = byId("deleteBtn");

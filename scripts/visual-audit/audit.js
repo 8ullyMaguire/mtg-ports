@@ -1,12 +1,29 @@
 const { chromium } = require('playwright-core');
 const fs = require('fs');
 const path = require('path');
+const os = require('os');
 
 const serversFile = process.env.SERVERS || path.join(__dirname, 'servers.json');
 const servers = JSON.parse(fs.readFileSync(serversFile, 'utf8'));
 const out = process.env.OUT_DIR || path.resolve(__dirname, '../../docs/visual-pass/audit-latest');
 fs.mkdirSync(out, { recursive: true });
-const executablePath = process.env.CHROME_BIN || '/home/alvaro/.cache/ms-playwright/chromium-1243/chrome-linux64/chrome';
+function findChromium() {
+  if (process.env.CHROME_BIN) return process.env.CHROME_BIN;
+  const candidates = [];
+  if (chromium.executablePath) {
+    try { candidates.push(chromium.executablePath()); } catch (_) {}
+  }
+  const cache = path.join(os.homedir(), '.cache', 'ms-playwright');
+  if (fs.existsSync(cache)) {
+    for (const dir of fs.readdirSync(cache).filter(d => d.startsWith('chromium-')).sort().reverse()) {
+      candidates.push(path.join(cache, dir, 'chrome-linux64', 'chrome'));
+      candidates.push(path.join(cache, dir, 'chrome-linux', 'chrome'));
+    }
+  }
+  for (const c of candidates) if (c && fs.existsSync(c)) return c;
+  throw new Error('No Chromium found; run `npx playwright-core install chromium` or set CHROME_BIN');
+}
+const executablePath = findChromium();
 
 (async () => {
   const browser = await chromium.launch({ executablePath, args: ['--no-sandbox'] });

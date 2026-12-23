@@ -303,6 +303,9 @@ try:
     ui10 = http('GET', '/assets/index.html')
     assert b'P10 Gatherling local port' in ui10
     assert b'name="viewport"' in ui10 and b'@media' in ui10 and b'#a33b2a' in ui10
+    for needle in [b'role="tablist"', b'role="tab"', b'id="tab-home"', b'id="panel-events"', b'id="activeEvents"', b'id="upcomingEvents"', b'id="recentWinners"', b'class="portal-grid"']:
+        assert needle in ui10, needle
+    assert b'refreshPortal' in ui10
     print('HTTP walk PASS (api.php actions, REST reads/writes/auth, pages, deck download, embedded UI)')
     # Restart and verify state persisted under --data-dir.
     server.terminate(); server.wait(timeout=10)

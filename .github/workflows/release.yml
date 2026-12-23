@@ -1,0 +1,38 @@
+name: release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build 46 release binaries
+        run: CARGO_TARGET_DIR="$PWD/target" cargo build --release --workspace --bins --locked
+      - name: Write checksums and package release archive
+        run: |
+          bash scripts/build-release-checksums.sh --no-build "$RUNNER_TEMP/dist"
+          tar -C target/release -czf "$RUNNER_TEMP/mtg-ports-linux-x86_64-binaries.tar.gz" \
+            $(awk '{print $2}' "$RUNNER_TEMP/dist/SHA256SUMS")
+          sha256sum "$RUNNER_TEMP/mtg-ports-linux-x86_64-binaries.tar.gz" \
+            > "$RUNNER_TEMP/ARCHIVE-SHA256SUMS"
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            "$RUNNER_TEMP/mtg-ports-linux-x86_64-binaries.tar.gz" \
+            "$RUNNER_TEMP/ARCHIVE-SHA256SUMS" \
+            "$RUNNER_TEMP/dist/SHA256SUMS" \
+            scripts/install-port.sh \
+            --title "mtg-ports $GITHUB_REF_NAME" \
+            --generate-notes

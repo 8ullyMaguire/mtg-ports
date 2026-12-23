@@ -1246,6 +1246,7 @@ fn card_editor_html(
     body.push_str(&format!(
         "<p class=\"muted\">Canvas 745×1040 · clean-room procedural frames · <a href=\"/api/status\">status</a> · <a href=\"/templates\">templates</a></p>"
     ));
+    body.push_str("<div class=\"workspace\">");
     body.push_str(&format!(
         "<form id=\"cardForm\" data-card-id=\"{card_id}\" data-card-slug=\"{}\" class=\"editor\">",
         escape_html(rec.map(|r| r.slug.as_str()).unwrap_or(""))
@@ -1429,7 +1430,7 @@ fn card_editor_html(
 <a id=\"pdfLink\" target=\"_blank\" rel=\"noopener\">PDF</a></div>",
     );
     body.push_str("</form>");
-    body.push_str("<section class=\"preview\"><h3>Preview</h3><div id=\"previewBox\" aria-live=\"polite\"><p class=\"muted\" id=\"previewHint\">Press Render preview or save the card.</p></div></section>");
+    body.push_str("<section class=\"preview\" aria-labelledby=\"previewHeading\"><div class=\"preview-head\"><h3 id=\"previewHeading\">Preview</h3><span class=\"preview-badge\">745×1040</span></div><p class=\"preview-note\">Live preview updates after edits. Press Render preview or save the card.</p><div class=\"preview-stage\"><div id=\"previewBox\" aria-live=\"polite\"><p class=\"muted\" id=\"previewHint\">Press Render preview or save the card.</p></div></div></section></div>");
     body.push_str("<pre id=\"saveResult\" aria-live=\"polite\"></pre>");
     if let Some(r) = rec {
         body.push_str(&format!(
