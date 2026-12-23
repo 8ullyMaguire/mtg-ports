@@ -60,7 +60,8 @@ Committed fixture hashes:
 - `fixtures/expected_premodern.csv` — sha256 `e329ef9a357b26e4d685a85681651cee3d75e94a2459047bb315fbac466a3852`
   (expected Moxfield export for the built premodern fixture format).
 - `assets/app.css` — sha256 `f142d0c0077555a5e422d0ef4465ae62270e8b9d1a7224e6a3face6533061bb2`
-  (embedded server-rendered UI stylesheet).
+  (embedded stylesheet still served at `/static/app.css`; the rendered pages use the
+  observed plain browser-default inline style instead, matching the original UI).
 - `migrations/0001_init.sql` — sha256 `27ce5e9c942d7130f8f8204829744732ab5a6fb887ce0ca442dcec7b079908bf`
   (embedded idempotent SQLite schema).
 

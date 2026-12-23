@@ -1,0 +1,41 @@
+[
+ {
+  "name": "p11-local",
+  "port": 18911,
+  "desktop": {
+   "title": "🐴 MTG Tool",
+   "sw": 1280,
+   "cw": 1280,
+   "bg": "rgba(0, 0, 0, 0)",
+   "color": "rgb(0, 0, 0)",
+   "font": "\"Times New Roman\"",
+   "sheets": 1,
+   "styles": 1,
+   "links": 0,
+   "vp": "width=device-width, initial-scale=1",
+   "h1": "MTG Card Search",
+   "text": "Card Search Deck Validator\nMTG Card Search\n Search\nResults (0)",
+   "bad": [],
+   "inputs": 2,
+   "tables": 0
+  },
+  "mobile": {
+   "title": "🐴 MTG Tool",
+   "sw": 390,
+   "cw": 390,
+   "bg": "rgba(0, 0, 0, 0)",
+   "color": "rgb(0, 0, 0)",
+   "font": "\"Times New Roman\"",
+   "sheets": 1,
+   "styles": 1,
+   "links": 0,
+   "vp": "width=device-width, initial-scale=1",
+   "h1": "MTG Card Search",
+   "text": "Card Search Deck Validator\nMTG Card Search\n Search\nResults (0)",
+   "bad": [],
+   "inputs": 2,
+   "tables": 0
+  },
+  "ok": true
+ }
+]

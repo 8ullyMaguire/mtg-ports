@@ -1,0 +1,42 @@
+[
+ {
+  "name": "p11-local",
+  "port": 18911,
+  "issues": [],
+  "counts": {
+   "headings": 2,
+   "focusables": 4
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "Card Search",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Deck Validator",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "Scryfall query",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Search",
+    "outlineStyle": "auto",
+    "outlineWidth": 1,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ }
+]
