@@ -67,6 +67,18 @@ run_mutation "Chained to the Rocks ignores Mountain requirement" \
   'if name == "Chained to the Rocks" && !state.mountain_in_play(db) {' \
   'if false && name == "Chained to the Rocks" && !state.mountain_in_play(db) {'
 
+run_mutation "confidence markers suppressed in report renderers" \
+  'err >= 0.0005' \
+  'err >= 9.0'
+
+run_mutation "comparison probability reads turn 1 instead of the spell CMC turn" \
+  'let turn = cmc as usize;' \
+  'let turn = 1usize;'
+
+run_mutation "comparison includes non-shared spells" \
+  'if !in_all {' \
+  'if false {'
+
 restore
 trap - EXIT
 AFTER_SHA="$(sha256sum "$SRC" | awk '{print $1}')"

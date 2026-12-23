@@ -431,3 +431,112 @@ fn normalize_input_shapes_and_validation() {
     assert!(normalize_run_input(&serde_json::json!({"code": "4 Mountain", "maxturns": 99})).is_err());
     assert!(normalize_run_input(&serde_json::json!({"code": "4 Mountain", "on_the_draw": true, "on_the_play": true})).is_ok());
 }
+
+fn synthetic_card(name: &str, cmc: f64, casts: &[usize], draws: &[usize]) -> CardReport {
+    let probabilities = casts
+        .iter()
+        .zip(draws.iter())
+        .map(|(c, d)| if *d > 0 { Some(*c as f64 / *d as f64) } else { None })
+        .collect();
+    CardReport {
+        card: name.to_string(),
+        cmc,
+        drawn: draws.first().copied().unwrap_or(0),
+        casts_by_turn: casts.to_vec(),
+        draws_by_turn: draws.to_vec(),
+        probabilities,
+    }
+}
+
+fn synthetic_report(name: &str, maxturns: usize, cards: Vec<CardReport>) -> ReportView {
+    ReportView {
+        deck_name: name.to_string(),
+        deck_sha256: "0".repeat(64),
+        maxturns,
+        trials: 100,
+        on_the_draw: false,
+        mulligans: true,
+        hand_sizes: [(4, 0), (5, 1), (6, 10), (7, 89)].into_iter().collect(),
+        cards,
+        lines: Vec::new(),
+    }
+}
+
+#[test]
+fn report_ci_markers_match_observed_upstream_formats() {
+    // Plenty of successes/failures -> 84.0% +- 7.2% (approx); upstream prints
+    // numeric +- / &plusmn; / ± markers and never a placeholder.
+    let view = synthetic_report(
+        "ci",
+        2,
+        vec![synthetic_card("Lightning Bolt", 1.0, &[84, 90], &[100, 100])],
+    );
+    let text = render_report_text(&view);
+    assert!(text.contains("Cast by 1:  84.0%+-"), "{text}");
+    assert!(!text.contains("???"), "{text}");
+    let html = render_report_html(&view);
+    assert!(html.contains("84.0%&plusmn;"), "{html}");
+    assert!(!html.contains("???"), "{html}");
+    let reddit = render_report_reddit(&view);
+    assert!(reddit.contains("84.0%±"), "{reddit}");
+    assert!(!reddit.contains("???"), "{reddit}");
+
+    // Sparse samples must omit the marker entirely rather than print "+-???%".
+    let sparse = synthetic_report(
+        "sparse",
+        2,
+        vec![synthetic_card("Rare Card", 1.0, &[3, 4], &[10, 10])],
+    );
+    let sparse_text = render_report_text(&sparse);
+    assert!(!sparse_text.contains("???"), "{sparse_text}");
+    assert!(!sparse_text.contains("+-"), "{sparse_text}");
+    assert!(sparse_text.contains("Cast by 1:  30.0%"), "{sparse_text}");
+    let sparse_reddit = render_report_reddit(&sparse);
+    assert!(sparse_reddit.contains("| 30.0%"), "{sparse_reddit}");
+    assert!(!sparse_reddit.contains("±"), "{sparse_reddit}");
+}
+
+#[test]
+fn compare_shared_spells_on_curve_matches_observed_shape() {
+    let deck_a = synthetic_report(
+        "deck-a",
+        5,
+        vec![
+            synthetic_card("Lightning Bolt", 1.0, &[90, 95, 95, 95, 95], &[100; 5]),
+            synthetic_card("Siege Rhino", 4.0, &[0, 0, 0, 60, 80], &[100; 5]),
+            synthetic_card("Dig Through Time", 8.0, &[0; 5], &[100; 5]),
+            synthetic_card("Only In A", 2.0, &[10; 5], &[100; 5]),
+        ],
+    );
+    let deck_b = synthetic_report(
+        "deck-b",
+        5,
+        vec![
+            synthetic_card("Lightning Bolt", 1.0, &[70, 80, 80, 80, 80], &[100; 5]),
+            synthetic_card("Siege Rhino", 4.0, &[0, 0, 0, 40, 70], &[100; 5]),
+            synthetic_card("Dig Through Time", 8.0, &[0; 5], &[100; 5]),
+            synthetic_card("Only In B", 2.0, &[10; 5], &[100; 5]),
+        ],
+    );
+    let cmp = compare_decks(&[deck_a, deck_b]);
+    assert_eq!(cmp.object, "comparison");
+    assert_eq!(cmp.decks, vec!["deck-a", "deck-b"]);
+    let names: Vec<&str> = cmp.spells.iter().map(|s| s.card.as_str()).collect();
+    assert_eq!(names, vec!["Lightning Bolt", "Siege Rhino", "Dig Through Time"]);
+    assert_eq!(cmp.spells[0].values[0], Some(0.9));
+    assert_eq!(cmp.spells[0].values[1], Some(0.7));
+    // CMC 8 is outside maxturns=5: shared spell kept with blank cells (upstream behavior).
+    assert_eq!(cmp.spells[2].formatted, vec!["", ""]);
+    assert!(cmp.reddit.contains("The following percentages are for casts **on curve**"));
+    assert!(cmp.reddit.contains("Spell | deck-a | deck-b"));
+    assert!(cmp.reddit.contains("Lightning Bolt | "));
+    assert!(cmp.reddit.contains("90.0%±"), "{}", cmp.reddit);
+    assert!(cmp.reddit.contains("70.0%±"), "{}", cmp.reddit);
+    assert!(cmp.reddit.contains("Siege Rhino | "));
+    assert!(!cmp.reddit.contains("Only In A"), "{}", cmp.reddit);
+    assert!(!cmp.reddit.contains("Only In B"), "{}", cmp.reddit);
+    let bolt_pos = cmp.reddit.find("Lightning Bolt").unwrap();
+    let rhino_pos = cmp.reddit.find("Siege Rhino").unwrap();
+    let dig_pos = cmp.reddit.find("Dig Through Time").unwrap();
+    assert!(bolt_pos < rhino_pos && rhino_pos < dig_pos, "{}", cmp.reddit);
+}

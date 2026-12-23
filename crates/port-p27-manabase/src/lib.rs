@@ -1997,18 +1997,12 @@ pub fn render_report_text(r: &ReportView) -> String {
             if draws == 0 {
                 continue;
             }
-            let casts_f = casts as f64;
-            let draws_f = draws as f64;
-            let pct = casts_f / draws_f;
+            let pct = casts as f64 / draws as f64;
             line.push_str(&format!("  Cast by {}: {:>5.1}%", i + 1, pct * 100.0));
-            let failures = drops_fail(draws, casts);
-            let err = 1.96 * ((casts_f * failures) / draws_f.powi(3)).sqrt();
-            if casts >= 5 && failures >= 5.0 && draws >= 30 && err >= 0.0005 {
+            if let Some(err) = report_ci(casts, draws) {
                 line.push_str(&format!("+-{:.1}%", err * 100.0));
-            } else if err < 0.0005 {
-                line.push_str("        ");
             } else {
-                line.push_str("+-???%  ");
+                line.push_str("        ");
             }
         }
         out.push_str(&line);
@@ -2021,6 +2015,25 @@ fn drops_fail(draws: usize, casts: usize) -> f64 {
     draws.saturating_sub(casts) as f64
 }
 
+/// Normal-approximation 95% confidence half-width for a binomial proportion.
+/// Mirrors the upstream printed uncertainty markers: only emitted when both
+/// successes and failures are plentiful (and the rounded half-width is at least
+/// 0.05%); otherwise the marker is omitted rather than printed as a placeholder.
+fn report_ci(casts: usize, draws: usize) -> Option<f64> {
+    if draws == 0 {
+        return None;
+    }
+    let casts_f = casts as f64;
+    let draws_f = draws as f64;
+    let failures = drops_fail(draws, casts);
+    let err = 1.96 * ((casts_f * failures) / draws_f.powi(3)).sqrt();
+    if casts >= 5 && failures >= 5.0 && draws >= 30 && err >= 0.0005 {
+        Some(err)
+    } else {
+        None
+    }
+}
+
 pub fn render_report_html(r: &ReportView) -> String {
     let order = if r.on_the_draw {
         "On the Draw"
@@ -2029,14 +2042,14 @@ pub fn render_report_html(r: &ReportView) -> String {
     };
     let mut out = String::new();
     out.push_str(&format!(
-        "<html><head><title>Results for {}</title></head><body><h1>{} - {}</h1><p>Ran {} trials.</p><table><tr><th align=center>Card</th>",
+        "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Results for {}</title></head><body><h1>{} - {}</h1><p>Ran {} trials.</p><table><tr><th align=center scope=\"col\">Card</th>",
         escape_html(&r.deck_name),
         escape_html(&r.deck_name),
         order,
         r.trials
     ));
     for i in 1..=r.maxturns {
-        out.push_str(&format!("<th align=center width=100>Turn{}</th>", i));
+        out.push_str(&format!("<th align=center width=100 scope=\"col\">Turn{}</th>", i));
     }
     out.push_str("</tr>\n");
     for c in &r.cards {
@@ -2045,10 +2058,16 @@ pub fn render_report_html(r: &ReportView) -> String {
             let casts = *c.casts_by_turn.get(i).unwrap_or(&0);
             let draws = *c.draws_by_turn.get(i).unwrap_or(&0);
             if draws > 0 {
-                out.push_str(&format!(
-                    "<td align=center>{:.1}%</td>",
-                    (casts as f64 / draws as f64) * 100.0
-                ));
+                let pct = (casts as f64 / draws as f64) * 100.0;
+                if let Some(err) = report_ci(casts, draws) {
+                    out.push_str(&format!(
+                        "<td align=center>{:.1}%&plusmn;{:.1}%</td>",
+                        pct,
+                        err * 100.0
+                    ));
+                } else {
+                    out.push_str(&format!("<td align=center>{:.1}%</td>", pct));
+                }
             } else {
                 out.push_str("<td align=center></td>");
             }
@@ -2084,10 +2103,12 @@ pub fn render_report_reddit(r: &ReportView) -> String {
             let casts = *c.casts_by_turn.get(i).unwrap_or(&0);
             let draws = *c.draws_by_turn.get(i).unwrap_or(&0);
             if draws > 0 {
-                line.push_str(&format!(
-                    " | {:.1}%",
-                    (casts as f64 / draws as f64) * 100.0
-                ));
+                let pct = (casts as f64 / draws as f64) * 100.0;
+                if let Some(err) = report_ci(casts, draws) {
+                    line.push_str(&format!(" | {:.1}%±{:.1}%", pct, err * 100.0));
+                } else {
+                    line.push_str(&format!(" | {:.1}%", pct));
+                }
             } else {
                 line.push_str(" | ");
             }
@@ -2096,6 +2117,130 @@ pub fn render_report_reddit(r: &ReportView) -> String {
         out.push('\n');
     }
     out
+}
+
+// ---------------------------------------------------------------------------
+// On-curve deck comparison (upstream "Compare some decks that share spells")
+// ---------------------------------------------------------------------------
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct CompareSpell {
+    pub card: String,
+    pub cmc: f64,
+    /// On-curve cast probability (turn == CMC) per deck, in report order.
+    pub values: Vec<Option<f64>>,
+    pub formatted: Vec<String>,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct CompareOutput {
+    pub object: String,
+    pub decks: Vec<String>,
+    pub spells: Vec<CompareSpell>,
+    pub reddit: String,
+}
+
+/// One comparison cell: probability of casting a spell on curve (the turn
+/// matching its CMC), with the same ± half-width the upstream comparison table
+/// prints. Missing when the spell has no cast-by-CMC data (e.g. CMC > maxturns).
+fn compare_cell(card: &CardReport, maxturns: usize) -> (Option<f64>, String, Option<usize>, Option<usize>) {
+    let cmc = card.cmc;
+    if !cmc.is_finite() || cmc < 1.0 || (cmc.fract()).abs() > 1e-9 {
+        return (None, String::new(), None, None);
+    }
+    let turn = cmc as usize;
+    if turn > maxturns {
+        return (None, String::new(), None, None);
+    }
+    let idx = turn - 1;
+    let draws = card.draws_by_turn.get(idx).copied().unwrap_or(0);
+    if draws == 0 {
+        return (None, String::new(), None, None);
+    }
+    let casts = card.casts_by_turn.get(idx).copied().unwrap_or(0);
+    let pct = (casts as f64 / draws as f64) * 100.0;
+    let failures = draws.saturating_sub(casts) as f64;
+    let err = 1.96 * ((casts as f64 * failures) / (draws as f64).powi(3)).sqrt() * 100.0;
+    (
+        Some(casts as f64 / draws as f64),
+        format!("{:>5.1}%±{:.1}%", pct, err),
+        Some(casts),
+        Some(draws),
+    )
+}
+
+/// Compare decks that share spells, reproducing the upstream Reddit-markdown
+/// on-curve comparison table (intersection of non-land spell names, sorted by
+/// CMC then name, one column per deck).
+pub fn compare_decks(reports: &[ReportView]) -> CompareOutput {
+    let decks: Vec<String> = reports.iter().map(|r| r.deck_name.clone()).collect();
+    let mut spells: Vec<CompareSpell> = Vec::new();
+    if reports.len() >= 2 {
+        let first = &reports[0];
+        for card in &first.cards {
+            let in_all = reports[1..]
+                .iter()
+                .all(|r| r.cards.iter().any(|c| c.card == card.card));
+            if !in_all {
+                continue;
+            }
+            let mut values = Vec::new();
+            let mut formatted = Vec::new();
+            for r in reports {
+                let entry = r.cards.iter().find(|c| c.card == card.card);
+                let (prob, text) = match entry {
+                    Some(c) => {
+                        let (p, t, _, _) = compare_cell(c, r.maxturns);
+                        (p, t)
+                    }
+                    None => (None, String::new()),
+                };
+                values.push(prob);
+                formatted.push(text);
+            }
+            spells.push(CompareSpell {
+                card: card.card.clone(),
+                cmc: card.cmc,
+                values,
+                formatted,
+            });
+        }
+        spells.sort_by(|a, b| {
+            a.cmc
+                .partial_cmp(&b.cmc)
+                .unwrap_or(std::cmp::Ordering::Equal)
+                .then_with(|| a.card.cmp(&b.card))
+        });
+    }
+    let mut reddit = String::new();
+    reddit.push_str("\nThe following percentages are for casts **on curve**, i.e. cast the turn of their CMC.\n\n");
+    reddit.push_str("Spell");
+    for deck in &decks {
+        reddit.push_str(&format!(" | {}", deck));
+    }
+    reddit.push_str("\n----");
+    for _ in &decks {
+        reddit.push_str("|----");
+    }
+    reddit.push('\n');
+    for spell in &spells {
+        reddit.push_str(&spell.card);
+        for cell in &spell.formatted {
+            if cell.is_empty() {
+                reddit.push_str(" | ");
+            } else {
+                reddit.push_str(&format!(" | {}", cell));
+            }
+        }
+        reddit.push('\n');
+    }
+    reddit.push('\n');
+    CompareOutput {
+        object: "comparison".to_string(),
+        decks,
+        spells,
+        reddit,
+    }
 }
 
 pub fn escape_html(s: &str) -> String {
