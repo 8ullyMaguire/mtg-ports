@@ -100,6 +100,10 @@ Rules: 1 port per isolated git worktree; originals observed strictly as black bo
 - P32 MTG Mazz3rr — agent-37 (parity/p32-mtg-mazz3rr; black-box CLI/Wayback best effort)
 - P18 Deckscraper — agent-38 (parity/p18-deckscraper; black-box CLI/Wayback best effort)
 - P28 MTG Recommender — agent-39 (parity/p28-mtgrecommender; black-box CLI/Wayback best effort)
+- P34 Magic Preconstructed Decks — agent-40 (parity/p34-magic-preconstructed-decks; black-box CLI/Wayback best effort)
+- P42 MTG Card Analyzer — agent-41 (parity/p42-mtg-card-analyzer; black-box CLI/Wayback best effort)
+- P46 MTG to XMage — agent-42 (parity/p46-mtg-to-xmage; black-box CLI/docs best effort)
+- P11 Legality Checker — agent-43 (parity/p11-legality-checker; black-box CLI/Wayback best effort)
 
 ## Turn log (append one line per turn with commit/gate; do not rewrite history)
 
