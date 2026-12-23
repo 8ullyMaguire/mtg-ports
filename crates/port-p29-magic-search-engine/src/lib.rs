@@ -23,7 +23,7 @@ pub const FIXTURE_EXPECTED_CARD: &str = include_str!("../fixtures/expected-card.
 pub const MIGRATION_SQL: &str = include_str!("../migrations/0001_init.sql");
 pub const FIXTURE_PROVENANCE: &str = "Clean-room hand-authored fixture for the P29 magic-search-engine parity port. Card names and rules facts are public Magic: The Gathering facts; oracle_ids use the p29-fixture-* prefix and prices/artists are synthetic fixture values, not live market or credit data. No upstream source, database, or scraped data is copied.";
 pub const ATTRIBUTION: &str = "Clean-room behavior port of taw/magic-search-engine / mtg.wtf (MIT upstream reference; no upstream code or data copied).";
-pub const ROUTE_COUNT: usize = 34;
+pub const ROUTE_COUNT: usize = 44;
 
 // ---------------------------------------------------------------------------
 // Fixture / database model
@@ -2642,6 +2642,370 @@ pub fn fts_search(conn: &Connection, q: &str, limit: usize) -> Result<Vec<Value>
         out.push(upstream_card_json(&card, &printing));
     }
     Ok(out)
+}
+
+fn color_label(value: &str) -> String {
+    let v = value.trim().to_lowercase();
+    match v.as_str() {
+        "colorless" => "colorless".into(),
+        "multicolor" => "multicolor".into(),
+        _ => v
+            .chars()
+            .filter(|c| "wubrgc".contains(*c))
+            .map(|c| c.to_ascii_uppercase())
+            .collect(),
+    }
+}
+
+fn cmp_phrase(cmp: Cmp) -> &'static str {
+    match cmp {
+        Cmp::Eq => "is equal to",
+        Cmp::Ne => "is not equal to",
+        Cmp::Ge => "is at least",
+        Cmp::Gt => "is greater than",
+        Cmp::Le => "is at most",
+        Cmp::Lt => "is less than",
+    }
+}
+
+fn describe_term(term: &Term, negated: bool) -> String {
+    match term {
+        Term::NameContains(v) => {
+            if negated {
+                format!("the name does not include \"{v}\"")
+            } else {
+                format!("the name includes \"{v}\"")
+            }
+        }
+        Term::NameExact(v) => {
+            if negated {
+                format!("the name is not exactly \"{v}\"")
+            } else {
+                format!("the name is exactly \"{v}\"")
+            }
+        }
+        Term::Field { key, cmp, value } => {
+            let q = format!("\"{value}\"");
+            let label = match key.as_str() {
+                "type" => "the card types",
+                "oracle" => "the Oracle text",
+                "fulloracle" => "the Oracle or flavor text",
+                "flavor" => "the flavor text",
+                "artist" => "the artist",
+                "keyword" => "the keywords",
+                "rulings" => "the ruling text",
+                "any" => "any text",
+                "layout" => "the card layout",
+                "watermark" => "the watermark",
+                "block" => "the set block",
+                "produces" => "the mana produced",
+                "cast" => "the mana colors it can be cast with",
+                _ => "",
+            };
+            if !label.is_empty() {
+                let include = !matches!(cmp, Cmp::Ne);
+                let verb = match cmp {
+                    Cmp::Gt => "include more than",
+                    Cmp::Ne => "don't include",
+                    _ => "include",
+                };
+                return if negated {
+                    format!("{label} {} {q}", if include { "don't include" } else { "include" })
+                } else {
+                    format!("{label} {verb} {q}")
+                };
+            }
+            match key.as_str() {
+                "format" => {
+                    let f = format_display(value);
+                    if negated {
+                        format!("the card is not legal in {f}")
+                    } else {
+                        format!("the card is legal or restricted in {f}")
+                    }
+                }
+                "banned" => {
+                    if negated {
+                        format!("the card is not banned in {}", format_display(value))
+                    } else {
+                        format!("the card is banned in {}", format_display(value))
+                    }
+                }
+                "restricted" => {
+                    if negated {
+                        format!("the card is not restricted in {}", format_display(value))
+                    } else {
+                        format!("the card is restricted in {}", format_display(value))
+                    }
+                }
+                "color" => {
+                    let c = color_label(value);
+                    let phrase = match cmp {
+                        Cmp::Eq => format!("the colors are exactly {c}"),
+                        Cmp::Ne => format!("the colors are not {c}"),
+                        _ => format!("the colors include {c}"),
+                    };
+                    if negated {
+                        format!("it is not the case that {phrase}")
+                    } else {
+                        phrase
+                    }
+                }
+                "identity" => {
+                    let c = color_label(value);
+                    let phrase = match cmp {
+                        Cmp::Eq => format!("the color identity is exactly {c}"),
+                        Cmp::Ne => format!("the color identity is not {c}"),
+                        _ => format!("the color identity includes {c}"),
+                    };
+                    if negated {
+                        format!("it is not the case that {phrase}")
+                    } else {
+                        phrase
+                    }
+                }
+                "rarity" => {
+                    let r = value.to_lowercase();
+                    let phrase = match cmp {
+                        Cmp::Ge | Cmp::Gt => format!("the rarity is at least {r}"),
+                        Cmp::Eq | Cmp::Ne => format!("the rarity is {}", r),
+                        _ => format!("the rarity {} {r}", cmp_phrase(*cmp)),
+                    };
+                    if negated {
+                        format!("it is not the case that {phrase}")
+                    } else {
+                        phrase
+                    }
+                }
+                "set" => {
+                    let phrase = if matches!(cmp, Cmp::Ne) {
+                        format!("the set is not {q}")
+                    } else {
+                        format!("the set is {q}")
+                    };
+                    if negated {
+                        format!("it is not the case that {phrase}")
+                    } else {
+                        phrase
+                    }
+                }
+                "mv" => {
+                    let phrase = format!("the mana value {} {value}", cmp_phrase(*cmp));
+                    if negated {
+                        format!("it is not the case that {phrase}")
+                    } else {
+                        phrase
+                    }
+                }
+                "mana" => {
+                    let phrase = format!("the mana cost {} {value}", cmp_phrase(*cmp));
+                    if negated {
+                        format!("it is not the case that {phrase}")
+                    } else {
+                        phrase
+                    }
+                }
+                "pow" => format!("the power {} {value}", cmp_phrase(*cmp)),
+                "tou" => format!("the toughness {} {value}", cmp_phrase(*cmp)),
+                "pt" => format!("the power plus toughness {} {value}", cmp_phrase(*cmp)),
+                "loyalty" => format!("the loyalty {} {value}", cmp_phrase(*cmp)),
+                "defense" => format!("the defense {} {value}", cmp_phrase(*cmp)),
+                "year" => format!("the release year {} {value}", cmp_phrase(*cmp)),
+                "prints" => format!("the number of printings {} {value}", cmp_phrase(*cmp)),
+                "paperprints" => format!(
+                    "the number of paper printings {} {value}",
+                    cmp_phrase(*cmp)
+                ),
+                "sets" => format!("the number of distinct sets {} {value}", cmp_phrase(*cmp)),
+                "number" => format!("the collector number {} {value}", cmp_phrase(*cmp)),
+                "is" => format!("the card is {value}"),
+                _ => format!("{key} {} {value}", cmp_phrase(*cmp)),
+            }
+        }
+    }
+}
+
+fn describe_expr(expr: &Expr, negated: bool) -> String {
+    match expr {
+        Expr::None => String::new(),
+        Expr::Pred(t) => describe_term(t, negated),
+        Expr::Not(inner) => match inner.as_ref() {
+            Expr::Pred(t) => describe_term(t, !negated),
+            _ => {
+                let d = describe_expr(inner, false);
+                if negated {
+                    d
+                } else {
+                    format!("it is not the case that {d}")
+                }
+            }
+        },
+        Expr::And(items) => {
+            let parts: Vec<String> = items
+                .iter()
+                .map(|e| {
+                    let part = describe_expr(e, false);
+                    if matches!(e, Expr::Or(_)) {
+                        format!("({part})")
+                    } else {
+                        part
+                    }
+                })
+                .filter(|s| !s.is_empty())
+                .collect();
+            let joined = parts.join(" and ");
+            if negated {
+                format!("it is not the case that {joined}")
+            } else {
+                joined
+            }
+        }
+        Expr::Or(items) => {
+            let parts: Vec<String> = items
+                .iter()
+                .map(|e| {
+                    let part = describe_expr(e, false);
+                    if matches!(e, Expr::And(_)) {
+                        format!("({part})")
+                    } else {
+                        part
+                    }
+                })
+                .filter(|s| !s.is_empty())
+                .collect();
+            let joined = parts.join(" or ");
+            if negated {
+                format!("it is not the case that {joined}")
+            } else {
+                joined
+            }
+        }
+    }
+}
+
+/// Human-readable description of a parsed query, mirroring the original
+/// "N cards found where ..." result summary as a clean-room implementation.
+pub fn describe_query(expr: &Expr) -> String {
+    describe_expr(expr, false)
+}
+
+/// URL slug used by `/artist/{slug}` links (lowercase alphanumerics, runs of
+/// other characters collapsed to a single underscore).
+pub fn artist_slug(name: &str) -> String {
+    let mut out = String::new();
+    let mut last_sep = false;
+    for ch in name.chars() {
+        if ch.is_alphanumeric() {
+            for lc in ch.to_lowercase() {
+                out.push(lc);
+            }
+            last_sep = false;
+        } else if !out.is_empty() && !last_sep {
+            out.push('_');
+            last_sep = true;
+        }
+    }
+    while out.ends_with('_') {
+        out.pop();
+    }
+    out
+}
+
+/// One parsed decklist row for the `/deck/visualize` page.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DeckLine {
+    pub quantity: u32,
+    pub name: String,
+    pub set: Option<String>,
+    pub number: Option<String>,
+    pub sideboard: bool,
+}
+
+/// Parse common plain-text decklist lines such as `4 Lightning Bolt`,
+/// `4 Lightning Bolt (2XM) 117`, `1 Lightning Bolt [M10]`, or `2x Forest`,
+/// with `Sideboard` / `Deck` section markers.
+pub fn parse_decklist(text: &str) -> Vec<DeckLine> {
+    let mut out = Vec::new();
+    let mut sideboard = false;
+    for raw in text.lines() {
+        let line = raw.trim();
+        if line.is_empty() || line.starts_with("//") || line.starts_with('#') {
+            continue;
+        }
+        let low = line.trim_end_matches(':').trim().to_lowercase();
+        match low.as_str() {
+            "sideboard" | "side board" => {
+                sideboard = true;
+                continue;
+            }
+            "deck" | "main" | "mainboard" | "main deck" => {
+                sideboard = false;
+                continue;
+            }
+            "commander" => {
+                sideboard = false;
+                continue;
+            }
+            _ => {}
+        }
+        let mut rest = line;
+        let mut quantity: u32 = 0;
+        let digits: String = rest.chars().take_while(|c| c.is_ascii_digit()).collect();
+        if !digits.is_empty() {
+            if let Ok(n) = digits.parse::<u32>() {
+                quantity = n;
+            }
+            rest = &rest[digits.len()..];
+            rest = rest.trim_start();
+            if let Some(stripped) = rest.strip_prefix('x').or_else(|| rest.strip_prefix('X')) {
+                rest = stripped.trim_start();
+            }
+        }
+        let mut name_part = rest.replace("*F*", " ").replace("*E*", " ");
+        name_part = name_part.trim().to_string();
+        if name_part.is_empty() {
+            continue;
+        }
+        let mut set = None;
+        let mut number = None;
+        if let Some(open_idx) = name_part.rfind(|c| c == '(' || c == '[') {
+            let close = if name_part.as_bytes()[open_idx] == b'(' { ')' } else { ']' };
+            if let Some(close_rel) = name_part[open_idx + 1..].find(close) {
+                let close_idx = open_idx + 1 + close_rel;
+                let inside = name_part[open_idx + 1..close_idx].trim();
+                let tail = name_part[close_idx + 1..].trim();
+                let tail_ok = tail.is_empty() || tail.chars().all(|c| c.is_ascii_digit());
+                let inside_ok = !inside.is_empty()
+                    && !inside.contains(char::is_whitespace)
+                    && inside.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-');
+                if tail_ok && inside_ok {
+                    set = Some(inside.to_lowercase());
+                    if !tail.is_empty() {
+                        number = Some(tail.to_string());
+                    }
+                    name_part = name_part[..open_idx].trim().to_string();
+                }
+            }
+        }
+        let name = name_part
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ");
+        if name.is_empty() {
+            continue;
+        }
+        if quantity == 0 {
+            quantity = 1;
+        }
+        out.push(DeckLine {
+            quantity,
+            name,
+            set,
+            number,
+            sideboard,
+        });
+    }
+    out
 }
 
 #[cfg(test)]

@@ -3,49 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>mtg.wtf port · card search</title>
+<meta name="description" content="Local clean-room mtg.wtf card search port">
+<title>mtg.wtf</title>
 <link rel="stylesheet" href="/static/style.css">
 <script src="/static/app.js" defer></script>
 </head>
-<body>
-<header class="site-header">
-  <a class="brand" href="/">mtg.wtf <span>port</span></a>
-  <form class="search-form" action="/card" method="get" role="search">
-    <label class="sr-only" for="site-search">Search cards</label>
-    <input id="site-search" name="q" type="search" list="card-names" autocomplete="off" placeholder="Lightning Bolt, t:goblin, c:wu o:&quot;draw a card&quot;">
-    <datalist id="card-names"></datalist>
-    <button type="submit">Search</button>
-  </form>
-  <nav class="site-nav" aria-label="Sections">
-    <a href="/card">Cards</a>
-    <a href="/set">Sets</a>
-    <a href="/format">Formats</a>
-    <a href="/random">Random</a>
-    <a href="/help/syntax">Syntax</a>
-  </nav>
+<body class="empty-page">
+<div class="container">
+<header class="site-head">
+<h1 class="site-logo"><a href="/">mtg.wtf</a></h1>
+<form class="search-row" action="/card" method="get" role="search">
+<label class="sr-only" for="q">Search cards</label>
+<input id="q" name="q" type="search" list="card-names" autocomplete="off" autocapitalize="off" placeholder="Lightning Bolt, t:goblin, c=wu" value="">
+<datalist id="card-names"></datalist>
+<button class="btn-outline" type="submit">Search</button>
+</form>
 </header>
-<main class="container">
-  <section class="panel hero">
-    <h1>Magic card search</h1>
-    <p>Local single-binary clean-room port of mtg.wtf / magic-search-engine. Search the embedded clean-room fixture or your imported card fixture with the query grammar below.</p>
-    <form class="big-search" action="/card" method="get">
-      <label for="home-search">Query</label>
-      <input id="home-search" name="q" type="search" list="card-names" placeholder="c=wu t:instant mv&lt;=2" autocomplete="off">
-      <button type="submit">Search cards</button>
-    </form>
-    <div class="quick-links">
-      <a class="button-link" href="/card?q=t%3Acreature">Creatures</a>
-      <a class="button-link" href="/card?q=f%3Amodern">Modern legal</a>
-      <a class="button-link" href="/card?q=r%3E%3Drare">Rare or better</a>
-      <a class="button-link" href="/random">Random card</a>
-      <a class="button-link" href="/help/syntax">Syntax help</a>
-    </div>
-    <div id="quick-results" aria-live="polite"></div>
-  </section>
+<main class="page-main">
 </main>
-<footer>
-  <p>Local clean-room P29 magic-search-engine / mtg.wtf parity port · single Rust binary · fixture data only · no network or Ruby runtime.</p>
-  <p><a href="/about">About</a> · <a href="/help/syntax">Syntax help</a> · <a href="/help/rules">Rules</a> · <a href="/help/contact">Contact</a></p>
+</div>
+<footer class="site-footer">
+<nav class="footer-nav" aria-label="Site links">
+<div class="nav-row"><a href="/help/syntax">Syntax Help</a><span class="dot" aria-hidden="true">•</span><a href="/help/rules">Rules</a><span class="dot" aria-hidden="true">•</span><a href="/help/contact">Contact</a></div>
+<div class="nav-row"><a href="/set">Sets</a><span class="dot" aria-hidden="true">•</span><a href="/artist">Artists</a><span class="dot" aria-hidden="true">•</span><a href="/format">Formats</a><span class="dot" aria-hidden="true">•</span><a href="/sealed">Sealed</a><span class="dot" aria-hidden="true">•</span><a href="/pack">Packs</a><span class="dot" aria-hidden="true">•</span><a href="/product">Products</a><span class="dot" aria-hidden="true">•</span><a href="/limited_format">Limited Formats</a><span class="dot" aria-hidden="true">•</span><a href="/deck">Decks</a><span class="dot" aria-hidden="true">•</span><a href="/deck/visualize">View Your Deck</a><span class="dot" aria-hidden="true">•</span><a href="/settings">Settings</a></div>
+</nav>
+<p class="port-note">Clean-room local P29 port · single Rust binary · fixture data only · <a href="/about">About</a></p>
 </footer>
 </body>
 </html>
