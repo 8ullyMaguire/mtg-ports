@@ -20,8 +20,8 @@ for r in rows:
             sys.exit(f'empty {k} in {r.get("id")}')
     if r['status'] not in allowed:
         sys.exit(f'bad status in {r["id"]}: {r["status"]}')
-if len(rows) != 20:
-    sys.exit(f'expected 20 P07 rows, got {len(rows)}')
+if len(rows) != 21:
+    sys.exit(f'expected 21 P07 rows, got {len(rows)}')
 print(f'parity rows: {len(rows)}; pass={sum(r["status"]=="pass" for r in rows)} blocked={sum(r["status"]=="blocked" for r in rows)} out={sum(r["status"]=="out-of-scope" for r in rows)}')
 PY
 cargo test -p port-p07-forge --quiet
@@ -349,8 +349,10 @@ try:
     sock.close()
 
     ui = request('GET', '/').decode()
-    for needle in ['Forge port (P07)', 'id="shopBuy"', 'id="puzzleCheck"', 'id="gauntletStart"', 'id="replayShow"', 'id="netCreate"', 'Planar Conquest', 'Provenance']:
+    for needle in ['Forge port (P07)', 'id="shopBuy"', 'id="puzzleCheck"', 'id="gauntletStart"', 'id="replayShow"', 'id="netCreate"', 'Planar Conquest', 'Provenance', 'Play Mode: Constructed', 'id="duelRun"', 'role="tablist"', 'aria-live="polite"', 'for="shopKind"', ':focus-visible']:
         assert needle in ui, f'embedded UI missing {needle}'
+    for needle in ['https://', 'cdn.']:
+        assert needle not in ui, f'embedded UI has external asset reference {needle}'
     ui_spa = request('GET', '/some/client/path').decode()
     assert 'Forge port (P07)' in ui_spa
 

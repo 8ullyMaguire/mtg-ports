@@ -1,0 +1,70 @@
+[
+ {
+  "name": "port-p07-forge",
+  "port": 8079,
+  "issues": [],
+  "counts": {
+   "headings": 3,
+   "focusables": 112
+  },
+  "focus": [
+   {
+    "tag": "button",
+    "name": "Forge port (P07)\n\nRust rules core · game",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Home",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Deck Editor",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Constructed",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "select",
+    "name": "Starter Duel\nBolt Kill\nDeterministic Shu",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "duelSeed",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Run duel",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "Refresh scenarios",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ }
+]

@@ -701,6 +701,63 @@ fn p07_deck_editor_browser_ui() {
 }
 
 #[test]
+fn p07_constructed_lobby_ui() {
+    let html = ui::INDEX_HTML;
+    for needle in [
+        "Play Mode: Constructed",
+        "id=\"duelRun\"",
+        "id=\"duelScenario\"",
+        "id=\"duelSeed\"",
+        "id=\"duelOut\"",
+        "role=\"tablist\"",
+        "aria-selected=\"true\"",
+        "aria-live=\"polite\"",
+        ":focus-visible",
+        "@media(max-width:820px)",
+        "Skip to main content",
+    ] {
+        assert!(html.contains(needle), "embedded UI missing {needle}");
+    }
+    // Every form control must have an explicit label association.
+    for pat in ["<input id=\"", "<select id=\"", "<textarea id=\""] {
+        let mut pos = 0;
+        while let Some(found) = html[pos..].find(pat) {
+            let start = pos + found + pat.len();
+            let end = start + html[start..].find('"').expect("unterminated id attribute");
+            let id = &html[start..end];
+            assert!(
+                html.contains(&format!("for=\"{id}\"")),
+                "form control {id} has no label[for]"
+            );
+            pos = end;
+        }
+    }
+    // Every ARIA tab controls an existing panel, and exactly one starts active.
+    let mut tab_count = 0;
+    let mut pos = 0;
+    while let Some(found) = html[pos..].find("<button role=\"tab\"") {
+        tab_count += 1;
+        let chunk = &html[pos + found..];
+        let controls_at = chunk
+            .find("aria-controls=\"")
+            .expect("tab without aria-controls")
+            + "aria-controls=\"".len();
+        let controls_end = controls_at
+            + chunk[controls_at..].find('"').expect("unterminated aria-controls");
+        let panel_id = &chunk[controls_at..controls_end];
+        assert!(
+            html.contains(&format!("id=\"{panel_id}\"")),
+            "tab controls missing panel {panel_id}"
+        );
+        pos += found + 18;
+    }
+    assert_eq!(tab_count, 13);
+    assert_eq!(html.matches("aria-selected=\"true\"").count(), 1);
+    assert_eq!(html.matches("class=\"panel active\"").count(), 1);
+    assert_eq!(html.matches("class=\"panel\"").count() + 1, tab_count);
+}
+
+#[test]
 fn p07_limited_sealed_draft() {
     let (_dir, conn, _path) = setup();
     let sealed = modes::limited_sealed(&conn, 7, 6, "starter").unwrap();
