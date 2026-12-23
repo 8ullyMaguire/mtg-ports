@@ -1,0 +1,171 @@
+{
+ "agent": 13,
+ "port": "P26",
+ "crate": "port-p26-landlord",
+ "branch": "parity/p26-landlord",
+ "commit": "b61c27c",
+ "status": "done",
+ "original_method": "Strictly black-box observation of the rendered original in headless Chromium (browser_exec session swarm-p26): Wayback capture 20241106054515 of https://mtgoncurve.com/ for the calculator (Vue SPA with Bulma classes, full DOM/controls/computed styles read from the rendered page) and capture 20240927155413 for /about; screenshots paired at 1280x900 and 390x844 via CDP Emulation.setDeviceMetricsOverride. X11 desktop computer_use was unavailable here, so no desktop tool was used. Upstream source was never inspected/read/grepped/copied. Live domain checked: https://mtgoncurve.com/ is now a parked domain-for-sale page (HTTP 200, 1005 bytes, do not use). The archived simulation worker (landlord.worker.js) cannot start under Wayback (window worker error ' @:'), so the original results table stayed header-only at (0 / 1,000,000 runs); post-run original behaviour could not be observed.",
+ "url": "https://web.archive.org/web/20241106054515/https://mtgoncurve.com/ and https://web.archive.org/web/20240927155413/https://mtgoncurve.com/about (live https://mtgoncurve.com/ is parked)",
+ "build": "CARGO_TARGET_DIR=$PWD/target cargo build --release -p port-p26-landlord",
+ "launch": "./target/release/port-p26-landlord --data-dir <scratch tmp>/data --headless serve --addr 127.0.0.1:42751 (polled /healthz -> 200)",
+ "surfaces_walked": [
+  "orig / desktop 1280x900 (header brand+tagline+nav+green Copy link, Inputs card, striped 7-column results table header only) and /about desktop+mobile",
+  "orig / at 390x844 (measured scrollWidth 409 vs clientWidth 390 = original header overflows; capture only, no modification)",
+  "local / before: serif/native dev UI, chart fills 0px computed width, Mana Sources/Deck Statistics panels visible empty (hidden overridden by flex), nav Calculator/About/Status JSON/Health, Copy link in card, serif card-border layout, default (5000 / 5000 runs)",
+  "local / after: empty desktop+mobile, populated desktop+mobile (table, proportional chart, Mana Sources, Deck Statistics), stats area desktop, about desktop+mobile",
+  "local functional re-drive: load sample deck, auto-run, permalink ?v0= round-trip, invalid deck error state (textarea.is-danger + error box, panels hidden), empty deck state (no stale error, panels hidden), header Copy link (copies URL on / and /about), keyboard Tab focus ring",
+  "local a11y: scripts/visual-audit/a11y.js home audit and manual focus/computed-style checks"
+ ],
+ "gaps": [
+  {
+   "id": "P26-G1",
+   "severity": "P2",
+   "type": "visual",
+   "evidence": "Before/after screenshots and computed styles: local used serif/native card with 1px border, blue nav links, h1 'MTG on Curve', no tagline, Copy link inside the card; observed original (Wayback 20241106054515) is a white Bulma-style page: Georgia 32px/600 brand with small mark, tagline 20px, dark #4a4a4a nav links, green header Copy link button, shadow-only card (max-width 1152, one-third column 368px, card padding 24px).",
+   "files": [
+    "crates/port-p26-landlord/assets/index.html",
+    "crates/port-p26-landlord/assets/style.css",
+    "crates/port-p26-landlord/assets/app.js",
+    "scripts/gate-port-p26-landlord.sh"
+   ],
+   "fix": "Rebuilt the clean-room shell to the observed layout: brand h1 with decorative SVG leaf mark (aria-hidden) + 32px title, tagline, dark nav, green #2e8449 header Copy link (AA green; original #48c774 fails WCAG white-text contrast), shadow-only card, 1152/368/24px geometry, Georgia text with sans form controls; Copy link works on /about too.",
+   "status": "fixed"
+  },
+  {
+   "id": "P26-G2",
+   "severity": "P2",
+   "type": "functional",
+   "evidence": "Before: every .chart-fill computed display:inline and getBoundingClientRect().width=0 despite inline width:95.5% etc (10 rows measured track=466px fill=0); screenshot showed full grey tracks with no bars. After: fills display:block, widths [429,429,311,429,261,429,435,435,332,194] px on the same 466px class track, proportional to 95.5/69.8/57.5/43.3%.",
+   "files": [
+    "crates/port-p26-landlord/assets/style.css",
+    "crates/port-p26-landlord/assets/app.js",
+    "crates/port-p26-landlord/src/tests.rs"
+   ],
+   "fix": "Made .chart-track/.chart-fill block boxes, removed min-width so 0% stays 0, added role=list/listitem + aria-label per bar, highlighted styling for >=90%.",
+   "status": "fixed"
+  },
+  {
+   "id": "P26-G3",
+   "severity": "P2",
+   "type": "functional",
+   "evidence": "Before: #stats-panel had hidden=true yet computed display:flex (because .columns{display:flex} outranked the UA [hidden] rule), so empty Mana Sources and Deck Statistics tables showed before a run, after clearing the deck, and on API errors. After: statsDisplay none in empty/invalid state; flex only after a successful run, chart display block only with rows.",
+   "files": [
+    "crates/port-p26-landlord/assets/style.css",
+    "crates/port-p26-landlord/assets/app.js",
+    "crates/port-p26-landlord/src/tests.rs"
+   ],
+   "fix": "Added [hidden]{display:none!important}; clearResults() empties and hides both panels; error branch clears stale results; requestId is incremented before the empty-deck early return so an in-flight error can no longer re-show over an emptied deck (verified: empty after invalid gives errHidden true, stats none).",
+   "status": "fixed"
+  },
+  {
+   "id": "P26-G4",
+   "severity": "P2",
+   "type": "functional",
+   "evidence": "Original home shows empty deck textarea with red is-danger border (#f14668), land label 'Mulligan on [ 0, 1, 6, 7 ] lands:' and a run counter '(0 / 1,000,000 runs)'. Before local: textarea stayed neutral on empty/invalid (now toggled to 'textarea is-danger' on invalid/empty, 'textarea' after success), label rendered '0,1,6,7' (now '[ 0, 1, 6, 7 ]'), counter was blank until a run (now initialised to '(0 / 5,000 runs)' and '(5,000 / 5,000 runs)' with en-US grouping).",
+   "files": [
+    "crates/port-p26-landlord/assets/index.html",
+    "crates/port-p26-landlord/assets/style.css",
+    "crates/port-p26-landlord/assets/app.js"
+   ],
+   "fix": "Added setDeckDanger(), bracketed land-label formatting, localized updateRunCount(0,currentRuns()) on load and per run; added the original-style longer P(mana|turn)/P(mana)/P(play)/Turn tooltips; wired runs input to refresh idle counter.",
+   "status": "fixed"
+  },
+  {
+   "id": "P26-G5",
+   "severity": "P3",
+   "type": "visual",
+   "evidence": "Before screenshot: Deck Statistics listed 60+ raw mana pip spans per tag, wrapping over several lines. After screenshot: compact chips '60 cards U 8 R 20 G 12 C 8', '24 lands U 6 R 16 G 8', plus one-line values for expected cards/lands, average CMC and recommended lands.",
+   "files": [
+    "crates/port-p26-landlord/assets/app.js",
+    "crates/port-p26-landlord/assets/style.css"
+   ],
+   "fix": "Replaced pip runs with manaCounts() pill+count pairs, shrink-wrapped .tag chips and AA-contrast pip colours (w dark-on-light, u #2b6ca3, b #3b3b3b, r #a8332a, g #2f7a45).",
+   "status": "fixed"
+  },
+  {
+   "id": "P26-G6",
+   "severity": "P3",
+   "type": "visual/content",
+   "evidence": "Original /about (Wayback 20240927155413) is a flat full-width document with Georgia h2 headings separated by rules: Usage, Interpreting the results, Assumptions, 'So what is the simulation capable of modeling?', Advanced, Acknowledgments. Before local: one large boxed card, 4 Usage steps, missing capability section and trademark note. After: flat h2+hr layout at 1152px with all six sections, 5 Usage steps, P(mana|turn)/P(mana)/P(play) explanations, AA assumptions, capabilities, modifiers and clean-room acknowledgments; sw=cw at 1280 and 390.",
+   "files": [
+    "crates/port-p26-landlord/assets/index.html",
+    "crates/port-p26-landlord/assets/style.css"
+   ],
+   "fix": "Restructured the About view to the observed outline and typography (h2 1.75rem, hr separators, 2rem list indent); kept local truthful attribution and no third-party URLs (single embedded file remains free of http/https).",
+   "status": "fixed"
+  },
+  {
+   "id": "P26-G7",
+   "severity": "P3",
+   "type": "a11y",
+   "evidence": "Manual baseline: textarea focus computed outlineStyle none (browser default suppressed), results body used only th/td without scopes on chart/h3 headings semantics, brand glyph on gradient would fail contrast. Repo audit scripts/visual-audit/a11y.js was PASS issues=0 both before and after; it caught the intermediate brand-mark contrast 2.34<4.5, resolved by replacing the text 'M' with a decorative SVG mark (aria-hidden). After: Tab focus shows 'solid 2px rgb(44,100,201)'; audit PASS p26-landlord issues=0.",
+   "files": [
+    "crates/port-p26-landlord/assets/index.html",
+    "crates/port-p26-landlord/assets/style.css",
+    "crates/port-p26-landlord/assets/app.js"
+   ],
+   "fix": "Added visible 2px :focus-visible ring for links/buttons/inputs, scope=col on all table headers, role=list/listitem + aria-label chart rows, role=alert on deck error, aria-live on run counter, decorative SVG brand mark, AA button/pip/chip colours, label-hint class for the long Advanced label.",
+   "status": "fixed"
+  },
+  {
+   "id": "P26-G8",
+   "severity": "P3",
+   "type": "functional",
+   "evidence": "Header Copy link previously only wired after the /about early-return in wire(), so on /about the button existed but did nothing. After: on /about clicking it copied http://127.0.0.1:42751/about (clipboard.writeText monkey-patched to capture), and it does not rewrite /about with ?v0=.",
+   "files": [
+    "crates/port-p26-landlord/assets/app.js"
+   ],
+   "fix": "Moved the copy-link listener above the about-view branch; copyShareLink() writes the permalink only on the calculator view.",
+   "status": "fixed"
+  }
+ ],
+ "screenshots": {
+  "before": [
+   "docs/visual-pass/parity-close-2026-12-23/P26-before-orig-home-desktop.png",
+   "docs/visual-pass/parity-close-2026-12-23/P26-before-orig-home-mobile.png",
+   "docs/visual-pass/parity-close-2026-12-23/P26-before-orig-about-desktop.png",
+   "docs/visual-pass/parity-close-2026-12-23/P26-before-orig-about-mobile.png",
+   "docs/visual-pass/parity-close-2026-12-23/P26-before-local-home-desktop.png",
+   "docs/visual-pass/parity-close-2026-12-23/P26-before-local-home-mobile.png",
+   "docs/visual-pass/parity-close-2026-12-23/P26-before-local-home-run-desktop.png",
+   "docs/visual-pass/parity-close-2026-12-23/P26-before-local-about-desktop.png",
+   "docs/visual-pass/parity-close-2026-12-23/P26-before-local-about-mobile.png"
+  ],
+  "after": [
+   "docs/visual-pass/parity-close-2026-12-23/P26-after-orig-home-desktop.png",
+   "docs/visual-pass/parity-close-2026-12-23/P26-after-orig-about-desktop.png",
+   "docs/visual-pass/parity-close-2026-12-23/P26-after-orig-about-mobile.png",
+   "docs/visual-pass/parity-close-2026-12-23/P26-after-local-home-desktop.png",
+   "docs/visual-pass/parity-close-2026-12-23/P26-after-local-home-mobile.png",
+   "docs/visual-pass/parity-close-2026-12-23/P26-after-local-home-run-desktop.png",
+   "docs/visual-pass/parity-close-2026-12-23/P26-after-local-home-run-mobile.png",
+   "docs/visual-pass/parity-close-2026-12-23/P26-after-local-home-stats-desktop.png",
+   "docs/visual-pass/parity-close-2026-12-23/P26-after-local-about-desktop.png",
+   "docs/visual-pass/parity-close-2026-12-23/P26-after-local-about-mobile.png",
+   "docs/visual-pass/parity-close-2026-12-23/P26-a11y.json"
+  ]
+ },
+ "scores": {
+  "visual": "8/10 (was ~4/10: serif native dev-card vs observed Bulma white/Georgia/shadow-card shell; remaining deviations: dev nav links kept instead of original external Github/set-version/Hypergeometric links, local footer/attribution, extra chart/stats/Advanced/buttons not observed on original, generic leaf mark instead of original guild icon)",
+  "functional": "9/10 (run, analysis, permalink, error/empty states, hidden panels, chart, header Copy link all verified live; remaining: default runs 5000 vs original 1,000,000 text, original post-run behaviour unobservable due to archived worker failure)",
+  "a11y": "repo a11y audit PASS issues=0 (before and after); manual improvements verified: visible focus ring, headers scopes, chart list semantics, AA contrast for green button/pips/chips, decorative SVG mark",
+  "notes": "Visual comparisons via paired screenshots and computed-style measurements; original observation limited to pre-run state; live origin is parked; original unchanged so after-orig images are byte-identical copies of the before-orig captures (Wayback was timing out on re-capture)."
+ },
+ "parity_rows_added_or_changed": "none added (P26 20-row contract kept). Evidence updated in parity/P26-landlord.csv for P26-12, P26-14, P26-17, P26-18, P26-20; scripts/check-parity.sh: parity ok: 46 files, 815 rows, pass=677 blocked=2 out-of-scope=136",
+ "gates": {
+  "gate": "bash scripts/gate-port-p26-landlord.sh -> rc=0, 'P26 gate: PASS' (13 unit tests passed incl. new embedded_ui_shell_contract; release build ok; CLI smoke PASS; HTTP smoke PASS; HTTP restart persistence PASS)",
+  "mutation": "bash scripts/mutate-p26-landlord.sh -> rc=0, 6/6 killed (red mana pip parsed as green; London mulligan land filter disabled; acceptable-hand mulligan requirement ignored; recommended land count first threshold made inclusive; base64 decoder accepts data after padding; base64 decoder keeps padding bytes); restored source sha256 89e9f5b2...",
+  "a11y": "scripts/visual-audit/a11y.js (NODE_PATH node_modules_tmp): PASS p26-landlord issues=0, AUDITED 1 passed=1 failed=0; saved docs/visual-pass/parity-close-2026-12-23/P26-a11y.json",
+  "visual": "browser measurements on gated build: desktop sw=cw=1265 after populated, 1280 empty; mobile sw=cw=390 on / empty, / populated, /about; chart fills non-zero proportional; stats hidden until run; original desktop sw=cw=1265, original mobile sw=409 cw=390",
+  "check_parity": "bash scripts/check-parity.sh -> rc=0, 'parity ok: 46 files, 815 rows, pass=677 blocked=2 out-of-scope=136'"
+ },
+ "blocked": [
+  "Original simulation results could not be observed end-to-end: Wayback-wrapped landlord.worker.js fails with worker error ' @:' so the original table stays header-only at (0 / 1,000,000 runs); post-run results layout is validated only against the original's About description and the local port's own /api/run.",
+  "Live https://mtgoncurve.com/ is a parked 'domain for sale' page (HTTP 200, 1005 bytes), not the app.",
+  "Wayback was unavailable for final re-capture (Page.navigate timed out after 5s); P26-after-orig-* are byte-identical copies of P26-before-orig-* because the original was not modified.",
+  "Desktop computer_use unavailable (no X11); all original and local captures done with headless Chromium browser_exec session swarm-p26 at 1280x900 and 390x844.",
+  "No P26-before-local-home-run-mobile.png capture exists (desktop run before capture and mobile empty before capture exist); original mobile home capture exists."
+ ],
+ "escalation": "None required. The only unresolved original-side limitation is the Wayback worker failure/parked domain; no upstream source was consulted."
+}

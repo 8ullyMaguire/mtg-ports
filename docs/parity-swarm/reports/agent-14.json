@@ -1,0 +1,195 @@
+{
+  "agent": 14,
+  "port": "P29",
+  "crate": "port-p29-magic-search-engine",
+  "branch": "parity/p29-magic-search-engine",
+  "commit": "57da0a5e286b4ff13763a5c71931a572ebd8d1fe",
+  "status": "done",
+  "original_method": "Live https://mtg.wtf/ observed strictly as a black box through browser_exec headless Chromium session swarm-p29 at 1280x900 and 390x844 (DOM text, controls, computed styles, in-page fetch, screenshots; vision_analyze used on paired images). No upstream source was inspected/read/grepped/copied. Desktop X11 computer_use was unavailable because X11 was not reachable, so all original and local inspection used headless Chromium.",
+  "url": "https://mtg.wtf/",
+  "build": "CARGO_TARGET_DIR=$PWD/target cargo build --release -p port-p29-magic-search-engine (Finished; binary target/release/port-p29-magic-search-engine)",
+  "launch": "./target/release/port-p29-magic-search-engine --data-dir /tmp/p29-local-data --headless serve --addr 127.0.0.1:18229; /healthz returned status ok, cards 24, printings 28, sets 20, formats 7, fts_rows 24, routes 44, runtime rust-single-binary",
+  "surfaces_walked": [
+    "orig / desktop+mobile: minimal white page, black h1 mtg.wtf logo, GET /card search form with autofocus #q and outlined blue Search button, two centered footer link rows",
+    "orig /card?q=lightning+bolt desktop+mobile and /card?q=t:creature+-mv>=2: italic human-readable results summary, card rows with image/name/type/oracle, sidebar printings; computed colors/fonts/padding captured",
+    "orig /card/m10/146 desktop+mobile: name+mana, type, oracle, flavor, Related cards, Details (Artist/Collector Number/Available nonfoil and foil/Rarity/Released/Set), Legalities, Links, Printings, Availability, Foreign names",
+    "orig /set, /set/dom desktop+mobile, /set/dom/missing_scans; /format, /format/modern; /help/syntax",
+    "orig /artist, /artist/aaron_boyd, /settings (default_view and default_deck_export radio groups), /deck/visualize GET form and POST decklist (4 Lightning Bolt / 2 Mountain / Sideboard / 1 Lightning Bolt) with numbered type groups, sideboard and export picker",
+    "local before: /, /card?q=lightning+bolt, /card/m10/146, /set, /set/dom, /format, /format/modern, /help/syntax captured desktop/mobile; dark navy header + cream panel layout; /artist /settings /deck /deck/visualize missing (404 JSON not_found)",
+    "local after: /, /card?q=lightning+bolt, /card?q=t:creature+-mv>=2, /card/m10/146, /set, /set/dom, /set/dom/missing_scans, /format, /format/modern, /help/syntax, /artist, /artist/fixture_artist_a, /settings GET/POST, /deck/visualize GET/POST, placeholder /deck /sealed /pack /product /limited_format, /about",
+    "local browser workflow: submitted decklist 4 Lightning Bolt / 2 Forest / Sideboard / 1 Goblin Guide -> Instant (4), Land (2), Sideboard \u00b7 Creature (1) with 3 entries; export text 4 Lightning Bolt (2XM) 117 / 2 Forest (DOM) 277 / Sideboard / 1 Goblin Guide (ZEN) 126; switched format to names -> names-only output; settings POST persisted checklist+arena cookies and /card honored view:checklist",
+    "local responsive checks: document scrollWidth == clientWidth at 390px on /, /card, /card/m10/146, /set/dom, /artist, /settings, /deck/visualize"
+  ],
+  "gaps": [
+    {
+      "id": "P29-G1",
+      "severity": "P1",
+      "type": "visual",
+      "evidence": "P29-before-orig-home-desktop.png shows a minimal white page with 40px black mtg.wtf logo, outlined blue Search button and two centered footer link rows; P29-before-local-home-desktop.png showed a dark navy header/nav, cream background, solid blue pills, and a 'Magic card search' hero block. Vision review confirmed the palette and information architecture mismatch.",
+      "files": [
+        "crates/port-p29-magic-search-engine/assets/index.html",
+        "crates/port-p29-magic-search-engine/assets/style.css",
+        "crates/port-p29-magic-search-engine/src/main.rs"
+      ],
+      "fix": "Replaced the shell with clean-room HTML matching observed mtg.wtf structure: white body, header.site-head with h1.site-logo black logo, GET /card search form with sr-only label + #q + .btn-outline Search button, main.page-main, and footer.site-footer with two nav rows (Syntax Help/Rules/Contact and Sets/Artists/Formats/Sealed/Packs/Products/Limited Formats/Decks/View Your Deck/Settings) plus port note. CSS uses #212529 body text, #fff background, blue #0a58ca links, Bootstrap-like tables, 2px focus rings and 390px responsive rules.",
+      "status": "fixed"
+    },
+    {
+      "id": "P29-G2",
+      "severity": "P1",
+      "type": "functional/visual",
+      "evidence": "Original search results show an italic human-readable summary (e.g. '2 cards found where the name includes \"lightning\" and the name includes \"bolt\"', '8544 cards found where the card is legal or restricted in Modern and the rarity is at least rare'); local before showed 'Results for <q>' and '1 card(s), page 1 of 1' with no query description.",
+      "files": [
+        "crates/port-p29-magic-search-engine/src/lib.rs",
+        "crates/port-p29-magic-search-engine/src/main.rs",
+        "crates/port-p29-magic-search-engine/src/tests.rs"
+      ],
+      "fix": "Implemented clean-room describe_query/describe_expr/describe_term/cmp_phrase/color_label in lib.rs matching observed phrasing (includes, exactly, card types, colors, mana value, legal or restricted in <format>, rarity at least, negation, OR/AND) and rendered '<n> card(s) found where <desc>' in render_search_page. Added unit test query_descriptions_artist_slugs_and_decklist_parser pinning the original phrases verified from the live DOM.",
+      "status": "fixed"
+    },
+    {
+      "id": "P29-G3",
+      "severity": "P1",
+      "type": "functional",
+      "evidence": "Original footer nav exposes artists, settings and deck visualizer; local before returned 404 JSON {\"code\":404,\"detail\":\"no such route\",\"error\":\"not_found\"} for /artist, /settings, /deck, /deck/visualize, and had no product/pack/sealed/limited_format targets.",
+      "files": [
+        "crates/port-p29-magic-search-engine/src/main.rs",
+        "crates/port-p29-magic-search-engine/src/lib.rs",
+        "crates/port-p29-magic-search-engine/assets/app.js",
+        "scripts/gate-port-p29-magic-search-engine.sh"
+      ],
+      "fix": "Added routes /artist, /artist/:slug (clean-room artist index and per-artist printings grouped by set with 'Artist drew N cards.'), /settings GET/POST (observed default_view and default_deck_export radio groups; cookie persistence; validation), /deck/visualize GET/POST (paste/upload form, decklist parser, numbered type group headings, sideboard, export format select + output textarea + Copy/Download wired in app.js), placeholder pages /deck /sealed /pack /product /limited_format that explicitly state fixture data is not bundled, and /card honors p29_view cookie. ROUTE_COUNT 34 -> 44; gate route assertion updated.",
+      "status": "fixed"
+    },
+    {
+      "id": "P29-G4",
+      "severity": "P2",
+      "type": "visual/a11y",
+      "evidence": "Original /card/m10/146 has a Details block (Artist, Collector Number, Rarity, Released, Set) and tables wrapped for narrow viewports; local before card page jumped from oracle text straight to Prices with bare <table> elements and no Details metadata; local tables/syntax pre had no overflow wrappers.",
+      "files": [
+        "crates/port-p29-magic-search-engine/src/main.rs",
+        "crates/port-p29-magic-search-engine/assets/style.css"
+      ],
+      "fix": "Added clean-room Details table (Artist linked to /artist/:slug, Collector Number, Rarity, Released, Set linked to /set/:code), wrapped Prices/Printings/Legalities/set/format tables in .table-wrap overflow containers, scoped column headers, added h2 sections, and refreshed syntax/help, sets, formats and artist pages to the same shell. a11y gate PASS issues=0 and 390px overflow checks pass on all walked pages.",
+      "status": "fixed"
+    },
+    {
+      "id": "P29-G5",
+      "severity": "P2",
+      "type": "visual/functional",
+      "evidence": "Original card rows show card images and original /deck/visualize offers 9 export formats (Text, names only, Arena style, Arena max compatibility, CSV, MTGO, XMage, Cockatrice, MythicHub) with Remember this choice; clean-room fixture has no art (image_path null) and local offers 4 export formats (text, names, arena, csv).",
+      "files": [
+        "crates/port-p29-magic-search-engine/src/main.rs",
+        "crates/port-p29-magic-search-engine/assets/app.js",
+        "crates/port-p29-magic-search-engine/fixtures/cards.json"
+      ],
+      "fix": "Card art is not copied or generated; search/card pages show text metadata and the Images view prints an explicit 'Card images are not bundled' note. Deck visualizer implements the demonstrated core formats (text/names/arena/csv) with local export text; original-only export formats and Remember this choice are not implemented to avoid inventing data/semantics.",
+      "status": "left-out-of-scope"
+    },
+    {
+      "id": "P29-G6",
+      "severity": "P3",
+      "type": "functional",
+      "evidence": "Original footer links /sealed, /pack, /product, /limited_format, /deck and the artist page lists real multi-page data; the clean-room fixture contains only 24 cards/20 sets/28 printings and no sealed product, booster pack, preconstructed deck or limited-format records.",
+      "files": [
+        "crates/port-p29-magic-search-engine/src/main.rs",
+        "crates/port-p29-magic-search-engine/fixtures/cards.json"
+      ],
+      "fix": "Added reachable clean-room placeholder pages for /deck, /sealed, /pack, /product and /limited_format that state the fixture contains no such catalogue, with links back to sets/cards/deck visualizer; no synthetic catalogue rows were invented.",
+      "status": "left-out-of-scope"
+    },
+    {
+      "id": "P29-G7",
+      "severity": "P3",
+      "type": "parity",
+      "evidence": "Original is a Rails/Haml application with its own asset pipeline; parity row P29-14 records exact mtg.wtf route/HTML byte parity as out-of-scope for the clean-room port.",
+      "files": [
+        "parity/P29-magic-search-engine.csv"
+      ],
+      "fix": "Remains out-of-scope: clean-room HTML/CSS/JS approximates observed layout and behavior without copying upstream markup, CSS or assets; JSON API fixture bytes remain unchanged.",
+      "status": "left-out-of-scope"
+    }
+  ],
+  "screenshots": {
+    "before": {
+      "dir": "docs/visual-pass/parity-close-2026-12-23/",
+      "orig": [
+        "P29-before-orig-artist-desktop.png",
+        "P29-before-orig-card-desktop.png",
+        "P29-before-orig-card-mobile.png",
+        "P29-before-orig-formatmodern-desktop.png",
+        "P29-before-orig-formats-desktop.png",
+        "P29-before-orig-home-desktop.png",
+        "P29-before-orig-home-mobile.png",
+        "P29-before-orig-missingscans-desktop.png",
+        "P29-before-orig-search-desktop.png",
+        "P29-before-orig-search-mobile.png",
+        "P29-before-orig-setdom-desktop.png",
+        "P29-before-orig-setdom-mobile.png",
+        "P29-before-orig-sets-desktop.png",
+        "P29-before-orig-settings-desktop.png",
+        "P29-before-orig-syntax-desktop.png",
+        "P29-before-orig-visualize-desktop.png"
+      ],
+      "local": [
+        "P29-before-local-card-desktop.png",
+        "P29-before-local-card-mobile.png",
+        "P29-before-local-formatmodern-desktop.png",
+        "P29-before-local-formats-desktop.png",
+        "P29-before-local-home-desktop.png",
+        "P29-before-local-home-mobile.png",
+        "P29-before-local-search-desktop.png",
+        "P29-before-local-search-mobile.png",
+        "P29-before-local-setdom-desktop.png",
+        "P29-before-local-setdom-mobile.png",
+        "P29-before-local-sets-desktop.png",
+        "P29-before-local-syntax-desktop.png"
+      ]
+    },
+    "after": {
+      "dir": "docs/visual-pass/parity-close-2026-12-23/",
+      "orig": [],
+      "local": [
+        "P29-after-local-artist-desktop.png",
+        "P29-after-local-artists-desktop.png",
+        "P29-after-local-artists-mobile.png",
+        "P29-after-local-card-desktop.png",
+        "P29-after-local-card-mobile.png",
+        "P29-after-local-home-desktop.png",
+        "P29-after-local-home-mobile.png",
+        "P29-after-local-search-desktop.png",
+        "P29-after-local-search-mobile.png",
+        "P29-after-local-setdom-mobile.png",
+        "P29-after-local-settings-desktop.png",
+        "P29-after-local-settings-mobile.png",
+        "P29-after-local-visualize-desktop.png",
+        "P29-after-local-visualize-mobile.png",
+        "P29-after-local-visualize-result-desktop.png",
+        "P29-after-local-visualize-result-mobile.png"
+      ]
+    },
+    "workspace_shots": "/home/alvaro/.hermes/profiles/coding/cache/scratch/parity-close-2026-12-23/shots/P29-*.png (44 files copied)"
+  },
+  "scores": {
+    "visual": "8/10 \u2014 after shell matches observed white minimal mtg.wtf page, black logo, outlined Search button, centered footer nav, italic result summaries and Bootstrap-like tables at desktop and mobile; card art and original-only galleries are not copied.",
+    "functional": "8/10 \u2014 query grammar/API fixtures preserved byte-for-byte (15 unit tests, gate smoke); added query descriptions, artists, settings cookie prefs, deck visualizer parsing/export and reachable nav targets; fixture has 24 cards and placeholder product/sealed/pack/limited pages intentionally lack catalogues; 4 of 9 original deck export formats implemented.",
+    "a11y": "10/10 \u2014 scripts/visual-audit/a11y.js PASS port-p29-magic-search-engine issues=0; counts headings 1, focusables 17; first 8 tab stops have 2px solid focus outline; 390px scrollWidth==clientWidth on all walked pages.",
+    "notes": "Original audited black-box live at https://mtg.wtf/ through browser_exec headless Chromium; no upstream source or assets read/copied. Desktop X11 computer_use unavailable. Local server stopped before commit."
+  },
+  "parity_rows_added_or_changed": [
+    "P29-06 (changed test/evidence)",
+    "P29-07 (changed test/evidence)",
+    "P29-15 added (artists)",
+    "P29-16 added (settings)",
+    "P29-17 added (deck visualizer)"
+  ],
+  "gates": {
+    "gate": "bash scripts/gate-port-p29-magic-search-engine.sh -> parity: 15/17 pass, 0 blocked, 2 out-of-scope (17 inventory rows); cargo test 15 passed; CLI smoke PASS; HTTP smoke PASS; HTTP restart persistence PASS; mutation battery 6/6 killed; P29 gate: PASS",
+    "mutation": "scripts/mutate-p29-magic-search-engine.sh run inside gate -> 6/6 killed (color equality superset, type exact equality superset, mana equality always true, banned/restricted confusion, oracle tilde ignored, unary negation inverted); restored source sha256 f1dcadcdef2a2c4b47ffdb4d1a67691192788693d3588da37116e3ce34fb983b",
+    "a11y": "NODE_PATH=/home/alvaro/.hermes/profiles/coding/cache/scratch/parity-close-2026-12-23/node_modules_tmp/node_modules OUT_DIR=/tmp/p29-a11y-after SERVERS=/tmp/p29-servers.json node scripts/visual-audit/a11y.js -> PASS port-p29-magic-search-engine issues=0; AUDITED 1 passed=1 failed=0; saved docs/visual-pass/parity-close-2026-12-23/a11y/P29-after.json",
+    "visual": "browser_exec paired before/after screenshots at 1280x900 and 390x844; vision_analyze confirmed after home/search match observed minimal layout with no defects; mobile metrics scrollWidth==clientWidth at 390px on /, /card, /card/m10/146, /set/dom, /artist, /settings, /deck/visualize",
+    "check_parity": "bash scripts/check-parity.sh -> parity ok: 46 files, 818 rows, pass=680 blocked=2 out-of-scope=136"
+  },
+  "blocked": [],
+  "escalation": []
+}

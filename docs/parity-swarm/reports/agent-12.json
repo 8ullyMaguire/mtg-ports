@@ -1,0 +1,126 @@
+{
+  "agent": 12,
+  "port": "P04",
+  "crate": "port-p04-draftmancer",
+  "branch": "parity/p04-draftmancer",
+  "commit": "700283e0c419c48c1b1aa29433bce4381a032956",
+  "status": "closed",
+  "original_method": "Live public original https://draftmancer.com/ observed strictly black-box in browser_exec headless Chromium (session swarm-p04) at 1280x900 and 390x844; navigated home lobby, created an ephemeral room with 3 local bots, clicked START, selected/picked a card in booster draft, opened Additional Session Settings and Game Logs surfaces. No sign-in/payment, no upstream source inspected. Desktop computer_use unavailable (X11 not reachable), recorded as tooling constraint; Wayback not needed because live site was reachable.",
+  "url": "https://draftmancer.com/",
+  "build": "CARGO_TARGET_DIR=$PWD/target cargo build --release -p port-p04-draftmancer -> Finished release profile (warnings only: pre-existing unused_mut/unused_parens)",
+  "launch": "./target/release/port-p04-draftmancer --data-dir /home/alvaro/.hermes/profiles/coding/cache/scratch/parity-close-2026-12-23/p04-final serve --addr 127.0.0.1:19104; GET /healthz 200 (port p04-draftmancer, version 0.1.0, sqlite, fixtures embedded, ui true, websocket true, draft_log_version 2.1)",
+  "surfaces_walked": {
+    "original": [
+      "home lobby 1280x900 + 390x844 (two toolbar rows: User Name, Card Language, MTGA Collection, GAME LOGS; Session, set selector, bots/timer, START, Other Game Modes, SETTINGS; Players (1/8) bar; Welcome hero; Featured Communities; News/Help/coffee columns; Deck/Sideboard empty panels)",
+      "booster draft 1280x900 + 390x844 (player bar with Player + Bot #1-3, Your Pack (14), Pack #1 Pick #1, pick timer countdown, Pick a card, 5-column card grid, deck/sideboard below)",
+      "card pick state transition (select then click to pick; deck count 0->1, Waiting for other players to pick, export buttons MTGA / CARD NAMES / MTGO .DEK / COLLECTOR # / Play online)",
+      "Additional Session Settings modal (Session, Booster Generation, Game Logs, Draft Specific Settings, Tournament Settings, Custom Card List)",
+      "Draftmancer.com team XMage/XMage-style header branding variant observed in draft view; console/HTTP stayed clean"
+    ],
+    "local_before": [
+      "static embedded status page at GET / with zero links/buttons/inputs (DOM controls=[]) and only API/Quick-start text",
+      "1280x900 and 390x844 baseline screenshots"
+    ],
+    "local_after": [
+      "home 1280x900 + 390x844: two-bar dark header, player bar, welcome hero, Local draft server quick actions, Other Game Modes (14 modes), Deck (0 + 0) and Sideboard (0) panels",
+      "create/start flow: filled User Name Alice, Session final-ui, bots 3, START -> room created, bots seated, booster draft started",
+      "draft 1280x900 + 390x844: Your Pack (15)->(14), Pack #1 Pick #1, Pick timer 75s->70s, click-select + click/double-click pick, deck count 0->1, bot suggestion scores, Pause/Resume, Refresh, WS connected",
+      "Additional Session Settings dialog: loaded room options, toggled hidePicks, POST /options saved; Game Logs dialog listed local-ui + fixture-session and previewed log JSON; deck export MTGA/MTGO .DEK/Draft Log/CSV",
+      "a11y DOM audit: duplicate ids [], h1 count 1, unlabelled controls [], unnamed buttons [], landmarks 3; mobile overflow [] on home and draft"
+    ]
+  },
+  "gaps": [
+    {
+      "id": "P04-G1",
+      "severity": "P0",
+      "type": "functional",
+      "evidence": "Before local GET / served only a static status page (browser DOM controls=[]: no links/buttons/inputs). Original renders a complete lobby + draft client with 50+ interactive controls, pack picking, deck/export, settings and game logs.",
+      "files": ["crates/port-p04-draftmancer/src/ui.rs", "crates/port-p04-draftmancer/src/main.rs"],
+      "fix": "Added clean-room embedded SPA in src/ui.rs (wired as mod ui::UI_HTML, replacing inline status HTML). Implements lobby create/join/load session, seat/player bar, booster draft pack grid with click-select then click or double-click to POST /pick, deck/sideboard rendering, local SimpleBot suggestions, pause/resume, deck/log exports, settings dialog backed by /options, Game Logs dialog backed by /api/logs, and live WS refresh.",
+      "status": "fixed"
+    },
+    {
+      "id": "P04-G2",
+      "severity": "P1",
+      "type": "visual",
+      "evidence": "Before local page used a purple radial status card (#12151d/#7c5cff) unrelated to the observed original: body #202020, toolbars #333333, inputs #555555, gray #888 borders, blue #003e91 primary button, red stop/pause buttons, 10px-radius card tiles, Raleway/Helvetica dark UI. After local uses observed palette/structure clean-room without copying markup/CSS/fonts/art.",
+      "files": ["crates/port-p04-draftmancer/src/ui.rs"],
+      "fix": "Rebuilt embedded client styling: two-bar #333 toolbar, #202020 canvas, #282828 panels, #555 inputs, #003e91 START, red pause/resume, card tiles with 10px radius and color-coded edges; deck/sideboard panels with export buttons. No external fonts/scripts/art.",
+      "status": "fixed"
+    },
+    {
+      "id": "P04-G3",
+      "severity": "P1",
+      "type": "functional",
+      "evidence": "Before there was no way to drive the draft through the UI at all; API endpoints existed but no browser workflow. After browser walk: Session final-ui -> Your Pack (15) -> selected Opt -> clicked again -> Deck (1 + 0), Your Pack (14), toast Picked Opt; Bot Suggestions returned 14 scores and local_simple_bot; Pause showed Draft is paused and Resume restored Pick a card.",
+      "files": ["crates/port-p04-draftmancer/src/ui.rs", "crates/port-p04-draftmancer/src/tests.rs", "scripts/gate-port-p04-draftmancer.sh"],
+      "fix": "Added card grid from draftState pack ids and card metadata, selection/click/double-click pick wiring, timer display from timers.active, pause/resume, suggestions scoring overlay, WS live event refresh + 4s polling fallback. Added p04_ui_draft_client_workflow test and 2 UI mutations.",
+      "status": "fixed"
+    },
+    {
+      "id": "P04-G4",
+      "severity": "P1",
+      "type": "functional/UX",
+      "evidence": "Original SETTINGS opens Additional Session Settings with Session/Booster generation/Game logs/Draft/Tournament sections. Before local only mentioned POST /api/rooms in text, no controls. After local dialog shows maxPlayers=8, boosters=3, cards=15, timer=75, allowSpectators=true loaded from room options; saving hidePicks updated room local-ui.",
+      "files": ["crates/port-p04-draftmancer/src/ui.rs", "crates/port-p04-draftmancer/src/tests.rs"],
+      "fix": "Added Additional Session Settings dialog with labelled controls for public/description/spectators/maxPlayers/hidePicks/boosters/cards/timers/tournament/disable suggestions/distribution/personal logs/recipients/team draft. Saving posts /options when a room exists, otherwise stores pending options for next room creation.",
+      "status": "fixed"
+    },
+    {
+      "id": "P04-G5",
+      "severity": "P2",
+      "type": "functional",
+      "evidence": "Original shows Export MTGA/CARD NAMES/MTGO .DEK buttons and GAME LOGS dialog; before local exposed only raw API text. After local browser: MTGA export produced '1 Opt (M21) 4'; Draft Log export produced 19,412 chars; Game Logs listed local-ui (Draft, 4 users) and fixture-session (2 users) with JSON preview.",
+      "files": ["crates/port-p04-draftmancer/src/ui.rs"],
+      "fix": "Added deck export buttons (MTGA, MTGO .DEK, Draft Log, CSV) writing into an accessible pre#export-box, and a Game Logs dialog with /api/logs list, per-session preview and refresh.",
+      "status": "fixed"
+    },
+    {
+      "id": "P04-G6",
+      "severity": "P2",
+      "type": "a11y/responsive",
+      "evidence": "During local fix a duplicate id='timer' was found (header input and draft timer pill) causing the draft timer to stay 'Pick timer —'; fixed to unique id pick-timer and verified 'Pick timer 75 s' / '70 s'. Final DOM audit: dupIds=[], h1=1, unlabelled=[], buttonsNoName=[], landmarks=3. Playwright a11y issues=0. Mobile 390x844 scrollWidth==clientWidth==390 and overlapping-width list empty on home and draft.",
+      "files": ["crates/port-p04-draftmancer/src/ui.rs", "crates/port-p04-draftmancer/src/tests.rs"],
+      "fix": "Unique ids, explicit label/aria-label for every control, skip link, focus-visible outlines, aria-live regions, dialog semantics, disabled READY until room connected, grouped label+control .ctl wrappers, mobile min-height touch targets and 2-column card grid, no horizontal overflow.",
+      "status": "fixed"
+    },
+    {
+      "id": "P04-G7",
+      "severity": "P3",
+      "type": "scope/limitation",
+      "evidence": "Original also renders community/news carousel art, card renders/art/fonts, chat presence, and bespoke action boards for every alternate game mode. Clean-room policy bans copying art/fonts/markup/fixtures; local card tiles are text/CSS placeholders and non-booster mode UI shows round/pool state with mode launch but does not implement bespoke per-mode action widgets (API + unit tests cover mode actions).",
+      "files": ["crates/port-p04-draftmancer/src/ui.rs", "parity/P04-draftmancer.csv"],
+      "fix": "Documented clean-room boundary in P04-33 and deferred per-mode action widgets/community content; no upstream assets scraped or embedded.",
+      "status": "remaining (P3, out of clean-room scope)"
+    }
+  ],
+  "screenshots": {
+    "dir": "docs/visual-pass/parity-close-2026-12-23/",
+    "workspace_shots": "/home/alvaro/.hermes/profiles/coding/cache/scratch/parity-close-2026-12-23/shots/",
+    "before": {
+      "local": ["P04-before-local-home-desktop.png", "P04-before-local-home-mobile.png"],
+      "orig": ["P04-before-orig-home-desktop.png", "P04-before-orig-home-mobile.png", "P04-before-orig-draft-desktop.png", "P04-before-orig-draft-mobile.png", "P04-before-orig-draft-picked-desktop.png", "P04-before-orig-settings-desktop.png"]
+    },
+    "after": {
+      "local": ["P04-after-local-home-desktop.png", "P04-after-local-home-mobile.png", "P04-after-local-draft-desktop.png", "P04-after-local-draft-mobile.png", "P04-after-local-draft-selected-desktop.png", "P04-after-local-settings-desktop.png", "P04-after-local-logs-desktop.png"],
+      "orig": ["P04-after-orig-home-desktop.png", "P04-after-orig-home-mobile.png", "P04-after-orig-draft-desktop.png", "P04-after-orig-draft-mobile.png"]
+    },
+    "audit_dirs": ["P04-a11y/latest.json", "P04-audit/metrics.json", "P04-gate.out.txt"]
+  },
+  "scores": {
+    "visual": "8/10 — dark #202020/#333 palette, two-bar header, player bar, blue START/red pause, pack card grid, deck/sideboard and settings/logs dialogs now match the observed original structure; original community/news art and card renders are not copied (clean-room) and local cards are text/CSS tiles.",
+    "functional": "9/10 — browser-driven create/start booster draft, click-select + click/double-click pick, bot suggestion scores, timer, pause/resume, settings save, game log list/preview, MTGA/Draft Log export and WS live refresh all verified; non-booster modes launch and show state but lack bespoke action widgets (P3).",
+    "a11y": "10/10 — scripts/visual-audit/a11y.js PASS issues=0; 57 controls audited; all form controls labelled, single h1, no duplicate ids, skip link/focus-visible/aria-live/reduced-motion, no horizontal overflow at 1280x900 or 390x844.",
+    "notes": "Original observed live (not blocked); desktop computer_use unavailable due to X11, so headless Chromium browser_exec session swarm-p04 used at 1280x900 and 390x844. One ephemeral original room with 3 bots started and one pick performed; no sign-in/payment. Playwright audit used scratch node_modules_tmp playwright-core."
+  },
+  "parity_rows_added_or_changed": "P04-33 added (M13/M38/M30 interactive draft client UI; pass; test p04_ui_draft_client_workflow, smoke:http_ui_assets); P04 32 -> 33 rows; workspace check-parity now 46 files, 816 rows (pass=678 blocked=2 out-of-scope=136).",
+  "gates": {
+    "gate": "CARGO_TARGET_DIR=$PWD/target bash scripts/gate-port-p04-draftmancer.sh -> parity: 33 rows OK; 33 tests passed; release build Finished; CLI smoke ok; HTTP+WS smoke ok; mutation kills: 6/6; P04 gate: PASS (log: docs/visual-pass/parity-close-2026-12-23/P04-gate.out.txt)",
+    "mutation": "bash scripts/mutate-p04-draftmancer.sh -> 6/6 killed: local bot colour weight; hidePicks redaction; maxPlayers guard; tournament timer ladder; embedded pick prompt removed; draft double-click pick wiring removed",
+    "a11y": "SERVERS=/home/alvaro/.hermes/profiles/coding/cache/scratch/parity-close-2026-12-23/p04-servers.json OUT_DIR=$PWD/docs/visual-pass/parity-close-2026-12-23/P04-a11y NODE_PATH=.../node_modules_tmp/node_modules node scripts/visual-audit/a11y.js -> PASS port-p04-draftmancer issues=0; AUDITED 1 passed=1 failed=0",
+    "visual": "SERVERS=.../p04-servers.json OUT_DIR=$PWD/docs/visual-pass/parity-close-2026-12-23/P04-audit NODE_PATH=.../node_modules_tmp/node_modules node scripts/visual-audit/audit.js -> PASS port-p04-draftmancer; AUDITED 1 passed=1 failed=0; metrics desktop sw=cw=1280 bg=rgb(32,32,32), mobile sw=cw=390, bad=[]",
+    "check_parity": "bash scripts/check-parity.sh -> parity ok: 46 files, 816 rows, pass=678 blocked=2 out-of-scope=136"
+  },
+  "blocked": [],
+  "escalation": "None. P04-G7 (original art/communities/bespoke non-booster action boards) remains a documented P3 clean-room limitation; all P0-P2 gaps fixed and verified."
+}

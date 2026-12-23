@@ -1,0 +1,207 @@
+{
+  "agent": 15,
+  "port": "P33",
+  "crate": "port-p33-whatsinstandard",
+  "branch": "parity/p33-whatsinstandard",
+  "commit": "e9d92b287449208184b520d7a7b8054b716cdfbf",
+  "status": "done",
+  "original_method": "Live original https://whatsinstandard.com/ driven strictly black-box in headless Chromium via browser_exec (session swarm-p33) at 1280x900 and 390x844; DOM text/headings/controls/computed layout observed, safe clicks only (set detail expansion, recently-dropped toggle, rules-change-log toggle). Desktop computer_use unavailable here because X11 is not reachable. Upstream source was never inspected/read/grepped/copied; clean-room rewrite from rendered observations only.",
+  "url": "https://whatsinstandard.com/",
+  "build": "CARGO_TARGET_DIR=$PWD/target cargo build --release -p port-p33-whatsinstandard",
+  "launch": "./target/release/port-p33-whatsinstandard --data-dir /home/alvaro/.hermes/profiles/coding/cache/scratch/parity-close-2026-12-23/p33-local-8decdf/data serve --addr 127.0.0.1:18933 (polled /healthz -> status ok, port p33-whatsinstandard, sets 58, bans 28, routes 19, version 0.1.0); gate script separately ran its own --headless serve smoke on a free port",
+  "surfaces_walked": [
+    "Original desktop 1280x900 live homepage: header logo/title/emoji/subtitle, Follow the bot dropdown, Toggle recently dropped, 4 bracketed round lists, exact/rough Legal until labels, muted upcoming rows with enters-in-N-mo counts, 33 set rows",
+    "Original set-row accordion expansion (Wilds of Eldraine -> Scryfall + MTG Wiki outbound links)",
+    "Original Recently dropped toggle collapse (#recentlyDroppedCollapse: 5 sets and Illegal since Friday, July 25, 2025)",
+    "Original Banned cards section: two-column bootstrap cards with card art, reason text, Scryfall/Announcement buttons (13 cards on page)",
+    "Original What is Standard? info column, Related sets and formats, closed rules change log toggle",
+    "Original rules change log expansion (2023-05-07 entry), social buttons, mobile header/nav/list",
+    "Original mobile 390x844 home and bans area: no horizontal overflow, title 27.85px/one line, 350x31 stacked buttons, centered Legal until label",
+    "Local port desktop/mobile top, set details expansion, recently dropped expanded, bans/info at y~1740-2050, changelog expanded, Follow the bot menu markup",
+    "Local routes/API: /, /about, /static/app.js, /static/style.css, /api/rotation, /api/v6/standard.json, /api/v6/schema.json, /healthz (plus gate CLI/HTTP smoke)",
+    "Parity CSV P33-01..P33-10 review and scripts/check-parity.sh"
+  ],
+  "gaps": [
+    {
+      "id": "P33-G1",
+      "severity": "P0",
+      "type": "visual/layout",
+      "evidence": "Before local page was a cream-only card UI with two mismatched top buttons, no header logo/subtitle structure, no bracketed timeline, no Follow-the-bot control; original is a white Bootstrap-style page with 80px logo, 40px/500 heading, bracketed two-column round rows and date column (original metrics h1 x175 y32 h48; round 1 y143 h436; local before screenshots P33-before-local-home-desktop.png vs P33-before-orig-home-desktop.png).",
+      "files": [
+        "crates/port-p33-whatsinstandard/assets/index.html",
+        "crates/port-p33-whatsinstandard/assets/style.css",
+        "crates/port-p33-whatsinstandard/assets/app.js"
+      ],
+      "fix": "Clean-room rewritten embedded HTML/CSS/JS to match observed structure and metrics: header grid, white page palette, bordered list groups, two-column bracketed round rows, centered date labels, muted upcoming styling, retired card/pill chrome.",
+      "status": "closed"
+    },
+    {
+      "id": "P33-G2",
+      "severity": "P0",
+      "type": "functional/date label",
+      "evidence": "Local showed 'Legal until early 2027' for the first round while live original shows 'Legal until Friday, January 29, 2027'; later rounds show early 2028/2029/2030. /api/rotation had exitDate.exact null for round 1.",
+      "files": [
+        "crates/port-p33-whatsinstandard/src/lib.rs",
+        "crates/port-p33-whatsinstandard/src/tests.rs"
+      ],
+      "fix": "Added infer_next_rotation_exact(rounds, sets, now_ms): earliest undropped round inherits the earliest future known exact set enter timestamp as exitDate.exact while keeping rough quarter; added regression test. /api/rotation now returns exact 2027-01-29T00:00:00.000 and humanized Friday, January 29, 2027.",
+      "status": "closed"
+    },
+    {
+      "id": "P33-G3",
+      "severity": "P1",
+      "type": "functional/relative labels",
+      "evidence": "Upcoming sets in local before showed explicit enter/exit dates and Standard set/Uncodename set labels, while live original shows muted upcoming names with 'enters in 1 mo.' / 'enters in 3 mo.' / ... / 'enters in 11 mo.' and no code badge.",
+      "files": [
+        "crates/port-p33-whatsinstandard/src/lib.rs",
+        "crates/port-p33-whatsinstandard/src/tests.rs",
+        "crates/port-p33-whatsinstandard/assets/app.js"
+      ],
+      "fix": "Rounded month/year relative labels to nearest unit in relative_to and added app.js relativeEnter countdown formatting; observed fixture yields 1/3/5/7/9/11 mo. matching original. New test asserts month rounding and next-rotation inference.",
+      "status": "closed"
+    },
+    {
+      "id": "P33-G4",
+      "severity": "P1",
+      "type": "functional/set rows",
+      "evidence": "Local rows lacked the original set symbol visual and expandable per-set Scryfall/MTG Wiki actions; original row expansion shows Scryfall ↗ -> https://www.scryfall.com/sets/woe?utm_source=whatsinstandard and MTG Wiki ↗ -> https://mtg.wiki/page/Wilds%20of%20Eldraine?utm_source=whatsinstandard.",
+      "files": [
+        "crates/port-p33-whatsinstandard/assets/app.js",
+        "crates/port-p33-whatsinstandard/assets/style.css"
+      ],
+      "fix": "Rows now use clean-room right-aligned code badges as symbol substitutes, muted entering countdowns for unreleased sets, and native details summaries revealing Scryfall/MTG Wiki links with observed URL patterns; no upstream art/font/CSS copied.",
+      "status": "closed"
+    },
+    {
+      "id": "P33-G5",
+      "severity": "P1",
+      "type": "visual/functional bans",
+      "evidence": "Before local bans were text/code badge rows with plain links; original renders two-column Bootstrap cards with card image (259px wide, 672x936 aspect), reason paragraph, uppercase SCRYFALL (blue outline) and ANNOUNCEMENT (gray outline) buttons. Local after metrics match 259x519 cards at x79/gutter 24px.",
+      "files": [
+        "crates/port-p33-whatsinstandard/assets/app.js",
+        "crates/port-p33-whatsinstandard/assets/style.css",
+        "crates/port-p33-whatsinstandard/assets/index.html"
+      ],
+      "fix": "renderBans now builds image cards from existing fixture cardImageUrl with alt text, fallback placeholder on image error, reason copy, and working outbound Scryfall/Announcement buttons; CSS matches observed two-column grid and card proportions.",
+      "status": "closed"
+    },
+    {
+      "id": "P33-G6",
+      "severity": "P1",
+      "type": "functional/info column",
+      "evidence": "Before local info column lacked explanatory copy sections and Related sets and formats heading, and changelog toggle had no rendered content. Original has What is Standard? h2, definition paragraphs with tooltip markers, Related sets and formats h3, Brawl/Masters paragraphs, full-width See rules change log button, hidden 2023-05-07 changelog, right-aligned social links.",
+      "files": [
+        "crates/port-p33-whatsinstandard/assets/index.html",
+        "crates/port-p33-whatsinstandard/assets/style.css",
+        "crates/port-p33-whatsinstandard/assets/app.js"
+      ],
+      "fix": "Added clean-room paraphrased info sidebar with heading hierarchy, tooltip markers, Related sets and formats, changelog toggle and newly revealed 2023-05-07 entry, and social links; toggles wired via aria-expanded/aria-controls.",
+      "status": "closed"
+    },
+    {
+      "id": "P33-G7",
+      "severity": "P2",
+      "type": "visual/header controls",
+      "evidence": "Before local had no logo, no emoji title, no Follow the bot control, no Mastodon/Twitter/GitHub links, and extra parity-port subtitle text; original has 80px site logo, 🐴 title, for Magic: The Gathering subtitle, Follow the bot dropdown (Mastodon/Twitter) and Toggle recently dropped. Social icons in original are brand art; port uses clean-room text links instead of copying art/fonts.",
+      "files": [
+        "crates/port-p33-whatsinstandard/assets/index.html",
+        "crates/port-p33-whatsinstandard/assets/style.css"
+      ],
+      "fix": "Added clean-room SVG logo, exact observed title/subtitle, native details Follow the bot dropdown with Mastodon/Twitter entries, and compact text social links.",
+      "status": "closed"
+    },
+    {
+      "id": "P33-G8",
+      "severity": "P2",
+      "type": "responsive/mobile",
+      "evidence": "Before local mobile header wrapped the title and used differently sized stacked controls; original at 390x844 has h1 27.85px/33.42px one-line x16 y32 w358, subtitle y81, 350x31 buttons at x20 and no horizontal overflow. After local matches these metrics (h1 x16 y32 w358 h33 fs27.85 lh33.42; subtitle y81; buttons x20 w350 h31 y125/164; doc width 390, no overflow).",
+      "files": [
+        "crates/port-p33-whatsinstandard/assets/style.css"
+      ],
+      "fix": "Added responsive h1 font-size calc(1.375rem + 1.5vw), 16px mobile page padding, stacked full-width 350px buttons with matching margins, logo hidden <576px, and single-column timeline/bans/info breakpoints; verified 390x844 screenshots.",
+      "status": "closed"
+    },
+    {
+      "id": "P33-G9",
+      "severity": "P2",
+      "type": "a11y/accessibility states",
+      "evidence": "Before local had visible status line and no real-collapsible info; after wiring native details and buttons, targeted a11y audit reports issues=0 with headings=4 and focusables=96, focus outlines visible on summary/button controls, and desktop/mobile overflow false.",
+      "files": [
+        "crates/port-p33-whatsinstandard/assets/index.html",
+        "crates/port-p33-whatsinstandard/assets/style.css",
+        "crates/port-p33-whatsinstandard/assets/app.js"
+      ],
+      "fix": "Kept single h1 and sequential heading hierarchy, aria-labelledby/controls/expanded on controls, image alt text, focus-visible outlines, visually-hidden live error region, and clean empty states. a11y.js PASS 0 issues.",
+      "status": "closed"
+    },
+    {
+      "id": "P33-G10",
+      "severity": "P3",
+      "type": "documentation/parity rows",
+      "evidence": "P33-04/P33-07 old CSV text described code-badge lists with enter/exit dates and lacked the new info/header/bans/expansion behavior; after UI rewrite those rows would be misleading.",
+      "files": [
+        "parity/P33-whatsinstandard.csv"
+      ],
+      "fix": "Updated P33-02/04/05/07 behavior/evidence/test references to describe inferred exact rotation date, rounded relative labels, expandable set links, image ban cards, info sidebar and responsive geometry. check-parity.sh passes.",
+      "status": "closed"
+    },
+    {
+      "id": "P33-REMAIN-1",
+      "severity": "P3",
+      "type": "visual/clean-room limitation",
+      "evidence": "Original set symbols use its icon font and original social links use brand icon art (Mastodon/Twitter/GitHub) plus logo art; clean-room rules forbid copying original art/fonts/CSS/markup. Port substitutes monospace code badges and text social links; layout/spacing matched.",
+      "files": [
+        "crates/port-p33-whatsinstandard/assets/style.css",
+        "crates/port-p33-whatsinstandard/assets/index.html"
+      ],
+      "fix": "Not copied by design; documented substitution. No functional gap remains.",
+      "status": "accepted-limitation"
+    }
+  ],
+  "screenshots": {
+    "before": {
+      "local_home_desktop": "docs/visual-pass/parity-close-2026-12-23/P33-before-local-home-desktop.png",
+      "local_home_mobile": "docs/visual-pass/parity-close-2026-12-23/P33-before-local-home-mobile.png",
+      "local_bans_desktop": "docs/visual-pass/parity-close-2026-12-23/P33-before-local-bans-desktop.png",
+      "orig_home_desktop": "docs/visual-pass/parity-close-2026-12-23/P33-before-orig-home-desktop.png",
+      "orig_home_mobile": "docs/visual-pass/parity-close-2026-12-23/P33-before-orig-home-mobile.png",
+      "orig_bans_desktop": "docs/visual-pass/parity-close-2026-12-23/P33-before-orig-bans-desktop.png"
+    },
+    "after": {
+      "local_home_desktop": "docs/visual-pass/parity-close-2026-12-23/P33-after-local-home-desktop.png",
+      "local_home_mobile": "docs/visual-pass/parity-close-2026-12-23/P33-after-local-home-mobile.png",
+      "local_sets_desktop": "docs/visual-pass/parity-close-2026-12-23/P33-after-local-sets-desktop.png",
+      "local_dropped_desktop": "docs/visual-pass/parity-close-2026-12-23/P33-after-local-dropped-desktop.png",
+      "local_dropped_mobile": "docs/visual-pass/parity-close-2026-12-23/P33-after-local-dropped-mobile.png",
+      "local_about_desktop": "docs/visual-pass/parity-close-2026-12-23/P33-after-local-about-desktop.png",
+      "local_bans_desktop": "docs/visual-pass/parity-close-2026-12-23/P33-after-local-bans-desktop.png",
+      "local_bans_mobile": "docs/visual-pass/parity-close-2026-12-23/P33-after-local-bans-mobile.png",
+      "local_changelog_desktop": "docs/visual-pass/parity-close-2026-12-23/P33-after-local-changelog-desktop.png",
+      "orig_home_desktop": "docs/visual-pass/parity-close-2026-12-23/P33-after-orig-home-desktop.png",
+      "orig_home_mobile": "docs/visual-pass/parity-close-2026-12-23/P33-after-orig-home-mobile.png",
+      "orig_sets_desktop": "docs/visual-pass/parity-close-2026-12-23/P33-after-orig-sets-desktop.png",
+      "orig_dropped_desktop": "docs/visual-pass/parity-close-2026-12-23/P33-after-orig-dropped-desktop.png",
+      "orig_dropped_mobile": "docs/visual-pass/parity-close-2026-12-23/P33-after-orig-dropped-mobile.png",
+      "orig_about_desktop": "docs/visual-pass/parity-close-2026-12-23/P33-after-orig-about-desktop.png",
+      "orig_bans_desktop": "docs/visual-pass/parity-close-2026-12-23/P33-after-orig-bans-desktop.png",
+      "orig_bans_mobile": "docs/visual-pass/parity-close-2026-12-23/P33-after-orig-bans-mobile.png",
+      "orig_changelog_desktop": "docs/visual-pass/parity-close-2026-12-23/P33-after-orig-changelog-desktop.png"
+    }
+  },
+  "scores": {
+    "visual": "0.93/1.0",
+    "functional": "0.96/1.0",
+    "a11y": "1.0/1.0 (a11y.js PASS, 0 issues)",
+    "notes": "Desktop geometry matches observed original to within a few px: h1 x175 y32 w1024 h48; rounds y143/603/1063/1523 h436/436/436/412 vs orig 143/603/1063/1523 h436/436/436/409; bans/info headings y1959 vs 1956; ban card 259x519 at x79. Mobile 390x844: h1 x16 y32 w358 h33 fs27.85 lh33.42, subtitle y81, buttons x20 w350 h31 at y125/164, doc width 390 no overflow; page height 11974 vs orig 12081. Clean-room substitutions: monospace code badges in place of upstream set-symbol font, text social links in place of brand icon art, paraphrased info copy."
+  },
+  "parity_rows_added_or_changed": "Changed P33-02, P33-04, P33-05, P33-07 evidence/behavior/test references (no new rows; 10 rows remain, pass=9 out=1). check-parity.sh: parity ok: 46 files, 815 rows, pass=677 blocked=2 out-of-scope=136",
+  "gates": {
+    "gate": "PASS\n\n== parity matrix ==\nparity rows: 10; pass=9 blocked=0 out=1\n  out-of-scope: P33-08 -> No upstream client-library surface exists to port; upstream mobile app and Firebase functions are out of scope (social p\n== fixture hashes ==\nb7c105314b19c71fdfdd6d5df12abd80fee4c0eddf46fb8c646fef21ce308177  crates/port-p33-whatsinstandard/fixtures/internal.json\n10046f14ba500e2197e001c1d21dac5878831f1827d3eb8d7f5ea49a72825f3f  crates/port-p33-whatsinstandard/fixtures/schema.json\n135084dae37a2ebe6fbf2709b8fa638afff448e08c021b73b21a6c325ae5104d  crates/port-p33-whatsinstandard/fixtures/standard.expected.json\nd2fc4adf497a9b3803819ca632c3e846dee6bfaffb1c9508c66ac163ea17bc7d  crates/port-p33-whatsinstandard/migrations/0001_init.sql\n== unit tests ==\n\nrunning 10 tests\n..........\ntest result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n== release build ==\n   Compiling port-p33-whatsinstandard v0.1.0 (/home/alvaro/code-local/rust/mtg-ports-parity-wt/p33-whatsinstandard/crates/port-p33-whatsinstandard)\n    Finished `release` profile [optimized] target(s) in 2.76s\n== CLI smoke (actual release binary) ==\nCLI smoke PASS (standard bytes, schema, status, sets/rounds/rotation/bans, import/export, provenance, errors)\n== HTTP smoke (actual release binary) ==\nHTTP smoke PASS (API v6 bytes, schema, status, rotation, UI/assets, errors, import/state, provenance, perms)\nHTTP restart persistence PASS\n== mutation battery ==\nmutation killed: exact date boundary uses strict < instead of <=\nmutation killed: rough quarter month shift (Q1 becomes February)\nmutation killed: relevant rounds keep only one unreleased round\nmutation killed: rounds sorted newest-first\nmutation killed: ban set-code filter inverted\nmutation killed: mythic symbol rarity URL replaced with common\nmutation killed: early quarter humanized as late\nrestored source sha256: 88fd8674c69d94d0e99d644984f730a11ec590fd7af89ac18a82fadf4c4106d7\nmutation battery: 7/7 killed\nP33 gate: PASS",
+    "mutation": "7/7 killed\n\nmutation killed: exact date boundary uses strict < instead of <=\nmutation killed: rough quarter month shift (Q1 becomes February)\nmutation killed: relevant rounds keep only one unreleased round\nmutation killed: rounds sorted newest-first\nmutation killed: ban set-code filter inverted\nmutation killed: mythic symbol rarity URL replaced with common\nmutation killed: early quarter humanized as late\nrestored source sha256: 88fd8674c69d94d0e99d644984f730a11ec590fd7af89ac18a82fadf4c4106d7\nmutation battery: 7/7 killed",
+    "a11y": "PASS port-p33-whatsinstandard issues=0\n\nPASS port-p33-whatsinstandard issues=0\nAUDITED 1 passed=1 failed=0",
+    "visual": "PASS port-p33-whatsinstandard\n\nPASS port-p33-whatsinstandard\nAUDITED 1 passed=1 failed=0",
+    "check_parity": "PASS\n\nparity ok: 46 files, 815 rows, pass=677 blocked=2 out-of-scope=136"
+  },
+  "blocked": "None. Live https://whatsinstandard.com/ was reachable in headless Chromium; no Wayback/Docker fallback needed; no sign-in/paywall. X11 desktop computer_use unavailable (tooling constraint recorded); browser_exec headless Chromium was used for both original and port.",
+  "escalation": "None required. Worktree-only commit e9d92b287449208184b520d7a7b8054b716cdfbf on parity/p33-whatsinstandard; no merge or push performed; all local servers stopped before report."
+}
