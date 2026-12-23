@@ -1504,3 +1504,45 @@ fn p24_fixture_hashes_and_attribution() {
     assert!(NOTICE_TEXT.contains(EXPORT_SCHEMA));
     let _: BTreeMap<String, i64> = BTreeMap::new();
 }
+
+#[test]
+fn p24_parity_ui_workflows_and_base64_upload() {
+    // UI exposes the room/tabletop/deck-builder workflows added for parity close:
+    // attack target, keyboard-accessible card actions, exact life set, spectator
+    // join, local image upload, set browsing, deck parse/detail/delete, history.
+    let html = include_str!("../assets/index.html");
+    let js = include_str!("../assets/app.js");
+    let css = include_str!("../assets/style.css");
+    assert!(html.contains("skip-link") && html.contains("id=\"main\""));
+    assert!(html.contains("id=\"set-life-form\"") && html.contains("id=\"set-life-seat\""));
+    assert!(html.contains("id=\"join-spectator\""));
+    assert!(html.contains("id=\"image-import-form\"") && html.contains("id=\"image-file\""));
+    assert!(html.contains("id=\"sets-list\"") && html.contains("id=\"parse-form\""));
+    assert!(html.contains("id=\"deck-detail\"") && html.contains("id=\"history-summary\""));
+    assert!(html.contains("id=\"deck-pick\"") && html.contains("id=\"logout-user\""));
+    assert!(!html.contains("draggable"));
+    assert!(js.contains("data-card-action") && js.contains("handleCardAction"));
+    assert!(js.contains("'ATTACK'") && js.contains("'UNTAP'") && js.contains("'SET_LIFE_REQUEST'"));
+    assert!(js.contains("joinSpectator") && js.contains("content_base64"));
+    assert!(js.contains("viewDeck") && js.contains("deleteDeck") && js.contains("parseDeck"));
+    assert!(js.contains("refreshHistory") && js.contains("connectedPresence"));
+    assert!(js.contains("selfPlay") && js.contains("spectatorCount"));
+    assert!(css.contains(".skip-link") && css.contains(".table-wrap") && css.contains("button.mini"));
+    // Base64 decoder accepts raw, padded and data-URL forms, rejects invalid input.
+    assert_eq!(decode_base64("aGVsbG8=").as_deref(), Some(&b"hello"[..]));
+    assert_eq!(decode_base64("data:image/svg+xml;base64,PHN2Zz4=").as_deref(), Some(&b"<svg>"[..]));
+    assert_eq!(decode_base64("YQ==").as_deref(), Some(&b"a"[..]));
+    assert_eq!(decode_base64("YWI=").as_deref(), Some(&b"ab"[..]));
+    assert!(decode_base64("not base64!").is_none());
+    assert!(decode_base64("").is_none());
+    // The same decoder feeds the local image import path used by the UI.
+    let (_tmp, store) = temp_store();
+    let bytes = decode_base64("PHN2ZyBhcmlhLWxhYmVsPSJ0ZXN0Ij48L3N2Zz4=").unwrap();
+    let imported = store
+        .import_image_bytes(&bytes, "local-card.svg", "Sol Ring", "api:local")
+        .unwrap();
+    assert_eq!(imported["slug"], "sol-ring");
+    assert_eq!(imported["local_source"], true);
+    assert_eq!(imported["remote_fetch"], false);
+    assert_eq!(store.image_for("Sol Ring").unwrap().1, bytes);
+}

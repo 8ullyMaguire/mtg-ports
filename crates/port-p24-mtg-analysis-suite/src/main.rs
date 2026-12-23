@@ -18,7 +18,7 @@ mod tests;
 use anyhow::{anyhow, bail, Context, Result};
 use axum::extract::rejection::JsonRejection;
 use axum::extract::ws::{Message, WebSocket, WebSocketUpgrade};
-use axum::extract::{Path as AxPath, Query, State};
+use axum::extract::{DefaultBodyLimit, Path as AxPath, Query, State};
 use axum::http::{header, HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{any, delete, get, post};
@@ -986,6 +986,46 @@ fn api_err(status: StatusCode, code: &str, details: &str) -> ApiError {
     )
 }
 
+/// Decode a standard base64 payload (with optional data-URL prefix/padding)
+/// for local browser file uploads. No external crate needed.
+fn decode_base64(input: &str) -> Option<Vec<u8>> {
+    let payload = input
+        .trim()
+        .split_once(',')
+        .filter(|(head, _)| head.starts_with("data:") && head.contains("base64"))
+        .map(|(_, body)| body)
+        .unwrap_or(input);
+    let clean: Vec<u8> = payload.bytes().filter(|b| !b.is_ascii_whitespace()).collect();
+    if clean.is_empty() || clean.len() % 4 != 0 {
+        return None;
+    }
+    let val = |c: u8| -> Option<u32> {
+        match c {
+            b'A'..=b'Z' => Some((c - b'A') as u32),
+            b'a'..=b'z' => Some((c - b'a' + 26) as u32),
+            b'0'..=b'9' => Some((c - b'0' + 52) as u32),
+            b'+' => Some(62),
+            b'/' => Some(63),
+            _ => None,
+        }
+    };
+    let mut out = Vec::with_capacity(clean.len() / 4 * 3);
+    for chunk in clean.chunks(4) {
+        let a = val(chunk[0])?;
+        let b = val(chunk[1])?;
+        out.push(((a << 2) | (b >> 4)) as u8);
+        if chunk[2] != b'=' {
+            let c = val(chunk[2])?;
+            out.push(((b << 4) | (c >> 2)) as u8);
+            if chunk[3] != b'=' {
+                let d = val(chunk[3])?;
+                out.push(((c << 6) | d) as u8);
+            }
+        }
+    }
+    Some(out)
+}
+
 fn error_json(status: u16, code: &str, details: &str) -> Value {
     json!({"object": "error", "code": code, "status": status, "details": details})
 }
@@ -1146,6 +1186,7 @@ fn router(state: AppState) -> Router {
         .route("/room/{code}", get(http_shared_room_ui))
         .route("/{*path}", any(http_asset))
         .fallback(http_fallback)
+        .layer(DefaultBodyLimit::max(8 * 1024 * 1024))
         .with_state(state)
 }
 
@@ -1925,24 +1966,55 @@ async fn http_image_post(
             .get("name")
             .and_then(|v| v.as_str())
             .ok_or_else(|| api_err(StatusCode::BAD_REQUEST, "bad_request", "`name` is required"))?;
-        let content = body
-            .get("content")
-            .and_then(|v| v.as_str())
-            .ok_or_else(|| api_err(StatusCode::BAD_REQUEST, "bad_request", "`content` is required"))?;
+        let content = body.get("content").and_then(|v| v.as_str());
+        let content_b64 = body.get("content_base64").and_then(|v| v.as_str());
+        if content.is_none() && content_b64.is_none() {
+            return Err(api_err(
+                StatusCode::BAD_REQUEST,
+                "bad_request",
+                "`content` or `content_base64` is required",
+            ));
+        }
+        let decoded: Option<Vec<u8>> = if let Some(b64) = content_b64 {
+            if b64.len() > 6 * 1024 * 1024 {
+                return Err(api_err(
+                    StatusCode::BAD_REQUEST,
+                    "bad_request",
+                    "base64 image payload is too large (max 4 MiB decoded)",
+                ));
+            }
+            Some(decode_base64(b64).ok_or_else(|| {
+                api_err(
+                    StatusCode::BAD_REQUEST,
+                    "bad_request",
+                    "`content_base64` is not valid base64",
+                )
+            })?)
+        } else {
+            None
+        };
         let filename = body
             .get("filename")
             .and_then(|v| v.as_str())
             .unwrap_or_else(|| {
-                if content.trim_start().starts_with("<svg") {
+                let text = content.unwrap_or("");
+                if text.trim_start().starts_with("<svg")
+                    || decoded
+                        .as_ref()
+                        .map(|b| b.starts_with(b"<svg") || b.windows(4).any(|w| w == b"<svg"))
+                        .unwrap_or(false)
+                {
                     "card.svg"
                 } else {
                     "card.bin"
                 }
             });
         let store = lock_store(&state)?;
-        store
-            .import_image_bytes(content.as_bytes(), filename, name, "api:local")
-            .map_err(room_err)
+        let result = match decoded {
+            Some(bytes) => store.import_image_bytes(&bytes, filename, name, "api:local"),
+            None => store.import_image_bytes(content.unwrap_or("").as_bytes(), filename, name, "api:local"),
+        };
+        result.map_err(room_err)
     })();
     api_response(result)
 }
