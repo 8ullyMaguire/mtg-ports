@@ -35,7 +35,7 @@ Latest screenshots: `docs/visual-pass/audit-2026-12-23/`; accessibility baseline
 | P19 | `port-p19-mtgdesktopcompanion` | `port-p19-mtgdesktopcompanion` | 17 | 16 | 0 | 1 | `scripts/gate-port-p19-mtgdesktopcompanion.sh` |
 | P20 | `port-p20-mtgap` | `port-p20-mtgap` | 17 | 8 | 0 | 9 | `scripts/gate-port-p20-mtgap.sh` |
 | P21 | `port-p21-mtgtools` | `port-p21-mtgtools` | 13 | 6 | 0 | 7 | `scripts/gate-port-p21-mtgtools.sh` |
-| P22 | `port-p22-mtg-ssm` | `port-p22-mtg-ssm` | 12 | 10 | 0 | 2 | `scripts/gate-port-p22-mtg-ssm.sh` |
+| P22 | `port-p22-mtg-ssm` | `port-p22-mtg-ssm` | 12 | 12 | 0 | 0 | `scripts/gate-port-p22-mtg-ssm.sh` |
 | P23 | `port-p23-macaco` | `port-p23-macaco` | 12 | 11 | 0 | 1 | `scripts/gate-port-p23-macaco.sh` |
 | P24 | `port-p24-mtg-analysis-suite` | `port-p24-mtg-analysis-suite` | 36 | 32 | 0 | 4 | `scripts/gate-port-p24-mtg-analysis-suite.sh` |
 | P25 | `port-p25-mtg-ryansaxe` | `port-p25-mtg-ryansaxe` | 12 | 10 | 0 | 2 | `scripts/gate-port-p25-mtg-ryansaxe.sh` |

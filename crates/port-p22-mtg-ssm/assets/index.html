@@ -8,107 +8,242 @@
   <script src="/assets/app.js" defer></script>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to main content</a>
   <header class="top">
-    <div>
+    <div class="brand">
+      <p class="eyebrow">Magic: the Gathering collection spreadsheet manager</p>
       <h1>mtg-ssm collection manager</h1>
-      <p class="sub">Clean-room spreadsheet collection parity port. Local SQLite, embedded fixtures, no external runtime.</p>
+      <p class="sub">Create, update, merge and diff spreadsheet collections from your local catalog. Clean-room single-binary port with embedded fixtures, SQLite and no external runtime.</p>
     </div>
     <nav aria-label="Primary">
+      <a href="#search">Search</a>
+      <a href="#collections">Collections</a>
+      <a href="#diff">Diff</a>
+      <a href="#provenance">Provenance</a>
       <a href="/api/status">Status JSON</a>
       <a href="/api/provenance">Provenance JSON</a>
       <a href="/healthz">Health</a>
     </nav>
   </header>
 
-  <main>
+  <main id="main">
     <section aria-labelledby="status-heading" class="panel">
-      <h2 id="status-heading">Catalog status</h2>
+      <div class="panel-head">
+        <div>
+          <h2 id="status-heading">Catalog status</h2>
+          <p class="sub">Raw SQLite totals before the default set-type and layout filters used by search, sets and exports.</p>
+        </div>
+      </div>
       <dl class="stats" id="status-stats">
-        <div><dt>Sets</dt><dd id="stat-sets">…</dd></div>
-        <div><dt>Cards</dt><dd id="stat-cards">…</dd></div>
+        <div><dt>Sets stored</dt><dd id="stat-sets">…</dd></div>
+        <div><dt>Cards stored</dt><dd id="stat-cards">…</dd></div>
         <div><dt>Migrations</dt><dd id="stat-migrations">…</dd></div>
         <div><dt>Collections</dt><dd id="stat-collections">…</dd></div>
         <div><dt>Provenance records</dt><dd id="stat-provenance">…</dd></div>
       </dl>
+      <p id="status-error" class="error" role="alert"></p>
     </section>
 
-    <section aria-labelledby="search-heading" class="panel">
-      <h2 id="search-heading">Search cards</h2>
-      <form id="search-form" class="grid-form" novalidate>
-        <label for="q">Search cards</label>
-        <input id="q" name="q" type="search" placeholder="name, collector number, set, artist or type" autocomplete="off">
-        <label for="search-set">Set code</label>
-        <input id="search-set" name="set" type="text" placeholder="e.g. m21" autocomplete="off">
-        <label for="search-type">Set type</label>
-        <select id="search-type" name="set_type">
-          <option value="">any</option>
-          <option value="core">core</option>
-          <option value="expansion">expansion</option>
-          <option value="masters">masters</option>
-          <option value="promo">promo</option>
-        </select>
-        <label for="search-layout">Layout</label>
-        <input id="search-layout" name="layout" type="text" placeholder="e.g. normal, saga" autocomplete="off">
-        <button type="submit">Search</button>
-        <button type="reset">Clear</button>
-      </form>
-      <div id="search-summary" class="muted" aria-live="polite"></div>
-      <div class="table-wrap">
-        <table id="search-results">
-          <caption>Matching catalog printings</caption>
-          <thead>
-            <tr><th scope="col">Set</th><th scope="col">Name</th><th scope="col">Number</th><th scope="col">Layout</th><th scope="col">USD</th><th scope="col">Foil USD</th></tr>
-          </thead>
-          <tbody></tbody>
-        </table>
+    <section id="search" aria-labelledby="search-heading" class="panel">
+      <div class="panel-head">
+        <div>
+          <h2 id="search-heading">Search cards</h2>
+          <p class="sub">Find printings by name, collector number, set, artist or type line. Narrow by set type, layout or a saved collection.</p>
+        </div>
       </div>
-    </section>
-
-    <section aria-labelledby="collection-heading" class="panel">
-      <h2 id="collection-heading">Collection workshop</h2>
-      <form id="collection-form" class="stack-form" novalidate>
-        <label for="collection-name">Collection name</label>
-        <input id="collection-name" name="name" type="text" placeholder="e.g. Binder A" autocomplete="off">
-        <label for="collection-csv">Collection CSV</label>
-        <textarea id="collection-csv" name="csv" rows="6" placeholder="scryfall_id,nonfoil,foil&#10;paste a csv collection or leave blank for an empty collection"></textarea>
-        <div class="actions">
-          <button type="submit">Save collection</button>
-          <button type="button" id="value-btn">Value summary</button>
-          <button type="button" id="refresh-collections">Refresh collections</button>
+      <form id="search-form" class="form-grid" novalidate>
+        <div class="field field-wide">
+          <label for="q">Keyword or phrase</label>
+          <input id="q" name="q" type="search" placeholder="e.g. Lightning Bolt, m21, saga" autocomplete="off" aria-describedby="search-hint">
+        </div>
+        <div class="field">
+          <label for="search-set">Set code</label>
+          <input id="search-set" name="set" type="text" placeholder="e.g. m21" list="set-codes" autocomplete="off">
+          <datalist id="set-codes"></datalist>
+        </div>
+        <div class="field">
+          <label for="search-type">Set type</label>
+          <select id="search-type" name="set_type">
+            <option value="">Any set type</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="search-layout">Layout</label>
+          <input id="search-layout" name="layout" type="text" placeholder="e.g. normal, saga" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="search-collection">Collection filter</label>
+          <select id="search-collection" name="collection">
+            <option value="">All catalog cards</option>
+          </select>
+        </div>
+        <div class="form-actions">
+          <button class="btn-primary" type="submit">Search</button>
+          <button class="btn-secondary" type="reset">Clear</button>
         </div>
       </form>
-      <div id="collection-summary" aria-live="polite"></div>
+      <p id="search-hint" class="hint">Search is case-insensitive. Choose a saved collection to show only printings you own, with their nonfoil, foil and value totals.</p>
+      <div class="table-head">
+        <h3>Matching catalog printings</h3>
+        <span id="search-summary" class="muted" role="status" aria-live="polite"></span>
+      </div>
+      <div class="table-wrap">
+        <table id="search-results">
+          <caption class="sr-only">Matching catalog printings</caption>
+          <thead>
+            <tr>
+              <th scope="col">Set</th>
+              <th scope="col">Name</th>
+              <th scope="col">Number</th>
+              <th scope="col">Layout</th>
+              <th scope="col" class="num">USD</th>
+              <th scope="col" class="num">Foil USD</th>
+              <th scope="col" class="num">Owned</th>
+              <th scope="col" class="num">Owned USD</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="empty-row"><td colspan="8">Run a search to see matching printings.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <details id="sets-details" class="inset-details">
+        <summary>Catalog sets <span id="sets-count" class="muted"></span></summary>
+        <div class="table-wrap">
+          <table id="sets-table">
+            <caption>Sets in the filtered catalog</caption>
+            <thead>
+              <tr>
+                <th scope="col">Code</th>
+                <th scope="col">Name</th>
+                <th scope="col">Type</th>
+                <th scope="col">Released</th>
+                <th scope="col" class="num">Cards</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="empty-row"><td colspan="5">Loading catalog sets…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <section id="collections" aria-labelledby="collection-heading" class="panel">
+      <div class="panel-head">
+        <div>
+          <h2 id="collection-heading">Collection workshop</h2>
+          <p class="sub">Paste a collection CSV, save it under a name, then inspect value, merge more cards, delete it or export CSV, terse CSV and XLSX.</p>
+        </div>
+      </div>
+      <form id="collection-form" class="stack-form" novalidate>
+        <div class="field">
+          <label for="collection-name">Collection name</label>
+          <input id="collection-name" name="name" type="text" placeholder="e.g. Binder A" autocomplete="off" aria-describedby="collection-name-hint">
+          <p id="collection-name-hint" class="hint">Required when saving. Reusing a name replaces that saved collection.</p>
+        </div>
+        <div class="field">
+          <label for="collection-csv">Collection CSV</label>
+          <textarea id="collection-csv" name="csv" rows="7" spellcheck="false" placeholder="scryfall_id,nonfoil,foil&#10;00000000-0000-4000-8000-000000000005,3,1" aria-describedby="collection-csv-hint"></textarea>
+          <p id="collection-csv-hint" class="hint">Accepts CSV headers with <code>scryfall_id</code>, <code>nonfoil</code> and <code>foil</code>. Legacy exports using set, name, number, multiverseid, artist, copies and foils are also recognized. Leave the CSV blank to save an empty collection.</p>
+        </div>
+        <div class="form-actions">
+          <button class="btn-primary" type="submit">Save collection</button>
+          <button class="btn-secondary" type="button" id="value-btn">Value summary</button>
+          <button class="btn-secondary" type="button" id="refresh-collections">Refresh collections</button>
+        </div>
+      </form>
+      <div id="collection-summary" class="output" role="status" aria-live="polite">
+        <p class="empty">Save or value a collection to see totals, a per-set breakdown and card values.</p>
+      </div>
+      <div class="table-head">
+        <h3>Saved collections</h3>
+      </div>
       <div class="table-wrap">
         <table id="collections-table">
           <caption>Saved collections</caption>
           <thead>
-            <tr><th scope="col">Name</th><th scope="col">Nonfoil</th><th scope="col">Foil</th><th scope="col">Export</th><th scope="col">Actions</th></tr>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col" class="num">Cards</th>
+              <th scope="col" class="num">Nonfoil</th>
+              <th scope="col" class="num">Foil</th>
+              <th scope="col">Export</th>
+              <th scope="col">Actions</th>
+            </tr>
           </thead>
-          <tbody></tbody>
+          <tbody>
+            <tr class="empty-row"><td colspan="6">Loading saved collections…</td></tr>
+          </tbody>
         </table>
+      </div>
+      <details id="merge-details" class="inset-details">
+        <summary>Merge CSV into a saved collection</summary>
+        <form id="merge-form" class="stack-form" novalidate>
+          <div class="field">
+            <label for="merge-target">Collection to merge into</label>
+            <select id="merge-target" name="target">
+              <option value="">Save a collection first</option>
+            </select>
+            <p class="hint">Counts are added to the target collection; existing counts are preserved.</p>
+          </div>
+          <div class="field">
+            <label for="merge-csv">CSV to merge</label>
+            <textarea id="merge-csv" name="csv" rows="5" spellcheck="false" placeholder="scryfall_id,nonfoil,foil&#10;00000000-0000-4000-8000-000000000005,2,"></textarea>
+          </div>
+          <div class="form-actions">
+            <button class="btn-primary" type="submit" aria-label="Merge into collection">Merge into collection</button>
+          </div>
+        </form>
+      </details>
+    </section>
+
+    <section id="diff" aria-labelledby="diff-heading" class="panel">
+      <div class="panel-head">
+        <div>
+          <h2 id="diff-heading">Diff collections</h2>
+          <p class="sub">Subtract the right CSV from the left CSV. Positive numbers are extras on the left; negative numbers are missing from the left.</p>
+        </div>
+      </div>
+      <form id="diff-form" class="form-grid" novalidate>
+        <div class="field">
+          <label for="left-csv">Left collection CSV</label>
+          <textarea id="left-csv" name="left_csv" rows="5" spellcheck="false" placeholder="scryfall_id,nonfoil,foil&#10;00000000-0000-4000-8000-000000000005,8,"></textarea>
+        </div>
+        <div class="field">
+          <label for="right-csv">Right collection CSV</label>
+          <textarea id="right-csv" name="right_csv" rows="5" spellcheck="false" placeholder="scryfall_id,nonfoil,foil&#10;00000000-0000-4000-8000-000000000005,1,3"></textarea>
+        </div>
+        <div class="form-actions">
+          <button class="btn-primary" type="submit">Diff collections</button>
+        </div>
+      </form>
+      <div class="table-head">
+        <h3>Difference counts</h3>
+        <span id="diff-summary" class="muted" role="status" aria-live="polite"></span>
+      </div>
+      <div id="diff-output" class="output" role="status" aria-live="polite">
+        <p class="empty">Diff results will appear here as positive or negative nonfoil and foil deltas.</p>
       </div>
     </section>
 
-    <section aria-labelledby="diff-heading" class="panel">
-      <h2 id="diff-heading">Diff collections</h2>
-      <form id="diff-form" class="stack-form" novalidate>
-        <label for="left-csv">Left collection CSV</label>
-        <textarea id="left-csv" name="left_csv" rows="4" placeholder="scryfall_id,nonfoil,foil&#10;…"></textarea>
-        <label for="right-csv">Right collection CSV</label>
-        <textarea id="right-csv" name="right_csv" rows="4" placeholder="scryfall_id,nonfoil,foil&#10;…"></textarea>
-        <div class="actions"><button type="submit">Diff collections</button></div>
-      </form>
-      <pre id="diff-output" class="output" aria-live="polite"></pre>
-    </section>
-
-    <section aria-labelledby="provenance-heading" class="panel">
-      <h2 id="provenance-heading">Provenance</h2>
-      <button type="button" id="load-provenance">Load provenance</button>
-      <pre id="provenance-output" class="output" aria-live="polite"></pre>
+    <section id="provenance" aria-labelledby="provenance-heading" class="panel">
+      <div class="panel-head">
+        <div>
+          <h2 id="provenance-heading">Provenance</h2>
+          <p class="sub">Inspect recorded fixture imports and SHA-256 digests for the data loaded into this port.</p>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn-secondary" type="button" id="load-provenance">Load provenance</button>
+      </div>
+      <div id="provenance-output" class="output" role="status" aria-live="polite">
+        <p class="empty">Load provenance to inspect recorded imports and SHA-256 digests.</p>
+      </div>
     </section>
   </main>
   <footer class="foot">
-    <p>Single binary · axum/tokio · SQLite under <code>--data-dir</code> · fixtures only</p>
+    <p>Single binary · axum/tokio · SQLite under <code>--data-dir</code> · fixtures only · <a href="/api/export">Export state JSON</a> · <a href="/healthz">Health</a></p>
   </footer>
 </body>
 </html>
