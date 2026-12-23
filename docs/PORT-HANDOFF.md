@@ -1259,3 +1259,4 @@ PASS
 - Verified by download: `sha256sum -c ARCHIVE-SHA256SUMS`, extracted 46 files, `sha256sum -c SHA256SUMS` all OK, installed `port-p01-scryfall` into a temp prefix, `--help` OK, served `/healthz` returned `status=ok, port=p01-scryfall, version=0.1.0, cards=11, routes=17`.
 - Release workflow now has `workflow_dispatch`; archive checksum uses a relative basename; packaging asserts 46 checksum entries and 46 tar members.
 - Scope decision recorded in `docs/BLOCKED-ROWS.md`: P45-25 WebRTC/LAN and P45-30 ZKP/mental-poker are accepted non-goals for v0.1.0; P44-03/P44-05 remain out-of-scope for lack of a licensed corpus.
+- Post-release CI: `ci` run [51333613830](https://github.com/8ullyMaguire/mtg-ports/actions/runs/51333613830) passed on `da1d07a` (workflow_dispatch; parity + workspace tests). Push-triggered events still absent; GitHub Events API shows only 2 PushEvents (2026-12-22), workflow states active, Actions enabled, no repository rulesets.
