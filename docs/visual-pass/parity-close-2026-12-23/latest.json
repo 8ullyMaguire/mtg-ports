@@ -1,0 +1,70 @@
+[
+ {
+  "name": "p02-archidekt",
+  "port": 18252,
+  "issues": [],
+  "counts": {
+   "headings": 36,
+   "focusables": 109
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "Archidekt port home",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Decks",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Cards",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Editor",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Community",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Folders",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Import/Export",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Login",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ }
+]

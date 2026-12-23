@@ -4476,11 +4476,21 @@ mod tests {
         let (conn, _d) = temp_db();
         let html = UI_HTML;
         assert!(html.contains("<title>Archidekt port (P02)"));
-        for marker in ["draggable=true", "playtest-table", "folder-tree", "board-tabs", "category-tree", "settings-form", "import-text", "share"] {
+        for marker in [
+            "draggable=true", "playtest-table", "folder-tree", "board-tabs", "category-tree",
+            "settings-form", "import-text", "share", "hero-search-form", "stats-panel",
+            "legality-result", "versions-list", "comments-list", "playtest-controls",
+            "card-results", "collection-id", "shared-view", "--accent:#f58a1f",
+            "(max-width:720px)", "Browse &amp; discover",
+        ] {
             assert!(html.contains(marker), "UI missing {marker}");
         }
         assert!(html.contains("data-board=\"main\"") && html.contains("data-board=\"command\""));
         assert!(html.contains("data-owned") || html.contains("owned"));
+        // Redesigned editor exposes structured stats/legality/playtest/share panels instead of raw JSON dumps.
+        assert!(!html.contains("show('browse-out'"));
+        assert!(html.contains("renderPlaytest") && html.contains("loadCommunity"));
+        assert!(html.contains("X-Session-Token"));
         // Meta endpoint reports embedded UI assets.
         let cards: i64 = conn.query_row("SELECT COUNT(*) FROM cards", [], |r| r.get(0)).unwrap();
         assert_eq!(cards, 11);

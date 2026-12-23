@@ -3,207 +3,1073 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Archidekt port (P02) — local deck editor</title>
+<title>Archidekt port (P02) — local-first deck editor</title>
 <style>
-:root{color-scheme:light;--bg:#f4f4f4;--panel:#ffffff;--ink:#242424;--muted:#6b6b6b;--border:#dcdcdc;--header:#2b2b2b;--accent:#f58a1f;--accent-ink:#1b1b1b;--input:#ffffff}
-body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;margin:0;background:var(--bg);color:var(--ink)}
-header{padding:1rem 1.5rem;background:var(--header);border-bottom:3px solid var(--accent);color:#fff}
-h1{font-size:1.25rem;margin:0 0 .35rem;font-weight:700;letter-spacing:.01em}
-nav a{color:#f1f1f1;margin-right:1rem;text-decoration:none;border-bottom:2px solid transparent;padding-bottom:.15rem}
-nav a:hover,nav a:focus-visible{color:var(--accent);border-bottom-color:var(--accent)}
-main{padding:1.25rem 1.5rem 2rem;display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));max-width:1280px;margin:0 auto}
-section{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:1rem;box-shadow:0 2px 8px rgba(0,0,0,.05)}
-h2{font-size:1rem;margin:0 0 .6rem;color:#1a1a1a}
-h3{font-size:.9rem;color:#333}
-input,select,textarea,button{font:inherit;background:var(--input);color:var(--ink);border:1px solid #c6c6c6;border-radius:6px;padding:.4rem .55rem}
-input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-button{cursor:pointer;background:var(--accent);border-color:#d97706;color:var(--accent-ink);font-weight:600}
-button:hover{background:#ff9d36}
-button.secondary{background:#ececec;border-color:#c6c6c6;color:#242424}
-label{display:block;font-size:.8rem;color:#555;margin:.35rem 0 .1rem}
-.row{display:flex;gap:.4rem;flex-wrap:wrap;align-items:end}
-.board-tabs button.active{background:#2b2b2b;border-color:#2b2b2b;color:#fff}
-.card-row{border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:6px;padding:.45rem;margin:.35rem 0;background:#fafafa;cursor:grab}
-.badge{font-size:.72rem;padding:.1rem .35rem;border-radius:999px;background:#d7f3e0;color:#146c2e;margin-left:.3rem}
-.badge.missing{background:#fde2e2;color:#a32626}
-pre{white-space:pre-wrap;font-size:.78rem;background:#f6f6f6;border:1px solid var(--border);color:#333;padding:.5rem;border-radius:6px;max-height:16rem;overflow:auto}
-.tree ul{margin:.2rem 0 .2rem 1rem;padding:0}
-table{width:100%;border-collapse:collapse;font-size:.85rem}
-th,td{border:1px solid var(--border);padding:.3rem;text-align:left}
-.hidden{display:none}
-@media (max-width:720px){header{padding:.85rem 1rem}main{grid-template-columns:1fr;padding:1rem}}
+:root{color-scheme:light;--bg:#f5f5f5;--panel:#ffffff;--ink:#242424;--muted:#5c5c5c;--border:#dedede;--header:#1f1f1f;--accent:#f58a1f;--accent-ink:#1b1b1b;--input:#ffffff;--soft:#fafafa;--ok:#146c2e;--ok-bg:#d7f3e0;--warn:#8a3a00;--warn-bg:#ffe9cf;--bad:#a32626;--bad-bg:#fde2e2;--radius:12px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+section[id]{scroll-margin-top:78px}
+h1,h2,h3{text-wrap:balance}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:var(--bg);color:var(--ink);line-height:1.45;font-size:15px}
+a{color:#17518f}
+a:hover{color:#0d3562}
+button,input,select,textarea{font:inherit;color:var(--ink)}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #17518f;outline-offset:2px;border-radius:4px}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip-link{position:absolute;left:.75rem;top:-3rem;z-index:20;background:#fff;color:#111;padding:.5rem .8rem;border-radius:8px;border:2px solid var(--accent);font-weight:700}
+.skip-link:focus{top:.75rem}
+.site-header{background:var(--header);color:#f4f4f4;position:sticky;top:0;z-index:10;border-bottom:3px solid var(--accent);box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.header-inner{max-width:1280px;margin:0 auto;padding:.7rem 1.25rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.brand{display:inline-flex;align-items:center;gap:.55rem;color:#fff;text-decoration:none;font-weight:800;font-size:1.08rem;letter-spacing:.01em}
+.brand:hover{color:#ffd7a8}
+.logo-mark{display:inline-grid;place-items:center;width:1.85rem;height:1.85rem;background:linear-gradient(145deg,#ffad4d,#e57a0b);color:#1b1b1b;border-radius:8px;font-size:.95rem;font-weight:900;transform:rotate(-4deg);box-shadow:0 0 0 2px rgba(255,255,255,.12) inset}
+.brand small{font-weight:600;color:#c9c9c9;font-size:.72rem;letter-spacing:.04em;text-transform:uppercase}
+.primary-nav{display:flex;align-items:center;gap:.15rem;flex-wrap:wrap;margin-left:.4rem}
+.primary-nav a{color:#f1f1f1;text-decoration:none;font-weight:600;font-size:.92rem;padding:.42rem .6rem;border-radius:8px;border-bottom:2px solid transparent}
+.primary-nav a:hover,.primary-nav a:focus-visible{color:var(--accent);background:rgba(255,255,255,.06)}
+.header-actions{margin-left:auto;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.header-user{font-size:.82rem;color:#cfcfcf}
+.header-link{display:inline-block;padding:.4rem .7rem;border-radius:8px;background:var(--accent);color:var(--accent-ink);text-decoration:none;font-weight:700;font-size:.85rem}
+.header-link:hover{background:#ffa33a;color:var(--accent-ink)}
+.header-link.ghost{background:transparent;color:#f1f1f1;border:1px solid #555}
+.header-link.ghost:hover{border-color:var(--accent);color:var(--accent);background:rgba(255,255,255,.06)}
+main{max-width:1280px;margin:0 auto;padding:1.25rem 1.25rem 3rem;min-width:0}
+.hero{margin:.25rem 0 1.1rem;padding:2.2rem 2rem 1.7rem;border-radius:18px;border:1px solid #f0d7b6;background:radial-gradient(circle at 88% 18%,rgba(245,138,31,.26),transparent 34%),radial-gradient(circle at 8% 88%,rgba(49,122,91,.16),transparent 30%),linear-gradient(135deg,#fffaf2,#ffeacb);box-shadow:0 6px 22px rgba(84,54,18,.10);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-70px;top:-80px;width:240px;height:240px;border:30px solid rgba(245,138,31,.13);border-radius:36px;transform:rotate(18deg);pointer-events:none}
+.hero-inner{position:relative;z-index:1;max-width:960px}
+.eyebrow{margin:0 0 .35rem;text-transform:uppercase;letter-spacing:.12em;font-size:.72rem;font-weight:800;color:#8a4a06}
+.hero h1{margin:0 0 .4rem;font-size:clamp(1.65rem,3.3vw,2.55rem);line-height:1.1;letter-spacing:-.02em;max-width:22ch}
+.hero-copy{margin:0 0 1.05rem;color:#4a4036;max-width:62ch;font-size:.97rem}
+.hero-search{display:grid;grid-template-columns:minmax(0,1fr) 120px auto;gap:.5rem;background:#fff;border:1px solid #d8c2a2;padding:.42rem;border-radius:14px;box-shadow:0 7px 18px rgba(70,45,15,.13);max-width:780px}
+.hero-search input{min-width:0;border:0;background:transparent;padding:.62rem .7rem;border-radius:9px}
+.hero-search input:focus-visible{outline-offset:-2px}
+.hero-search select{min-width:0;border:0;border-left:1px solid #e7e0d5;border-radius:0;background:#fff;padding:.55rem .55rem}
+.hero-search button{border:0;background:var(--accent);color:var(--accent-ink);font-weight:800;padding:.6rem 1.25rem;border-radius:10px}
+.hero-search button:hover{background:#ffa33a}
+.hero-actions{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;margin-top:.85rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.35rem;border:1px solid #c9c9c9;background:#ececec;color:var(--ink);border-radius:8px;padding:.48rem .8rem;font-weight:700;font-size:.88rem;text-decoration:none;min-height:2.25rem}
+.btn:hover{background:#e2e2e2}
+.btn-primary{background:var(--accent);border-color:#d97706;color:var(--accent-ink)}
+.btn-primary:hover{background:#ffa33a}
+.btn-dark{background:#242424;border-color:#242424;color:#fff}
+.btn-dark:hover{background:#3a3a3a}
+.btn-secondary{background:#ececec;border-color:#c9c9c9;color:#242424}
+.btn-ghost{background:#fff;border-color:#d6c3a8;color:#4d3920}
+.btn-ghost:hover{background:#fff7ea}
+.btn-small{padding:.28rem .55rem;font-size:.78rem;min-height:1.9rem}
+.btn-danger{background:#fff;border-color:#e2b5b5;color:#8d2020}
+.btn-danger:hover{background:#fdecec}
+.btn-link{background:transparent;border:0;color:#17518f;padding:0;min-height:0;text-decoration:underline;font-weight:700}
+.btn-link:hover{background:transparent;color:#0d3562}
+.pill{display:inline-flex;align-items:center;gap:.4rem;background:#fff;border:1px solid #e6d6bd;border-radius:999px;padding:.28rem .65rem;font-size:.78rem;color:#574328;font-weight:600}
+.badge-new{background:#2f7d4a;color:#fff;border-radius:999px;padding:.06rem .42rem;font-size:.65rem;font-weight:800;letter-spacing:.06em}
+.section{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:1.15rem;box-shadow:0 2px 8px rgba(0,0,0,.05);margin-top:1.1rem;min-width:0}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:.8rem;flex-wrap:wrap;margin-bottom:.75rem}
+.section h2{margin:0;font-size:1.15rem;letter-spacing:-.01em}
+.section-kicker{margin:0 0 .12rem;color:var(--muted);font-size:.74rem;text-transform:uppercase;letter-spacing:.09em;font-weight:800}
+.section-sub{margin:.2rem 0 0;color:var(--muted);font-size:.86rem}
+.count-pill{display:inline-block;background:#f0f0f0;border:1px solid #ddd;border-radius:999px;padding:.15rem .6rem;font-size:.78rem;color:#444;font-weight:700}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:end}
+.field{display:grid;gap:.2rem;min-width:0}
+.field label,.label{display:block;font-size:.76rem;color:#4a4a4a;font-weight:700;letter-spacing:.01em}
+input,select,textarea{background:var(--input);border:1px solid #c8c8c8;border-radius:7px;padding:.46rem .55rem;min-width:0;max-width:100%}
+input[type="checkbox"]{width:1.05rem;height:1.05rem;padding:0;accent-color:#c96a08}
+textarea{resize:vertical}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:.65rem;align-items:end}
+.form-grid .wide{grid-column:1/-1}
+.check-row{display:flex;align-items:center;gap:.45rem;padding:.32rem 0}
+.check-row label{font-size:.84rem;color:#333;margin:0;font-weight:600}
+.inline-field{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap}
+.status-line{min-height:1.2rem;margin:.5rem 0 0;font-size:.82rem;color:#245c39;overflow-wrap:anywhere}
+.status-line.error{color:#9b2020}
+.muted{color:var(--muted)}
+.small{font-size:.78rem}
+.hidden{display:none!important}
+.toolbar{display:flex;gap:.45rem;flex-wrap:wrap;align-items:end}
+.toolbar .field input{width:7.5rem}
+/* Browse */
+.deck-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:.85rem;margin-top:.6rem}
+.deck-card{display:flex;flex-direction:column;border:1px solid var(--border);border-radius:11px;overflow:hidden;background:#fff;box-shadow:0 2px 9px rgba(0,0,0,.06);min-width:0;transition:transform .12s ease,box-shadow .12s ease}
+.deck-card:hover{transform:translateY(-2px);box-shadow:0 7px 18px rgba(0,0,0,.10)}
+.deck-art{height:82px;background:linear-gradient(125deg,#2a2118,#5a3f22 55%,#d17b17);position:relative;display:flex;align-items:center;justify-content:center}
+.deck-art::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 75% 25%,rgba(255,255,255,.22),transparent 45%)}
+.deck-glyph{position:relative;z-index:1;font-size:2rem;font-weight:900;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.45);letter-spacing:-.04em}
+.color-bar{display:inline-flex;flex-wrap:wrap;gap:.16rem;align-items:center}
+.cb{width:.7rem;height:.7rem;border-radius:50%;border:1px solid rgba(0,0,0,.2);display:inline-block}
+.cb-W{background:#efe6bd}.cb-U{background:#1f5fa8}.cb-B{background:#2c2c2c}.cb-R{background:#b23a2e}.cb-G{background:#2d6b3f}.cb-C{background:#c8c8c8}
+.deck-accent{position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(90deg,#efe6bd 0 20%,#1f5fa8 20% 40%,#2c2c2c 40% 60%,#b23a2e 60% 80%,#2d6b3f 80% 100%)}
+.deck-card-body{padding:.7rem .8rem .8rem;display:flex;flex-direction:column;gap:.28rem;flex:1;min-width:0}
+.deck-meta{font-size:.74rem;color:var(--muted);font-weight:600}
+.deck-card h3{margin:0;font-size:1rem;line-height:1.25;overflow-wrap:anywhere}
+.deck-card .owner{margin:0;font-size:.8rem;color:#4b4b4b;overflow-wrap:anywhere}
+.deck-desc{margin:.15rem 0 0;font-size:.82rem;color:#555;overflow-wrap:anywhere}
+.tags{display:flex;flex-wrap:wrap;gap:.28rem;margin-top:.25rem}
+.tag{font-size:.7rem;background:#f1f1f1;border:1px solid #e1e1e1;color:#424242;border-radius:999px;padding:.08rem .42rem;overflow-wrap:anywhere}
+.deck-card-foot{margin-top:auto;padding-top:.55rem;display:flex;justify-content:space-between;align-items:center;gap:.45rem;flex-wrap:wrap;font-size:.75rem;color:var(--muted)}
+.empty-state{border:1px dashed #c9c9c9;border-radius:10px;padding:1.3rem;text-align:center;color:var(--muted);background:#fafafa;grid-column:1/-1}
+/* Deck editor */
+#editor{padding:0;overflow:hidden}
+.deck-banner{padding:1.25rem 1.3rem;background:linear-gradient(118deg,#202020,#2d241b 62%,#493019);color:#fff}
+.banner-top{display:flex;gap:1rem;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+.banner-main{min-width:0;flex:1 1 420px}
+.banner-main h2{margin:.15rem 0 .3rem;font-size:clamp(1.45rem,2.6vw,2rem);line-height:1.1;letter-spacing:-.02em;color:#fff;overflow-wrap:anywhere}
+.eyebrow-light{margin:0;color:#ffc983;font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;font-weight:800}
+.banner-meta{margin:.1rem 0;color:#dedede;font-size:.86rem;overflow-wrap:anywhere}
+.banner-desc{margin:.35rem 0 0;color:#cfcfcf;font-size:.86rem;max-width:75ch;overflow-wrap:anywhere}
+.banner-side{display:flex;flex-direction:column;align-items:flex-end;gap:.4rem;flex-wrap:wrap}
+.banner-chip{display:inline-block;background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:999px;padding:.2rem .6rem;font-size:.76rem;font-weight:700}
+.banner-chips{display:flex;gap:.35rem;flex-wrap:wrap;justify-content:flex-end}
+.shared-note{padding:.55rem 1.25rem;background:#fff3dc;border-bottom:1px solid #f0d7a7;color:#704100;font-weight:700;font-size:.84rem}
+.editor-layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:0;align-items:start}
+.editor-main{padding:1rem 1.15rem 1.25rem;min-width:0;border-right:1px solid var(--border)}
+.editor-side{padding:1rem;min-width:0;background:#fcfcfc;display:grid;gap:.8rem}
+.editor-controls{padding:.7rem .75rem;border:1px solid var(--border);border-radius:10px;background:var(--soft);margin-bottom:.8rem}
+.board-tabs{display:flex;gap:.38rem;flex-wrap:wrap;margin:.8rem 0}
+.board-tabs button{background:#ededed;border:1px solid #cfcfcf;color:#333;border-radius:999px;padding:.36rem .76rem;font-weight:700;font-size:.83rem;display:inline-flex;align-items:center;gap:.38rem}
+.board-tabs button:hover{background:#e2e2e2}
+.board-tabs button.active{background:#242424;border-color:#242424;color:#fff}
+.tab-count{background:rgba(0,0,0,.09);border-radius:999px;padding:.02rem .38rem;font-size:.7rem;min-width:1.35rem;text-align:center}
+.board-tabs button.active .tab-count{background:rgba(255,255,255,.2)}
+.subhead{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;margin:1rem 0 .45rem}
+.subhead h3{margin:0;font-size:.95rem}
+.card-group{border:1px solid var(--border);border-left:4px solid var(--cat,#bdbdbd);border-radius:9px;margin:.55rem 0;background:#fff;overflow:hidden;min-width:0}
+.group-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;padding:.4rem .65rem;background:#fafafa;border-bottom:1px solid var(--border)}
+.group-head h3{margin:0;font-size:.88rem;display:inline-flex;align-items:center;gap:.4rem}
+.cat-dot{width:.72rem;height:.72rem;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.12)}
+.group-meta{font-size:.74rem;color:var(--muted);font-weight:600}
+.card-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.65rem;align-items:start;padding:.58rem .65rem;border-bottom:1px solid #ececec;background:#fff;min-width:0}
+.card-row:last-child{border-bottom:0}
+.card-row:hover{background:#fffbf4}
+.card-row.dragging{opacity:.55}
+.card-row:focus-within{background:#fff8ed}
+.mana-cell{display:flex;flex-wrap:wrap;gap:.15rem;max-width:5.8rem;justify-content:flex-end;padding-top:.1rem}
+.pip{display:inline-grid;place-items:center;min-width:1.35rem;height:1.35rem;padding:0 .18rem;border-radius:50%;font-size:.68rem;font-weight:800;line-height:1;border:1px solid rgba(0,0,0,.16)}
+.pip-W{background:#efe6bd;color:#2a2410}.pip-U{background:#1f5fa8;color:#fff}.pip-B{background:#2c2c2c;color:#fff}.pip-R{background:#b23a2e;color:#fff}.pip-G{background:#2d6b3f;color:#fff}.pip-C,.pip-N{background:#e5e5e5;color:#242424}
+.mana-none{color:var(--muted);font-size:.75rem}
+.card-main{min-width:0}
+.card-title-row{display:flex;gap:.4rem;align-items:baseline;flex-wrap:wrap}
+.card-title{font-weight:800;font-size:.93rem;overflow-wrap:anywhere}
+.card-title .qty{color:#9a4c00}
+.type-line{font-size:.76rem;color:var(--muted);overflow-wrap:anywhere}
+.oracle{margin:.22rem 0 0;font-size:.78rem;color:#444;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card-meta{display:flex;flex-wrap:wrap;gap:.32rem;margin-top:.32rem;align-items:center}
+.badge{font-size:.7rem;padding:.06rem .42rem;border-radius:999px;background:var(--ok-bg);color:var(--ok);font-weight:700;overflow-wrap:anywhere}
+.badge.missing{background:var(--bad-bg);color:var(--bad)}
+.badge.note{background:#eef3fb;color:#234b7a}
+.badge.finish{background:#f3e9fb;color:#5a2d79}
+.card-controls{display:flex;flex-direction:column;align-items:flex-end;gap:.32rem;min-width:7.4rem}
+.price-tag{font-size:.78rem;font-weight:800;color:#8a4a06;white-space:nowrap}
+.move-select{font-size:.74rem;padding:.24rem .3rem;max-width:8.5rem}
+.btn-remove{font-size:.7rem;padding:.18rem .45rem}
+/* Sidebar panels */
+.side-panel{border:1px solid var(--border);border-radius:10px;background:#fff;padding:.7rem;min-width:0}
+.side-panel h3{margin:0 0 .5rem;font-size:.88rem;letter-spacing:.01em}
+.kpi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.42rem}
+.kpi{background:var(--soft);border:1px solid #e7e7e7;border-radius:8px;padding:.42rem .5rem;min-width:0}
+.kpi-value{font-size:1.12rem;font-weight:800;line-height:1.1}
+.kpi-label{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+.chart-block{margin-top:.55rem}
+.chart-title{font-size:.72rem;font-weight:800;color:#4a4a4a;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.25rem}
+.curve{display:flex;gap:.28rem;align-items:end;height:92px;padding:.2rem .1rem 0;border-bottom:1px solid #d7d7d7}
+.curve-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:.15rem;min-width:0;height:100%}
+.curve-bar{width:100%;max-width:1.5rem;background:linear-gradient(180deg,#f7a23e,#d97706);border-radius:4px 4px 0 0;min-height:2px}
+.curve-label{font-size:.64rem;color:var(--muted);font-weight:700}
+.curve-val{font-size:.62rem;color:#333;font-weight:700}
+.bar-list{display:grid;gap:.22rem}
+.bar-row{display:grid;grid-template-columns:4.7rem minmax(0,1fr) 1.8rem;gap:.32rem;align-items:center;font-size:.73rem}
+.bar-label{overflow-wrap:anywhere}
+.bar-track{background:#eee;border-radius:999px;height:.5rem;overflow:hidden}
+.bar-fill{display:block;height:100%;background:#d97706;border-radius:999px}
+.bar-val{text-align:right;font-weight:700;color:#333}
+.pip-row{display:flex;gap:.3rem;flex-wrap:wrap;align-items:center;margin-top:.3rem}
+.pip-count{font-size:.7rem;color:#444;font-weight:700}
+.legality-pill{display:inline-block;border-radius:999px;padding:.16rem .55rem;font-size:.76rem;font-weight:800}
+.legality-pill.legal{background:var(--ok-bg);color:var(--ok)}
+.legality-pill.illegal{background:var(--bad-bg);color:var(--bad)}
+.error-list{margin:.45rem 0 0;padding-left:1.1rem;font-size:.77rem;color:#5a2222}
+.error-list li{overflow-wrap:anywhere;margin:.15rem 0}
+/* Tables & lists */
+.table-scroll{overflow-x:auto;border:1px solid var(--border);border-radius:9px;max-width:100%}
+table{width:100%;border-collapse:collapse;font-size:.8rem;background:#fff}
+th,td{border-bottom:1px solid #e6e6e6;padding:.38rem .45rem;text-align:left;vertical-align:top}
+th{background:#f6f6f6;font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;color:#4a4a4a}
+tr:last-child td{border-bottom:0}
+.btn-chip{background:#f3f3f3;border:1px solid #d2d2d2;border-radius:999px;padding:.12rem .48rem;font-size:.72rem;font-weight:700;margin:.1rem .12rem .1rem 0;color:#333}
+.btn-chip:hover{background:#e9e9e9}
+.play-controls{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.45rem;align-items:center}
+.version-list,.comment-list,.notification-list,.activity-list{list-style:none;margin:0;padding:0;display:grid;gap:.42rem}
+.version-row,.comment-row,.notification-row,.activity-row{border:1px solid #e6e6e6;border-radius:8px;padding:.42rem .5rem;background:#fff;display:flex;justify-content:space-between;gap:.5rem;align-items:flex-start;font-size:.78rem;min-width:0}
+.version-row > div,.comment-row > div,.notification-row > div{min-width:0}
+.notification-row.unread{border-left:3px solid var(--accent);background:#fffbf5}
+.notif-kind{font-size:.64rem;text-transform:uppercase;letter-spacing:.05em;font-weight:800;color:#8a4a06;display:block}
+.comment-author{font-weight:800;color:#333}
+.comment-body{margin:.1rem 0 0;overflow-wrap:anywhere;color:#444}
+.time-note{font-size:.68rem;color:var(--muted);white-space:nowrap}
+.inline-form{display:grid;gap:.45rem;margin-top:.55rem}
+.inline-form .row{align-items:end}
+/* Card search results */
+.card-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:.7rem;margin-top:.65rem}
+.result-card{display:grid;grid-template-columns:58px minmax(0,1fr);gap:.6rem;border:1px solid var(--border);border-radius:10px;padding:.55rem;background:#fff;min-width:0;box-shadow:0 2px 7px rgba(0,0,0,.04)}
+.result-art{height:82px;border-radius:6px;background:linear-gradient(145deg,#2c2c2c,#5b4730);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:1.35rem}
+.result-body{min-width:0}
+.result-head{display:flex;align-items:baseline;justify-content:space-between;gap:.4rem;flex-wrap:wrap}
+.result-head h3{margin:0;font-size:.9rem;overflow-wrap:anywhere}
+.result-body .type-line{margin:.1rem 0 0}
+.result-body .oracle{-webkit-line-clamp:3}
+.result-foot{display:flex;justify-content:space-between;align-items:center;gap:.4rem;margin-top:.35rem;flex-wrap:wrap}
+/* Folder tree, category tree, import */
+.tree{font-size:.85rem;min-width:0}
+.tree ul{list-style:none;margin:.2rem 0 .2rem .9rem;padding:0;border-left:1px solid #e0e0e0;padding-left:.6rem}
+.tree > ul{margin-left:0;border-left:0;padding-left:0}
+.tree li{margin:.18rem 0;overflow-wrap:anywhere}
+.tree details summary{cursor:pointer;font-weight:600}
+.folder-badge{font-size:.68rem;color:var(--muted);font-weight:600;margin-left:.2rem}
+.category-tree{display:flex;flex-wrap:wrap;gap:.38rem;margin-top:.4rem}
+.cat-chip{display:inline-flex;align-items:center;gap:.32rem;border:1px solid #ddd;background:#fafafa;border-radius:999px;padding:.12rem .52rem;font-size:.74rem;font-weight:700;color:#333}
+.cat-swatch{width:.62rem;height:.62rem;border-radius:50%;border:1px solid rgba(0,0,0,.14);display:inline-block}
+#category-tree{border:1px dashed #d5d5d5;border-radius:9px;padding:.55rem;background:#fcfcfc;min-height:2.6rem}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.76rem;background:#f7f7f7;border:1px solid var(--border);color:#333;padding:.55rem;border-radius:8px;max-height:18rem;overflow:auto}
+.two-col{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:.85rem;align-items:start}
+.stack{display:grid;gap:.25rem;min-width:0}
+.account-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem;align-items:start}
+.panel-box{border:1px solid var(--border);border-radius:10px;padding:.8rem;background:var(--soft);min-width:0}
+.panel-box h3{margin:0 0 .45rem;font-size:.9rem}
+.share-link{overflow-wrap:anywhere;font-weight:700}
+code{background:#f0f0f0;border:1px solid #ddd;border-radius:4px;padding:.05rem .25rem;font-size:.78rem;overflow-wrap:anywhere}
+footer.site-footer{max-width:1280px;margin:0 auto;padding:1rem 1.25rem 2.5rem;color:var(--muted);font-size:.78rem;border-top:1px solid #e1e1e1}
+.notice{margin:.5rem 0 0;padding:.45rem .6rem;background:#fff7e8;border:1px solid #f0d9b3;border-radius:8px;font-size:.78rem;color:#6b4205}
+body.shared-view .hero,body.shared-view #browse,body.shared-view #cards-search,body.shared-view #account,body.shared-view #folder-tree,body.shared-view #importexport,body.shared-view .editor-controls,body.shared-view #add-card-form,body.shared-view #rule-form,body.shared-view #rule-apply-row,body.shared-view #comment-form,body.shared-view #fork-row,body.shared-view #playtest-controls,body.shared-view #editor .subhead-editor{display:none!important}
+body.shared-view .editor-layout{grid-template-columns:minmax(0,1fr) 330px}
+@media (max-width:1000px){.editor-layout{grid-template-columns:1fr}.editor-main{border-right:0;border-bottom:1px solid var(--border)}.editor-side{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));align-items:start}}
+@media (max-width:720px){body{font-size:14.5px}.header-inner{padding:.6rem .8rem;gap:.4rem}.brand small{display:none}.primary-nav{order:3;width:100%;margin-left:0;gap:0;overflow-x:auto;padding-bottom:.1rem}.primary-nav{flex-wrap:nowrap;overflow-x:auto}.primary-nav a{white-space:nowrap;font-size:.84rem;padding:.35rem .5rem}.header-actions{margin-left:auto}.hero{padding:1.25rem 1rem 1.1rem;border-radius:14px}.hero-search{grid-template-columns:minmax(0,1fr);padding:.35rem}.hero-search select{border-left:0;border-top:1px solid #e7e0d5}.hero-search button{width:100%}main{padding:.85rem .8rem 2rem}.section{padding:.85rem;border-radius:10px}.deck-grid{grid-template-columns:1fr}.toolbar .field input{width:5.5rem}.editor-main,.editor-side{padding:.8rem}.deck-banner{padding:1rem}.banner-side{align-items:flex-start}.banner-chips{justify-content:flex-start}.board-tabs{gap:.3rem}.card-row{grid-template-columns:auto minmax(0,1fr);gap:.45rem;padding:.5rem}.card-controls{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-end;min-width:0}.mana-cell{max-width:4.8rem}.card-results{grid-template-columns:1fr}.result-card{grid-template-columns:48px minmax(0,1fr)}.version-row,.comment-row,.notification-row{flex-direction:column}.time-note{white-space:normal}.form-grid{grid-template-columns:1fr}.account-grid,.two-col{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<header>
-  <h1>Archidekt port (P02) — local-first deck editor</h1>
-  <nav>
-    <a href="#browse">Browse</a><a href="#editor">Editor</a><a href="#account">Account</a>
-    <a href="#importexport">Import/Export</a><a href="#folder-tree">Folders</a>
-  </nav>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="#browse" aria-label="Archidekt port home"><span class="logo-mark" aria-hidden="true">A</span> Archidekt <small>port P02</small></a>
+    <nav class="primary-nav" aria-label="Primary">
+      <a href="#browse">Decks</a>
+      <a href="#cards-search">Cards</a>
+      <a href="#editor">Editor</a>
+      <a href="#account">Community</a>
+      <a href="#folder-tree">Folders</a>
+      <a href="#importexport">Import/Export</a>
+    </nav>
+    <div class="header-actions">
+      <span class="header-user" id="header-user">Local mode</span>
+      <a class="header-link ghost" href="#account">Login</a>
+      <a class="header-link" href="#editor">Deck sandbox</a>
+    </div>
+  </div>
 </header>
-<main>
-  <section id="browse">
-    <h2>Browse &amp; discover (local public decks)</h2>
-    <div class="row">
-      <input id="browse-q" placeholder="search decks or cards" aria-label="Search public decks">
-      <button id="browse-btn" onclick="loadBrowse()">Search</button>
-    </div>
-    <pre id="browse-out">Loading…</pre>
-  </section>
-
-  <section id="account">
-    <h2>Accounts, sessions, profiles &amp; settings</h2>
-    <div class="row">
-      <input id="reg-user" placeholder="username" aria-label="Username">
-      <input id="reg-pass" placeholder="password" type="password" aria-label="Password">
-      <button onclick="registerUser()">Register</button>
-      <button class="secondary" onclick="loginUser()">Login</button>
-    </div>
-    <pre id="account-out"></pre>
-    <form id="settings-form" onsubmit="saveSettings(event)">
-      <label for="settings-display">Display name</label><input id="settings-display">
-      <label for="settings-bio">Bio</label><textarea id="settings-bio" rows="2"></textarea>
-      <label><input type="checkbox" id="settings-comments" checked> Comment notifications</label>
-      <label><input type="checkbox" id="settings-forks" checked> Fork/like notifications</label>
-      <button type="submit">Save settings</button>
-    </form>
-    <h3>Notifications / activity</h3>
-    <pre id="notifications-out"></pre>
-  </section>
-
-  <section id="editor">
-    <h2>Deck editor (boards, categories &amp; conditions)</h2>
-    <form id="deck-form" onsubmit="createDeck(event)">
-      <div class="row">
-        <input id="deck-owner" placeholder="owner" value="local" aria-label="Owner">
-        <input id="deck-name" placeholder="deck name" aria-label="Deck name">
-        <select id="deck-format" aria-label="Format">
-          <option>casual</option><option>standard</option><option>modern</option><option>pioneer</option>
-          <option>legacy</option><option>vintage</option><option>pauper</option><option>commander</option><option>brawl</option>
+<main id="main">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-inner">
+      <p class="eyebrow">Local-first MTG deck workspace</p>
+      <h1 id="hero-title">Build, analyse &amp; playtest your decks</h1>
+      <p class="hero-copy">Search the embedded clean-room card database, edit boards and categories, check legality, goldfish hands and share decks — all offline in a single local binary.</p>
+      <form id="hero-search-form" class="hero-search" onsubmit="heroSearch(event)">
+        <label class="sr-only" for="hero-q">Search cards or public decks</label>
+        <input id="hero-q" placeholder="Search for: Sol Ring, instant, land…" autocomplete="off">
+        <label class="sr-only" for="hero-scope">Search scope</label>
+        <select id="hero-scope" aria-label="Search scope">
+          <option value="cards">Cards</option>
+          <option value="decks">Decks</option>
         </select>
-        <select id="deck-visibility" aria-label="Visibility">
-          <option>public</option><option>private</option><option>unlisted</option>
-        </select>
-        <input id="deck-folder" placeholder="folder (a/b)" aria-label="Folder">
-        <button type="submit">Create deck</button>
+        <button type="submit">Search</button>
+      </form>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#editor">Deck sandbox</a>
+        <a class="btn btn-ghost" href="#browse">All decks</a>
+        <span class="pill"><span class="badge-new">LOCAL</span> Offline card database &amp; SQLite library</span>
       </div>
-    </form>
-    <div class="row">
-      <input id="deck-id" placeholder="deck id" aria-label="Deck id">
-      <button onclick="loadDeck()">Load</button>
-      <button class="secondary" onclick="loadStats()">Stats</button>
-      <button class="secondary" onclick="loadLegality()">Legality</button>
-      <button class="secondary" onclick="startPlaytest()">Playtest</button>
-      <button class="secondary" onclick="loadVersions()">Versions</button>
-      <button class="secondary" onclick="shareDeck()">Share</button>
     </div>
-    <div class="board-tabs" id="board-tabs">
-      <button data-board="main" class="active" onclick="selectBoard('main')">Main</button>
-      <button data-board="side" onclick="selectBoard('side')">Side</button>
-      <button data-board="maybeboard" onclick="selectBoard('maybeboard')">Maybeboard</button>
-      <button data-board="considering" onclick="selectBoard('considering')">Considering</button>
-      <button data-board="command" onclick="selectBoard('command')">Command</button>
-    </div>
-    <div id="cards-list" aria-label="Deck cards"></div>
-    <form id="add-card-form" onsubmit="addCard(event)">
-      <div class="row">
-        <input id="add-name" placeholder="card name" aria-label="Card name">
-        <input id="add-qty" type="number" value="1" min="1" style="width:4rem" aria-label="Quantity">
-        <input id="add-category" placeholder="category" aria-label="Category">
-        <input id="add-tags" placeholder="tags,comma" aria-label="Tags">
-        <input id="add-note" placeholder="note" aria-label="Note">
-        <button type="submit">Add card</button>
-      </div>
-    </form>
-    <form id="rule-form" onsubmit="addRule(event)">
-      <div class="row">
-        <input id="rule-cat" placeholder="auto category" aria-label="Rule category">
-        <select id="rule-op" aria-label="Operator"><option>any</option><option>all</option><option>none</option></select>
-        <select id="rule-field" aria-label="Field"><option>tag</option><option>type</option><option>name</option><option>color</option><option>text</option><option>mana_cost</option></select>
-        <input id="rule-values" placeholder="values,comma" aria-label="Rule values">
-        <input id="rule-color" placeholder="#cc8844" aria-label="Category colour">
-        <button type="submit">Add condition</button>
-      </div>
-    </form>
-    <div id="category-tree" class="tree"></div>
-    <h3>Playtest table</h3>
-    <table id="playtest-table"><thead><tr><th>Library</th><th>Hand</th><th>Battlefield</th><th>Turn</th></tr></thead><tbody id="playtest-body"><tr><td>—</td><td>—</td><td>—</td><td>—</td></tr></tbody></table>
-    <pre id="deck-out"></pre>
   </section>
 
-  <section id="folder-tree">
-    <h2>Folders &amp; tags</h2>
-    <div class="row">
-      <input id="folder-owner" placeholder="owner" value="local" aria-label="Folder owner">
-      <button onclick="loadFolders()">Refresh</button>
+  <section id="browse" class="section" aria-labelledby="browse-title">
+    <div class="section-head">
+      <div>
+        <p class="section-kicker">Browse &amp; discover (local public decks)</p>
+        <h2 id="browse-title">Recent decks</h2>
+        <p class="section-sub">Public decks in this local library. Add <code>#editor</code> or pick a deck to open the editor.</p>
+      </div>
+      <span class="count-pill" id="browse-count" aria-live="polite">Loading…</span>
     </div>
-    <div id="folders" class="tree"></div>
+    <form class="row" onsubmit="browseSubmit(event)" role="search" aria-label="Search public decks">
+      <div class="field" style="flex:1 1 240px">
+        <label for="browse-q">Deck name, tag or card</label>
+        <input id="browse-q" placeholder="Search public decks or cards" autocomplete="off">
+      </div>
+      <button type="button" class="btn btn-primary" onclick="loadBrowse()">Search</button>
+    </form>
+    <div id="browse-out" class="deck-grid" aria-live="polite"><div class="empty-state">Loading local decks…</div></div>
   </section>
 
-  <section id="importexport">
-    <h2>Import / export &amp; collections</h2>
-    <label for="import-owner">Owner</label><input id="import-owner" value="local">
-    <label for="import-text">Decklist text (4 Card Name, board headers)</label>
-    <textarea id="import-text" rows="4">4 Abrupt Decay
+  <section id="editor" class="section" aria-labelledby="editor-title">
+    <div class="deck-banner" id="deck-banner">
+      <div class="banner-main">
+        <p class="eyebrow-light">Deck editor</p>
+        <h2 id="editor-title">No deck loaded</h2>
+        <p class="banner-meta">Pick a deck from Recent decks, or enter a deck id below and choose Load.</p>
+      </div>
+      <div class="banner-side"><span class="banner-chip">Boards · Categories · Stats · Playtest</span></div>
+    </div>
+    <div id="shared-note" class="shared-note hidden" role="status">Shared deck link — read-only view.</div>
+    <div class="editor-layout">
+      <div class="editor-main">
+        <div class="editor-controls">
+          <div class="toolbar">
+            <div class="field"><label for="deck-id">Deck id</label><input id="deck-id" inputmode="numeric" placeholder="e.g. 1"></div>
+            <div class="field"><label for="collection-id">Collection id (owned)</label><input id="collection-id" inputmode="numeric" placeholder="optional"></div>
+            <button type="button" class="btn btn-primary" onclick="loadDeck()">Load deck</button>
+            <button type="button" class="btn" onclick="loadStats()">Stats</button>
+            <button type="button" class="btn" onclick="loadLegality()">Legality</button>
+            <button type="button" class="btn" onclick="loadVersions()">Versions</button>
+            <button type="button" class="btn" onclick="shareDeck()">Share</button>
+            <button type="button" class="btn" onclick="forkDeck()">Fork</button>
+          </div>
+          <p id="deck-out" class="status-line" role="status" aria-live="polite"></p>
+          <div id="share-panel" class="small" aria-live="polite"></div>
+          <div class="row" id="fork-row" style="margin-top:.5rem">
+            <div class="field"><label for="fork-owner">Fork to owner</label><input id="fork-owner" placeholder="username" aria-label="Fork to owner"></div>
+          </div>
+        </div>
+        <div class="subhead subhead-editor">
+          <h3 id="cards-heading">Cards</h3>
+          <span class="small muted" id="board-summary">Choose a board</span>
+        </div>
+        <div class="board-tabs" id="board-tabs" role="group" aria-label="Deck boards">
+          <button type="button" data-board="main" class="active" onclick="selectBoard('main')" aria-pressed="true">Main <span class="tab-count">0</span></button>
+          <button type="button" data-board="side" onclick="selectBoard('side')" aria-pressed="false">Side <span class="tab-count">0</span></button>
+          <button type="button" data-board="maybeboard" onclick="selectBoard('maybeboard')" aria-pressed="false">Maybeboard <span class="tab-count">0</span></button>
+          <button type="button" data-board="considering" onclick="selectBoard('considering')" aria-pressed="false">Considering <span class="tab-count">0</span></button>
+          <button type="button" data-board="command" onclick="selectBoard('command')" aria-pressed="false">Command <span class="tab-count">0</span></button>
+        </div>
+        <div id="cards-list" aria-label="Deck cards" aria-live="polite"><div class="empty-state">No deck loaded yet. Pick a deck above.</div></div>
+
+        <div class="subhead" id="add-card-heading"><h3>Add card to board</h3></div>
+        <form id="add-card-form" onsubmit="addCard(event)">
+          <div class="form-grid">
+            <div class="field"><label for="add-name">Card name</label><input id="add-name" placeholder="card name" list="card-names" autocomplete="off"></div>
+            <div class="field"><label for="add-qty">Quantity</label><input id="add-qty" type="number" value="1" min="1" step="1"></div>
+            <div class="field"><label for="add-category">Category (optional)</label><input id="add-category" placeholder="e.g. Removal"></div>
+            <div class="field"><label for="add-tags">Tags (comma separated)</label><input id="add-tags" placeholder="instant, removal"></div>
+            <div class="field"><label for="add-note">Note</label><input id="add-note" placeholder="short note"></div>
+            <div class="field"><span class="label" aria-hidden="true">&nbsp;</span><button type="submit" class="btn btn-primary">Add card</button></div>
+          </div>
+          <datalist id="card-names"></datalist>
+        </form>
+
+        <div class="subhead"><h3>Categories &amp; conditions</h3></div>
+        <div id="category-tree" class="category-tree" aria-label="Deck categories" aria-live="polite"></div>
+        <form id="rule-form" onsubmit="addRule(event)" style="margin-top:.55rem">
+          <div class="form-grid">
+            <div class="field"><label for="rule-cat">Auto category name</label><input id="rule-cat" placeholder="e.g. Removal"></div>
+            <div class="field"><label for="rule-op">Operator</label><select id="rule-op"><option>any</option><option>all</option><option>none</option></select></div>
+            <div class="field"><label for="rule-field">Condition field</label><select id="rule-field"><option>tag</option><option>type</option><option>name</option><option>color</option><option>text</option><option>mana_cost</option></select></div>
+            <div class="field"><label for="rule-values">Condition values (comma separated)</label><input id="rule-values" placeholder="instant, removal"></div>
+            <div class="field"><label for="rule-color">Category colour</label><input id="rule-color" placeholder="#cc8844"></div>
+            <div class="field"><span class="label" aria-hidden="true">&nbsp;</span><button type="submit" class="btn">Add condition</button></div>
+          </div>
+          <div class="row" id="rule-apply-row" style="margin-top:.5rem">
+            <button type="button" class="btn btn-secondary" onclick="applyRules()">Apply conditions to deck</button>
+          </div>
+        </form>
+
+        <div class="subhead"><h3>Playtest table</h3></div>
+        <div class="play-controls" id="playtest-controls">
+          <button type="button" class="btn btn-primary" onclick="startPlaytest()">Start playtest</button>
+          <button type="button" class="btn" onclick="drawCard()">Draw card</button>
+          <button type="button" class="btn" onclick="nextTurn()">Next turn</button>
+          <span class="small muted" id="playtest-status" role="status" aria-live="polite"></span>
+        </div>
+        <div class="table-scroll">
+          <table id="playtest-table">
+            <caption class="sr-only">Playtest table showing library count, hand, battlefield and turn</caption>
+            <thead><tr><th scope="col">Library</th><th scope="col">Hand</th><th scope="col">Battlefield</th><th scope="col">Turn</th><th scope="col">Lands played</th></tr></thead>
+            <tbody id="playtest-body"><tr><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr></tbody>
+          </table>
+        </div>
+
+        <div class="subhead"><h3>Comments &amp; likes</h3></div>
+        <div class="comment-tools row">
+          <button type="button" class="btn" id="like-btn" onclick="toggleLike()" aria-pressed="false">Like (<span id="like-count">0</span>)</button>
+          <span class="small muted" id="comment-count">0 comments</span>
+        </div>
+        <ul id="comments-list" class="comment-list" style="margin-top:.5rem"></ul>
+        <form id="comment-form" class="inline-form" onsubmit="postComment(event)">
+          <div class="row">
+            <div class="field"><label for="comment-author">Comment author</label><input id="comment-author" placeholder="username"></div>
+            <div class="field" style="flex:1 1 240px"><label for="comment-body">Comment</label><input id="comment-body" placeholder="Write a comment"></div>
+            <button type="submit" class="btn">Post comment</button>
+          </div>
+        </form>
+      </div>
+      <aside class="editor-side" aria-label="Deck details">
+        <div class="side-panel" id="stats-panel">
+          <h3>Deck stats</h3>
+          <p class="small muted">Load a deck to see mana curve, types, pips and counts.</p>
+        </div>
+        <div class="side-panel" id="legality-panel">
+          <h3>Legality</h3>
+          <div class="row">
+            <div class="field"><label for="legality-format">Format</label><select id="legality-format" onchange="loadLegality()">
+              <option>casual</option><option>standard</option><option>modern</option><option>pioneer</option><option>legacy</option><option>vintage</option><option>pauper</option><option>commander</option><option>brawl</option>
+            </select></div>
+            <button type="button" class="btn btn-small" onclick="loadLegality()">Check</button>
+          </div>
+          <div id="legality-result" aria-live="polite" style="margin-top:.5rem"><p class="small muted">No check yet.</p></div>
+        </div>
+        <div class="side-panel" id="versions-panel">
+          <h3>Version history</h3>
+          <ul id="versions-list" class="version-list"><li class="small muted">No versions loaded.</li></ul>
+        </div>
+        <div class="side-panel" id="deck-summary-panel">
+          <h3>Categories in deck</h3>
+          <div id="deck-categories" class="tags"><span class="small muted">No deck loaded.</span></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="cards-search" class="section" aria-labelledby="cards-title">
+    <div class="section-head">
+      <div>
+        <p class="section-kicker">Card database</p>
+        <h2 id="cards-title">Card search</h2>
+        <p class="section-sub">Searches the embedded clean-room fixture. No network access is used.</p>
+      </div>
+      <span class="count-pill" id="cards-count" aria-live="polite">Loading…</span>
+    </div>
+    <form class="row" onsubmit="cardsSubmit(event)" role="search" aria-label="Search cards">
+      <div class="field" style="flex:1 1 240px">
+        <label for="card-q">Card name, type or rules text</label>
+        <input id="card-q" placeholder="Search cards, e.g. decay or land" autocomplete="off">
+      </div>
+      <button type="button" class="btn btn-primary" onclick="loadCards()">Search cards</button>
+    </form>
+    <p id="card-status" class="status-line" role="status" aria-live="polite"></p>
+    <div id="card-results" class="card-results" aria-live="polite"></div>
+  </section>
+
+  <section id="account" class="section" aria-labelledby="account-title">
+    <div class="section-head">
+      <div>
+        <p class="section-kicker">Local accounts</p>
+        <h2 id="account-title">Account, settings &amp; notifications</h2>
+        <p class="section-sub">Accounts and sessions are stored locally in SQLite with hashed passwords.</p>
+      </div>
+    </div>
+    <div class="account-grid">
+      <div class="panel-box">
+        <h3>Login or register</h3>
+        <form id="auth-form" onsubmit="loginUser(event)">
+          <div class="form-grid">
+            <div class="field"><label for="reg-user">Username</label><input id="reg-user" placeholder="username" autocomplete="username"></div>
+            <div class="field"><label for="reg-pass">Password</label><input id="reg-pass" type="password" placeholder="password" autocomplete="current-password"></div>
+            <div class="field"><label for="reg-display">Display name (register)</label><input id="reg-display" placeholder="display name"></div>
+          </div>
+          <div class="row" style="margin-top:.55rem">
+            <button type="submit" class="btn btn-primary">Login</button>
+            <button type="button" class="btn" onclick="registerUser()">Register</button>
+            <button type="button" class="btn btn-secondary" onclick="logoutUser()">Logout</button>
+          </div>
+        </form>
+        <div id="account-out" class="status-line" role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="panel-box">
+        <h3>Profile &amp; notification settings</h3>
+        <form id="settings-form" onsubmit="saveSettings(event)">
+          <div class="form-grid">
+            <div class="field"><label for="settings-user">Account username</label><input id="settings-user" placeholder="username"></div>
+            <div class="field"><label for="settings-display">Display name</label><input id="settings-display"></div>
+            <div class="field wide"><label for="settings-bio">Bio</label><textarea id="settings-bio" rows="2"></textarea></div>
+          </div>
+          <div class="check-row"><input type="checkbox" id="settings-comments" checked><label for="settings-comments">Comment notifications</label></div>
+          <div class="check-row"><input type="checkbox" id="settings-forks" checked><label for="settings-forks">Fork / like notifications</label></div>
+          <div class="check-row"><input type="checkbox" id="settings-like" checked><label for="settings-like">Like notifications</label></div>
+          <div class="check-row"><input type="checkbox" id="settings-owned" checked><label for="settings-owned">Show owned quantities by default</label></div>
+          <button type="submit" class="btn btn-primary">Save settings</button>
+        </form>
+        <p class="notice">Settings changes require logging in first; the session token is sent with the request.</p>
+        <div id="settings-out" class="status-line" role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="panel-box">
+        <h3>Notifications</h3>
+        <div class="row" style="margin-bottom:.45rem">
+          <button type="button" class="btn btn-small" onclick="loadNotifications()">Refresh</button>
+          <button type="button" class="btn btn-small" onclick="markNotificationsRead()">Mark all read</button>
+          <span class="count-pill" id="notif-count">0</span>
+        </div>
+        <ul id="notifications-out" class="notification-list"><li class="small muted">Log in to see notifications.</li></ul>
+        <h4 style="margin:.8rem 0 .35rem;font-size:.82rem">Recent activity</h4>
+        <ul id="activity-out" class="activity-list"><li class="small muted">No activity loaded.</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="folder-tree" class="section" aria-labelledby="folders-title">
+    <div class="section-head">
+      <div>
+        <p class="section-kicker">Organisation</p>
+        <h2 id="folders-title">Folders &amp; tags</h2>
+        <p class="section-sub">Nested slash folders are grouped into a tree with deck counts.</p>
+      </div>
+    </div>
+    <div class="row">
+      <div class="field"><label for="folder-owner">Folder owner</label><input id="folder-owner" value="local" placeholder="owner"></div>
+      <button type="button" class="btn" onclick="loadFolders()">Refresh folders</button>
+    </div>
+    <div id="folders" class="tree" aria-live="polite" style="margin-top:.55rem"></div>
+  </section>
+
+  <section id="importexport" class="section" aria-labelledby="import-title">
+    <div class="section-head">
+      <div>
+        <p class="section-kicker">Interchange &amp; collections</p>
+        <h2 id="import-title">Import / export &amp; collections</h2>
+        <p class="section-sub">Local clean-room interchange format; URL import is permission-gated and file-based.</p>
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="panel-box">
+        <h3>Create deck</h3>
+        <form id="deck-form" onsubmit="createDeck(event)">
+          <div class="form-grid">
+            <div class="field"><label for="deck-owner">Deck owner</label><input id="deck-owner" value="local" placeholder="owner"></div>
+            <div class="field"><label for="deck-name">Deck name</label><input id="deck-name" placeholder="deck name"></div>
+            <div class="field"><label for="deck-format">Format</label><select id="deck-format">
+              <option>casual</option><option>standard</option><option>modern</option><option>pioneer</option><option>legacy</option><option>vintage</option><option>pauper</option><option>commander</option><option>brawl</option>
+            </select></div>
+            <div class="field"><label for="deck-visibility">Visibility</label><select id="deck-visibility"><option>public</option><option>private</option><option>unlisted</option></select></div>
+            <div class="field"><label for="deck-folder">Folder (a/b)</label><input id="deck-folder" placeholder="modern/aggro"></div>
+            <div class="field"><label for="deck-tags">Tags (comma separated)</label><input id="deck-tags" placeholder="aggro, burn"></div>
+            <div class="field wide"><label for="deck-description">Description</label><input id="deck-description" placeholder="optional description"></div>
+          </div>
+          <div class="row" style="margin-top:.55rem"><button type="submit" class="btn btn-primary">Create deck</button></div>
+        </form>
+        <p id="create-out" class="status-line" role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="panel-box">
+        <h3>Import decklist</h3>
+        <div class="field"><label for="import-owner">Owner</label><input id="import-owner" value="local"></div>
+        <div class="field" style="margin-top:.4rem"><label for="import-text">Decklist text (4 Card Name, board headers)</label>
+          <textarea id="import-text" rows="4">4 Abrupt Decay
 4 Mesa Enchantress
 2 Swarmyard</textarea>
-    <button onclick="importDeckText()">Import decklist</button>
-    <div class="row">
-      <input id="url-input" placeholder="file:///path/deck.txt" aria-label="URL to import">
-      <label><input type="checkbox" id="url-permission"> I have permission</label>
-      <button class="secondary" onclick="importUrl()">Import URL</button>
+        </div>
+        <div class="row" style="margin-top:.45rem">
+          <button type="button" class="btn btn-primary" onclick="importDeckText()">Import decklist</button>
+        </div>
+        <div class="row" style="margin-top:.65rem">
+          <div class="field" style="flex:1 1 180px"><label for="url-input">URL to import</label><input id="url-input" placeholder="file:///path/deck.txt"></div>
+        </div>
+        <div class="check-row"><input type="checkbox" id="url-permission"><label for="url-permission">I have permission to import this URL</label></div>
+        <button type="button" class="btn" onclick="importUrl()">Import URL</button>
+        <div id="import-out" class="status-line" role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="panel-box">
+        <h3>Export deck</h3>
+        <div class="row">
+          <div class="field"><label for="export-deck-id">Deck id</label><input id="export-deck-id" inputmode="numeric" placeholder="deck id"></div>
+          <button type="button" class="btn" onclick="exportDeck('json')">Export JSON</button>
+          <button type="button" class="btn" onclick="exportDeck('text')">Export text</button>
+        </div>
+        <p id="export-status" class="status-line" role="status" aria-live="polite"></p>
+        <pre id="export-out" aria-label="Export preview"></pre>
+      </div>
+
+      <div class="panel-box">
+        <h3>Collections</h3>
+        <div class="row">
+          <div class="field"><label for="coll-owner">Collection owner</label><input id="coll-owner" value="alice"></div>
+          <button type="button" class="btn" onclick="loadCollections()">Refresh</button>
+        </div>
+        <div class="row" style="margin-top:.45rem">
+          <div class="field"><label for="coll-name">New collection name</label><input id="coll-name" placeholder="Binder"></div>
+          <button type="button" class="btn" onclick="createCollection()">Create collection</button>
+        </div>
+        <div id="collections-list" class="stack" style="margin-top:.5rem"></div>
+        <div id="collection-detail" aria-live="polite" style="margin-top:.5rem"></div>
+        <p id="collections-out" class="status-line" role="status" aria-live="polite"></p>
+      </div>
     </div>
-    <pre id="import-out"></pre>
   </section>
 </main>
+<footer class="site-footer">
+  <p>Clean-room local port of Archidekt deck-building workflows (P02). No Archidekt source, API payloads, art or fonts are bundled. Card fixture data is attributed in NOTICE.md and provenance.jsonl. <a href="#main">Back to top</a></p>
+</footer>
 <script>
-let currentDeck = null, currentBoard = 'main', token = null;
-const api = async (path, opts={}) => {
-  const r = await fetch(path, {headers:{'Content-Type':'application/json'}, ...opts});
-  const j = await r.json();
-  if (!r.ok) throw new Error(j.error ? j.error.details : JSON.stringify(j));
+let currentDeck=null, currentBoard='main', token=null, currentUser=null, playSession=null, playState=null, liked=false, sharedMode=false;
+const BOARD_LIST=['main','side','maybeboard','considering','command'];
+const $=id=>document.getElementById(id);
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function splitList(v){return String(v||'').split(',').map(s=>s.trim()).filter(Boolean);}
+function fmtPrice(v){return (v===null||v===undefined)?'—':'$'+Number(v).toFixed(2);}
+function safeColor(c){return /^#[0-9a-fA-F]{3,8}$/.test(String(c||''))?String(c):'#bdbdbd';}
+function setStatus(id,msg,bad){const el=$(id);if(!el)return;el.textContent=msg||'';el.classList.toggle('error',!!bad);}
+async function api(path,opts){
+  opts=opts||{};
+  const headers=Object.assign({'Content-Type':'application/json'},opts.headers||{});
+  if(token&&!headers['X-Session-Token'])headers['X-Session-Token']=token;
+  const r=await fetch(path,Object.assign({},opts,{headers}));
+  let j={};
+  try{j=await r.json();}catch(_){}
+  if(!r.ok){const e=j.error||{};throw new Error(e.details||e.message||j.details||j.code||('HTTP '+r.status));}
   return j;
-};
-const show = (id, v) => document.getElementById(id).textContent = typeof v === 'string' ? v : JSON.stringify(v, null, 2);
-async function loadBrowse(){ try { show('browse-out', await api('/api/browse?q='+encodeURIComponent(document.getElementById('browse-q').value))); } catch(e){ show('browse-out', e.message); } }
-async function registerUser(){ try { const u=document.getElementById('reg-user').value,p=document.getElementById('reg-pass').value; show('account-out', await api('/api/register',{method:'POST',body:JSON.stringify({username:u,password:p})})); } catch(e){ show('account-out', e.message); } }
-async function loginUser(){ try { const u=document.getElementById('reg-user').value,p=document.getElementById('reg-pass').value; const r=await api('/api/login',{method:'POST',body:JSON.stringify({username:u,password:p})}); token=r.token; show('account-out', r); await loadNotifications(); } catch(e){ show('account-out', e.message); } }
-async function saveSettings(e){ e.preventDefault(); try { const u=document.getElementById('reg-user').value; show('account-out', await api('/api/users/'+encodeURIComponent(u)+'/settings',{method:'POST',body:JSON.stringify({token,display_name:document.getElementById('settings-display').value,bio:document.getElementById('settings-bio').value,settings:{comment_notifications:document.getElementById('settings-comments').checked,fork_notifications:document.getElementById('settings-forks').checked}})})); } catch(e){ show('account-out', e.message); } }
-async function loadNotifications(){ try { const u=document.getElementById('reg-user').value; show('notifications-out', await api('/api/notifications?user='+encodeURIComponent(u)+'&token='+encodeURIComponent(token||''))); } catch(e){ show('notifications-out', e.message); } }
-async function createDeck(e){ e.preventDefault(); try { const d=await api('/api/decks',{method:'POST',body:JSON.stringify({owner:document.getElementById('deck-owner').value,name:document.getElementById('deck-name').value,format:document.getElementById('deck-format').value,visibility:document.getElementById('deck-visibility').value,folder:document.getElementById('deck-folder').value})}); document.getElementById('deck-id').value=d.id; await loadDeck(); } catch(e){ show('deck-out', e.message); } }
-function selectBoard(b){ currentBoard=b; document.querySelectorAll('.board-tabs button').forEach(x=>x.classList.toggle('active',x.dataset.board===b)); renderCards(); }
-async function loadDeck(){ try { const id=document.getElementById('deck-id').value; currentDeck=await api('/api/decks/'+id); renderCards(); show('deck-out', currentDeck); await loadFolders(); } catch(e){ show('deck-out', e.message); } }
-function renderCards(){
-  const el=document.getElementById('cards-list'); el.innerHTML='';
-  if(!currentDeck) return;
-  (currentDeck.cards||[]).filter(c=>c.board===currentBoard).forEach(c=>{
-    const div=document.createElement('div'); div.className='card-row'; div.draggable=true;
-    div.dataset.name=c.name; div.dataset.board=c.board;
-    div.addEventListener('dragstart', ev=>ev.dataTransfer.setData('text/plain', JSON.stringify({name:c.name,from:c.board})));
-    div.addEventListener('dragover', ev=>ev.preventDefault());
-    div.addEventListener('drop', async ev=>{ ev.preventDefault(); const data=JSON.parse(ev.dataTransfer.getData('text/plain')); await moveCard(data.name,data.from,currentBoard); });
-    div.innerHTML=`<strong>${c.qty}× ${c.name}</strong>` +
-      (c.owned!==undefined ? `<span class="badge ${c.owned?'':'missing'}">${c.owned?'owned '+c.owned_qty:'missing '+(c.qty-c.owned_qty)}</span>`:'') +
-      (c.category?`<span class="badge" style="background:${c.category_color||'#444'}">${c.category}</span>`:'') +
-      (c.tags&&c.tags.length?`<small> #${c.tags.join(' #')}</small>`:'') +
-      (c.note?`<small> — ${c.note}</small>`:'') +
-      (c.price!==null&&c.price!==undefined?`<small> · $${c.price}</small>`:'');
-    el.appendChild(div);
-  });
 }
-async function moveCard(name,from,to){ try { const id=document.getElementById('deck-id').value; await api('/api/decks/'+id+'/cards/move',{method:'POST',body:JSON.stringify({name,from_board:from,to_board:to,owner:document.getElementById('deck-owner').value})}); await loadDeck(); } catch(e){ show('deck-out', e.message); } }
-async function addCard(e){ e.preventDefault(); try { const id=document.getElementById('deck-id').value; await api('/api/decks/'+id+'/cards',{method:'POST',body:JSON.stringify({name:document.getElementById('add-name').value,qty:Number(document.getElementById('add-qty').value),board:currentBoard,category:document.getElementById('add-category').value,tags:document.getElementById('add-tags').value.split(',').map(s=>s.trim()).filter(Boolean),note:document.getElementById('add-note').value,owner:document.getElementById('deck-owner').value})}); await loadDeck(); } catch(e){ show('deck-out', e.message); } }
-async function addRule(e){ e.preventDefault(); try { const id=document.getElementById('deck-id').value; await api('/api/decks/'+id+'/category-rules',{method:'POST',body:JSON.stringify({category:document.getElementById('rule-cat').value,operator:document.getElementById('rule-op').value,field:document.getElementById('rule-field').value,values:document.getElementById('rule-values').value.split(','),color:document.getElementById('rule-color').value,owner:document.getElementById('deck-owner').value})}); await loadDeck(); } catch(e){ show('deck-out', e.message); } }
-async function loadStats(){ try { const id=document.getElementById('deck-id').value; show('deck-out', await api('/api/decks/'+id+'/stats')); } catch(e){ show('deck-out', e.message); } }
-async function loadLegality(){ try { const id=document.getElementById('deck-id').value; const f=document.getElementById('deck-format').value; show('deck-out', await api('/api/decks/'+id+'/legality?format='+encodeURIComponent(f))); } catch(e){ show('deck-out', e.message); } }
-async function startPlaytest(){ try { const id=document.getElementById('deck-id').value; const r=await api('/api/decks/'+id+'/playtest/start',{method:'POST',body:JSON.stringify({seed:42,hand_size:7})}); const s=r.state; document.getElementById('playtest-body').innerHTML=`<tr><td>${s.library.length}</td><td>${s.hand.join(', ')}</td><td>${s.battlefield.join(', ')||'—'}</td><td>${s.turn}</td></tr>`; show('deck-out', r); } catch(e){ show('deck-out', e.message); } }
-async function loadVersions(){ try { const id=document.getElementById('deck-id').value; show('deck-out', await api('/api/decks/'+id+'/versions')); } catch(e){ show('deck-out', e.message); } }
-async function shareDeck(){ try { const id=document.getElementById('deck-id').value; show('deck-out', await api('/api/decks/'+id+'/share',{method:'POST',body:JSON.stringify({owner:document.getElementById('deck-owner').value})})); } catch(e){ show('deck-out', e.message); } }
-async function loadFolders(){ try { const o=document.getElementById('folder-owner').value; const r=await api('/api/folders?owner='+encodeURIComponent(o)); const el=document.getElementById('folders'); el.innerHTML=''; const build=(nodes)=>{ const ul=document.createElement('ul'); nodes.forEach(n=>{ const li=document.createElement('li'); li.textContent=`${n.name} (${n.deck_count})`; if(n.children&&n.children.length) li.appendChild(build(n.children)); ul.appendChild(li); }); return ul; }; el.appendChild(build(r.tree||[])); } catch(e){ document.getElementById('folders').textContent=e.message; } }
-async function importDeckText(){ try { show('import-out', await api('/api/decks/import',{method:'POST',body:JSON.stringify({owner:document.getElementById('import-owner').value,shape:'text',data:document.getElementById('import-text').value,name:'Imported deck'})})); } catch(e){ show('import-out', e.message); } }
-async function importUrl(){ try { show('import-out', await api('/api/import/url',{method:'POST',body:JSON.stringify({owner:document.getElementById('import-owner').value,url:document.getElementById('url-input').value,permission:document.getElementById('url-permission').checked})})); } catch(e){ show('import-out', e.message); } }
-loadBrowse(); loadFolders();
+function deckOwner(){return currentDeck?currentDeck.owner:(($('deck-owner')&&$('deck-owner').value.trim())||'local');}
+function colorsOf(c){return (c.colors&&c.colors.length?c.colors:(c.color_identity||[]))||[];}
+function sortedColors(list){const order=['W','U','B','R','G'];const uniq=[...new Set(list.filter(Boolean))];return order.filter(c=>uniq.includes(c)).concat(uniq.filter(c=>!order.includes(c)));}
+function manaHTML(cost){
+  if(!cost)return '<span class="mana-none">—</span>';
+  const syms=String(cost).match(/\{[^}]+\}/g)||[];
+  if(!syms.length)return '<span class="mana-none">'+esc(cost)+'</span>';
+  return syms.map(sym=>{
+    const v=sym.slice(1,-1);
+    let kind='C';
+    if(['W','U','B','R','G'].includes(v))kind=v;
+    else if(/^\d+$/.test(v))kind='N';
+    else if(v.includes('/')){const parts=v.split('/');kind=parts.find(p=>['W','U','B','R','G'].includes(p))||'N';}
+    return '<span class="pip pip-'+kind+'" title="'+esc(sym)+'">'+esc(v)+'</span>';
+  }).join('');
+}
+function colorBarHTML(colors){
+  const list=sortedColors(colors);
+  if(!list.length)return '<span class="color-bar" aria-hidden="true"><span class="cb cb-C"></span></span>';
+  return '<span class="color-bar" aria-label="Color identity '+esc(list.join(' '))+'">'+list.map(c=>'<span class="cb cb-'+esc(c)+'" title="'+esc(c)+'"></span>').join('')+'</span>';
+}
+function tagsHTML(tags){if(!tags||!tags.length)return '';return '<div class="tags">'+tags.map(t=>'<span class="tag">'+esc(t)+'</span>').join('')+'</div>';}
+
+/* Hero and browse */
+function heroSearch(e){e.preventDefault();const q=$('hero-q').value.trim();const scope=$('hero-scope').value;if(scope==='cards'){$('card-q').value=q;loadCards();$('cards-search').scrollIntoView({behavior:'smooth'});}else{$('browse-q').value=q;loadBrowse();$('browse').scrollIntoView({behavior:'smooth'});}}
+function browseSubmit(e){e.preventDefault();loadBrowse();}
+function cardsSubmit(e){e.preventDefault();loadCards();}
+async function loadBrowse(){
+  try{
+    const q=$('browse-q').value.trim();
+    const r=await api('/api/browse'+(q?'?q='+encodeURIComponent(q):''));
+    $('browse-count').textContent=r.count+' deck'+(r.count===1?'':'s');
+    const el=$('browse-out');
+    if(!r.decks||!r.decks.length){el.innerHTML='<div class="empty-state"><strong>No public decks found.</strong><br>Create a deck in the Deck sandbox, or clear the search filter.</div>';return;}
+    el.innerHTML=r.decks.map(d=>{
+      const glyph=esc((d.name||'?').trim().slice(0,1).toUpperCase()||'?');
+      return '<article class="deck-card"><div class="deck-art" aria-hidden="true"><span class="deck-glyph">'+glyph+'</span><span class="deck-accent"></span></div><div class="deck-card-body"><div class="deck-meta">'+esc(d.card_count)+' cards · '+esc(d.format)+' · '+esc(d.visibility)+'</div><h3><button type="button" class="btn-link" onclick="openDeck('+Number(d.id)+')">'+esc(d.name)+'</button></h3><p class="owner">by '+esc(d.owner)+(d.folder?' · '+esc(d.folder):'')+'</p>'+(d.description?'<p class="deck-desc">'+esc(d.description)+'</p>':'')+tagsHTML(d.tags)+'<div class="deck-card-foot"><span>'+(d.likes||0)+' likes · '+(d.comments||0)+' comments</span><button type="button" class="btn btn-small" onclick="openDeck('+Number(d.id)+')">Open editor</button></div></div></article>';
+    }).join('');
+  }catch(e){$('browse-count').textContent='Error';$('browse-out').innerHTML='<div class="empty-state">'+esc(e.message)+'</div>';}
+}
+function openDeck(id){$('deck-id').value=id;sharedMode=false;document.body.classList.remove('shared-view');$('shared-note').classList.add('hidden');loadDeck();$('editor').scrollIntoView({behavior:'smooth'});}
+
+/* Deck */
+async function loadDeck(){
+  const raw=$('deck-id').value.trim();
+  if(!raw){setStatus('deck-out','Enter a deck id or choose a deck from Recent decks.',true);return;}
+  const coll=$('collection-id')?$('collection-id').value.trim():'';
+  try{
+    currentDeck=await api('/api/decks/'+encodeURIComponent(raw)+(coll?'?collection='+encodeURIComponent(coll):''));
+    sharedMode=false;document.body.classList.remove('shared-view');
+    renderDeck();renderCards();setStatus('deck-out','Loaded "'+currentDeck.name+'"'+(coll?' with collection #'+coll:''),false);
+    if(currentDeck.format)$('legality-format').value=currentDeck.format;
+    if(currentDeck.description!==undefined){}
+    $('comment-author').value=currentUser||currentDeck.owner||'';
+    await Promise.all([loadStats().catch(()=>{}),loadLegality().catch(()=>{}),loadVersions().catch(()=>{}),loadCommunity().catch(()=>{})]);
+    loadFolders();
+  }catch(e){setStatus('deck-out',e.message,true);}
+}
+function renderDeck(){
+  const d=currentDeck;if(!d)return;
+  const cards=d.cards||[];
+  let mainQty=0,totalQty=0;cards.forEach(c=>{totalQty+=c.qty;if(c.board==='main')mainQty+=c.qty;});
+  const colors=sortedColors(cards.flatMap(colorsOf));
+  const tcg=(d.totals&&d.totals.tcgplayer)?d.totals.tcgplayer:null;
+  const banner=$('deck-banner');
+  banner.innerHTML='<div class="banner-main"><p class="eyebrow-light">'+esc(d.visibility)+' · '+esc(d.format)+(d.folder?' · '+esc(d.folder):'')+'</p><h2 id="editor-title">'+esc(d.name)+'</h2><p class="banner-meta">by '+esc(d.owner)+' · '+mainQty+' main cards · '+totalQty+' total · '+cards.length+' entries · '+(d.versions||0)+' versions</p>'+(d.description?'<p class="banner-desc">'+esc(d.description)+'</p>':'')+tagsHTML(d.tags)+'</div><div class="banner-side"><div class="banner-chips">'+colorBarHTML(colors)+'<span class="banner-chip">Size '+totalQty+'</span>'+(tcg?'<span class="banner-chip">Est. TCG $'+Number(tcg.total).toFixed(2)+(tcg.missing_prices?' ('+tcg.missing_prices+' missing)':'')+'</span>':'')+'<span class="banner-chip">'+esc(d.likes||0)+' likes</span><span class="banner-chip">'+(d.comments||0)+' comments</span></div></div>';
+  const cats=d.categories||[];
+  $('deck-categories').innerHTML=cats.length?cats.map(c=>'<span class="cat-chip"><span class="cat-swatch" style="background:'+safeColor(c.color)+'"></span>'+esc(c.name)+' ('+c.card_count+')</span>').join(''):'<span class="small muted">No categories yet.</span>';
+  $('category-tree').innerHTML=cats.length?cats.map(c=>'<span class="cat-chip"><span class="cat-swatch" style="background:'+safeColor(c.color)+'"></span>'+esc(c.name)+' · '+c.card_count+'</span>').join(''):'<span class="small muted">No categories. Add a card category or a condition rule to group cards.</span>';
+  updateBoardTabs();
+  if(!$('export-deck-id').value)$('export-deck-id').value=d.id;
+  $('like-count').textContent=d.likes||0;
+}
+function updateBoardTabs(){
+  const cards=(currentDeck&&currentDeck.cards)||[];
+  document.querySelectorAll('#board-tabs button[data-board]').forEach(btn=>{
+    const b=btn.dataset.board;
+    const cnt=cards.filter(c=>c.board===b).reduce((s,c)=>s+c.qty,0);
+    const badge=btn.querySelector('.tab-count');if(badge)badge.textContent=cnt;
+    const active=b===currentBoard;
+    btn.classList.toggle('active',active);btn.setAttribute('aria-pressed',active?'true':'false');
+  });
+  $('cards-heading').textContent='Cards · '+currentBoard;
+}
+function selectBoard(b){currentBoard=b;updateBoardTabs();renderCards();}
+function renderCards(){
+  const el=$('cards-list');
+  if(!currentDeck){el.innerHTML='<div class="empty-state">No deck loaded yet. Pick a deck above.</div>';return;}
+  const cards=(currentDeck.cards||[]).filter(c=>c.board===currentBoard);
+  $('board-summary').textContent=cards.reduce((s,c)=>s+c.qty,0)+' cards on '+currentBoard;
+  if(!cards.length){el.innerHTML='<div class="empty-state">No cards on this board. Add a card below or drag a card here.</div>';return;}
+  const catColors={};(currentDeck.categories||[]).forEach(c=>{catColors[c.name]=c.color;});
+  const groups=new Map();
+  cards.forEach(c=>{const k=(c.category||'').trim()||'Uncategorised';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(c);});
+  const order=(currentDeck.categories||[]).map(c=>c.name).filter(n=>groups.has(n));
+  const keys=order.concat([...groups.keys()].filter(k=>!order.includes(k)));
+  el.innerHTML='';
+  keys.forEach(k=>{
+    const list=groups.get(k);
+    const qty=list.reduce((s,c)=>s+c.qty,0);
+    const price=list.reduce((s,c)=>s+(c.price!=null?Number(c.price)*c.qty:0),0);
+    const group=document.createElement('section');group.className='card-group';group.style.setProperty('--cat',safeColor(catColors[k]));
+    const head=document.createElement('header');head.className='group-head';
+    head.innerHTML='<h3><span class="cat-dot" style="background:'+safeColor(catColors[k])+'" aria-hidden="true"></span>'+esc(k)+'</h3><span class="group-meta">Qty: '+qty+' · Price: '+fmtPrice(price)+'</span>';
+    group.appendChild(head);
+    list.forEach((c,idx)=>{
+      const row=document.createElement('article');
+      row.className='card-row';
+      row.draggable=true;
+      row.dataset.name=c.name;row.dataset.board=c.board;
+      row.addEventListener('dragstart',ev=>{row.classList.add('dragging');try{ev.dataTransfer.setData('text/plain',JSON.stringify({name:c.name,from:c.board}));ev.dataTransfer.effectAllowed='move';}catch(_){}});
+      row.addEventListener('dragend',()=>row.classList.remove('dragging'));
+      row.addEventListener('dragover',ev=>{ev.preventDefault();});
+      row.addEventListener('drop',async ev=>{ev.preventDefault();try{const data=JSON.parse(ev.dataTransfer.getData('text/plain'));if(data&&data.name)await moveCard(data.name,data.from||c.board,currentBoard);}catch(_){}});
+      const ownedHTML=c.owned!==undefined?('<span class="badge '+(c.owned?'owned':'missing')+'">'+(c.owned?('Owned '+c.owned_qty):('Missing '+(c.qty-c.owned_qty)))+'</span>'):'';
+      const tags=(c.tags||[]).map(t=>'<span class="tag">#'+esc(t)+'</span>').join('');
+      const finish=(c.finish&&c.finish!=='nonfoil')?'<span class="badge finish">'+esc(c.finish)+'</span>':'';
+      const note=c.note?'<span class="badge note">'+esc(c.note)+'</span>':'';
+      let options='';BOARD_LIST.forEach(b=>{options+='<option value="'+b+'"'+(b===c.board?' selected':'')+'>'+b+'</option>';});
+      row.innerHTML='<div class="mana-cell" aria-label="Mana cost">'+manaHTML(c.mana_cost)+'</div><div class="card-main"><div class="card-title-row"><span class="card-title"><span class="qty">'+c.qty+'×</span> '+esc(c.name)+'</span><span class="type-line">'+esc(c.type_line||'')+'</span></div><p class="oracle" title="'+esc(c.oracle_text||'')+'">'+esc(c.oracle_text||'')+'</p><div class="card-meta">'+ownedHTML+finish+note+tags+'</div></div><div class="card-controls"><span class="price-tag">'+fmtPrice(c.price)+'</span><label class="sr-only" for="move-'+c.board+'-'+c.id+'-'+idx+'">Move '+esc(c.name)+' to board</label><select class="move-select" id="move-'+c.board+'-'+c.id+'-'+idx+'" onchange="moveCard(decodeURIComponent(\''+encodeURIComponent(c.name)+'\'),\''+esc(c.board)+'\',this.value)">'+options+'</select><button type="button" class="btn btn-danger btn-remove" onclick="removeCard(decodeURIComponent(\''+encodeURIComponent(c.name)+'\'),\''+esc(c.board)+'\')">Remove</button></div>';
+      group.appendChild(row);
+    });
+    el.appendChild(group);
+  });
+  attachBoardDropTargets();
+}
+function attachBoardDropTargets(){
+  document.querySelectorAll('#board-tabs button[data-board]').forEach(btn=>{
+    if(btn.dataset.dropBound)return;btn.dataset.dropBound='1';
+    btn.addEventListener('dragover',ev=>{ev.preventDefault();});
+    btn.addEventListener('drop',async ev=>{ev.preventDefault();try{const data=JSON.parse(ev.dataTransfer.getData('text/plain'));if(data&&data.name)await moveCard(data.name,data.from||currentBoard,btn.dataset.board);}catch(_){}});
+  });
+  const list=$('cards-list');
+  if(list&&!list.dataset.dropBound){list.dataset.dropBound='1';list.addEventListener('dragover',ev=>ev.preventDefault());list.addEventListener('drop',async ev=>{if(ev.target!==list)return;ev.preventDefault();try{const data=JSON.parse(ev.dataTransfer.getData('text/plain'));if(data&&data.name)await moveCard(data.name,data.from||currentBoard,currentBoard);}catch(_){}});}
+}
+async function createDeck(e){
+  e.preventDefault();
+  try{
+    const body={owner:$('deck-owner').value.trim()||'local',name:$('deck-name').value.trim(),format:$('deck-format').value,visibility:$('deck-visibility').value,folder:$('deck-folder').value.trim(),tags:splitList($('deck-tags').value),description:$('deck-description').value.trim()};
+    if(!body.name)throw new Error('Deck name is required');
+    const d=await api('/api/decks',{method:'POST',body:JSON.stringify(body)});
+    $('deck-id').value=d.id;setStatus('create-out','Created deck #'+d.id+' "'+d.name+'"',false);await loadDeck();$('editor').scrollIntoView({behavior:'smooth'});
+  }catch(err){setStatus('create-out',err.message,true);}
+}
+async function addCard(e){
+  e.preventDefault();
+  try{
+    const id=$('deck-id').value.trim();if(!id)throw new Error('Load or create a deck first');
+    const body={name:$('add-name').value.trim(),qty:Number($('add-qty').value)||1,board:currentBoard,category:$('add-category').value.trim(),tags:splitList($('add-tags').value),note:$('add-note').value.trim(),owner:deckOwner()};
+    if(!body.name)throw new Error('Card name is required');
+    await api('/api/decks/'+encodeURIComponent(id)+'/cards',{method:'POST',body:JSON.stringify(body)});
+    $('add-name').value='';$('add-note').value='';await loadDeck();setStatus('deck-out','Added '+body.qty+'× '+body.name+' to '+currentBoard,false);
+  }catch(err){setStatus('deck-out',err.message,true);}
+}
+async function removeCard(name,board){
+  try{
+    const id=$('deck-id').value.trim();
+    await api('/api/decks/'+encodeURIComponent(id)+'/cards/remove',{method:'POST',body:JSON.stringify({name:name,board:board,owner:deckOwner()})});
+    await loadDeck();setStatus('deck-out','Removed '+name+' from '+board,false);
+  }catch(err){setStatus('deck-out',err.message,true);}
+}
+async function moveCard(name,from,to){
+  try{
+    const id=$('deck-id').value.trim();if(!id)throw new Error('Load a deck first');
+    if(from===to){selectBoard(to);return;}
+    await api('/api/decks/'+encodeURIComponent(id)+'/cards/move',{method:'POST',body:JSON.stringify({name:name,from_board:from,to_board:to,owner:deckOwner()})});
+    currentBoard=to;await loadDeck();selectBoard(to);setStatus('deck-out','Moved '+name+' from '+from+' to '+to,false);
+  }catch(err){setStatus('deck-out',err.message,true);}
+}
+async function addRule(e){
+  e.preventDefault();
+  try{
+    const id=$('deck-id').value.trim();if(!id)throw new Error('Load a deck first');
+    const body={category:$('rule-cat').value.trim(),operator:$('rule-op').value,field:$('rule-field').value,values:splitList($('rule-values').value),color:$('rule-color').value.trim(),owner:deckOwner()};
+    if(!body.category)throw new Error('Category name is required');
+    if(!body.values.length)throw new Error('At least one condition value is required');
+    await api('/api/decks/'+encodeURIComponent(id)+'/category-rules',{method:'POST',body:JSON.stringify(body)});
+    await loadDeck();setStatus('deck-out','Added condition for "'+body.category+'"',false);
+  }catch(err){setStatus('deck-out',err.message,true);}
+}
+async function applyRules(){
+  try{
+    const id=$('deck-id').value.trim();if(!id)throw new Error('Load a deck first');
+    const r=await api('/api/decks/'+encodeURIComponent(id)+'/category-rules/apply',{method:'POST',body:JSON.stringify({owner:deckOwner()})});
+    await loadDeck();setStatus('deck-out','Applied conditions: '+r.matched+' card(s) matched',false);
+  }catch(err){setStatus('deck-out',err.message,true);}
+}
+async function loadStats(){
+  if(!currentDeck)return;
+  try{
+    const r=await api('/api/decks/'+currentDeck.id+'/stats');
+    const curve=r.mana_curve||{};const maxCurve=Math.max(1,...Object.values(curve).map(Number));
+    const curveHTML=Object.keys(curve).map(k=>{const val=Number(curve[k])||0;const h=Math.round(val/maxCurve*64);return '<div class="curve-col"><span class="curve-val">'+val+'</span><span class="curve-bar" style="height:'+Math.max(2,h)+'px"></span><span class="curve-label">'+(k==='7'?'7+':esc(k))+'</span></div>';}).join('');
+    const typeHTML=barsHTML(r.types||{});
+    const pips=r.pips||{};const pipOrder=['W','U','B','R','G','C'];const pipHTML=pipOrder.filter(k=>Number(pips[k])>0).map(k=>'<span class="pip pip-'+k+'">'+k+'</span><span class="pip-count">'+pips[k]+'</span>').join(' ')||'<span class="small muted">No coloured pips</span>';
+    $('stats-panel').innerHTML='<h3>Deck stats</h3><div class="kpi-grid"><div class="kpi"><div class="kpi-value">'+esc(r.total_cards)+'</div><div class="kpi-label">Total cards</div></div><div class="kpi"><div class="kpi-value">'+esc(r.mainboard_cards)+'</div><div class="kpi-label">Mainboard</div></div><div class="kpi"><div class="kpi-value">'+esc(r.land_count)+'</div><div class="kpi-label">Lands</div></div><div class="kpi"><div class="kpi-value">'+Number(r.average_cmc||0).toFixed(2)+'</div><div class="kpi-label">Avg CMC</div></div></div><div class="chart-block"><div class="chart-title">Mana curve</div><div class="curve" aria-label="Mana curve">'+curveHTML+'</div></div><div class="chart-block"><div class="chart-title">Card types</div><div class="bar-list">'+typeHTML+'</div></div><div class="chart-block"><div class="chart-title">Colour pips</div><div class="pip-row">'+pipHTML+'</div></div>';
+  }catch(e){$('stats-panel').innerHTML='<h3>Deck stats</h3><p class="status-line error">'+esc(e.message)+'</p>';}
+}
+function barsHTML(obj){const entries=Object.entries(obj||{});if(!entries.length)return '<span class="small muted">No data</span>';const max=Math.max(1,...entries.map(([,v])=>Number(v)||0));return entries.map(([k,v])=>{const n=Number(v)||0;return '<div class="bar-row"><span class="bar-label">'+esc(k)+'</span><span class="bar-track"><span class="bar-fill" style="width:'+Math.round(n/max*100)+'%"></span></span><span class="bar-val">'+n+'</span></div>';}).join('');}
+async function loadLegality(){
+  if(!currentDeck)return;
+  try{
+    const fmt=$('legality-format').value||currentDeck.format||'modern';
+    const r=await api('/api/decks/'+currentDeck.id+'/legality?format='+encodeURIComponent(fmt));
+    const errors=(r.errors||[]).map(e=>'<li><strong>'+esc(e.code)+'</strong>: '+esc(e.message||'')+'</li>').join('');
+    $('legality-result').innerHTML='<span class="legality-pill '+(r.legal?'legal':'illegal')+'">'+(r.legal?'Legal':'Not legal')+' · '+esc(r.format)+'</span><p class="small muted" style="margin:.35rem 0 0">'+esc(r.card_count)+' main cards'+(r.sideboard_count!==undefined?', '+esc(r.sideboard_count)+' sideboard':'')+'</p>'+(errors?'<ul class="error-list">'+errors+'</ul>':'');
+  }catch(e){$('legality-result').innerHTML='<p class="status-line error">'+esc(e.message)+'</p>';}
+}
+
+/* Playtest */
+async function startPlaytest(){
+  if(!currentDeck)return;
+  try{
+    const r=await api('/api/decks/'+currentDeck.id+'/playtest/start',{method:'POST',body:JSON.stringify({seed:42,hand_size:7})});
+    playSession=r.id;playState=r.state;$('playtest-status').textContent='Started (seed 42)';renderPlaytest();
+  }catch(e){$('playtest-status').textContent=e.message;}
+}
+function renderPlaytest(){
+  const tbody=$('playtest-body');if(!playState){tbody.innerHTML='<tr><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>';return;}
+  const s=playState;
+  const hand=(s.hand||[]).map(c=>'<button type="button" class="btn-chip" onclick="playCard(decodeURIComponent(\''+encodeURIComponent(c)+'\'))">'+esc(c)+'</button>').join('')||'—';
+  const battlefield=(s.battlefield||[]).map(c=>'<span class="tag">'+esc(c)+'</span>').join(' ')||'—';
+  tbody.innerHTML='<tr><td>'+(s.library?s.library.length:0)+'</td><td>'+hand+'</td><td>'+battlefield+'</td><td>'+esc(s.turn)+'</td><td>'+esc(s.lands_played)+'</td></tr>';
+}
+async function drawCard(){
+  try{if(!playSession)throw new Error('Start a playtest first');const r=await api('/api/decks/'+currentDeck.id+'/playtest/'+encodeURIComponent(playSession)+'/draw',{method:'POST',body:'{}'});playState=r.state;renderPlaytest();$('playtest-status').textContent=r.drawn?('Drew '+r.drawn):'Library empty';}catch(e){$('playtest-status').textContent=e.message;}
+}
+async function playCard(name){
+  try{if(!playSession)throw new Error('Start a playtest first');const r=await api('/api/decks/'+currentDeck.id+'/playtest/'+encodeURIComponent(playSession)+'/play',{method:'POST',body:JSON.stringify({card:name})});playState=r.state;renderPlaytest();$('playtest-status').textContent='Played '+name;}catch(e){$('playtest-status').textContent=e.message;}
+}
+async function nextTurn(){
+  try{if(!playSession)throw new Error('Start a playtest first');const r=await api('/api/decks/'+currentDeck.id+'/playtest/'+encodeURIComponent(playSession)+'/turn',{method:'POST',body:'{}'});playState=r.state;renderPlaytest();$('playtest-status').textContent='Turn '+playState.turn;}catch(e){$('playtest-status').textContent=e.message;}
+}
+
+/* Versions, share, comments */
+async function loadVersions(){
+  if(!currentDeck)return;
+  try{
+    const r=await api('/api/decks/'+currentDeck.id+'/versions');
+    const list=(r.versions||[]).slice().reverse();
+    $('versions-list').innerHTML=list.length?list.map(v=>'<li class="version-row"><div><strong>v'+esc(v.version)+'</strong> <span class="muted">'+esc(v.label)+'</span><div class="small muted">'+esc(v.author)+' · '+esc(v.created_at)+' · '+esc(v.card_rows)+' rows</div></div><button type="button" class="btn btn-small" onclick="restoreVersion('+Number(v.version)+')">Restore</button></li>').join(''):'<li class="small muted">No versions yet.</li>';
+  }catch(e){$('versions-list').innerHTML='<li class="status-line error">'+esc(e.message)+'</li>';}
+}
+async function restoreVersion(v){
+  try{
+    const id=$('deck-id').value.trim();
+    await api('/api/decks/'+encodeURIComponent(id)+'/versions/restore',{method:'POST',body:JSON.stringify({version:v,owner:deckOwner()})});
+    await loadDeck();setStatus('deck-out','Restored version '+v,false);
+  }catch(e){setStatus('deck-out',e.message,true);}
+}
+async function shareDeck(){
+  try{
+    if(!currentDeck)throw new Error('Load a deck first');
+    const r=await api('/api/decks/'+currentDeck.id+'/share',{method:'POST',body:JSON.stringify({owner:deckOwner()})});
+    const full=location.origin+r.web_url;
+    $('share-panel').innerHTML='<p style="margin:.45rem 0 .15rem"><strong>Share link</strong>: <a class="share-link" href="'+esc(r.web_url)+'">'+esc(full)+'</a></p><p class="small muted" style="margin:0">Token: <code>'+esc(r.share_token)+'</code> · '+esc(r.visibility)+'</p>';
+    currentDeck.share_token=r.share_token;currentDeck.web_url=r.web_url;
+  }catch(e){setStatus('deck-out',e.message,true);}
+}
+async function forkDeck(){
+  try{
+    if(!currentDeck)throw new Error('Load a deck first');
+    const newOwner=$('fork-owner').value.trim()||currentUser||deckOwner();
+    const r=await api('/api/decks/'+currentDeck.id+'/fork',{method:'POST',body:JSON.stringify({new_owner:newOwner,owner:deckOwner()})});
+    setStatus('deck-out','Forked as deck #'+r.id+' owned by '+r.owner,false);
+    await loadBrowse();
+  }catch(e){setStatus('deck-out',e.message,true);}
+}
+async function loadCommunity(){
+  if(!currentDeck)return;
+  try{
+    const r=await api('/api/decks/'+currentDeck.id+'/comments');
+    $('comment-count').textContent=r.count+' comment'+(r.count===1?'':'s');
+    $('like-count').textContent=currentDeck.likes||0;
+    const list=r.comments||[];
+    $('comments-list').innerHTML=list.length?list.map(c=>'<li class="comment-row"><div><span class="comment-author">'+esc(c.author)+'</span><p class="comment-body">'+esc(c.body)+'</p></div><span class="time-note">'+esc(c.created_at)+'</span></li>').join(''):'<li class="small muted">No comments yet.</li>';
+  }catch(e){$('comments-list').innerHTML='<li class="status-line error">'+esc(e.message)+'</li>';}
+}
+async function postComment(e){
+  e.preventDefault();
+  try{
+    if(!currentDeck)throw new Error('Load a deck first');
+    const body=$('comment-body').value.trim();if(!body)throw new Error('Comment text is required');
+    const user=$('comment-author').value.trim()||currentUser||deckOwner();
+    await api('/api/decks/'+currentDeck.id+'/comments',{method:'POST',body:JSON.stringify({user:user,body:body})});
+    $('comment-body').value='';currentDeck.comments=(currentDeck.comments||0)+1;await loadCommunity();setStatus('deck-out','Comment posted by '+user,false);
+  }catch(err){setStatus('deck-out',err.message,true);}
+}
+async function toggleLike(){
+  try{
+    if(!currentDeck)throw new Error('Load a deck first');
+    const user=currentUser||$('comment-author').value.trim()||deckOwner();
+    let r;
+    if(liked){r=await api('/api/decks/'+currentDeck.id+'/like?user='+encodeURIComponent(user),{method:'DELETE'});}
+    else{r=await api('/api/decks/'+currentDeck.id+'/like',{method:'POST',body:JSON.stringify({user:user})});}
+    liked=!liked;currentDeck.likes=r.likes;$('like-count').textContent=r.likes;$('like-btn').setAttribute('aria-pressed',liked?'true':'false');
+    setStatus('deck-out',liked?'Liked deck':'Removed like',false);
+  }catch(e){setStatus('deck-out',e.message,true);}
+}
+
+/* Card search */
+async function loadCards(){
+  try{
+    const q=$('card-q').value.trim();
+    const r=await api('/api/cards'+(q?'?q='+encodeURIComponent(q):''));
+    const cards=r.data||[];
+    $('cards-count').textContent=(r.total_cards!=null?r.total_cards:cards.length)+' card'+(cards.length===1?'':'s');
+    setStatus('card-status',cards.length?'Showing '+cards.length+' result'+(cards.length===1?'':'s'):'No cards match this search.',false);
+    $('card-results').innerHTML=cards.length?cards.map(c=>{
+      const glyph=esc((c.name||'?').slice(0,1).toUpperCase());
+      const tcg=c.prices&&c.prices.tcgplayer;
+      return '<article class="result-card"><div class="result-art" aria-hidden="true">'+glyph+'</div><div class="result-body"><div class="result-head"><h3>'+esc(c.name)+'</h3><span>'+manaHTML(c.mana_cost)+'</span></div><div class="type-line">'+esc(c.type_line||'')+(c.set?' · '+esc(String(c.set).toUpperCase()):'')+'</div><p class="oracle">'+esc(c.oracle_text||'')+'</p><div class="result-foot"><span class="price-tag">'+(tcg!=null?fmtPrice(tcg)+' TCG':'price none')+'</span><button type="button" class="btn btn-small" onclick="useCard(decodeURIComponent(\''+encodeURIComponent(c.name)+'\'))">Use in deck</button></div></div></article>';
+    }).join(''):'<div class="empty-state">No cards found in the local fixture.</div>';
+    const dl=$('card-names');if(dl&&!dl.dataset.loaded){dl.dataset.loaded='1';dl.innerHTML=cards.map(c=>'<option value="'+esc(c.name)+'"></option>').join('');}
+  }catch(e){$('cards-count').textContent='Error';setStatus('card-status',e.message,true);$('card-results').innerHTML='';}
+}
+function useCard(name){if($('add-name')){$('add-name').value=name;$('editor').scrollIntoView({behavior:'smooth'});$('add-name').focus();}}
+
+/* Account */
+async function registerUser(){
+  try{
+    const body={username:$('reg-user').value.trim(),password:$('reg-pass').value,display_name:$('reg-display').value.trim()||undefined};
+    if(!body.username||!body.password)throw new Error('Username and password are required');
+    const r=await api('/api/register',{method:'POST',body:JSON.stringify(body)});
+    $('settings-user').value=r.username;setStatus('account-out','Registered '+r.username+' (display name: '+r.display_name+'). Login to start a session.',false);
+    $('reg-display').value='';
+  }catch(e){setStatus('account-out',e.message,true);}
+}
+async function loginUser(e){
+  if(e)e.preventDefault();
+  try{
+    const r=await api('/api/login',{method:'POST',body:JSON.stringify({username:$('reg-user').value.trim(),password:$('reg-pass').value})});
+    token=r.token;currentUser=r.username;$('header-user').textContent='Signed in: '+r.username;$('settings-user').value=r.username;
+    $('settings-display').value=(r.user&&r.user.display_name)||'';$('settings-bio').value=(r.user&&r.user.bio)||'';
+    if(r.user&&r.user.settings){$('settings-comments').checked=r.user.settings.comment_notifications!==false;$('settings-forks').checked=r.user.settings.fork_notifications!==false;$('settings-like').checked=r.user.settings.like_notifications!==false;$('settings-owned').checked=r.user.settings.show_owned_by_default!==false;}
+    setStatus('account-out','Logged in as '+r.username+'. Session token stored in memory.',false);
+    await loadNotifications();
+  }catch(err){setStatus('account-out',err.message,true);}
+}
+async function logoutUser(){
+  try{
+    if(token)await api('/api/logout',{method:'POST',body:JSON.stringify({token:token})});
+    token=null;currentUser=null;$('header-user').textContent='Local mode';setStatus('account-out','Logged out.',false);
+  }catch(e){setStatus('account-out',e.message,true);}
+}
+async function saveSettings(e){
+  e.preventDefault();
+  try{
+    const username=currentUser||$('settings-user').value.trim();
+    if(!username)throw new Error('Log in or enter an account username');
+    if(!token)throw new Error('Log in first — settings require a session token');
+    const body={token:token,display_name:$('settings-display').value.trim(),bio:$('settings-bio').value.trim(),settings:{comment_notifications:$('settings-comments').checked,fork_notifications:$('settings-forks').checked,like_notifications:$('settings-like').checked,show_owned_by_default:$('settings-owned').checked}};
+    const r=await api('/api/users/'+encodeURIComponent(username)+'/settings',{method:'POST',body:JSON.stringify(body)});
+    setStatus('settings-out','Saved settings for '+r.username,false);
+  }catch(err){setStatus('settings-out',err.message,true);}
+}
+async function loadNotifications(){
+  const user=currentUser||$('reg-user').value.trim();
+  if(!user){$('notifications-out').innerHTML='<li class="small muted">Log in to see notifications.</li>';return;}
+  try{
+    const r=await api('/api/notifications?user='+encodeURIComponent(user)+(token?'&token='+encodeURIComponent(token):''));
+    $('notif-count').textContent=(r.unread||0)+' unread / '+(r.count||0);
+    const list=r.notifications||[];
+    $('notifications-out').innerHTML=list.length?list.map(n=>'<li class="notification-row '+(n.read?'':'unread')+'"><div><span class="notif-kind">'+esc(n.kind)+'</span>'+esc(n.body)+'</div><span class="time-note">'+esc(n.created_at)+'</span></li>').join(''):'<li class="small muted">No notifications yet.</li>';
+    if(token){const a=await api('/api/activity?user='+encodeURIComponent(user));const acts=a.activity||[];$('activity-out').innerHTML=acts.length?acts.slice(0,12).map(x=>'<li class="activity-row"><div><strong>'+esc(x.actor)+'</strong> '+esc(x.action)+' '+esc(x.detail||'')+'</div><span class="time-note">'+esc(x.created_at)+'</span></li>').join(''):'<li class="small muted">No activity yet.</li>';}
+  }catch(e){$('notifications-out').innerHTML='<li class="status-line error">'+esc(e.message)+'</li>';}
+}
+async function markNotificationsRead(){
+  try{
+    const user=currentUser||$('reg-user').value.trim();if(!user)throw new Error('Log in first');
+    const r=await api('/api/notifications/read',{method:'POST',body:JSON.stringify({user:user,all:true})});
+    setStatus('account-out','Marked '+r.marked_read+' notification(s) read',false);await loadNotifications();
+  }catch(e){setStatus('account-out',e.message,true);}
+}
+
+/* Folders, import/export, collections */
+function treeHTML(nodes){
+  if(!nodes||!nodes.length)return '';
+  return '<ul>'+nodes.map(n=>'<li>'+(n.children&&n.children.length?'<details open><summary>'+esc(n.name)+' <span class="folder-badge">'+n.deck_count+' decks · '+esc(n.path)+'</span></summary>'+treeHTML(n.children)+'</details>':'<span>'+esc(n.name)+' <span class="folder-badge">'+n.deck_count+' decks · '+esc(n.path)+'</span></span>')+'</li>').join('')+'</ul>';
+}
+async function loadFolders(){
+  try{
+    const o=$('folder-owner').value.trim();
+    const r=await api('/api/folders'+(o?'?owner='+encodeURIComponent(o):''));
+    $('folders').innerHTML=(r.tree&&r.tree.length)?treeHTML(r.tree):'<p class="small muted">No folders yet. Assign a folder like <code>modern/aggro</code> when creating a deck.</p>';
+  }catch(e){$('folders').innerHTML='<p class="status-line error">'+esc(e.message)+'</p>';}
+}
+async function importDeckText(){
+  try{
+    const r=await api('/api/decks/import',{method:'POST',body:JSON.stringify({owner:$('import-owner').value.trim()||'local',shape:'text',data:$('import-text').value,name:'Imported deck'})});
+    $('import-out').innerHTML='Imported deck #'+Number(r.id)+' "'+esc(r.name)+'" with '+(r.cards?r.cards.length:0)+' card row(s). <button type="button" class="btn-link" onclick="openDeck('+Number(r.id)+')">Open deck</button>';
+  }catch(e){setStatus('import-out',e.message,true);}
+}
+async function importUrl(){
+  try{
+    const r=await api('/api/import/url',{method:'POST',body:JSON.stringify({owner:$('import-owner').value.trim()||'local',url:$('url-input').value.trim(),permission:$('url-permission').checked})});
+    $('import-out').innerHTML='Imported deck #'+Number(r.id)+' "'+esc(r.name)+'" from URL. <button type="button" class="btn-link" onclick="openDeck('+Number(r.id)+')">Open deck</button>';
+  }catch(e){setStatus('import-out',e.message,true);}
+}
+async function exportDeck(shape){
+  try{
+    const id=$('export-deck-id').value.trim()||$('deck-id').value.trim();if(!id)throw new Error('Enter a deck id');
+    const r=await fetch('/api/decks/'+encodeURIComponent(id)+'/export'+(shape==='text'?'?shape=text':''));
+    const txt=await r.text();if(!r.ok)throw new Error(txt||('HTTP '+r.status));
+    $('export-out').textContent=shape==='text'?txt:JSON.stringify(JSON.parse(txt),null,2);
+    setStatus('export-status','Exported deck #'+id+' as '+(shape==='text'?'text':'JSON'),false);
+  }catch(e){setStatus('export-status',e.message,true);}
+}
+async function loadCollections(){
+  try{
+    const o=$('coll-owner').value.trim();
+    const r=await api('/api/collections'+(o?'?owner='+encodeURIComponent(o):''));
+    const list=r.collections||[];
+    $('collections-list').innerHTML=list.length?list.map(c=>'<div class="version-row"><div><strong>'+esc(c.name)+'</strong> <span class="small muted">#'+Number(c.id)+' · '+esc(c.owner)+' · '+c.total_qty+' cards</span></div><button type="button" class="btn btn-small" onclick="loadCollection('+Number(c.id)+')">View</button></div>').join(''):'<p class="small muted">No collections yet.</p>';
+  }catch(e){$('collections-list').innerHTML='<p class="status-line error">'+esc(e.message)+'</p>';}
+}
+async function loadCollection(id){
+  try{
+    const r=await api('/api/collections/'+id);
+    $('collection-detail').innerHTML='<h4 style="margin:.2rem 0 .3rem;font-size:.82rem">'+esc(r.name)+' ('+r.total_qty+' cards)</h4>'+(r.cards&&r.cards.length?'<ul class="version-list">'+r.cards.map(c=>'<li class="version-row"><span>'+esc(c.qty)+'× '+esc(c.name)+'</span><span class="small muted">'+esc(c.finish||'nonfoil')+'</span></li>').join('')+'</ul>':'<p class="small muted">Empty collection.</p>');
+  }catch(e){$('collection-detail').innerHTML='<p class="status-line error">'+esc(e.message)+'</p>';}
+}
+async function createCollection(){
+  try{
+    const name=$('coll-name').value.trim();if(!name)throw new Error('Collection name is required');
+    const r=await api('/api/collections',{method:'POST',body:JSON.stringify({owner:$('coll-owner').value.trim()||'local',name:name})});
+    $('coll-name').value='';setStatus('collections-out','Created collection #'+r.id+' "'+r.name+'"',false);await loadCollections();
+  }catch(e){setStatus('collections-out',e.message,true);}
+}
+async function showShared(tok){
+  try{
+    const d=await api('/api/share/'+encodeURIComponent(tok));
+    currentDeck=d;sharedMode=true;document.body.classList.add('shared-view');$('shared-note').classList.remove('hidden');$('shared-note').textContent='Shared deck link — read-only view of "'+d.name+'" by '+d.owner+'.';
+    renderDeck();renderCards();selectBoard('main');$('legality-format').value=d.format||'modern';
+    await Promise.all([loadStats().catch(()=>{}),loadLegality().catch(()=>{}),loadVersions().catch(()=>{}),loadCommunity().catch(()=>{})]);
+    $('comments-list').innerHTML='<li class="small muted">Shared view is read-only. Open the deck in the editor to comment.</li>';
+    $('editor').scrollIntoView();
+  }catch(e){setStatus('deck-out','Share link unavailable: '+e.message,true);}
+}
+function initApp(){
+  loadBrowse();loadFolders();loadCards();loadCollections();
+  const m=location.pathname.match(/^\/share\/([^/]+)/);
+  if(m)showShared(decodeURIComponent(m[1]));
+}
+initApp();
 </script>
 </body>
 </html>
