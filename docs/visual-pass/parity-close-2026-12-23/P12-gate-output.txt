@@ -1,0 +1,44 @@
+parity rows: 26; pass=24 blocked=0 out-of-scope=2
+  P12a-13 out-of-scope: exact missing input/permission: live MTGO seller/cardbot price feed (mtgotraders/cardbot) is not present in the repository and scraping/remote fetching is disallowed; local price-book import is documented in NOTICE and /api/template
+  P12b-05 out-of-scope: documented policy reason: project data policy forbids scraping/bypassing terms; NOTICE records the exclusion and the port never contacts MTGGoldfish
+fixture hashes:
+9559829b4fb2363b6d89ca08fcbca9d66211f2c3b18b243bfa37ee59f0af5d66  crates/port-p12-heirloom/fixtures/pricebook.json
+c00ec5c060c6f505c0c04d87ae149a69fd7bfe90d64f77d5320a09b871708fa1  crates/port-p12-heirloom/fixtures/deck-sample.txt
+53832e22c30cd84c1c24ef601f2071c4a959c40250c3594b3a1ce52b440f34ac  crates/port-p12-heirloom/migrations/0001_init.sql
+aa674e5640acb56ac62e48a7e6a1133a7b1ba4a533998e457d7d78c9e2dc425e  crates/port-p12-heirloom/assets/app.css
+
+running 13 tests
+.............
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling port-p12-heirloom v0.1.0 (/home/alvaro/code-local/rust/mtg-ports-parity-wt/p12-heirloom/crates/port-p12-heirloom)
+    Finished `release` profile [optimized] target(s) in 8.15s
+CLI version ok: port-p12-heirloom 0.1.0
+CLI smoke: version/status/policy/legal/v1-mtgo/v1-paper-eur/v1-mysql/v2/promo-precon/one-cheap/legal-list/trends/history/printings/prices/check-deck/export-import/monthly-refresh/admin-imports PASS
+HTTP smoke: health/status/policy/cards/legal/legal-list/trends/history/printings/prices/v2-schema/v2-cards/check-deck/errors/import-refresh-admin/export/UI/assets/404 PASS
+killed: raise v2 usd cap
+restored: raise v2 usd cap (touched crates/port-p12-heirloom/src/lib.rs)
+killed: raise v2 tix cap
+restored: raise v2 tix cap (touched crates/port-p12-heirloom/src/lib.rs)
+killed: ignore promo/precon original rarity
+restored: ignore promo/precon original rarity (touched crates/port-p12-heirloom/src/lib.rs)
+killed: require every printing cheap (break one-printing-any rule)
+restored: require every printing cheap (break one-printing-any rule) (touched crates/port-p12-heirloom/src/lib.rs)
+killed: overwrite lowest-seen with new price instead of min
+restored: overwrite lowest-seen with new price instead of min (touched crates/port-p12-heirloom/src/lib.rs)
+killed: replace trend average with latest price
+restored: replace trend average with latest price (touched crates/port-p12-heirloom/src/lib.rs)
+killed: drop legacy-legal gate in v1
+restored: drop legacy-legal gate in v1 (touched crates/port-p12-heirloom/src/lib.rs)
+mutation kills: 7/7
+P12 gate: PASS

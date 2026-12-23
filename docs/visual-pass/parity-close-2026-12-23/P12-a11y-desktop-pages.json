@@ -1,0 +1,828 @@
+[
+ {
+  "name": "P12-after-local-hub",
+  "port": 18112,
+  "issues": [],
+  "counts": {
+   "headings": 5,
+   "focusables": 25
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "Heirloom Port",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "v1 Checker",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "v2 Search",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Legal List",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Deck Check",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Prices",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Trends",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "History",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "P12-after-local-v1",
+  "port": 18112,
+  "issues": [],
+  "counts": {
+   "headings": 1,
+   "focusables": 26
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "Heirloom Port",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "v1 Checker",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "v2 Search",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Legal List",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Deck Check",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Prices",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Trends",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "History",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "P12-after-local-v2",
+  "port": 18112,
+  "issues": [],
+  "counts": {
+   "headings": 1,
+   "focusables": 7
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "Heirloom",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Home",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "select",
+    "name": "Format",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "Card name",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "P12-after-local-search",
+  "port": 18112,
+  "issues": [],
+  "counts": {
+   "headings": 1,
+   "focusables": 7
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "Heirloom",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Home",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "select",
+    "name": "Format",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "Card name",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "P12-after-local-heirloom",
+  "port": 18112,
+  "issues": [],
+  "counts": {
+   "headings": 1,
+   "focusables": 17
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "Heirloom Port",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "v1 Checker",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "v2 Search",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Legal List",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Deck Check",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Prices",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Trends",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "History",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "P12-after-local-check-v1",
+  "port": 18112,
+  "issues": [],
+  "counts": {
+   "headings": 2,
+   "focusables": 18
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "Heirloom Port",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "v1 Checker",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "v2 Search",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Legal List",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Deck Check",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Prices",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Trends",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "History",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "P12-after-local-prices",
+  "port": 18112,
+  "issues": [],
+  "counts": {
+   "headings": 1,
+   "focusables": 16
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "Heirloom Port",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "v1 Checker",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "v2 Search",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Legal List",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Deck Check",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Prices",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Trends",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "History",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "P12-after-local-trends",
+  "port": 18112,
+  "issues": [],
+  "counts": {
+   "headings": 1,
+   "focusables": 16
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "Heirloom Port",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "v1 Checker",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "v2 Search",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Legal List",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Deck Check",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Prices",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Trends",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "History",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "P12-after-local-history",
+  "port": 18112,
+  "issues": [],
+  "counts": {
+   "headings": 1,
+   "focusables": 15
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "Heirloom Port",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "v1 Checker",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "v2 Search",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Legal List",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Deck Check",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Prices",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Trends",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "History",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "P12-after-local-admin",
+  "port": 18112,
+  "issues": [],
+  "counts": {
+   "headings": 3,
+   "focusables": 12
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "Heirloom Port",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "v1 Checker",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "v2 Search",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Legal List",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Deck Check",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Prices",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Trends",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "History",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "P12-after-local-card",
+  "port": 18112,
+  "issues": [],
+  "counts": {
+   "headings": 3,
+   "focusables": 14
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "Heirloom Port",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "v1 Checker",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "v2 Search",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Legal List",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Deck Check",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Prices",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Trends",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "History",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "P12-after-local-user",
+  "port": 18112,
+  "issues": [],
+  "counts": {
+   "headings": 1,
+   "focusables": 4
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "Heirloom",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Home",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "P12-after-local-404",
+  "port": 18112,
+  "issues": [],
+  "counts": {
+   "headings": 1,
+   "focusables": 4
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "Heirloom",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Home",
+    "outlineStyle": "solid",
+    "outlineWidth": 2,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ },
+ {
+  "name": "P12-after-local-sets",
+  "port": 18112,
+  "issues": [],
+  "counts": {
+   "headings": 1,
+   "focusables": 13
+  },
+  "focus": [
+   {
+    "tag": "a",
+    "name": "Heirloom Port",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "v1 Checker",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "v2 Search",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Legal List",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Deck Check",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Prices",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "Trends",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "a",
+    "name": "History",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ }
+]

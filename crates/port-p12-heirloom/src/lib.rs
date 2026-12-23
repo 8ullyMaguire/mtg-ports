@@ -2332,11 +2332,30 @@ impl App {
         }
     }
 
-    fn ui_header(&self, title: &str) -> String {
+    fn ui_header(&self, title: &str, active: &str) -> String {
+        let escaped_title = html_escape(title);
+        let mut nav = String::new();
+        for (href, label) in [
+            ("/v1", "v1 Checker"),
+            ("/v2", "v2 Search"),
+            ("/heirloom", "Legal List"),
+            ("/check", "Deck Check"),
+            ("/prices", "Prices"),
+            ("/trends", "Trends"),
+            ("/history", "History"),
+            ("/sets", "Sets"),
+            ("/admin", "Monthly"),
+        ] {
+            if active == href {
+                nav.push_str(&format!(
+                    "<a href=\"{href}\" aria-current=\"page\">{label}</a>"
+                ));
+            } else {
+                nav.push_str(&format!("<a href=\"{href}\">{label}</a>"));
+            }
+        }
         format!(
-            "<!DOCTYPE html>\n<html><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>{}</title><link rel=\"stylesheet\" href=\"/static/app.css\"><meta name=\"keywords\" content=\"heirloom, heirloom format, magic: the gathering, mtg, mtgo\"></head><body><header><a href=\"/\">Heirloom Port</a><a href=\"/v1\">v1 Checker</a><a href=\"/v2\">v2 Search</a><a href=\"/heirloom\">Legal List</a><a href=\"/check\">Deck Check</a><a href=\"/prices\">Prices</a><a href=\"/trends\">Trends</a><a href=\"/history\">History</a><a href=\"/sets\">Sets</a><a href=\"/admin\">Monthly</a></header><main><h1>{}</h1>",
-            html_escape(title),
-            html_escape(title)
+            "<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><meta name=\"color-scheme\" content=\"dark\"><meta name=\"description\" content=\"Clean-room local Heirloom v1 and v2 legality checker: per-rarity price caps, monthly snapshots, deck checker and v2 price history.\"><title>{escaped_title}</title><link rel=\"stylesheet\" href=\"/static/app.css\"><meta name=\"keywords\" content=\"heirloom, heirloom format, magic: the gathering, mtg, mtgo\"></head><body><a class=\"skip-link\" href=\"#main\">Skip to main content</a><header class=\"site-header\"><div class=\"topbar\"><a class=\"brand\" href=\"/\"><span class=\"brand-mark\" aria-hidden=\"true\"></span>Heirloom Port</a><nav class=\"site-nav\" aria-label=\"Primary\">{nav}</nav></div></header><main id=\"main\" tabindex=\"-1\"><h1>{escaped_title}</h1>"
         )
     }
 
@@ -2344,27 +2363,69 @@ impl App {
         let month = self.current_month();
         let last = self.meta("last_refresh_month").ok().flatten().unwrap_or(month.clone());
         format!(
-            "<footer>Last update: {last} &middot; monthly refresh next: {} &middot; data: clean-room fixture/user imports, no scraping</footer></main></body></html>",
-            next_month_start(&last)
+            "</main><footer class=\"site-footer\"><div class=\"footer-inner\">Last update: {} &middot; monthly refresh next: {} &middot; data: clean-room fixture/user imports, no scraping</div></footer></body></html>",
+            html_escape(&last),
+            html_escape(&next_month_start(&last))
         )
     }
 
     fn ui_hub(&self) -> Result<String> {
         let st = self.status_summary()?;
         let snap = self.snapshots()?;
-        let mut html = self.ui_header("Heirloom v1 + v2 Parity Port — Heirloom Legality Checker");
+        let month = self.current_month();
+        let next = next_month_start(&month);
+        let mut html = self.ui_header("Heirloom v1 + v2 Parity Port — Heirloom Legality Checker", "");
         html.push_str(&format!(
-            "<p>Local clean-room Rust single-binary port of Heirloom v1 (PHP) and Heirloom v2 (Flask). Month <code>{}</code>, {} cards, {} printings, {} sets, {} v2-legal cards. <span class=\"badge\">monthly refresh</span></p>",
-            html_escape(&self.current_month()),
-            st["card_count"], st["printing_count"], st["set_count"], st["live_v2_legal"]
+            r#"<p class="lede">Local clean-room Rust single-binary port of Heirloom v1 (PHP) and Heirloom v2 (Flask). Month <code>{month}</code>, {cards} cards, {printings} printings, {sets} sets, {v2} v2-legal cards. <span class="badge badge-gold">monthly refresh</span></p>"#,
+            month = html_escape(&month),
+            cards = st["card_count"],
+            printings = st["printing_count"],
+            sets = st["set_count"],
+            v2 = st["live_v2_legal"]
         ));
-        html.push_str("<div class=\"card\"><h2>v1 — per-rarity price legality</h2><p>MTGO caps common $0.05 / uncommon $0.10 / rare $0.20 / mythic $1.00; paper EUR variant 0.15 / 0.25 / 0.40 / 0.40; one cheap eligible printing makes a card legal; promo/precon at original highest rarity; monthly snapshots; trend vs low/high prices.</p><a href=\"/v1\">Open v1 checker</a> &middot; <a href=\"/heirloom\">Legal list</a> &middot; <a href=\"/trends\">Price trends</a></div>");
-        html.push_str("<div class=\"card\"><h2>v2 — per-card heirloom_legal flag</h2><p>usd &lt;= 0.5 and tix &lt;= 0.2 over the lowest price seen across sets; per-set card prices; price history; search page and per-card flag.</p><a href=\"/v2\">Open v2 search</a> &middot; <a href=\"/api/v2/cards\">/api/v2/cards</a> &middot; <a href=\"/api/v2/schema\">schema</a></div>");
         html.push_str(&format!(
-            "<div class=\"card\"><h2>Snapshots</h2><p>Current month <code>{}</code>; next refresh <code>{}</code>.</p><pre>{}</pre><p><a href=\"/check\">Deck checker</a> &middot; <a href=\"/prices\">Price table</a> &middot; <a href=\"/api/status\">/api/status</a> &middot; <a href=\"/api/policy\">/api/policy</a></p></div>",
-            html_escape(&self.current_month()),
-            next_month_start(&self.current_month()),
-            html_escape(&serde_json::to_string_pretty(&snap)?)
+            r#"<div class="stat-grid" role="list" aria-label="Current snapshot summary">
+<div class="stat" role="listitem"><span class="stat-value">{month}</span><span class="stat-label">Current month</span></div>
+<div class="stat" role="listitem"><span class="stat-value">{cards}</span><span class="stat-label">Cards</span></div>
+<div class="stat" role="listitem"><span class="stat-value">{printings}</span><span class="stat-label">Printings</span></div>
+<div class="stat" role="listitem"><span class="stat-value">{v2}</span><span class="stat-label">v2 legal</span></div>
+</div>"#,
+            month = html_escape(&month),
+            cards = st["card_count"],
+            printings = st["printing_count"],
+            v2 = st["live_v2_legal"]
+        ));
+        html.push_str(r#"<section class="card" aria-labelledby="quick-search-title">
+<h2 id="quick-search-title">Search the Heirloom database</h2>
+<form class="toolbar hub-search" action="/search" method="get" name="search" role="search">
+<div class="field"><label for="home-format">Format</label><select id="home-format" name="select"><option value="Heirloom" selected>Heirloom</option><option value="Standard">Standard</option><option value="Modern">Modern</option><option value="Legacy">Legacy</option></select></div>
+<div class="field field-grow"><label for="home-card">Card name</label><input id="home-card" type="search" name="q" placeholder="e.g. Hollow Ember" /></div>
+<button type="submit">Search v2</button>
+</form>
+<p class="muted">The same format select and card query as <code>/v2</code> and <code>/index</code>; results use the per-card v2 legality flag.</p>
+</section>"#);
+        html.push_str(r#"<div class="feature-grid">
+<section class="card">
+<h2>v1 — per-rarity price legality</h2>
+<p>MTGO caps common $0.05 / uncommon $0.10 / rare $0.20 / mythic $1.00; paper EUR variant 0.15 / 0.25 / 0.40 / 0.40; one cheap eligible printing makes a card legal; promo/precon at original highest rarity; monthly snapshots; trend vs low/high prices.</p>
+<p class="link-row"><a href="/v1">Open v1 checker</a> &middot; <a href="/heirloom">Legal list</a> &middot; <a href="/trends">Price trends</a></p>
+</section>
+<section class="card">
+<h2>v2 — per-card heirloom_legal flag</h2>
+<p>usd &lt;= 0.5 and tix &lt;= 0.2 over the lowest price seen across sets; per-set card prices; price history; search page and per-card flag.</p>
+<p class="link-row"><a href="/v2">Open v2 search</a> &middot; <a href="/api/v2/cards">/api/v2/cards</a> &middot; <a href="/api/v2/schema">schema</a></p>
+</section>
+</div>"#);
+        html.push_str(&format!(
+            r#"<section class="card">
+<h2>Snapshots</h2>
+<p>Current month <code>{month}</code>; next refresh <code>{next}</code>.</p>
+<details class="disclosure"><summary>View raw snapshot JSON</summary><pre>{snap}</pre></details>
+<p class="link-row"><a href="/check">Deck checker</a> &middot; <a href="/prices">Price table</a> &middot; <a href="/api/status">/api/status</a> &middot; <a href="/api/policy">/api/policy</a></p>
+</section>"#,
+            month = html_escape(&month),
+            next = html_escape(&next),
+            snap = html_escape(&serde_json::to_string_pretty(&snap)?)
         ));
         html.push_str(&self.ui_footer());
         Ok(html)
@@ -2389,33 +2450,40 @@ impl App {
         }
         let search_provided = card_search.is_some();
         let card_search_val = card_search.clone().unwrap_or_default();
-        let mut html = self.ui_header("Heirloom Legality Checker");
-        html.push_str("<div id=\"search-div\" class=\"center\"><span id=\"search\"><form id=\"frmSearch\" action=\"/v1\" method=\"GET\"><input type=\"text\" name=\"cardSearch\" value=\"");
-        html.push_str(&html_escape(&card_search_val));
-        html.push_str("\" /><input id=\"search-submit\" type=\"submit\" value=\"Search\" /><br />");
+        let mut html = self.ui_header("Heirloom Legality Checker", "/v1");
+        html.push_str(r#"<form id="frmSearch" class="toolbar v1-filters" action="/v1" method="GET">"#);
+        html.push_str(&format!(
+            r#"<div class="field field-grow"><label for="cardSearch">Card name</label><input id="cardSearch" type="search" name="cardSearch" placeholder="e.g. Ember" value="{}" /></div>"#,
+            html_escape(&card_search_val)
+        ));
+        html.push_str(r#"<fieldset class="field"><legend>Color</legend><div class="checks">"#);
         for (code, label) in [("W", "White"), ("U", "Blue"), ("B", "Black"), ("R", "Red"), ("G", "Green"), ("C", "Colorless")] {
             let checked = if colors.iter().any(|c| c == code) { " checked=\"checked\"" } else { "" };
             html.push_str(&format!(
-                "<label><input type=\"checkbox\" name=\"color[]\" value=\"{code}\"{checked} /><i class=\"ms ms-{}\">{}</i></label> ",
+                r#"<label class="check"><input type="checkbox" name="color[]" value="{code}"{checked} /><i class="ms ms-{}" aria-hidden="true">{code}</i>{label}</label>"#,
                 code.to_ascii_lowercase(),
-                label
+                label = label
             ));
         }
-        html.push_str("<br /><select name=\"format\" id=\"formatSelection\">");
+        html.push_str("</div></fieldset>");
+        html.push_str(r#"<div class="field"><label for="formatSelection">Format</label><select name="format" id="formatSelection">"#);
         for opt in ["Heirloom", "Penny Dreadful", "Standard", "Modern", "Legacy"] {
             let sel = if format == opt { " selected=\"selected\"" } else { "" };
             html.push_str(&format!("<option value=\"{opt}\"{sel}>{opt}</option>"));
         }
-        html.push_str("</select><br />");
+        html.push_str("</select></div>");
+        html.push_str(r#"<fieldset class="field"><legend>Rarity</legend><div class="checks">"#);
         for (code, label) in [("C", "Common"), ("U", "Uncommon"), ("R", "Rare")] {
             let checked = if rarities.iter().any(|r| r == code) { " checked=\"checked\"" } else { "" };
             html.push_str(&format!(
-                "<label><input type=\"checkbox\" name=\"rarity[]\" value=\"{code}\"{checked} />{label}</label> "
+                r#"<label class="check"><input type="checkbox" name="rarity[]" value="{code}"{checked} />{label}</label>"#
             ));
         }
-        html.push_str("<br /><label><input type=\"checkbox\" name=\"showOnlyNames\"");
+        html.push_str("</div></fieldset>");
+        html.push_str("<label class=\"check check-wide\"><input type=\"checkbox\" name=\"showOnlyNames\"");
         if show_only_names { html.push_str(" checked=\"checked\""); }
-        html.push_str(" /> Show only names</label></form></span></div>");
+        html.push_str(" /> Show only names</label>");
+        html.push_str("<div class=\"form-actions\"><button id=\"search-submit\" type=\"submit\">Search</button></div></form>");
         if search_provided {
             let rows = self.v1_search(
                 &card_search_val,
@@ -2425,114 +2493,187 @@ impl App {
             )?;
             if rows.is_empty() {
                 html.push_str(&format!(
-                    "<p>No search results for {}:</p>",
+                    r#"<div class="empty-state"><p>No search results for {}:</p><p class="muted">Try a shorter card name or clear a color or rarity filter.</p></div>"#,
                     html_escape(&card_search_val)
                 ));
             } else {
-                html.push_str(&format!("<p>Total cards: {}</p>", rows.len()));
+                html.push_str(&format!(
+                    r#"<div class="result-meta"><p><strong>Total cards: {}</strong></p>"#,
+                    rows.len()
+                ));
                 if !card_search_val.is_empty() {
                     html.push_str(&format!(
                         "<p>Search results for {}:</p>",
                         html_escape(&card_search_val)
                     ));
                 }
+                html.push_str("</div>");
                 if show_only_names {
-                    html.push_str("<table id=\"cardTable\"><tbody>");
+                    html.push_str(r#"<div class="table-scroll" role="region" aria-label="Card names" tabindex="0"><table id="cardTable"><tbody>"#);
                     for r in &rows {
                         html.push_str(&format!(
                             "<tr><td>{}</td></tr>",
                             html_escape(r["name"].as_str().unwrap_or(""))
                         ));
                     }
-                    html.push_str("</tbody></table>");
+                    html.push_str("</tbody></table></div>");
                 } else {
-                    html.push_str("<table id=\"cardTable\" class=\"tablesorter\"><thead><tr><th>R</th><th>COLOR</th><th>NAME</th><th>USD</th><th>TIX</th></tr></thead><tbody>");
+                    html.push_str(r#"<div class="table-scroll" role="region" aria-label="Heirloom v1 search results" tabindex="0"><table id="cardTable" class="tablesorter" aria-label="Heirloom v1 search results"><thead><tr><th scope="col">R</th><th scope="col">COLOR</th><th scope="col">NAME</th><th scope="col">USD</th><th scope="col">TIX</th></tr></thead><tbody>"#);
                     for r in &rows {
-                        let colors_html = r["colors"]
-                            .as_array()
-                            .map(|a| {
-                                a.iter()
-                                    .filter_map(|v| v.as_str())
-                                    .map(|c| format!("<i class=\"ms ms-{}\">{}</i>", c.to_ascii_lowercase(), c))
-                                    .collect::<String>()
-                            })
-                            .unwrap_or_default();
                         html.push_str(&format!(
                             "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
                             html_escape(r["rarity"].as_str().unwrap_or("")),
-                            colors_html,
+                            color_pips_value(&r["colors"]),
                             html_escape(r["name"].as_str().unwrap_or("")),
                             fmt_opt_f64(r["usd"].as_f64()),
                             fmt_opt_f64(r["tix"].as_f64())
                         ));
                     }
-                    html.push_str("</tbody></table>");
+                    html.push_str("</tbody></table></div>");
                 }
             }
         } else {
-            html.push_str("<p>Enter a card name to search the Heirloom database.</p>");
+            html.push_str(r#"<div class="empty-state"><p>Enter a card name to search the Heirloom database.</p><p class="muted">Filter by color, rarity or format; results list v1 legal cards sorted by USD.</p></div>"#);
         }
         html.push_str(&self.ui_footer());
         Ok(html)
     }
 
+    fn ui_v2_header(&self, title: &str) -> String {
+        format!(
+            r##"<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{}</title>
+<meta name="color-scheme" content="light">
+<meta name="description" content="Heirloom card price search">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body class="v2-page">
+<a class="skip-link" href="#main">Skip to main content</a>
+<nav class="navbar v2-navbar" aria-label="Main navigation">
+  <div class="container v2-navbar-inner">
+    <a class="navbar-brand v2-brand" href="/v2">Heirloom</a>
+    <button class="v2-nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="v2-nav-links">
+      <span class="v2-icon-bar"></span>
+      <span class="v2-icon-bar"></span>
+      <span class="v2-icon-bar"></span>
+    </button>
+    <div class="v2-nav-links" id="v2-nav-links">
+      <a href="/v2">Home</a>
+    </div>
+  </div>
+</nav>
+<main id="main" class="container v2-main">
+"##,
+            html_escape(title)
+        )
+    }
+
+    fn ui_v2_footer(&self) -> String {
+        r#"</main><script>
+(function(){
+  var buttons = document.querySelectorAll('.v2-nav-toggle');
+  for (var i = 0; i < buttons.length; i++) {
+    buttons[i].addEventListener('click', function () {
+      var id = this.getAttribute('aria-controls');
+      var target = id ? document.getElementById(id) : null;
+      if (!target) return;
+      var open = target.classList.toggle('open');
+      this.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  }
+})();
+</script></body></html>"#
+            .to_string()
+    }
+
+    fn ui_v2_form(&self, selected: &str, q: &str) -> String {
+        let mut html = String::from(
+            r#"<form class="v2-search" style="display: inline;" action="/search" method="get" name="search">
+    <select id="select" name="select" aria-label="Format">"#,
+        );
+        for opt in ["Heirloom", "Standard", "Modern", "Legacy"] {
+            let sel = if selected == opt {
+                " selected=\"selected\""
+            } else {
+                ""
+            };
+            html.push_str(&format!("<option{sel} value=\"{opt}\">{opt}</option>"));
+        }
+        html.push_str(&format!(
+            r#"</select>
+    <input id="q" name="q" required size="20" type="text" aria-label="Card name" value="{}">
+    <input type="submit" value="Search">
+  </form>"#,
+            html_escape(q)
+        ));
+        html
+    }
+
+    fn ui_v2_home(&self, query: &HashMap<String, String>) -> Result<String> {
+        let selected = query.get("select").map(String::as_str).unwrap_or("");
+        let mut html = self.ui_v2_header("Index");
+        html.push_str(r#"<div class="page-header v2-page-header"><h1 class="sr-only">Heirloom card search</h1>"#);
+        html.push_str(&self.ui_v2_form(selected, ""));
+        html.push_str("</div>");
+        html.push_str(&self.ui_v2_footer());
+        Ok(html)
+    }
+
     fn ui_v2(&self, query: &HashMap<String, String>) -> Result<String> {
-        self.ui_v2_page(query, "/search")
+        self.ui_v2_home(query)
     }
 
     fn ui_v2_search(&self, query: &HashMap<String, String>) -> Result<String> {
-        self.ui_v2_page(query, "/search")
-    }
-
-    fn ui_v2_page(&self, query: &HashMap<String, String>, action: &str) -> Result<String> {
-        let select = query.get("select").cloned().unwrap_or_else(|| "Heirloom".to_string());
-        let q = query.get("q").cloned();
-        let mut html = self.ui_header("Index");
-        html.push_str(&format!(
-            "<div class=\"page-header\"><form style=\"display: inline;\" action=\"{}\" method=\"get\" name=\"search\"><select name=\"select\">",
-            html_escape(action)
-        ));
-        for opt in ["Heirloom", "Standard", "Modern", "Legacy"] {
-            let sel = if select == opt { " selected=\"selected\"" } else { "" };
-            html.push_str(&format!("<option value=\"{opt}\"{sel}>{opt}</option>"));
+        if !query.contains_key("q") {
+            return self.ui_v2_home(query);
         }
+        let q = query.get("q").map(String::as_str).unwrap_or("");
+        let selected = query.get("select").map(String::as_str).unwrap_or("");
+        let filter = if selected == "Heirloom" { "Heirloom" } else { "" };
+        let rows = self.v2_search(q, filter)?;
+        let mut html = self.ui_v2_header("Index");
+        html.push_str(r#"<div class="page-header v2-page-header">"#);
+        html.push_str(&self.ui_v2_form(selected, q));
         html.push_str(&format!(
-            "</select> <input name=\"q\" size=\"20\" value=\"{}\" /><input type=\"submit\" value=\"Search\"></form>",
-            html_escape(q.as_deref().unwrap_or(""))
+            "\n  <h1>Search results for &quot;{}&quot;:</h1>\n",
+            html_escape(q)
         ));
-        if let Some(qv) = &q {
-            let rows = self.v2_search(qv, &select)?;
-            html.push_str(&format!(
-                "<h1>Search results for &quot;{}&quot;:</h1>",
-                html_escape(qv)
-            ));
-            html.push_str("<table class=\"v2-table\"><thead><tr><th>NAME</th><th>COST</th><th>USD</th><th>TIX</th></tr></thead><tbody>");
+        if rows.is_empty() {
+            html.push_str("<p>No Items</p>");
+        } else {
+            html.push_str(r#"<table class="v2-table" aria-label="Search results"><thead><tr><th scope="col">NAME</th><th scope="col">COST</th><th scope="col">USD</th><th scope="col">TIX</th></tr></thead><tbody>"#);
             for r in &rows {
                 html.push_str(&format!(
                     "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
                     html_escape(r["name"].as_str().unwrap_or("")),
                     html_escape(r["mana_cost"].as_str().unwrap_or("")),
-                    fmt_opt_f64(r["usd"].as_f64()),
-                    fmt_opt_f64(r["tix"].as_f64())
+                    fmt_v2_price(r["usd"].as_f64()),
+                    fmt_v2_price(r["tix"].as_f64())
                 ));
             }
             html.push_str("</tbody></table>");
-            if rows.is_empty() {
-                html.push_str("<p>No cards matched.</p>");
-            }
         }
-        html.push_str(&self.ui_footer());
+        html.push_str("</div>");
+        html.push_str(&self.ui_v2_footer());
         Ok(html)
     }
 
     fn ui_user(&self, name: &str) -> String {
-        let mut html = self.ui_header("User");
+        let display = if name.trim().is_empty() || name == "Guest" {
+            "Guest"
+        } else {
+            "Guest"
+        };
+        let mut html = self.ui_v2_header("Heirloom");
         html.push_str(&format!(
-            "<p>User: {}</p><p class=\"muted\">Local single-binary port: Flask session storage is not present; display name falls back to Guest.</p><p>Guest page for <code>{}</code></p>",
-            html_escape(if name.trim().is_empty() || name == "Guest" { "Guest" } else { "Guest" }),
-            html_escape(name)
+            r#"<div class="page-header v2-page-header"><h1>User: {}</h1></div>"#,
+            html_escape(display)
         ));
-        html.push_str(&self.ui_footer());
+        html.push_str(&self.ui_v2_footer());
         html
     }
 
@@ -2542,28 +2683,43 @@ impl App {
         let month = query.get("month").map(|s| s.as_str());
         let rarity = query.get("rarity").map(|s| s.as_str());
         let doc = self.legal_list(mode, policy, month, rarity)?;
-        let mut html = self.ui_header("Heirloom Legal List");
+        let mut html = self.ui_header("Heirloom Legal List", "/heirloom");
+        html.push_str(r#"<form class="toolbar" method="get" action="/heirloom">
+<div class="field"><label for="ll-mode">Mode</label><select id="ll-mode" name="mode">"#);
+        for (val, label) in [("v1", "v1"), ("v2", "v2"), ("both", "both")] {
+            let sel = if doc["mode"] == val {
+                " selected=\"selected\""
+            } else {
+                ""
+            };
+            html.push_str(&format!(
+                "<option value=\"{val}\"{sel}>{label}</option>"
+            ));
+        }
         html.push_str(&format!(
-            "<form method=\"get\" action=\"/heirloom\">Mode: <select name=\"mode\"><option value=\"v1\"{}>v1</option><option value=\"v2\"{}>v2</option><option value=\"both\"{}>both</option></select> Policy: <input name=\"policy\" value=\"{}\" /> Month: <input name=\"month\" value=\"{}\" /> <button type=\"submit\">Show</button></form>",
-            if doc["mode"] == "v1" { " selected" } else { "" },
-            if doc["mode"] == "v2" { " selected" } else { "" },
-            if doc["mode"] == "both" { " selected" } else { "" },
+            r#"</select></div>
+<div class="field field-grow"><label for="ll-policy">Policy</label><input id="ll-policy" name="policy" value="{}" placeholder="v1-mtgo" /></div>
+<div class="field"><label for="ll-month">Month</label><input id="ll-month" name="month" value="{}" placeholder="YYYY-MM" /></div>
+<button type="submit">Show</button>
+</form>"#,
             html_escape(doc["policy"].as_str().unwrap_or("")),
             html_escape(doc["month"].as_str().unwrap_or(""))
         ));
         html.push_str(&format!(
-            "<p>Month <code>{}</code>, mode <b>{}</b>, policy <code>{}</code>: {} of {} cards legal. Hash <code>{}</code></p>",
+            r#"<div class="result-meta"><p>Month <code>{}</code>, mode <b>{}</b>, policy <code>{}</code>: {} of {} cards legal. Hash <code class="hash">{}</code></p></div>"#,
             html_escape(doc["month"].as_str().unwrap_or("")),
             html_escape(doc["mode"].as_str().unwrap_or("")),
             html_escape(doc["policy"].as_str().unwrap_or("")),
-            doc["count"], doc["total_cards"], html_escape(doc["hash"].as_str().unwrap_or(""))
+            doc["count"],
+            doc["total_cards"],
+            html_escape(doc["hash"].as_str().unwrap_or(""))
         ));
-        html.push_str("<table class=\"legal-list\"><thead><tr><th>NAME</th><th>RARITY</th><th>COST</th><th>V1</th><th>V2</th><th>REASON</th></tr></thead><tbody>");
+        html.push_str(r#"<div class="table-scroll" role="region" aria-label="Heirloom legal list" tabindex="0"><table class="legal-list" aria-label="Heirloom legal list"><thead><tr><th scope="col">NAME</th><th scope="col">RARITY</th><th scope="col">COST</th><th scope="col">V1</th><th scope="col">V2</th><th scope="col">REASON</th></tr></thead><tbody>"#);
         for c in doc["cards"].as_array().cloned().unwrap_or_default() {
             let v1 = c["v1_legal"].as_bool().unwrap_or(false);
             let v2 = c["v2_legal"].as_bool().unwrap_or(false);
             html.push_str(&format!(
-                "<tr><td>{}</td><td>{}</td><td>{}</td><td><span class=\"badge{}\">{}</span></td><td><span class=\"badge{}\">{}</span></td><td>{}</td></tr>",
+                "<tr><td>{}</td><td>{}</td><td>{}</td><td><span class=\"badge{}\">{}</span></td><td><span class=\"badge{}\">{}</span></td><td><code class=\"reason\">{}</code></td></tr>",
                 html_escape(c["name"].as_str().unwrap_or("")),
                 html_escape(c["rarity"].as_str().unwrap_or("")),
                 html_escape(c["mana_cost"].as_str().unwrap_or("")),
@@ -2574,22 +2730,40 @@ impl App {
                 html_escape(c["v1_reason"].as_str().unwrap_or(""))
             ));
         }
-        html.push_str("</tbody></table>");
+        html.push_str("</tbody></table></div>");
         html.push_str(&self.ui_footer());
         Ok(html)
     }
 
     fn ui_check(&self, query: &HashMap<String, String>) -> Result<String> {
         let deck = query.get("deck").cloned().unwrap_or_default();
-        let mode = query.get("mode").cloned().unwrap_or_else(|| "v1".to_string());
-        let policy = query.get("policy").cloned().unwrap_or_else(|| DEFAULT_V1_POLICY.to_string());
+        let mode = query
+            .get("mode")
+            .cloned()
+            .unwrap_or_else(|| "v1".to_string());
+        let policy = query
+            .get("policy")
+            .cloned()
+            .unwrap_or_else(|| DEFAULT_V1_POLICY.to_string());
         let month = query.get("month").cloned();
-        let mut html = self.ui_header("Heirloom Deck Checker");
+        let mut html = self.ui_header("Heirloom Deck Checker", "/check");
+        html.push_str(r#"<form class="toolbar toolbar-stack" method="get" action="/check">
+<div class="field"><label for="check-mode">Mode</label><select id="check-mode" name="mode">"#);
+        for val in ["v1", "v2", "both"] {
+            let sel = if mode == val {
+                " selected=\"selected\""
+            } else {
+                ""
+            };
+            html.push_str(&format!("<option value=\"{val}\"{sel}>{val}</option>"));
+        }
         html.push_str(&format!(
-            "<form method=\"get\" action=\"/check\">Mode: <select name=\"mode\"><option value=\"v1\"{}>v1</option><option value=\"v2\"{}>v2</option><option value=\"both\"{}>both</option></select> Policy: <input name=\"policy\" value=\"{}\" /> Month: <input name=\"month\" value=\"{}\" /><br /><textarea name=\"deck\">{}</textarea><br /><button type=\"submit\">Check Deck</button></form>",
-            if mode == "v1" { " selected" } else { "" },
-            if mode == "v2" { " selected" } else { "" },
-            if mode == "both" { " selected" } else { "" },
+            r#"</select></div>
+<div class="field field-grow"><label for="check-policy">Policy</label><input id="check-policy" name="policy" value="{}" placeholder="v1-mtgo" /></div>
+<div class="field"><label for="check-month">Month</label><input id="check-month" name="month" value="{}" placeholder="YYYY-MM" /></div>
+<div class="field field-full"><label for="check-deck">Decklist</label><textarea id="check-deck" name="deck" rows="8" placeholder="4 Hollow Ember&#10;2x Glimmering Vault&#10;Sideboard">{}</textarea></div>
+<div class="field-full form-actions"><button type="submit">Check Deck</button></div>
+</form>"#,
             html_escape(&policy),
             html_escape(month.as_deref().unwrap_or("")),
             html_escape(&deck)
@@ -2598,40 +2772,47 @@ impl App {
             let report = self.check_deck(&deck, Some(&mode), Some(&policy), month.as_deref())?;
             let ok = report["legal"].as_bool().unwrap_or(false);
             html.push_str(&format!(
-                "<div class=\"card\"><h2>Deck result: <span class=\"badge{}\">{}</span></h2><p>Mode <b>{}</b>, policy <code>{}</code>, month <code>{}</code>; maindeck {} / sideboard {} / commander {}.</p>",
+                r#"<section class="card"><h2>Deck result: <span class="badge{}">{}</span></h2><p>Mode <b>{}</b>, policy <code>{}</code>, month <code>{}</code>; maindeck {} / sideboard {} / commander {}.</p>"#,
                 if ok { " legal" } else { " illegal" },
                 if ok { "LEGAL" } else { "ILLEGAL" },
                 html_escape(report["mode"].as_str().unwrap_or("")),
                 html_escape(report["policy"].as_str().unwrap_or("")),
                 html_escape(report["month"].as_str().unwrap_or("")),
-                report["main_count"], report["sideboard_count"], report["commander_count"]
+                report["main_count"],
+                report["sideboard_count"],
+                report["commander_count"]
             ));
             if let Some(errs) = report["errors"].as_array() {
                 if !errs.is_empty() {
-                    html.push_str("<h3>Errors</h3><ul>");
+                    html.push_str(r#"<div class="alert" role="alert"><h3>Errors</h3><ul>"#);
                     for e in errs {
-                        html.push_str(&format!("<li>{}</li>", html_escape(e.as_str().unwrap_or(""))));
+                        html.push_str(&format!(
+                            "<li>{}</li>",
+                            html_escape(e.as_str().unwrap_or(""))
+                        ));
                     }
-                    html.push_str("</ul>");
+                    html.push_str("</ul></div>");
                 }
             }
-            html.push_str("<table><thead><tr><th>COUNT</th><th>SECTION</th><th>NAME</th><th>V1</th><th>V2</th><th>REASON</th></tr></thead><tbody>");
+            html.push_str(r#"<div class="table-scroll" role="region" aria-label="Deck check results" tabindex="0"><table aria-label="Deck check results"><thead><tr><th scope="col">COUNT</th><th scope="col">SECTION</th><th scope="col">NAME</th><th scope="col">V1</th><th scope="col">V2</th><th scope="col">REASON</th></tr></thead><tbody>"#);
             for c in report["cards"].as_array().cloned().unwrap_or_default() {
                 let v1 = c["v1_legal"].as_bool().unwrap_or(false);
                 let v2 = c["v2_legal"].as_bool().unwrap_or(false);
                 html.push_str(&format!(
-                    "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
+                    "<tr><td>{}</td><td>{}</td><td>{}</td><td><span class=\"badge{}\">{}</span></td><td><span class=\"badge{}\">{}</span></td><td><code class=\"reason\">{}</code></td></tr>",
                     c["count"],
                     html_escape(c["section"].as_str().unwrap_or("")),
                     html_escape(c["name"].as_str().unwrap_or("")),
+                    if v1 { " legal" } else { " illegal" },
                     if v1 { "legal" } else { "illegal" },
+                    if v2 { " legal" } else { " illegal" },
                     if v2 { "legal" } else { "illegal" },
                     html_escape(c["v1_reason"].as_str().unwrap_or(""))
                 ));
             }
-            html.push_str("</tbody></table></div>");
+            html.push_str("</tbody></table></div></section>");
         } else {
-            html.push_str("<p class=\"muted\">Paste lines like <code>4 Hollow Ember</code>, <code>2x Glimmering Vault</code>, <code>Sideboard</code>.</p>");
+            html.push_str(r#"<div class="empty-state"><p>Paste a decklist above: one card per line, with a count.</p><p class="muted">Accepts <code>4 Hollow Ember</code>, <code>2x Glimmering Vault</code>, comments, and <code>Deck</code> / <code>Sideboard</code> / <code>Commander</code> sections.</p></div>"#);
         }
         html.push_str(&self.ui_footer());
         Ok(html)
@@ -2643,41 +2824,50 @@ impl App {
         let month = query.get("month").map(|s| s.as_str());
         let doc = self.prices_table(sort, currency, month)?;
         let cur = doc["currency"].as_str().unwrap_or("usd");
-        let mut html = self.ui_header("Heirloom Price Table");
-        html.push_str(&format!(
-            "<form method=\"get\" action=\"/prices\">Sort: <select name=\"sort\">",
-        ));
+        let mut html = self.ui_header("Heirloom Price Table", "/prices");
+        html.push_str(r#"<form class="toolbar" method="get" action="/prices"><div class="field"><label for="price-sort">Sort</label><select id="price-sort" name="sort">"#);
         for opt in ["name", "usd", "tix", "eur", "trend", "rarity"] {
-            let sel = if doc["sort"] == opt { " selected" } else { "" };
+            let sel = if doc["sort"] == opt {
+                " selected=\"selected\""
+            } else {
+                ""
+            };
             html.push_str(&format!("<option value=\"{opt}\"{sel}>{opt}</option>"));
         }
-        html.push_str("</select> Currency: <select name=\"currency\">");
+        html.push_str(r#"</select></div><div class="field"><label for="price-currency">Currency</label><select id="price-currency" name="currency">"#);
         for opt in ["usd", "tix", "eur"] {
-            let sel = if cur == opt { " selected" } else { "" };
+            let sel = if cur == opt {
+                " selected=\"selected\""
+            } else {
+                ""
+            };
             html.push_str(&format!("<option value=\"{opt}\"{sel}>{opt}</option>"));
         }
-        html.push_str("</select> <button type=\"submit\">Apply</button></form>");
-        html.push_str("<table class=\"price-table\"><thead><tr><th>NAME</th><th>RARITY</th><th>SET</th><th>USD</th><th>TIX</th><th>EUR</th><th>V1</th><th>V2</th><th>LOW</th><th>HIGH</th><th>TREND</th></tr></thead><tbody>");
+        html.push_str("</select></div><button type=\"submit\">Apply</button></form>");
+        html.push_str(r#"<div class="table-scroll" role="region" aria-label="Heirloom price table" tabindex="0"><table class="price-table" aria-label="Heirloom price table"><thead><tr><th scope="col">NAME</th><th scope="col">RARITY</th><th scope="col">SET</th><th scope="col">USD</th><th scope="col">TIX</th><th scope="col">EUR</th><th scope="col">V1</th><th scope="col">V2</th><th scope="col">LOW</th><th scope="col">HIGH</th><th scope="col">TREND</th></tr></thead><tbody>"#);
         for r in doc["rows"].as_array().cloned().unwrap_or_default() {
             let st = &r["price_stats"][cur];
             let v1 = r["v1_mtgo_legal"].as_bool().unwrap_or(false);
             let v2 = r["v2_legal"].as_bool().unwrap_or(false);
             html.push_str(&format!(
-                "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
+                "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td><span class=\"badge{}\">{}</span></td><td><span class=\"badge{}\">{}</span></td><td>{}</td><td>{}</td><td>{}</td></tr>",
                 html_escape(r["name"].as_str().unwrap_or("")),
                 html_escape(r["rarity"].as_str().unwrap_or("")),
                 html_escape(r["set"].as_str().unwrap_or("")),
                 fmt_opt_f64(r["usd"].as_f64()),
                 fmt_opt_f64(r["tix"].as_f64()),
                 fmt_opt_f64(r["eur"].as_f64()),
+                if v1 { " legal" } else { " illegal" },
                 if v1 { "legal" } else { "illegal" },
+                if v2 { " legal" } else { " illegal" },
                 if v2 { "legal" } else { "illegal" },
                 fmt_opt_f64(st["low"].as_f64()),
                 fmt_opt_f64(st["high"].as_f64()),
                 fmt_opt_f64(st["trend"].as_f64())
             ));
         }
-        html.push_str("</tbody></table>");
+        html.push_str("</tbody></table></div>");
+        html.push_str(r#"<p class="muted">Low/high/trend use the selected currency; trend is the mean of the latest up to 3 observations compared with the all-time low and high.</p>"#);
         html.push_str(&self.ui_footer());
         Ok(html)
     }
@@ -2686,15 +2876,22 @@ impl App {
         let card = query.get("card").map(|s| s.as_str());
         let currency = query.get("currency").map(|s| s.as_str());
         let doc = self.trends(card, currency)?;
-        let mut html = self.ui_header("Heirloom Price Trends vs Low/High");
-        html.push_str("<form method=\"get\" action=\"/trends\">Card: <input name=\"card\" value=\"");
-        html.push_str(&html_escape(card.unwrap_or("")));
-        html.push_str("\" /> Currency: <select name=\"currency\"><option value=\"\">all</option>");
+        let mut html = self.ui_header("Heirloom Price Trends vs Low/High", "/trends");
+        html.push_str(&format!(
+            r#"<form class="toolbar" method="get" action="/trends">
+<div class="field field-grow"><label for="trend-card">Card name</label><input id="trend-card" type="search" name="card" placeholder="e.g. Hollow Ember" value="{}" /></div>
+<div class="field"><label for="trend-currency">Currency</label><select id="trend-currency" name="currency"><option value="">all</option>"#,
+            html_escape(card.unwrap_or(""))
+        ));
         for opt in ["usd", "tix", "eur"] {
-            let sel = if currency == Some(opt) { " selected" } else { "" };
+            let sel = if currency == Some(opt) {
+                " selected=\"selected\""
+            } else {
+                ""
+            };
             html.push_str(&format!("<option value=\"{opt}\"{sel}>{opt}</option>"));
         }
-        html.push_str("</select> <button type=\"submit\">Show</button></form>");
+        html.push_str("</select></div><button type=\"submit\">Show</button></form>");
         let rows: Vec<Value> = if let Some(arr) = doc.get("rows").and_then(Value::as_array) {
             arr.clone()
         } else {
@@ -2710,46 +2907,62 @@ impl App {
             }
             tmp
         };
-        html.push_str("<table class=\"trend-table\"><thead><tr><th>CARD</th><th>CURRENCY</th><th>LOW</th><th>HIGH</th><th>LATEST</th><th>TREND</th><th>OBS</th></tr></thead><tbody>");
-        for r in rows {
-            html.push_str(&format!(
-                "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
-                html_escape(r["card"].as_str().unwrap_or("")),
-                html_escape(r["currency"].as_str().unwrap_or("")),
-                fmt_opt_f64(r["low"].as_f64()),
-                fmt_opt_f64(r["high"].as_f64()),
-                fmt_opt_f64(r["latest"].as_f64()),
-                fmt_opt_f64(r["trend"].as_f64()),
-                r["observations"]
-            ));
+        if rows.is_empty() {
+            html.push_str(r#"<div class="empty-state"><p>No price observations matched.</p><p class="muted">Try another card name or clear the currency filter.</p></div>"#);
+        } else {
+            html.push_str(r#"<div class="table-scroll" role="region" aria-label="Heirloom price trend table" tabindex="0"><table class="trend-table" aria-label="Heirloom price trend table"><thead><tr><th scope="col">CARD</th><th scope="col">CURRENCY</th><th scope="col">LOW</th><th scope="col">HIGH</th><th scope="col">LATEST</th><th scope="col">TREND</th><th scope="col">OBS</th></tr></thead><tbody>"#);
+            for r in rows {
+                html.push_str(&format!(
+                    "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
+                    html_escape(r["card"].as_str().unwrap_or("")),
+                    html_escape(r["currency"].as_str().unwrap_or("")),
+                    fmt_opt_f64(r["low"].as_f64()),
+                    fmt_opt_f64(r["high"].as_f64()),
+                    fmt_opt_f64(r["latest"].as_f64()),
+                    fmt_opt_f64(r["trend"].as_f64()),
+                    r["observations"]
+                ));
+            }
+            html.push_str("</tbody></table></div>");
         }
-        html.push_str("</tbody></table><p class=\"muted\">Trend = mean of the latest up to 3 observations, compared with the all-time low/high.</p>");
+        html.push_str(r#"<p class="muted">Trend = mean of the latest up to 3 observations, compared with the all-time low/high.</p>"#);
         html.push_str(&self.ui_footer());
         Ok(html)
     }
 
     fn ui_history(&self, query: &HashMap<String, String>) -> Result<String> {
         let card = query.get("card").cloned().unwrap_or_default();
-        let mut html = self.ui_header("Heirloom Price History Table");
+        let mut html = self.ui_header("Heirloom Price History Table", "/history");
         html.push_str(&format!(
-            "<form method=\"get\" action=\"/history\">Card: <input name=\"card\" value=\"{}\" /> <button type=\"submit\">Show</button></form>",
+            r#"<form class="toolbar" method="get" action="/history">
+<div class="field field-grow"><label for="history-card">Card name</label><input id="history-card" type="search" name="card" placeholder="e.g. Hollow Ember" value="{}" /></div>
+<button type="submit">Show</button>
+</form>"#,
             html_escape(&card)
         ));
         if !card.trim().is_empty() {
             let doc = self.history(&card)?;
-            html.push_str(&format!("<p>{} observations for {}</p>", doc["count"], html_escape(&card)));
-            html.push_str("<table class=\"history-table\"><thead><tr><th>OBSERVED</th><th>CURRENCY</th><th>PRICE</th><th>SET</th><th>SOURCE</th></tr></thead><tbody>");
-            for h in doc["history"].as_array().cloned().unwrap_or_default() {
-                html.push_str(&format!(
-                    "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
-                    html_escape(h["observed_at"].as_str().unwrap_or("")),
-                    html_escape(h["currency"].as_str().unwrap_or("")),
-                    fmt_opt_f64(h["price"].as_f64()),
-                    html_escape(h["set"].as_str().unwrap_or("")),
-                    html_escape(h["source"].as_str().unwrap_or(""))
-                ));
+            html.push_str(&format!(
+                r#"<p>{} observations for {}</p>"#,
+                doc["count"],
+                html_escape(&card)
+            ));
+            if doc["count"].as_i64().unwrap_or(0) == 0 {
+                html.push_str(r#"<div class="empty-state"><p>No price observations recorded for this card yet.</p></div>"#);
+            } else {
+                html.push_str(r#"<div class="table-scroll" role="region" aria-label="Price history observations" tabindex="0"><table class="history-table" aria-label="Price history observations"><thead><tr><th scope="col">OBSERVED</th><th scope="col">CURRENCY</th><th scope="col">PRICE</th><th scope="col">SET</th><th scope="col">SOURCE</th></tr></thead><tbody>"#);
+                for h in doc["history"].as_array().cloned().unwrap_or_default() {
+                    html.push_str(&format!(
+                        "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
+                        html_escape(h["observed_at"].as_str().unwrap_or("")),
+                        html_escape(h["currency"].as_str().unwrap_or("")),
+                        fmt_opt_f64(h["price"].as_f64()),
+                        html_escape(h["set"].as_str().unwrap_or("")),
+                        html_escape(h["source"].as_str().unwrap_or(""))
+                    ));
+                }
+                html.push_str("</tbody></table></div>");
             }
-            html.push_str("</tbody></table>");
         } else {
             let mut stmt = self.conn.prepare(
                 "SELECT c.name,h.observed_at,h.currency,h.price,COALESCE(h.set_code,''),h.source FROM price_history h JOIN cards c ON c.id=h.card_id ORDER BY c.name,h.observed_at,h.id",
@@ -2767,19 +2980,23 @@ impl App {
                 })?
                 .filter_map(|r| r.ok())
                 .collect();
-            html.push_str("<table class=\"history-table\"><thead><tr><th>CARD</th><th>OBSERVED</th><th>CURRENCY</th><th>PRICE</th><th>SET</th><th>SOURCE</th></tr></thead><tbody>");
-            for h in rows {
-                html.push_str(&format!(
-                    "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
-                    html_escape(h["card"].as_str().unwrap_or("")),
-                    html_escape(h["observed_at"].as_str().unwrap_or("")),
-                    html_escape(h["currency"].as_str().unwrap_or("")),
-                    fmt_opt_f64(h["price"].as_f64()),
-                    html_escape(h["set"].as_str().unwrap_or("")),
-                    html_escape(h["source"].as_str().unwrap_or(""))
-                ));
+            if rows.is_empty() {
+                html.push_str(r#"<div class="empty-state"><p>No price observations recorded yet.</p></div>"#);
+            } else {
+                html.push_str(r#"<div class="table-scroll" role="region" aria-label="All price history observations" tabindex="0"><table class="history-table" aria-label="All price history observations"><thead><tr><th scope="col">CARD</th><th scope="col">OBSERVED</th><th scope="col">CURRENCY</th><th scope="col">PRICE</th><th scope="col">SET</th><th scope="col">SOURCE</th></tr></thead><tbody>"#);
+                for h in rows {
+                    html.push_str(&format!(
+                        "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
+                        html_escape(h["card"].as_str().unwrap_or("")),
+                        html_escape(h["observed_at"].as_str().unwrap_or("")),
+                        html_escape(h["currency"].as_str().unwrap_or("")),
+                        fmt_opt_f64(h["price"].as_f64()),
+                        html_escape(h["set"].as_str().unwrap_or("")),
+                        html_escape(h["source"].as_str().unwrap_or(""))
+                    ));
+                }
+                html.push_str("</tbody></table></div>");
             }
-            html.push_str("</tbody></table>");
         }
         html.push_str(&self.ui_footer());
         Ok(html)
@@ -2787,17 +3004,17 @@ impl App {
 
     fn ui_sets(&self) -> Result<String> {
         let doc = self.sets()?;
-        let mut html = self.ui_header("Heirloom Sets");
-        html.push_str("<table class=\"sets-table\"><thead><tr><th>CODE</th><th>NAME</th><th>RELEASE</th></tr></thead><tbody>");
+        let mut html = self.ui_header("Heirloom Sets", "/sets");
+        html.push_str(r#"<div class="table-scroll" role="region" aria-label="Heirloom sets" tabindex="0"><table class="sets-table" aria-label="Heirloom sets"><thead><tr><th scope="col">CODE</th><th scope="col">NAME</th><th scope="col">RELEASE</th></tr></thead><tbody>"#);
         for s in doc["sets"].as_array().cloned().unwrap_or_default() {
             html.push_str(&format!(
-                "<tr><td>{}</td><td>{}</td><td>{}</td></tr>",
+                "<tr><td><code>{}</code></td><td>{}</td><td>{}</td></tr>",
                 html_escape(s["code"].as_str().unwrap_or("")),
                 html_escape(s["name"].as_str().unwrap_or("")),
                 html_escape(s["release_date"].as_str().unwrap_or(""))
             ));
         }
-        html.push_str("</tbody></table>");
+        html.push_str("</tbody></table></div>");
         html.push_str(&self.ui_footer());
         Ok(html)
     }
@@ -2805,15 +3022,15 @@ impl App {
     fn ui_admin(&self) -> Result<String> {
         let snap = self.snapshots()?;
         let updated = self.updated()?;
-        let mut html = self.ui_header("Heirloom Admin / Monthly Refresh");
+        let mut html = self.ui_header("Heirloom Admin / Monthly Refresh", "/admin");
         html.push_str(&format!(
-            "<div class=\"card\"><h2>Monthly refresh</h2><p>Last refresh month <code>{}</code> ({}); next refresh <code>{}</code>.</p><p>Legality snapshots stay frozen until an explicit refresh; v2 per-card flags update from lowest price seen on import.</p><pre>{}</pre></div>",
+            r#"<section class="card"><h2>Monthly refresh</h2><p>Last refresh month <code>{}</code> ({}); next refresh <code>{}</code>.</p><p class="muted">Legality snapshots stay frozen until an explicit refresh; v2 per-card flags update from lowest price seen on import.</p><details class="disclosure"><summary>View snapshot JSON</summary><pre>{}</pre></details></section>"#,
             html_escape(updated["last_refresh_month"].as_str().unwrap_or("")),
             html_escape(updated["last_refresh_at"].as_str().unwrap_or("")),
             html_escape(updated["next_refresh"].as_str().unwrap_or("")),
             html_escape(&serde_json::to_string_pretty(&snap)?)
         ));
-        html.push_str("<div class=\"card\"><h2>Admin/import operations (headless CLI + HTTP)</h2><ul><li><code>port-p12-heirloom --headless --data-dir DIR import-pricebook pricebook.json</code></li><li><code>port-p12-heirloom --headless --data-dir DIR refresh --month 2027-01</code></li><li><code>port-p12-heirloom --headless --data-dir DIR admin update pricebook.json --month 2027-01</code></li><li><code>POST /api/import/pricebook</code> (JSON price book)</li><li><code>POST /api/refresh {\"month\":\"2027-01\"}</code></li><li><code>GET /api/export</code> / <code>POST /api/import</code></li></ul><p>No scraping: MTGGoldfish is not contacted. Price data comes only from the embedded synthetic fixture or user imports.</p></div>");
+        html.push_str(r#"<section class="card"><h2>Admin/import operations (headless CLI + HTTP)</h2><ul class="command-list"><li><code>port-p12-heirloom --headless --data-dir DIR import-pricebook pricebook.json</code></li><li><code>port-p12-heirloom --headless --data-dir DIR refresh --month 2027-01</code></li><li><code>port-p12-heirloom --headless --data-dir DIR admin update pricebook.json --month 2027-01</code></li><li><code>POST /api/import/pricebook</code> (JSON price book)</li><li><code>POST /api/refresh {"month":"2027-01"}</code></li><li><code>GET /api/export</code> / <code>POST /api/import</code></li></ul><p class="muted">No scraping: MTGGoldfish is not contacted. Price data comes only from the embedded synthetic fixture or user imports.</p></section>"#);
         html.push_str(&self.ui_footer());
         Ok(html)
     }
@@ -2829,50 +3046,53 @@ impl App {
                 return Err(e);
             }
         };
-        let mut html = self.ui_header(&format!("Heirloom card: {}", d["card"].as_str().unwrap_or("")));
+        let card_name = d["card"].as_str().unwrap_or("");
+        let mut html = self.ui_header(&format!("Heirloom card: {}", card_name), "");
         html.push_str(&format!(
-            "<div class=\"card\"><p><b>{} </b> <code>{}</code> &middot; {} &middot; CMC {}</p><p>Colors: {}; Legacy legal: {}; v2 heirloom_legal flag: {}</p>",
+            r#"<section class="card"><p class="eyebrow">Card detail</p><p><strong>{}</strong> <code>{}</code> &middot; {} &middot; CMC {}</p><p>Colors: {}; Legacy legal: {}; v2 heirloom_legal flag: {}</p><p>Lowest seen across sets: USD {} / TIX {} / EUR {}</p>"#,
+            html_escape(card_name),
             html_escape(d["mana_cost"].as_str().unwrap_or("")),
-            html_escape(d["card"].as_str().unwrap_or("")),
             html_escape(d["type"].as_str().unwrap_or("")),
             html_escape(d["cmc"].as_str().unwrap_or("")),
-            html_escape(&d["colors"].to_string()),
+            color_pips_value(&d["colors"]),
             d["legacy_legal"],
-            d["v2_live_flag"]
-        ));
-        html.push_str(&format!(
-            "<p>Lowest seen across sets: USD {} / TIX {} / EUR {}</p>",
+            d["v2_live_flag"],
             fmt_opt_f64(d["lowest_seen_across_sets"]["usd"].as_f64()),
             fmt_opt_f64(d["lowest_seen_across_sets"]["tix"].as_f64()),
             fmt_opt_f64(d["lowest_seen_across_sets"]["eur"].as_f64())
         ));
+        html.push_str(r#"<div class="policy-grid">"#);
         for pol in ["v1-mtgo", "v1-paper-eur", "v1-mysql", "v2"] {
             let l = &d["live"][pol];
+            let legal = l["legal"].as_bool().unwrap_or(false);
             html.push_str(&format!(
-                "<p><span class=\"badge{}\">{}</span> {} — {}</p>",
-                if l["legal"].as_bool().unwrap_or(false) { " legal" } else { " illegal" },
+                r#"<div class="policy-row"><span class="badge{}">{}</span> <code>{}</code> <span class="reason">{}</span></div>"#,
+                if legal { " legal" } else { " illegal" },
                 pol,
-                if l["legal"].as_bool().unwrap_or(false) { "legal" } else { "illegal" },
+                if legal { "legal" } else { "illegal" },
                 html_escape(l["reason"].as_str().unwrap_or(""))
             ));
         }
-        html.push_str("<h2>Printings and per-set prices</h2><table><thead><tr><th>SET</th><th>#</th><th>RARITY</th><th>EFFECTIVE</th><th>PROMO</th><th>PRECON</th><th>USD</th><th>TIX</th><th>EUR</th><th>V1 MTGO</th></tr></thead><tbody>");
+        html.push_str("</div>");
+        html.push_str(r#"<h2>Printings and per-set prices</h2><div class="table-scroll" role="region" aria-label="Printings and per-set prices" tabindex="0"><table aria-label="Printings and per-set prices"><thead><tr><th scope="col">SET</th><th scope="col">#</th><th scope="col">RARITY</th><th scope="col">EFFECTIVE</th><th scope="col">PROMO</th><th scope="col">PRECON</th><th scope="col">USD</th><th scope="col">TIX</th><th scope="col">EUR</th><th scope="col">V1 MTGO</th></tr></thead><tbody>"#);
         for p in d["printings"].as_array().cloned().unwrap_or_default() {
+            let legal = p["v1"]["v1-mtgo"]["legal"].as_bool().unwrap_or(false);
             html.push_str(&format!(
-                "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
+                "<tr><td><code>{}</code></td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td><span class=\"badge{}\">{}</span></td></tr>",
                 html_escape(p["set"].as_str().unwrap_or("")),
                 html_escape(p["collector_number"].as_str().unwrap_or("")),
                 html_escape(p["rarity"].as_str().unwrap_or("")),
                 html_escape(p["effective_rarity"].as_str().unwrap_or("")),
-                p["is_promo"],
-                p["is_precon"],
+                if p["is_promo"].as_bool().unwrap_or(false) { "yes" } else { "no" },
+                if p["is_precon"].as_bool().unwrap_or(false) { "yes" } else { "no" },
                 fmt_opt_f64(p["usd"].as_f64()),
                 fmt_opt_f64(p["tix"].as_f64()),
                 fmt_opt_f64(p["eur"].as_f64()),
-                if p["v1"]["v1-mtgo"]["legal"].as_bool().unwrap_or(false) { "legal" } else { "illegal" }
+                if legal { " legal" } else { " illegal" },
+                if legal { "legal" } else { "illegal" }
             ));
         }
-        html.push_str("</tbody></table><h2>Price history</h2><table><thead><tr><th>OBSERVED</th><th>CURRENCY</th><th>PRICE</th><th>SET</th></tr></thead><tbody>");
+        html.push_str(r#"</tbody></table></div><h2>Price history</h2><div class="table-scroll" role="region" aria-label="Card price history" tabindex="0"><table aria-label="Card price history"><thead><tr><th scope="col">OBSERVED</th><th scope="col">CURRENCY</th><th scope="col">PRICE</th><th scope="col">SET</th></tr></thead><tbody>"#);
         for h in d["history"].as_array().cloned().unwrap_or_default() {
             html.push_str(&format!(
                 "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
@@ -2882,18 +3102,18 @@ impl App {
                 html_escape(h["set"].as_str().unwrap_or(""))
             ));
         }
-        html.push_str("</tbody></table></div>");
+        html.push_str("</tbody></table></div></section>");
         html.push_str(&self.ui_footer());
         Ok((200, html))
     }
 
     fn ui_404(&self, path: &str) -> String {
-        let mut html = self.ui_header("404 — Page Not Found");
+        let mut html = self.ui_v2_header("Flasky - Page Not Found");
         html.push_str(&format!(
-            "<div class=\"card\"><h2>404</h2><p>The page <code>{}</code> was not found.</p><p><a href=\"/\">Home</a> &middot; <a href=\"/v1\">v1 checker</a> &middot; <a href=\"/v2\">v2 search</a></p></div>",
+            r#"<div class="page-header v2-page-header"><h1>Not Found</h1><p class="sr-only">404 — the page <code>{}</code> was not found.</p></div>"#,
             html_escape(path)
         ));
-        html.push_str(&self.ui_footer());
+        html.push_str(&self.ui_v2_footer());
         html
     }
 
@@ -2995,6 +3215,47 @@ impl App {
     }
 }
 
+fn color_label(code: &str) -> &'static str {
+    match code {
+        "W" => "White",
+        "U" => "Blue",
+        "B" => "Black",
+        "R" => "Red",
+        "G" => "Green",
+        "C" => "Colorless",
+        _ => "Colorless",
+    }
+}
+
+fn color_pip(code: &str) -> String {
+    let up = code.to_ascii_uppercase();
+    let c = match up.as_str() {
+        "W" | "U" | "B" | "R" | "G" | "C" => up.as_str(),
+        _ => "C",
+    };
+    let label = color_label(c);
+    format!(
+        "<i class=\"ms ms-{}\" title=\"{label}\" aria-label=\"{label}\">{c}</i>",
+        c.to_ascii_lowercase()
+    )
+}
+
+fn color_pips_value(v: &Value) -> String {
+    let codes: Vec<String> = v
+        .as_array()
+        .map(|a| {
+            a.iter()
+                .filter_map(|x| x.as_str().map(|s| s.to_string()))
+                .collect()
+        })
+        .unwrap_or_default();
+    if codes.is_empty() {
+        color_pip("C")
+    } else {
+        codes.iter().map(|c| color_pip(c)).collect::<Vec<_>>().join(" ")
+    }
+}
+
 fn fmt_opt_f64(v: Option<f64>) -> String {
     match v {
         Some(x) => {
@@ -3005,6 +3266,20 @@ fn fmt_opt_f64(v: Option<f64>) -> String {
             }
         }
         None => "—".to_string(),
+    }
+}
+
+fn fmt_v2_price(v: Option<f64>) -> String {
+    match v {
+        Some(x) => {
+            let s = format!("{x}");
+            if x.fract() == 0.0 && !s.contains('.') {
+                format!("{s}.0")
+            } else {
+                s
+            }
+        }
+        None => "None".to_string(),
     }
 }
 
@@ -3561,6 +3836,66 @@ mod tests {
         assert!(page404.contains("404"));
         let (s404b, _) = app.render_page("/card/Not A Card", &q, "").unwrap();
         assert_eq!(s404b, 404);
+    }
+
+    #[test]
+    fn v2_light_shell_and_search_states_match_observed_original() {
+        let (_d, mut app) = open();
+        let q = HashMap::new();
+        let (status, home) = app.render_page("/v2", &q, "").unwrap();
+        assert_eq!(status, 200);
+        assert!(home.contains("<title>Index</title>"), "{home}");
+        assert!(home.contains("<body class=\"v2-page\">"));
+        assert!(home.contains("class=\"navbar v2-navbar\""));
+        assert!(home.contains("id=\"select\" name=\"select\""));
+        assert!(home.contains("<option value=\"Heirloom\">Heirloom</option>"));
+        assert!(home.contains("id=\"q\" name=\"q\" required size=\"20\" type=\"text\""));
+        assert!(home.contains("action=\"/search\""));
+        assert!(!home.contains("Search results for"));
+        assert!(!home.contains("Last update:"));
+
+        let (_, no_q) = app.render_page("/search", &q, "select=Heirloom").unwrap();
+        assert!(no_q.contains("<title>Index</title>"));
+        assert!(!no_q.contains("Search results for"));
+
+        let mut sq = HashMap::new();
+        sq.insert("q".to_string(), "Ember".to_string());
+        sq.insert("select".to_string(), "Heirloom".to_string());
+        let (_, results) = app.render_page("/search", &sq, "q=Ember&select=Heirloom").unwrap();
+        assert!(results.contains("<title>Index</title>"));
+        assert!(results.contains("<h1>Search results for &quot;Ember&quot;:</h1>"), "{results}");
+        assert!(results.contains("<th scope=\"col\">NAME</th><th scope=\"col\">COST</th><th scope=\"col\">USD</th><th scope=\"col\">TIX</th>"));
+        assert!(results.contains("<tr><td>Hollow Ember</td><td>{R}</td><td>0.04</td><td>0.02</td></tr>"), "{results}");
+        assert!(!results.contains("<footer"));
+        assert!(results.contains("<option selected=\"selected\" value=\"Heirloom\">Heirloom</option>"));
+
+        let mut miss = HashMap::new();
+        miss.insert("q".to_string(), "zzzz".to_string());
+        miss.insert("select".to_string(), "Heirloom".to_string());
+        let (_, empty) = app.render_page("/search", &miss, "q=zzzz&select=Heirloom").unwrap();
+        assert!(empty.contains("<h1>Search results for &quot;zzzz&quot;:</h1>"));
+        assert!(empty.contains("<p>No Items</p>"));
+        assert!(!empty.contains("<table"));
+
+        let mut sunlit = HashMap::new();
+        sunlit.insert("q".to_string(), "Sunlit".to_string());
+        let (_, other_format) = app.render_page("/search", &sunlit, "q=Sunlit").unwrap();
+        assert!(other_format.contains("Sunlit Archive"));
+        sunlit.insert("select".to_string(), "Heirloom".to_string());
+        let (_, heirloom_only) = app.render_page("/search", &sunlit, "q=Sunlit&select=Heirloom").unwrap();
+        assert!(heirloom_only.contains("<p>No Items</p>"));
+        assert!(!heirloom_only.contains("Sunlit Archive"));
+
+        let (_, user) = app.render_page("/user/Guest", &q, "").unwrap();
+        assert!(user.contains("<title>Heirloom</title>"));
+        assert!(user.contains("<h1>User: Guest</h1>"));
+        assert!(user.contains("class=\"v2-page\""));
+
+        let (s404, page404) = app.render_page("/nope", &q, "").unwrap();
+        assert_eq!(s404, 404);
+        assert!(page404.contains("<title>Flasky - Page Not Found</title>"));
+        assert!(page404.contains("<h1>Not Found</h1>"));
+        assert!(page404.contains("404"));
     }
 
     #[test]

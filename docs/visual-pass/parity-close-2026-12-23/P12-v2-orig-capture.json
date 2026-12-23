@@ -1,0 +1,61 @@
+{
+ "orig": {
+  "home-desktop": {
+   "status": 200,
+   "file": "/home/alvaro/code-local/rust/mtg-ports-parity-wt/p12-heirloom/docs/visual-pass/parity-close-2026-12-23/P12-after-orig-home-desktop.png",
+   "bytes": 9276
+  },
+  "home-mobile": {
+   "status": 200,
+   "file": "/home/alvaro/code-local/rust/mtg-ports-parity-wt/p12-heirloom/docs/visual-pass/parity-close-2026-12-23/P12-after-orig-home-mobile.png",
+   "bytes": 6047
+  },
+  "search-desktop": {
+   "status": 200,
+   "file": "/home/alvaro/code-local/rust/mtg-ports-parity-wt/p12-heirloom/docs/visual-pass/parity-close-2026-12-23/P12-after-orig-search-desktop.png",
+   "bytes": 20106
+  },
+  "search-mobile": {
+   "status": 200,
+   "file": "/home/alvaro/code-local/rust/mtg-ports-parity-wt/p12-heirloom/docs/visual-pass/parity-close-2026-12-23/P12-after-orig-search-mobile.png",
+   "bytes": 16628
+  },
+  "user-desktop": {
+   "status": 200,
+   "file": "/home/alvaro/code-local/rust/mtg-ports-parity-wt/p12-heirloom/docs/visual-pass/parity-close-2026-12-23/P12-after-orig-user-desktop.png",
+   "bytes": 9589
+  },
+  "user-mobile": {
+   "status": 200,
+   "file": "/home/alvaro/code-local/rust/mtg-ports-parity-wt/p12-heirloom/docs/visual-pass/parity-close-2026-12-23/P12-after-orig-user-mobile.png",
+   "bytes": 6419
+  },
+  "404-desktop": {
+   "status": 404,
+   "file": "/home/alvaro/code-local/rust/mtg-ports-parity-wt/p12-heirloom/docs/visual-pass/parity-close-2026-12-23/P12-after-orig-404-desktop.png",
+   "bytes": 9727
+  },
+  "404-mobile": {
+   "status": 404,
+   "file": "/home/alvaro/code-local/rust/mtg-ports-parity-wt/p12-heirloom/docs/visual-pass/parity-close-2026-12-23/P12-after-orig-404-mobile.png",
+   "bytes": 6513
+  }
+ },
+ "menu": {
+  "before": {
+   "expanded": "false",
+   "homeVisible": false
+  },
+  "opened": {
+   "expanded": "true",
+   "openClass": true,
+   "homeVisible": true
+  },
+  "closed": {
+   "expanded": "false",
+   "openClass": false,
+   "homeVisible": false
+  },
+  "afterNav": "http://127.0.0.1:18112/v2"
+ }
+}
