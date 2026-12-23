@@ -1,0 +1,68 @@
+parity rows: 37; pass=34 blocked=2 out=1
+blocked-row absence greps: 3 patterns, 0 matches
+runtime absence: single Rust binary, wasm32 lib, no Node/JVM/Python/PHP/Ruby runner
+fixture hashes:
+64b3280e01734e67dd9548a8d6679deda8baeee4d0eacb6dbf38fecc2e140c61  crates/port-p45-ironsmith/fixtures/cards.json
+e103307da89e363a7157075d674766853aa9b8d3f34359171669f51e5d8e5559  crates/port-p45-ironsmith/fixtures/decks.json
+ef9b070531bf97dc3a206304d9d5037400029fb814c9511828b77205c73a8481  crates/port-p45-ironsmith/fixtures/puzzles.json
+fd58c306dcaff279ccd0014d4a0570d5588a886ee859936f10feb0e02f8fbb5e  crates/port-p45-ironsmith/assets/app.js
+ad1af904b611624f1a3c957e81a77dc55460957fec3c4da877168d4237b28466  crates/port-p45-ironsmith/assets/index.html
+6836d83c74b111be1d57209afdf531e01c074e0edfb2dcdaf4487d94b41251c9  crates/port-p45-ironsmith/assets/style.css
+f6cccf4dd32a1ae555395f9d918c2c3f52524e234e3f380045199fdeefa0b2e0  crates/port-p45-ironsmith/migrations/0001_init.sql
+8bf479e13537529be41f09f14c46b538a2cc2dd5455ddb2c4f034096cab94a37  crates/port-p45-ironsmith/src/lib.rs
+f2674ff8a1916b357eda2ef397d66e4cd5a57f1a38aeac908e7facf1b18b19c0  crates/port-p45-ironsmith/src/engine.rs
+643e423c06f506288a8f74c06cd6f615d01f5c415041dfda37e7bd602dfb3fbd  crates/port-p45-ironsmith/src/main.rs
+unit tests:
+test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+release build:
+    Finished `release` profile [optimized] target(s) in 0.07s
+wasm32 build:
+   Compiling version_check v0.9.5
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling typenum v1.20.1
+   Compiling quote v1.0.47
+   Compiling serde_core v1.0.230
+   Compiling zmij v1.0.23
+   Compiling hashbrown v0.17.2
+   Compiling serde v1.0.230
+   Compiling anyhow v1.0.105
+   Compiling serde_json v1.0.157
+   Compiling generic-array v0.14.7
+   Compiling equivalent v1.0.3
+   Compiling memchr v2.8.4
+   Compiling itoa v1.0.19
+   Compiling cfg-if v1.0.5
+   Compiling foldhash v0.2.0
+   Compiling hex v0.4.3
+   Compiling syn v3.0.10
+   Compiling indexmap v2.15.0
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling digest v0.10.7
+   Compiling sha2 v0.10.9
+   Compiling serde_derive v1.0.230
+   Compiling port-p45-ironsmith v0.1.0 (/home/alvaro/code-local/rust/mtg-ports-parity-wt/p45-ironsmith/crates/port-p45-ironsmith)
+    Finished `release` profile [optimized] target(s) in 8.95s
+wasm exports verified: 1392820 bytes; ['memory', 'p45_alloc', 'p45_call', 'p45_free', 'p45_last_len']
+smoke walk:
+smoke walk: CLI + HTTP + UI + wasm + provenance PASSED
+mutation battery:
+mutation killed: phyrexian symbol parsed as white mana
+mutation killed: commander deck header no longer recognised
+mutation killed: copy limit widened to ten
+mutation killed: minimum deck size check disabled
+mutation killed: lobby seat limit raised to five
+mutation killed: disconnect grace raised to ten minutes
+mutation killed: puzzle share link prefix changed
+mutation killed: clock stops deducting time
+mutation killed: layer 7b set-base ignored
+mutation killed: deathtouch assigns two damage instead of lethal one
+mutation killed: double damage replacement no longer found
+mutation killed: trample overflow disabled
+mutation killed: upkeep triggers collected for the wrong event
+mutation killed: priority passes threshold off by one
+mutation battery: 14/14 killed; restored lib.rs sha256 8bf479e13537529be41f09f14c46b538a2cc2dd5455ddb2c4f034096cab94a37 engine.rs sha256 f2674ff8a1916b357eda2ef397d66e4cd5a57f1a38aeac908e7facf1b18b19c0
+PASS

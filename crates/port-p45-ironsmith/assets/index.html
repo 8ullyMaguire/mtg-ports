@@ -3,202 +3,283 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>P45 Ironsmith — deterministic MTG rules engine</title>
+  <meta name="color-scheme" content="dark">
+  <title>Ironsmith P45 — deterministic MTG rules engine</title>
   <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>
-  <header>
-    <h1>Ironsmith P45</h1>
-    <p class="sub">Clean-room single-binary rules engine: Oracle compiler · deterministic stack/priority/combat/layers · lobbies · clocks · WASM bridge</p>
-    <p id="health" role="status" aria-live="polite">Checking health…</p>
-  </header>
+  <a class="skip-link" href="#table">Skip to game table</a>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-cluster">
+        <h1 class="brand-title">Ironsmith P45</h1>
+        <p class="sub">Clean-room single-binary rules engine: Oracle compiler · deterministic stack/priority/combat/layers · lobbies · clocks · WASM bridge</p>
+        <p id="health" role="status" aria-live="polite">Checking health…</p>
+      </div>
+      <nav class="top-actions" aria-label="Table tools">
+        <button id="helpButton" type="button" title="Shortcut: ?">Help (?)</button>
+        <button id="resyncButton" type="button" title="Shortcut: U">Resync (U)</button>
+        <button id="autoPassToggle" type="button" title="Auto-pass when only pass is legal">Auto-pass: off</button>
+        <button id="holdPriorityToggle" type="button" title="Keep priority, do not auto-pass">Hold priority: off</button>
+        <button id="manaToggle" type="button" title="Shortcut: M">Pay mana (M)</button>
+        <button id="menuButton" type="button" aria-haspopup="dialog" aria-controls="menuDialog">Menu</button>
+      </nav>
+    </header>
 
-  <main>
-    <section aria-labelledby="table-heading">
-      <h2 id="table-heading">Table</h2>
-      <form id="newGameForm">
-        <div class="grid">
-          <label for="seed">Seed
-            <input id="seed" type="number" value="45" min="1">
-          </label>
-          <label for="playerNames">Players (comma separated, 2–4)
-            <input id="playerNames" type="text" value="Alice, Bob">
-          </label>
-          <label for="puzzleSelect">Or load a puzzle
-            <select id="puzzleSelect"><option value="">— random game —</option></select>
-          </label>
-          <label for="playingAs">Playing as
-            <select id="playingAs"><option value="auto">Priority holder (auto)</option></select>
-          </label>
-          <label for="goldfish">Goldfish mode (opponent auto-passes)
-            <input id="goldfish" type="checkbox">
-          </label>
+    <main id="table" class="table-main">
+      <section class="turn-bar" aria-labelledby="turn-heading">
+        <h2 id="turn-heading" class="sr-only">Turn, priority and phases</h2>
+        <div class="turn-strip">
+          <span id="turnLabel" class="turn-label">TURN 1</span>
+          <span id="priorityLabel" class="priority-label">PRIORITY</span>
+          <span id="activeLabel" class="active-label">No active player</span>
         </div>
-        <div class="actions">
-          <button id="newGameButton" type="submit">Create game</button>
-          <button id="passButton" type="button" title="Shortcut: Space">Pass priority (Space)</button>
-          <button id="attackButton" type="button" title="Shortcut: A">Declare attackers (A)</button>
-          <button id="blockButton" type="button" title="Shortcut: B">Declare blockers (B)</button>
-          <button id="resyncButton" type="button" title="Shortcut: U">Resync (U)</button>
-          <button id="helpButton" type="button" title="Shortcut: ?">Help (?)</button>
-          <button id="autoPassToggle" type="button" title="Auto-pass when only pass is legal">Auto-pass: off</button>
-          <button id="holdPriorityToggle" type="button" title="Keep priority, do not auto-pass">Hold priority: off</button>
-        </div>
-      </form>
-      <div id="targetBanner" class="panel" hidden>
+        <div id="phaseTrack" class="phase-track" role="navigation" aria-label="Phase track"></div>
+        <p id="phaseExplain" class="phase-explain">Create a game from the Menu to start a table.</p>
+        <p id="gameStatus" role="status" aria-live="polite">No game yet.</p>
+      </section>
+
+      <div id="targetBanner" class="panel target-banner" hidden>
         <p id="targetPrompt" role="status" aria-live="polite">Choose a target</p>
         <button id="targetCancel" type="button">Cancel targeting</button>
       </div>
-      <div id="phaseTrack" class="phase-track" aria-label="Phase track"></div>
-      <p id="gameStatus" role="status" aria-live="polite">No game yet.</p>
-      <div id="players" class="players"></div>
-      <h3>Stack rail</h3>
-      <div id="stack" class="stack-rail" aria-live="polite">Stack empty</div>
-      <h3>Inspector &amp; game log</h3>
-      <pre id="inspector">No selection.</pre>
-      <pre id="gameLog">No log yet.</pre>
-    </section>
 
-    <section aria-labelledby="panel-heading">
-      <h2 id="panel-heading">Decision / trigger / mana panels</h2>
-      <div id="decisionPanel" class="panel" hidden>
-        <p id="decisionPrompt"></p>
-        <div id="decisionOptions" class="options"></div>
-        <div class="actions">
-          <button id="decisionConfirm" type="button">Confirm choice</button>
-          <button id="decisionCancel" type="button">Close</button>
+      <div id="decisionTray" class="decision-tray">
+        <div id="decisionPanel" class="panel" hidden>
+          <h3>Pending decision</h3>
+          <p id="decisionPrompt"></p>
+          <div id="decisionOptions" class="options"></div>
+          <div class="actions">
+            <button id="decisionConfirm" type="button">Confirm choice</button>
+            <button id="decisionCancel" type="button">Close</button>
+          </div>
+        </div>
+        <p class="sub empty-note" id="decisionEmpty">No pending decisions. Decision, trigger and mana panels appear here when the game asks for a choice.</p>
+        <div id="triggerPanel" class="panel" hidden>
+          <h3>Order triggers</h3>
+          <p>Order triggers (first listed resolves last; Order In Stack):</p>
+          <ol id="triggerList"></ol>
+          <div class="actions">
+            <button id="triggerConfirm" type="button">Put on stack</button>
+          </div>
+        </div>
+        <div id="manaPanel" class="panel" hidden>
+          <h3>Pay Mana plan panel</h3>
+          <div class="grid">
+            <label for="manaCost">Cost (e.g. <code>{2}{R}</code>)
+              <input id="manaCost" type="text" value="{1}{R}">
+            </label>
+            <label for="manaX">X
+              <input id="manaX" type="number" value="0" min="0">
+            </label>
+            <label for="manaRequire">Require colours
+              <input id="manaRequire" type="text" placeholder="G">
+            </label>
+            <label for="manaExclude">Exclude colours
+              <input id="manaExclude" type="text" placeholder="U">
+            </label>
+            <label for="manaPrefer">Prefer colours
+              <input id="manaPrefer" type="text" placeholder="G">
+            </label>
+            <label for="manaPayLife">Phyrexian pays life first
+              <select id="manaPayLife"><option value="true">Yes</option><option value="false">No</option></select>
+            </label>
+          </div>
+          <div class="actions">
+            <button id="manaPlanButton" type="button">Plan mana</button>
+            <button id="manaExecuteButton" type="button">Execute plan</button>
+            <button id="manaUndoButton" type="button" title="Shortcut: Z">Undo taps (Z)</button>
+          </div>
+          <pre id="manaResult">No plan.</pre>
         </div>
       </div>
-      <p class="sub" id="decisionEmpty">No pending decisions. Create a game or load a puzzle to open the decision, trigger and mana panels here.</p>
-      <div id="triggerPanel" class="panel" hidden>
-        <p>Order triggers (first listed resolves last; Order In Stack):</p>
-        <ol id="triggerList"></ol>
-        <div class="actions">
-          <button id="triggerConfirm" type="button">Put on stack</button>
-        </div>
-      </div>
-      <div id="manaPanel" class="panel" hidden>
-        <p>Pay Mana plan panel</p>
-        <div class="grid">
-          <label for="manaCost">Cost (e.g. <code>{2}{R}</code>)
-            <input id="manaCost" type="text" value="{1}{R}">
-          </label>
-          <label for="manaX">X
-            <input id="manaX" type="number" value="0" min="0">
-          </label>
-          <label for="manaRequire">Require colours
-            <input id="manaRequire" type="text" placeholder="G">
-          </label>
-          <label for="manaExclude">Exclude colours
-            <input id="manaExclude" type="text" placeholder="U">
-          </label>
-          <label for="manaPrefer">Prefer colours
-            <input id="manaPrefer" type="text" placeholder="G">
-          </label>
-          <label for="manaPayLife">Phyrexian pays life first
-            <select id="manaPayLife"><option value="true">Yes</option><option value="false">No</option></select>
-          </label>
-        </div>
-        <div class="actions">
-          <button id="manaPlanButton" type="button">Plan mana</button>
-          <button id="manaExecuteButton" type="button">Execute plan</button>
-          <button id="manaUndoButton" type="button" title="Shortcut: Z">Undo taps (Z)</button>
-        </div>
-        <pre id="manaResult">No plan.</pre>
-      </div>
-      <pre id="turnHelp" hidden></pre>
-    </section>
 
-    <section aria-labelledby="decks-heading">
-      <h2 id="decks-heading">Decks, legality &amp; catalogue</h2>
-      <label for="deckText">Deck list (MTGO/Arena: Deck, Commander, Sideboard, Companion, Maybeboard)
-        <textarea id="deckText" rows="6">Deck
+      <div class="table-grid">
+        <section id="arena" class="arena" aria-label="Battlefield">
+          <div id="players" class="players"></div>
+          <p id="arenaEmpty" class="empty-note">Create a game from the Menu to deal an opening hand.</p>
+          <div class="action-dock" role="group" aria-label="Turn actions">
+            <button id="passButton" class="primary-action" type="button" title="Shortcut: Space">PASS (Space)</button>
+            <button id="attackButton" type="button" title="Shortcut: A">Declare attackers (A)</button>
+            <button id="blockButton" type="button" title="Shortcut: B">Declare blockers (B)</button>
+            <button id="endTurnButton" type="button" title="Pass priority until the turn changes">END TURN</button>
+          </div>
+        </section>
+
+        <aside class="side-rail" aria-label="Stack, inspector and game log">
+          <div class="side-brand" aria-hidden="true">IronSmith</div>
+          <h2>Stack rail</h2>
+          <div id="stack" class="stack-rail" aria-live="polite">Stack empty</div>
+          <h2>Inspector &amp; game log</h2>
+          <pre id="inspector">No selection.</pre>
+          <pre id="gameLog">No log yet.</pre>
+          <div class="rail-actions">
+            <button id="lobbyButton" type="button" aria-haspopup="dialog" aria-controls="menuDialog">Lobby</button>
+            <button id="buildButton" type="button" aria-haspopup="dialog" aria-controls="menuDialog">Build</button>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <aside id="cardPreview" class="floating-card-preview" aria-live="polite" aria-label="Card preview" hidden></aside>
+
+  <div id="menuDialog" class="menu-overlay" hidden>
+    <div class="menu-sheet" role="dialog" aria-modal="true" aria-labelledby="menuTitle" aria-describedby="menuDesc">
+      <header class="menu-header">
+        <h2 id="menuTitle">Menu</h2>
+        <p id="menuDesc" class="sr-only">Gameplay settings and tools, organized in one place.</p>
+        <button id="menuClose" type="button" aria-label="Close menu">Close</button>
+      </header>
+      <div class="menu-tabs" role="tablist" aria-label="Menu sections">
+        <button id="tab-play" type="button" role="tab" aria-selected="true" aria-controls="pane-play" data-pane="play">Play</button>
+        <button id="tab-table" type="button" role="tab" aria-selected="false" aria-controls="pane-table" data-pane="table" tabindex="-1">Table</button>
+        <button id="tab-settings" type="button" role="tab" aria-selected="false" aria-controls="pane-settings" data-pane="settings" tabindex="-1">Settings</button>
+        <button id="tab-developer" type="button" role="tab" aria-selected="false" aria-controls="pane-developer" data-pane="developer" tabindex="-1">Developer</button>
+      </div>
+
+      <div id="pane-play" class="menu-pane" role="tabpanel" aria-labelledby="tab-play">
+        <section aria-labelledby="table-heading">
+          <h3 id="table-heading">Start a game</h3>
+          <p class="sub">Host or join a multiplayer lobby, or set up a table to play on your own.</p>
+          <form id="newGameForm">
+            <div class="grid">
+              <label for="seed">Seed
+                <input id="seed" type="number" value="45" min="1">
+              </label>
+              <label for="playerNames">Players (comma separated, 2–4)
+                <input id="playerNames" type="text" value="Alice, Bob">
+              </label>
+              <label for="puzzleSelect">Or load a puzzle
+                <select id="puzzleSelect"><option value="">— random game —</option></select>
+              </label>
+              <label for="playingAs">Playing as
+                <select id="playingAs"><option value="auto">Priority holder (auto)</option></select>
+              </label>
+              <label for="goldfish">Goldfish mode (opponent auto-passes)
+                <input id="goldfish" type="checkbox">
+              </label>
+            </div>
+            <div class="actions">
+              <button id="newGameButton" type="submit">Create / reset game</button>
+            </div>
+          </form>
+        </section>
+
+        <section aria-labelledby="lobby-heading">
+          <h3 id="lobby-heading">Multiplayer lobby &amp; relay</h3>
+          <div class="grid">
+            <label for="lobbyHost">Host / player name
+              <input id="lobbyHost" type="text" value="Alice">
+            </label>
+            <label for="lobbyFormat">Format
+              <select id="lobbyFormat">
+                <option>standard</option><option>pioneer</option><option>modern</option>
+                <option>legacy</option><option>vintage</option><option>pauper</option><option>commander</option>
+              </select>
+            </label>
+            <label for="lobbyCode">Join code
+              <input id="lobbyCode" type="text" placeholder="L0001">
+            </label>
+            <label for="lobbyChat">Chat
+              <input id="lobbyChat" type="text" placeholder="gl hf">
+            </label>
+          </div>
+          <div class="actions">
+            <button id="lobbyCreateButton" type="button">Create lobby</button>
+            <button id="lobbyJoinButton" type="button">Join</button>
+            <button id="lobbyReadyButton" type="button">Ready</button>
+            <button id="lobbyStartButton" type="button">Start</button>
+            <button id="lobbyChatButton" type="button">Send chat</button>
+            <button id="lobbyDisconnectButton" type="button">Disconnect (60 s grace)</button>
+            <button id="lobbyTickButton" type="button">Tick grace</button>
+          </div>
+          <pre id="lobbyResult">No lobby yet (relay hides IPs: no socket addresses are ever sent).</pre>
+        </section>
+      </div>
+
+      <div id="pane-table" class="menu-pane" role="tabpanel" aria-labelledby="tab-table" hidden>
+        <section aria-labelledby="helpref-heading">
+          <h3 id="helpref-heading">Table shortcuts &amp; phase reference</h3>
+          <p class="sub">Keyboard shortcuts and phase explanations for the current table.</p>
+          <pre id="turnHelp" hidden></pre>
+          <div class="actions">
+            <button id="helpLoadButton" type="button">Load shortcut reference</button>
+            <button id="menuPassButton" type="button">Pass priority</button>
+            <button id="menuResyncButton" type="button">Resync table</button>
+          </div>
+        </section>
+      </div>
+
+      <div id="pane-settings" class="menu-pane" role="tabpanel" aria-labelledby="tab-settings" hidden>
+        <section aria-labelledby="settings-heading">
+          <h3 id="settings-heading">Settings</h3>
+          <form id="settingsForm">
+            <div class="grid">
+              <label for="settingKey">Setting
+                <select id="settingKey">
+                  <option value="player_name">player_name</option>
+                  <option value="theme">theme</option>
+                  <option value="animations">animations</option>
+                  <option value="card_scale">card_scale</option>
+                  <option value="preferred_format">preferred_format</option>
+                  <option value="relay_mode">relay_mode</option>
+                  <option value="auto_pass">auto_pass</option>
+                  <option value="hold_priority">hold_priority</option>
+                </select>
+              </label>
+              <label for="settingValue">Value
+                <input id="settingValue" type="text" value="on">
+              </label>
+            </div>
+            <div class="actions">
+              <button id="settingsSaveButton" type="submit">Save setting</button>
+            </div>
+          </form>
+          <pre id="settingsInfo">Loading settings…</pre>
+        </section>
+      </div>
+
+      <div id="pane-developer" class="menu-pane" role="tabpanel" aria-labelledby="tab-developer" hidden>
+        <section aria-labelledby="decks-heading">
+          <h3 id="decks-heading">Decks, legality &amp; catalogue</h3>
+          <label for="deckText">Deck list (MTGO/Arena: Deck, Commander, Sideboard, Companion, Maybeboard)
+            <textarea id="deckText" rows="6">Deck
 4 Bear Cub
 4 Bolt of Lightning</textarea>
-      </label>
-      <div class="grid">
-        <label for="deckFormat">Format
-          <select id="deckFormat">
-            <option>standard</option><option>pioneer</option><option>modern</option>
-            <option>legacy</option><option>vintage</option><option>pauper</option><option>commander</option>
-          </select>
-        </label>
-        <label for="catalogueQuery">Catalogue search
-          <input id="catalogueQuery" type="text" placeholder="bear / modern / R">
-        </label>
-      </div>
-      <div class="actions">
-        <button id="deckParseButton" type="button">Parse &amp; check legality</button>
-        <button id="catalogueButton" type="button">Search catalogue</button>
-      </div>
-      <pre id="deckResult">No deck checked.</pre>
-    </section>
-
-    <section aria-labelledby="lobby-heading">
-      <h2 id="lobby-heading">Multiplayer lobby &amp; relay</h2>
-      <div class="grid">
-        <label for="lobbyHost">Host / player name
-          <input id="lobbyHost" type="text" value="Alice">
-        </label>
-        <label for="lobbyFormat">Format
-          <select id="lobbyFormat">
-            <option>standard</option><option>pioneer</option><option>modern</option>
-            <option>legacy</option><option>vintage</option><option>pauper</option><option>commander</option>
-          </select>
-        </label>
-        <label for="lobbyCode">Join code
-          <input id="lobbyCode" type="text" placeholder="L0001">
-        </label>
-        <label for="lobbyChat">Chat
-          <input id="lobbyChat" type="text" placeholder="gl hf">
-        </label>
-      </div>
-      <div class="actions">
-        <button id="lobbyCreateButton" type="button">Create lobby</button>
-        <button id="lobbyJoinButton" type="button">Join</button>
-        <button id="lobbyReadyButton" type="button">Ready</button>
-        <button id="lobbyStartButton" type="button">Start</button>
-        <button id="lobbyChatButton" type="button">Send chat</button>
-        <button id="lobbyDisconnectButton" type="button">Disconnect (60 s grace)</button>
-        <button id="lobbyTickButton" type="button">Tick grace</button>
-      </div>
-      <pre id="lobbyResult">No lobby yet (relay hides IPs: no socket addresses are ever sent).</pre>
-    </section>
-
-    <section aria-labelledby="settings-heading">
-      <h2 id="settings-heading">Settings &amp; custom cards</h2>
-      <form id="settingsForm">
-        <div class="grid">
-          <label for="settingKey">Setting
-            <select id="settingKey">
-              <option value="player_name">player_name</option>
-              <option value="theme">theme</option>
-              <option value="animations">animations</option>
-              <option value="card_scale">card_scale</option>
-              <option value="preferred_format">preferred_format</option>
-              <option value="relay_mode">relay_mode</option>
-              <option value="auto_pass">auto_pass</option>
-              <option value="hold_priority">hold_priority</option>
-            </select>
           </label>
-          <label for="settingValue">Value
-            <input id="settingValue" type="text" value="on">
+          <div class="grid">
+            <label for="deckFormat">Format
+              <select id="deckFormat">
+                <option>standard</option><option>pioneer</option><option>modern</option>
+                <option>legacy</option><option>vintage</option><option>pauper</option><option>commander</option>
+              </select>
+            </label>
+            <label for="catalogueQuery">Catalogue search
+              <input id="catalogueQuery" type="text" placeholder="bear / modern / R">
+            </label>
+          </div>
+          <div class="actions">
+            <button id="deckParseButton" type="button">Parse &amp; check legality</button>
+            <button id="catalogueButton" type="button">Search catalogue</button>
+          </div>
+          <pre id="deckResult">No deck checked.</pre>
+        </section>
+
+        <section aria-labelledby="custom-heading">
+          <h3 id="custom-heading">Custom cards</h3>
+          <label for="customCard">Custom card spec (JSON)
+            <textarea id="customCard" rows="5">{"name": "Custom Beast", "mana_cost": "{2}{G}", "types": ["Creature"], "power": 4, "toughness": 4, "oracle_text": "Flying, Trample"}</textarea>
           </label>
-        </div>
-        <div class="actions">
-          <button id="settingsSaveButton" type="submit">Save setting</button>
-        </div>
-      </form>
-      <pre id="settingsInfo">Loading settings…</pre>
-      <label for="customCard">Custom card spec (JSON)
-        <textarea id="customCard" rows="5">{"name": "Custom Beast", "mana_cost": "{2}{G}", "types": ["Creature"], "power": 4, "toughness": 4, "oracle_text": "Flying, Trample"}</textarea>
-      </label>
-      <div class="actions">
-        <button id="customCardButton" type="button">Compile custom card</button>
+          <div class="actions">
+            <button id="customCardButton" type="button">Compile custom card</button>
+          </div>
+          <pre id="customCardResult">No custom card compiled.</pre>
+        </section>
       </div>
-      <pre id="customCardResult">No custom card compiled.</pre>
-    </section>
-  </main>
+    </div>
+  </div>
+
   <svg id="targetOverlay" aria-hidden="true"></svg>
   <script src="/assets/app.js"></script>
 </body>

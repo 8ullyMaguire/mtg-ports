@@ -1212,3 +1212,23 @@ fn multi_target_casting_uses_target_options_per_slot() {
     let perm = game.battlefield.iter().find(|p| p.id == bear).unwrap();
     assert_eq!(perm.damage, 1);
 }
+
+#[test]
+fn ui_embeds_table_shell_card_faces_zone_piles_and_menu_tabs() {
+    let html = include_str!("../assets/index.html");
+    let css = include_str!("../assets/style.css");
+    let js = include_str!("../assets/app.js");
+    for needle in [
+        "phaseExplain", "endTurnButton", "cardPreview", "menuDialog",
+        "role=\"tab\"", "lobbyButton", "buildButton",
+        "playingAs", "goldfish", "autoPassToggle", "targetOverlay",
+    ] {
+        assert!(html.contains(needle), "index.html missing {needle}");
+    }
+    for needle in [".phase-chip", ".game-card", ".seat-hud", ".zone-pile", ".hand-back", ".floating-card-preview"] {
+        assert!(css.contains(needle), "style.css missing {needle}");
+    }
+    for needle in ["buildCardEl", "buildHandBacks", "showPreview", "onEndTurn", "cycleStop", "showZone", "openMenu"] {
+        assert!(js.contains(needle), "app.js missing {needle}");
+    }
+}

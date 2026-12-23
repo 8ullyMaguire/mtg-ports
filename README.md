@@ -219,13 +219,13 @@ including `legal`, `action`, `auto-pass`, `layers/{perm}`, `resync`, `clock`, `m
 `/api/lobbies…` including `relay`, `/api/export`, `/api/import`) plus `/`,
 `/app.js`, `/style.css`, `/assets/*`.
 
-Parity: `parity/P45-ironsmith.csv` — 33 rows, pass=30, blocked=2, out-of-scope=1.
+Parity: `parity/P45-ironsmith.csv` — 37 rows, pass=34, blocked=2, out-of-scope=1.
 The two blocked rows are accepted protocol/security non-goals for this release:
 P45-25 (no WebRTC/LAN transport; local HTTP long-poll relay instead) and
 P45-30 (no ZKP/mental-poker verified mode; only SHA-256 timeout certificates).
 P45-11 is out-of-scope (no drag/alternative-cost/adventure faces on the authored card set).
 Gate: `bash scripts/gate-port-p45-ironsmith.sh` (parity validation, blocked-row
-absence greps, fixture hashes, 28 unit tests, release build, wasm32 build with
+absence greps, fixture hashes, 29 unit tests, release build, wasm32 build with
 export inspection, CLI + HTTP + UI + wasm + lobby smoke walk, and
 `scripts/mutate-p45-ironsmith.sh` mutation battery). See
 `crates/port-p45-ironsmith/NOTICE.md`.
