@@ -1117,6 +1117,51 @@ fn move_card_file(
     Ok(card)
 }
 
+fn update_card_file(
+    data_dir: &Path,
+    root: &Path,
+    fsurl: &Path,
+    edition: &str,
+    number: &str,
+    language: &str,
+    foil: bool,
+    folder: &str,
+    doc: &MetadataDoc,
+    settings: &Settings,
+) -> Result<Card> {
+    if !fsurl.is_file() {
+        bail!("not_found: card file {} not found", fsurl.display());
+    }
+    validate_folder(folder)?;
+    let fname = fsurl.file_name().and_then(|n| n.to_str()).ok_or_else(|| anyhow!("bad_query: invalid card path"))?;
+    let parsed = parse_filename(fname).ok_or_else(|| anyhow!("bad_query: filename does not match macaco card convention: {fname}"))?;
+    let existing_folder = fsurl.parent().and_then(|p| p.strip_prefix(root).ok())
+        .map(|p| if p.as_os_str().is_empty() { ".".to_string() } else { p.to_string_lossy().to_string() })
+        .unwrap_or_default();
+    let unchanged = parsed.edition.eq_ignore_ascii_case(edition.trim())
+        && parsed.number.eq_ignore_ascii_case(number.trim())
+        && parsed.language.eq_ignore_ascii_case(language.trim())
+        && parsed.foil == foil
+        && existing_folder == folder;
+    let mut card = Card::default_from(edition.trim(), number.trim(), language.trim(), folder, foil, root);
+    card.name = parsed.name.clone();
+    card.file = fname.to_string();
+    card.fsurl = fsurl.display().to_string();
+    if unchanged {
+        card.metadata = doc.query(&mut card, &settings.currency);
+        if let Some(name) = card.metadata.get("name").and_then(Value::as_str).filter(|s| !s.is_empty()) {
+            card.name = name.to_string();
+        }
+        return Ok(card);
+    }
+    let old = card.fsurl.clone();
+    write_card_file(data_dir, root, &mut card, doc, settings, true, false, None, Some(&old))?;
+    if let Some(name) = card.metadata.get("name").and_then(Value::as_str).filter(|s| !s.is_empty()) {
+        card.name = name.to_string();
+    }
+    Ok(card)
+}
+
 fn delete_card_file(fsurl: &Path) -> Result<bool> {
     if fsurl.exists() && fsurl.is_file() {
         fs::remove_file(fsurl).with_context(|| format!("remove {}", fsurl.display()))?;
@@ -1988,20 +2033,40 @@ async fn http_add_card(
             }
             Some(bytes)
         } else { None };
+        let current_fsurl = body.get("fsurl").and_then(Value::as_str).map(str::trim)
+            .filter(|s| !s.is_empty()).map(str::to_string);
         let (settings, doc, _collection, root) = {
             let (settings, doc, collection, root) = server_collection_context(&state, true)?;
             (settings, doc, collection, root.ok_or_else(|| api_err(StatusCode::BAD_REQUEST, "bad_request", "no collection folder selected"))?)
         };
-        let mut card = Card::default_from(&edition, &number, &language, &folder, foil, &root);
-        write_card_file(&state.data_dir, &root, &mut card, &doc, &settings, false, false, explicit.as_deref(), None)
-            .map_err(|e| {
-                let msg = e.to_string();
-                if msg.contains("bad_query") || msg.contains("bad_request") {
-                    api_err(StatusCode::BAD_REQUEST, "bad_query", &msg)
-                } else {
-                    api_err(StatusCode::INTERNAL_SERVER_ERROR, "internal_error", &msg)
-                }
-            })?;
+        let card = if let Some(old_fsurl) = current_fsurl {
+            if explicit.is_some() {
+                return Err(api_err(StatusCode::BAD_REQUEST, "bad_query", "image_base64 cannot be combined with fsurl update"));
+            }
+            update_card_file(&state.data_dir, &root, Path::new(&old_fsurl), &edition, &number, &language, foil, &folder, &doc, &settings)
+                .map_err(|e| {
+                    let msg = e.to_string();
+                    if msg.contains("not_found") {
+                        api_err(StatusCode::NOT_FOUND, "not_found", &msg)
+                    } else if msg.contains("bad_query") || msg.contains("bad_request") {
+                        api_err(StatusCode::BAD_REQUEST, "bad_query", &msg)
+                    } else {
+                        api_err(StatusCode::INTERNAL_SERVER_ERROR, "internal_error", &msg)
+                    }
+                })?
+        } else {
+            let mut card = Card::default_from(&edition, &number, &language, &folder, foil, &root);
+            write_card_file(&state.data_dir, &root, &mut card, &doc, &settings, false, false, explicit.as_deref(), None)
+                .map_err(|e| {
+                    let msg = e.to_string();
+                    if msg.contains("bad_query") || msg.contains("bad_request") {
+                        api_err(StatusCode::BAD_REQUEST, "bad_query", &msg)
+                    } else {
+                        api_err(StatusCode::INTERNAL_SERVER_ERROR, "internal_error", &msg)
+                    }
+                })?;
+            card
+        };
         let preview = preview_payload(&state.data_dir, &card, &doc, &settings)
             .map_err(|e| api_err(StatusCode::INTERNAL_SERVER_ERROR, "internal_error", &e.to_string()))?;
         Ok(json!({"object":"card","card":card,"preview":preview}))
