@@ -493,6 +493,46 @@ fn snapshot_import_accepts_internal_and_v6_and_rejects_invalid() {
 }
 
 #[test]
+fn rotation_report_infers_next_exact_rotation_and_rounds_relative_months() {
+    let snap = snapshot();
+    let now = parse_iso_ms("2026-12-22T00:00:00.000").unwrap();
+    let report = rotation_report(&snap, now);
+    let rounds = report["rounds"].as_array().unwrap();
+    assert_eq!(rounds.len(), 4);
+    assert_eq!(rounds[0]["sets"][0]["code"], "WOE");
+    assert_eq!(
+        rounds[0]["exitDate"]["exact"],
+        "2027-01-29T00:00:00.000",
+        "next exact set entry triggers the earliest undropped round"
+    );
+    assert_eq!(rounds[0]["exitDate"]["rough"], "Q1 2027");
+    assert_eq!(rounds[0]["humanizedExitDate"], "Friday, January 29, 2027");
+    assert_eq!(rounds[1]["exitDate"]["exact"], Value::Null);
+    assert_eq!(rounds[1]["humanizedExitDate"], "early 2028");
+    assert_eq!(rounds[2]["humanizedExitDate"], "early 2029");
+    assert_eq!(rounds[3]["humanizedExitDate"], "early 2030");
+    assert_eq!(
+        report["recentlyDropped"]["humanizedExitDate"],
+        "Friday, July 25, 2025"
+    );
+
+    // Month and year relative labels round to nearest unit like the live UI
+    // (e.g. Dec 23 2026 -> Nov 12 2027 renders as "in 11 months").
+    let now = parse_iso_ms("2026-12-23T00:00:00.000").unwrap();
+    let relative = |exact: &str| BiDate {
+        exact: Some(exact.to_string()),
+        rough: "Q1 2030".into(),
+    }
+    .relative_to(now);
+    assert_eq!(relative("2027-01-29T00:00:00.000"), "in 1 month");
+    assert_eq!(relative("2027-04-02T00:00:00.000"), "in 3 months");
+    assert_eq!(relative("2027-05-28T00:00:00.000"), "in 5 months");
+    assert_eq!(relative("2027-07-31T00:00:00.000"), "in 7 months");
+    assert_eq!(relative("2027-09-24T00:00:00.000"), "in 9 months");
+    assert_eq!(relative("2027-11-12T00:00:00.000"), "in 11 months");
+}
+
+#[test]
 fn fixture_hashes_are_stable_and_nonempty() {
     let hashes = fixture_hashes();
     assert_eq!(hashes.len(), 3);
