@@ -3,30 +3,106 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>P13 Best-MTG-Deck local port</title>
+<title>🐴 P13 Best-MTG-Deck local port</title>
 <style>
-:root { color-scheme: light dark; font-family: system-ui, sans-serif; }
-body { max-width: 1040px; margin: 0 auto; padding: 1rem; line-height: 1.4; }
-section { border: 1px solid #8884; border-radius: 8px; padding: 1rem; margin: 1rem 0; }
-label { display: block; margin-top: .5rem; font-weight: 600; }
-textarea, input, select { width: 100%; box-sizing: border-box; font: inherit; padding: .4rem; margin-top: .2rem; }
-textarea { min-height: 8rem; }
-button { font: inherit; padding: .5rem .9rem; margin-top: .6rem; cursor: pointer; }
-table { border-collapse: collapse; width: 100%; margin-top: .7rem; }
-th, td { border: 1px solid #8886; padding: .35rem .5rem; text-align: left; }
-pre { white-space: pre-wrap; background: #8881; padding: .7rem; border-radius: 6px; overflow-wrap: anywhere; }
-.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: .6rem; }
-.small { font-size: .9em; opacity: .8; }
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:14px;line-height:1.5;color:#333;background:#fff}
+a{color:#286090;text-decoration:none}
+a:hover{text-decoration:underline}
+.skip-link{position:absolute;left:-9999px;top:0;background:#fff;padding:8px;z-index:100}
+.skip-link:focus{left:8px}
+.navbar{background:#5f788a;padding:8px 0;position:sticky;top:0;z-index:10}
+.navbar .container{display:flex;align-items:center;flex-wrap:wrap;gap:2px}
+.navbar-brand{color:#fff;font-size:18px;line-height:1.5;padding:8px 15px 8px 0;margin-right:16px}
+.navbar-brand:hover{color:#fff;text-decoration:none}
+.nav-link{color:#fff;padding:8px 12px}
+.nav-link:hover,.nav-link.active{color:#fff;text-decoration:none}
+.container{max-width:1100px;margin:0 auto;padding:0 15px}
+main.container{padding-top:20px;padding-bottom:20px}
+h1{font-size:60px;font-weight:500;line-height:1.1;margin:0 0 12px}
+h2{font-size:1.5rem;font-weight:500;margin:0 0 10px}
+h3{font-size:1.2rem;font-weight:500;margin:1rem 0 .5rem}
+p{margin:0 0 .9rem}
+.jumbotron{background:#eee;border-radius:4px;padding:32px;margin:16px 0}
+.jumbo-cta a{margin-right:1rem}
+.panel{background:#f8f9fa;border:1px solid #dee2e6;border-radius:4px;padding:1rem;margin:1rem 0}
+.panel h2{font-size:1.25rem;font-weight:700}
+.form-group{margin-bottom:1rem}
+label{display:block;margin-bottom:.4rem;font-weight:600}
+textarea,input,select{display:block;width:100%;padding:6px 12px;font-size:14px;line-height:1.5;color:#555;background:#fff;border:1px solid #ccc;border-radius:4px;box-shadow:inset 0 1px 1px rgba(0,0,0,.075);font-family:inherit}
+textarea{min-height:8rem;resize:vertical}
+button{display:inline-block;padding:6px 12px;font-size:14px;line-height:1.5;border-radius:4px;border:1px solid #2e6da4;color:#fff;background:#286090;cursor:pointer;font-family:inherit;margin-top:.6rem}
+button:hover{filter:brightness(.95)}
+table{width:100%;border-collapse:collapse;margin:12px 0;word-break:break-word}
+th,td{border:1px solid #ddd;padding:8px;text-align:left;vertical-align:top}
+th{background:#4d7278;color:#fff;padding:12px 8px;font-weight:700}
+tbody tr:nth-child(even){background:#f2f2f2}
+tbody tr:hover{background:#ddd}
+pre{white-space:pre-wrap;background:#f5f5f5;border:1px solid #e3e3e3;border-radius:4px;padding:12px;overflow-wrap:anywhere}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.8rem}
+.small{font-size:.9em;color:#555}
+footer{border-top:1px solid #eee;padding:1rem 15px;margin-top:2rem;font-size:12px;color:#666}
+:focus-visible{outline:3px solid #1a5fb4;outline-offset:2px}
+@media (max-width:768px){
+  h1{font-size:40px}
+  .jumbotron{padding:20px}
+  .navbar-brand{font-size:16px;padding:6px 8px 6px 0;margin-right:0}
+  .nav-link{padding:6px 8px}
+  th,td{padding:5px 4px;font-size:12px}
+  th{padding:8px 4px}
+}
 </style>
 </head>
 <body>
-<header>
-<h1>P13 Best-MTG-Deck local port</h1>
-<p class="small">Collection-to-cost-to-complete for 13 format tiers, deck parser/formatter, USD/EUR prices, MTGA export. Fixtures only (Best-MTG-Deck Apache-2.0 clean-room behavior port); no scraping. <a href="/api/formats">API</a> · <a href="/sign">classic collection form</a> · <a href="/value">collection value</a> · <a href="/decklist_formatter">decklist formatter</a> · <a href="/healthz">/healthz</a></p>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+<nav class="navbar" aria-label="Main navigation">
+<div class="container">
+<a class="navbar-brand" href="/">Best MTG Deck for You</a>
+<a class="nav-link active" href="/" aria-current="page">Home</a>
+<a class="nav-link" href="/sign">Find Decks</a>
+<a class="nav-link" href="/value">Price Cards</a>
+<a class="nav-link" href="/decklist_formatter">Format Decklist</a>
+</div>
+</nav>
 </header>
-<main>
-<section>
-<h2>Collection → cost to complete</h2>
+<main role="main" class="container" id="main">
+<div class="jumbotron">
+<h1>Best MTG Deck For You</h1>
+<p class="jumbo-cta"><a href="/sign">Submit Your Collection</a> <a href="/value">Evaluate Your Collection</a> <a href="/decklist_formatter">Decklist Formatter</a></p>
+<p class="small">P13 Best-MTG-Deck local port — clean-room parity build for 13 format tiers, deck parser/formatter, USD/EUR prices and MTGA export.</p>
+</div>
+
+<div class="panel">
+<h2>Find the Best MTG Deck for You!</h2>
+<p>Not sure which deck to buy from your collection? Open <a href="/sign">Submit Your Collection</a>, paste your card list, and see how much it costs to complete every tier deck.</p>
+<p>Prices are based on Mkm price trends (€) and TCG Market prices (USD).</p>
+</div>
+
+<div class="panel">
+<h2>Exporting Your MTGA Collection:</h2>
+<p>MTGA Logs no longer support collection extraction. Help bring this feature back by upvoting the <a href="https://feedback.wizards.com/forums/918667-mtg-arena-bugs-product-suggestions/suggestions/44050746-broken-logs-in-2021-8-0-3855">post on the MTGA official forum</a>.</p>
+</div>
+
+<div class="panel">
+<h2>Stay Connected:</h2>
+<p>Join the discussion on <a href="https://www.reddit.com/r/BestMtgDeckForYou/">Reddit</a>.</p>
+<p>Have feedback, suggestions, or deck list requests? Contact <a href="mailto:bestdeckforyou@gmail.com">bestdeckforyou@gmail.com</a>.</p>
+<p>This is a clean-room Apache-2.0 parity port with embedded fixtures only; no runtime scraping.</p>
+</div>
+
+<div class="panel">
+<h2>Support the Project!</h2>
+<p>Enjoying this tool? Help keep it running by buying me a coffee!</p>
+<p><a href="https://www.paypal.me/lorenzocerreta">Support the Project</a></p>
+</div>
+
+<section id="console" aria-labelledby="consoleTitle">
+<h2 id="consoleTitle">Interactive collection tools (local fixtures)</h2>
+
+<div class="panel">
+<h3>Collection → cost to complete</h3>
 <form id="collectionForm">
 <label for="collectionText">Collection / deck list (one card per line: <code>4 Lightning Bolt</code>, <code>1x Island</code>, <code>4 Name (MTGA) 123</code>)</label>
 <textarea id="collectionText">4 Lightning Bolt
@@ -43,10 +119,10 @@ pre { white-space: pre-wrap; background: #8881; padding: .7rem; border-radius: 6
 <button type="submit">Compare decks</button>
 </form>
 <div id="completeOut" aria-live="polite"></div>
-</section>
+</div>
 
-<section>
-<h2>Deck parser / formatter</h2>
+<div class="panel">
+<h3>Deck parser / formatter</h3>
 <form id="formatterForm">
 <label for="deckText">Deck list</label>
 <textarea id="deckText">4 Lightning Bolt
@@ -55,39 +131,44 @@ pre { white-space: pre-wrap; background: #8881; padding: .7rem; border-radius: 6
 Sideboard
 1 Smash to Smithereens</textarea>
 <div class="row">
-<div><label for="deckName">Deck name</label><input id="deckName" value="Local Test Deck"></div>
-<div><label for="playerName">Player</label><input id="playerName" value="Local Player"></div>
-<div><label for="eventName">Event</label><input id="eventName" value="Local Event"></div>
-<div><label for="playerRole">Role</label><select id="playerRole"><option value="">-</option><option value="Winner">Winner</option><option value="Finalist">Finalist</option><option value="Top 8">Top 8</option></select></div>
-<div><label for="noteRedazione">Note</label><input id="noteRedazione" value=""></div>
+<div><label for="deckName">Deck Name</label><input id="deckName" value="Local Test Deck"></div>
+<div><label for="playerName">Player Name</label><input id="playerName" value="Local Player"></div>
+<div><label for="eventName">Event Name</label><input id="eventName" value="Local Event"></div>
+<div><label for="playerRole">Player Role</label><select id="playerRole"><option value=""></option><option value="Winner">Winner</option><option value="Finalist">Finalist</option><option value="Top 4">Top 4</option><option value="Top 8">Top 8</option><option value="Top 16">Top 16</option></select></div>
+<div><label for="noteRedazione">Note Redazione</label><input id="noteRedazione" value=""></div>
 </div>
-<button type="submit">Format deck</button>
+<button type="submit">Translate &amp; Format</button>
 </form>
 <div id="formatterOut" aria-live="polite"></div>
-</section>
+</div>
 
-<section>
-<h2>Collection value</h2>
+<div class="panel">
+<h3>Collection value</h3>
 <form id="valueForm">
 <label for="valueText">Collection (no automatic basic lands)</label>
 <textarea id="valueText">4 Lightning Bolt
 1 Unknown Card</textarea>
+<div class="row">
+<div><label for="valueCurrencySelect">Currency</label>
+<select id="valueCurrencySelect"><option value="eur">EUR (€)</option><option value="usd">USD ($)</option></select></div>
+</div>
 <button type="submit">Value collection</button>
 </form>
 <div id="valueOut" aria-live="polite"></div>
-</section>
+</div>
 
-<section>
-<h2>Saved collections &amp; provenance</h2>
+<div class="panel">
+<h3>Saved collections &amp; provenance</h3>
 <form id="saveForm">
 <label for="saveName">Save current collection as</label><input id="saveName" value="My collection">
 <button type="submit">Save collection</button>
 </form>
 <button id="provenanceBtn" type="button">Show provenance</button>
 <pre id="savedOut" aria-live="polite"></pre>
+</div>
 </section>
 </main>
-
+<footer>Fixtures only &middot; clean-room Best-MTG-Deck (Apache-2.0) parity port &middot; <a href="/api/formats">API</a> &middot; <a href="/healthz">health</a> &middot; <a href="/api/provenance">provenance</a></footer>
 <script>
 const $ = id => document.getElementById(id);
 const show = (el, value) => { el.textContent = typeof value === 'string' ? value : JSON.stringify(value, null, 2); };
@@ -160,7 +241,7 @@ $('valueForm').onsubmit = async e => {
   e.preventDefault();
   const out = $('valueOut');
   try {
-    const r = await post('/api/collection/value', {text: $('valueText').value, currency: $('currencySelect').value, add_basics: false});
+    const r = await post('/api/collection/value', {text: $('valueText').value, currency: $('valueCurrencySelect').value, add_basics: false});
     show(out, r);
   } catch (err) { show(out, String(err)); }
 };

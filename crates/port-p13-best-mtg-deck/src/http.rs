@@ -171,13 +171,152 @@ fn html_escape(s: &str) -> String {
         .replace('\'', "&#39;")
 }
 
-fn page(title: &str, body: &str) -> Html<String> {
+/// Visual shell for the legacy Best-MTG-Deck pages: dark slate navbar, centered
+/// container, white body, teal table headers and light panels, matching the
+/// rendered look of the original site (clean-room CSS, no external requests).
+const SITE_CSS: &str = r#"
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:14px;line-height:1.5;color:#333;background:#fff}
+a{color:#286090;text-decoration:none}
+a:hover{text-decoration:underline}
+.skip-link{position:absolute;left:-9999px;top:0;background:#fff;padding:8px;z-index:100}
+.skip-link:focus{left:8px}
+.navbar{background:#5f788a;padding:8px 0;position:sticky;top:0;z-index:10}
+.navbar .container{display:flex;align-items:center;flex-wrap:wrap;gap:2px}
+.navbar-brand{color:#fff;font-size:18px;line-height:1.5;padding:8px 15px 8px 0;margin-right:16px}
+.navbar-brand:hover{color:#fff;text-decoration:none}
+.nav-link{color:#fff;padding:8px 12px}
+.nav-link:hover,.nav-link.active{color:#fff;text-decoration:none}
+.container{max-width:1100px;margin:0 auto;padding:0 15px}
+main.container{padding-top:20px;padding-bottom:20px}
+h1{font-size:60px;font-weight:500;line-height:1.1;margin:0 0 12px}
+h2{font-size:1.5rem;font-weight:500;margin:0 0 10px}
+h3{font-size:1.2rem;font-weight:500;margin:1rem 0 .5rem}
+h4{font-size:1.1rem;font-weight:500;margin:1rem 0 .5rem}
+h5{font-size:1rem;font-weight:600;margin:.8rem 0 .4rem}
+p{margin:0 0 .9rem}
+.jumbotron{background:#eee;border-radius:4px;padding:32px 32px;margin:16px 0}
+.jumbo-cta a{margin-right:1rem}
+.panel{background:#f8f9fa;border:1px solid #dee2e6;border-radius:4px;padding:1rem;margin:1rem 0}
+.panel h2{font-size:1.25rem;font-weight:700}
+fieldset{border:1px solid #dee2e6;border-radius:4px;padding:10px;margin:0}
+legend{padding:0 6px;width:auto;font-size:1.1rem}
+.form-group{margin-bottom:1rem}
+label{display:block;margin-bottom:.4rem;font-weight:600}
+.form-control{display:block;width:100%;padding:6px 12px;font-size:14px;line-height:1.5;color:#555;background:#fff;border:1px solid #ccc;border-radius:4px;box-shadow:inset 0 1px 1px rgba(0,0,0,.075);font-family:inherit}
+textarea.form-control{min-height:8rem;resize:vertical}
+.form-signin{max-width:420px;margin:0 auto}
+.form-signin h2{text-align:center}
+.check{font-weight:400;margin-top:.5rem}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.btn{display:inline-block;padding:6px 12px;font-size:14px;line-height:1.5;border-radius:4px;border:1px solid transparent;color:#fff;cursor:pointer;font-family:inherit;text-align:center}
+.btn:hover{text-decoration:none;filter:brightness(.95)}
+.btn-primary{background:#286090;border-color:#2e6da4}
+.btn-warning{background:#f0ad4e;border-color:#eea236;color:#333}
+.btn-success{background:#2d7a2d;border-color:#256825}
+.btn-block{display:block;width:100%}
+table{width:100%;border-collapse:collapse;margin:12px 0;word-break:break-word}
+th,td{border:1px solid #ddd;padding:8px;text-align:left;vertical-align:top}
+th{background:#4d7278;color:#fff;padding:12px 8px;font-weight:700}
+tbody tr:nth-child(even){background:#f2f2f2}
+tbody tr:hover{background:#ddd}
+.title-table th{font-size:15px}
+.table-wrap{max-width:100%;overflow-x:auto}
+.well{background:#f5f5f5;border:1px solid #e3e3e3;border-radius:4px;padding:19px;margin:1rem 0}
+.flex-wrap{display:flex;flex-wrap:wrap;gap:16px;padding:16px}
+.flex-item{flex:1 1 280px;min-width:0}
+.center{text-align:center}
+.formatter-form{background:#f8f9fa;border:1px solid #dee2e6;border-radius:4px;box-shadow:0 0 .5rem rgba(0,0,0,.08);padding-bottom:1rem}
+.formatter-form h2{padding:1rem 1rem 0;margin:0}
+.formatter-form h2 a{color:#286090}
+.result-card{background:#f8f9fa;border:1px solid #dee2e6;border-radius:4px;padding:1rem;margin-top:1rem}
+.parsed-box{border:1px solid #ccc;border-radius:4px;padding:6px 12px;min-height:12.5rem;max-height:20rem;overflow-y:auto;background:#fff}
+.parsed-box p{margin:0}
+.text-danger{color:#b02a37}
+.mb-0{margin:0}
+.deck-links{padding:1rem 0}
+.deck-links a{margin:0 .15rem}
+.deck-links .active{font-weight:700}
+.wc-list{line-height:1.7}
+.card-items p{margin:0 0 .35rem}
+footer{border-top:1px solid #eee;padding:1rem 15px;margin-top:2rem;font-size:12px;color:#666}
+.small{font-size:.9em}
+:focus-visible{outline:3px solid #1a5fb4;outline-offset:2px}
+@media (max-width:768px){
+  h1{font-size:40px}
+  .jumbotron{padding:20px}
+  .navbar-brand{font-size:16px;padding:6px 8px 6px 0;margin-right:0}
+  .nav-link{padding:6px 8px}
+  th,td{padding:5px 4px;font-size:12px}
+  th{padding:8px 4px}
+  .flex-wrap{padding:10px}
+  .table-wrap{overflow-x:auto}
+}
+"#;
+
+fn render_nav(active: &str) -> String {
+    let link = |href: &str, label: &str, key: &str| {
+        let cls = if active == key { "nav-link active" } else { "nav-link" };
+        let cur = if active == key { " aria-current=\"page\"" } else { "" };
+        format!("<a class=\"{cls}\" href=\"{href}\"{cur}>{label}</a>")
+    };
+    format!(
+        "<a class=\"skip-link\" href=\"#main\">Skip to content</a><header class=\"site-header\"><nav class=\"navbar\" aria-label=\"Main navigation\"><div class=\"container\"><a class=\"navbar-brand\" href=\"/\">Best MTG Deck for You</a>{}{}{}{}</div></nav></header>",
+        link("/", "Home", "home"),
+        link("/sign", "Find Decks", "find"),
+        link("/value", "Price Cards", "value"),
+        link("/decklist_formatter", "Format Decklist", "formatter")
+    )
+}
+
+const SORT_JS: &str = r#"
+function initSortableTables(){
+  document.querySelectorAll('table.sortable').forEach(function(table){
+    var rows = Array.prototype.slice.call(table.querySelectorAll('tr'));
+    var header = rows.find(function(r){ return r.querySelectorAll('th').length > 0; });
+    if(!header) return;
+    var idx = 0;
+    Array.prototype.forEach.call(header.querySelectorAll('th'), function(th, i){
+      th.style.cursor = 'pointer';
+      th.title = 'Sort by this column';
+      th.addEventListener('click', function(){
+        var body = Array.prototype.slice.call(table.querySelectorAll('tr')).filter(function(r){
+          return r !== header && r.querySelectorAll('td').length > 0;
+        });
+        var asc = header.dataset[ 'sort' + i ] !== 'asc';
+        header.dataset[ 'sort' + i ] = asc ? 'asc' : 'desc';
+        body.sort(function(a,b){
+          var av = (a.querySelectorAll('td')[i] || {}).textContent || '';
+          var bv = (b.querySelectorAll('td')[i] || {}).textContent || '';
+          var an = parseFloat(av.replace(/[^0-9.\-]/g,''));
+          var bn = parseFloat(bv.replace(/[^0-9.\-]/g,''));
+          var cmp = (!isNaN(an) && !isNaN(bn)) ? an - bn : av.localeCompare(bv);
+          return asc ? cmp : -cmp;
+        });
+        var tbody = table.querySelector('tbody') || table;
+        body.forEach(function(r){ tbody.appendChild(r); });
+      });
+    });
+  });
+}
+document.addEventListener('DOMContentLoaded', initSortableTables);
+"#;
+
+fn page_with_nav(title: &str, active: &str, body: &str) -> Html<String> {
     Html(format!(
-        "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>{}</title><style>body{{max-width:1040px;margin:0 auto;padding:1rem;font-family:system-ui,sans-serif;line-height:1.4}}textarea{{width:100%;min-height:8rem}}table{{border-collapse:collapse;width:100%}}th,td{{border:1px solid #8886;padding:.35rem .5rem;text-align:left}}pre{{white-space:pre-wrap;background:#8881;padding:.7rem}}.small{{font-size:.9em;opacity:.8}}</style></head><body><nav><a href=\"/\">P13 Best-MTG-Deck</a> · <a href=\"/sign\">Collection</a> · <a href=\"/value\">Value</a> · <a href=\"/decklist_formatter\">Formatter</a> · <a href=\"/api/formats\">API</a> · <a href=\"/healthz\">health</a></nav><h1>{}</h1>{}<footer class=\"small\">Fixtures only · clean-room Best-MTG-Deck (Apache-2.0) parity port · <a href=\"/api/provenance\">provenance</a></footer></body></html>",
+        "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>{}</title><style>{}</style></head><body>{}<main role=\"main\" class=\"container\" id=\"main\"><h1 class=\"sr-only\">{}</h1>{}</main><footer>Fixtures only &middot; clean-room Best-MTG-Deck (Apache-2.0) parity port &middot; <a href=\"/api/formats\">API</a> &middot; <a href=\"/healthz\">health</a> &middot; <a href=\"/api/provenance\">provenance</a></footer><script>{}</script></body></html>",
         html_escape(title),
+        SITE_CSS,
+        render_nav(active),
         html_escape(title),
-        body
+        body,
+        SORT_JS
     ))
+}
+
+fn page(title: &str, body: &str) -> Html<String> {
+    page_with_nav(title, "", body)
 }
 
 fn not_found_page(message: &str) -> Response {
@@ -192,13 +331,36 @@ fn page_error(message: &str) -> Response {
     not_found_page(message)
 }
 
-fn page_currency(raw: &str) -> Option<(&'static str, &'static str)> {
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum PageMode {
+    Eur,
+    Usd,
+    Mtga,
+}
+
+/// Returns (view mode, price currency code, displayed currency symbol).
+fn page_currency(raw: &str) -> Option<(PageMode, &'static str, &'static str)> {
     match raw {
-        "€" | "eur" => Some(("eur", "€")),
-        "$" | "usd" => Some(("usd", "$")),
-        "mtga" => Some(("eur", "mtga")),
+        "€" | "eur" => Some((PageMode::Eur, "eur", "€")),
+        "$" | "usd" => Some((PageMode::Usd, "usd", "$")),
+        "mtga" => Some((PageMode::Mtga, "eur", "")),
         _ => None,
     }
+}
+
+fn currency_href_symbol(mode: PageMode) -> &'static str {
+    match mode {
+        PageMode::Eur => "€",
+        PageMode::Usd => "$",
+        PageMode::Mtga => "mtga",
+    }
+}
+
+fn is_basic_land_name(name: &str) -> bool {
+    matches!(
+        name.trim().to_lowercase().as_str(),
+        "island" | "mountain" | "swamp" | "plains" | "forest"
+    )
 }
 
 fn collection_for_query(
@@ -480,11 +642,28 @@ async fn http_provenance(State(state): State<AppState>) -> Json<Value> {
 // ---------------------------------------------------------------------------
 
 async fn page_sign() -> Html<String> {
-    let body = r#"<p>Insert a collection list (one card per line: <code>4 Lightning Bolt</code>, <code>1x Island</code>, <code>1 Name (MTGA) 333</code>). Basic lands are added automatically unless disabled in the API.</p>
-<form method="post" action="/Standard/%E2%82%AC"><label for="comment">Collection</label><textarea id="comment" name="comment">4 Lightning Bolt
-4 Mountain</textarea><button type="submit">Show decks</button></form>
-<p class="small">Supported format tiers: Standard, Modern, Pioneer, Pauper, Legacy, Vintage, Commander, Commander 1v1, Historic, Brawl, Historic Brawl, Penny, Cube.</p>"#;
-    page("Best-MTG-Deck — insert collection", body)
+    let body = r#"<form class="form-signin" id="myForm" method="post" action="/Standard/%E2%82%AC">
+<h2>Insert Collection</h2>
+<button class="btn btn-primary btn-block" type="submit">Submit</button>
+<div class="form-group" style="margin-top:1rem">
+<label for="comment" class="sr-only">Insert Collection:</label>
+<textarea class="form-control" name="comment" rows="10" id="comment" placeholder="1 teferi, hero of dominaria" required></textarea>
+</div>
+<label class="check"><input type="checkbox" name="dollars" id="dollars" value="/Standard/$" onclick="formaction(this)"> Prices in USD</label>
+<label class="check"><input type="checkbox" name="mtga" id="mtga" value="/Standard/mtga" onclick="formaction(this)"> MTGA</label>
+</form>
+<script>
+function formaction(el){
+  var f = document.getElementById('myForm');
+  var usd = document.getElementById('dollars');
+  var mtga = document.getElementById('mtga');
+  if (mtga && mtga.checked) { f.action = mtga.value; }
+  else if (usd && usd.checked) { f.action = usd.value; }
+  else if (el && el.checked && el.value) { f.action = el.value; }
+  else { f.action = '/Standard/%E2%82%AC'; }
+}
+</script>"#;
+    page_with_nav("Best MTG Deck For You — Find Decks", "find", body)
 }
 
 async fn page_format(
@@ -513,7 +692,7 @@ fn render_format_page(
     posted_comment: Option<&str>,
     q: &HashMap<String, String>,
 ) -> Response {
-    let Some((cur_code, symbol)) = page_currency(currency_raw) else {
+    let Some((mode, cur_code, symbol)) = page_currency(currency_raw) else {
         return not_found_page("The url you inserted does not exist.");
     };
     let conn = state.db.lock().unwrap();
@@ -536,58 +715,86 @@ fn render_format_page(
         Ok(v) => v,
         Err(e) => return e.into_response(),
     };
-    let (total, different) = core::collection_totals(&collection);
+
+    // Format tier tabs as in the original page; MTGA mode only lists Arena tiers.
+    let mut tabs = String::new();
+    if let Ok(list) = core::list_formats(&conn) {
+        for f in list["formats"].as_array().cloned().unwrap_or_default() {
+            let arena = f["arena"].as_bool().unwrap_or(false);
+            if mode == PageMode::Mtga && !arena {
+                continue;
+            }
+            let name = f["name"].as_str().unwrap_or("");
+            let href = format!(
+                "/{}/{}",
+                url_encode(name),
+                url_encode(currency_href_symbol(mode))
+            );
+            let cls = if name == fmt.name { "active" } else { "" };
+            tabs.push_str(&format!(
+                "<a class=\"{cls}\" href=\"{href}\">{}</a>",
+                html_escape(name)
+            ));
+            tabs.push_str(" <span aria-hidden=\"true\">|</span> ");
+        }
+    }
+
     let mut rows = String::new();
     for d in data["decks"].as_array().cloned().unwrap_or_default() {
         let deck = d["name"].as_str().unwrap_or("");
         let href = format!(
-            "/calc/{}/{}/{}",
+            "/calc?format={}&amp;deck={}&amp;currency={}",
             url_encode(&fmt.name),
             url_encode(deck),
-            url_encode(currency_raw)
+            url_encode(currency_href_symbol(mode))
         );
-        let wc = d["wc"]
-            .as_object()
-            .map(|m| {
-                m.iter()
-                    .map(|(k, v)| format!("{k}: {}", v.as_i64().unwrap_or(0)))
-                    .collect::<Vec<_>>()
-                    .join(", ")
-            })
-            .unwrap_or_else(|| "-".into());
-        rows.push_str(&format!(
-            "<tr><td><a href=\"{}\">{}</a></td><td>{}%</td><td>{}</td><td>{}</td><td>{}/{} {}</td><td>{}</td></tr>",
-            href,
-            html_escape(deck),
-            d["value"],
-            d["tot_price"],
-            d["your_price"],
-            d["cards_needed"],
-            d["cards_total"],
-            symbol,
-            html_escape(&wc)
-        ));
+        let deck_cell = format!("<a href=\"{href}\">{}</a>", html_escape(deck));
+        if mode == PageMode::Mtga {
+            let wc = d["wc"].as_object();
+            let get = |key: &str| {
+                wc.and_then(|m| m.get(key))
+                    .and_then(|v| v.as_i64())
+                    .unwrap_or(0)
+            };
+            rows.push_str(&format!(
+                "<tr><td>{deck_cell}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
+                get("Mythic"),
+                get("Rare"),
+                get("Uncommon"),
+                get("Common"),
+                d["cards_needed"],
+                d["cards_total"]
+            ));
+        } else {
+            rows.push_str(&format!(
+                "<tr><td>{deck_cell}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
+                d["value"], d["tot_price"], d["your_price"], d["cards_needed"], d["cards_total"]
+            ));
+        }
     }
-    let post_note = if posted_comment.is_some() {
-        format!("<p>Collection parsed: {total} cards, {different} different cards.</p>")
+
+    let (headers, title) = if mode == PageMode::Mtga {
+        (
+            "<tr><th>Deck:</th><th>Mythics</th><th>Rare</th><th>Uncommon</th><th>Common</th><th>Cards you need</th><th>Tot Cards</th></tr>".to_string(),
+            format!("{} Tiers by % Price you already have", html_escape(&fmt.name)),
+        )
     } else {
-        String::new()
+        (
+            format!(
+                "<tr><th>Deck:</th><th>Value you own %</th><th>Tot price ({s})</th><th>Your Price ({s})</th><th>Cards you need</th><th>Tot Cards</th></tr>",
+                s = html_escape(symbol)
+            ),
+            format!("{} Tiers by % Price you already have", html_escape(&fmt.name)),
+        )
     };
-    let action = format!("/{}/{}", url_encode(&fmt.name), url_encode(currency_raw));
+
     let body = format!(
-        r#"{}<p>Format: <strong>{}</strong> {}</p>
-<form method="post" action="{}"><label for="comment">Collection</label><textarea id="comment" name="comment" placeholder="4 Lightning Bolt&#10;1x Island"></textarea><button type="submit">Recalculate costs</button></form>
-<table><thead><tr><th>Deck</th><th>Value owned</th><th>Total price ({})</th><th>Cost to complete ({})</th><th>Cards needed</th><th>Wildcards needed</th></tr></thead><tbody>{}</tbody></table>
-<p class="small">Sorted by value owned (upstream get_db default). Use the JSON API for cheapest-first ranking.</p>"#,
-        post_note,
-        html_escape(&fmt.name),
-        if fmt.arena { "(MTGA Arena wildcards)" } else { "" },
-        action,
-        symbol,
-        symbol,
-        rows
+        r#"<div class="deck-links" aria-label="Format tiers">{tabs}</div><br>
+<div class="table-wrap"><table id="customers" class="title-table"><tbody><tr><th>{title}</th></tr></tbody></table></div>
+<div class="table-wrap"><table id="customers-rows" class="sortable"><thead>{headers}</thead><tbody>{rows}</tbody></table></div>
+<br><br>"#
     );
-    page(&format!("Best-MTG-Deck — {}", fmt.name), &body).into_response()
+    page_with_nav(&format!("Best MTG Deck For You — {}", fmt.name), "find", &body).into_response()
 }
 
 fn render_calc(
@@ -597,7 +804,7 @@ fn render_calc(
     currency_raw: &str,
     q: &HashMap<String, String>,
 ) -> Response {
-    let Some((cur_code, symbol)) = page_currency(currency_raw) else {
+    let Some((mode, cur_code, symbol)) = page_currency(currency_raw) else {
         return not_found_page("The url you inserted does not exist.");
     };
     let conn = state.db.lock().unwrap();
@@ -609,81 +816,164 @@ fn render_calc(
         Ok(d) => d,
         Err(e) => return page_error(&format!("{} does not contain {} or does not exist. {}", format_name, deck_name, e.message)),
     };
+    let arena = detail["arena"].as_bool().unwrap_or(false);
+    let card_link = |name: &str| format!(
+        "<a class=\"simple\" target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://deckbox.org/mtg/{}\">{}</a>",
+        url_encode(name),
+        html_escape(name)
+    );
     let mut main_rows = String::new();
     for line in detail["list"].as_array().cloned().unwrap_or_default() {
+        let name = line["name"].as_str().unwrap_or("");
+        let missing = line["copies_missing"].as_i64().unwrap_or(0);
+        let wildcard = if arena && !is_basic_land_name(name) && missing > 0 {
+            format!(
+                "{} {}",
+                missing,
+                line["rarity"].as_str().unwrap_or("")
+            )
+        } else {
+            String::new()
+        };
         main_rows.push_str(&format!(
-            "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
-            html_escape(line["name"].as_str().unwrap_or("")),
-            line["copies_total"],
+            "<tr><td>{}</td><td>{} / {}</td><td>{}</td><td>{}</td>{}</tr>",
+            card_link(name),
             line["copies_owned"],
-            line["copies_missing"],
+            line["copies_total"],
             line["price_for_you"],
-            line["tot_price"]
+            line["tot_price"],
+            if arena { format!("<td>{}</td>", html_escape(wildcard.trim())) } else { String::new() }
         ));
     }
     let mut side_rows = String::new();
+    let mut missing_items = String::new();
+    for line in detail["list"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default()
+        .into_iter()
+        .chain(detail["list_side"].as_array().cloned().unwrap_or_default())
+    {
+        let name = line["name"].as_str().unwrap_or("");
+        let missing = line["copies_missing"].as_i64().unwrap_or(0);
+        if missing > 0 {
+            missing_items.push_str(&format!(
+                "<p>{} {}</p>",
+                missing,
+                card_link(name)
+            ));
+        }
+    }
     for line in detail["list_side"].as_array().cloned().unwrap_or_default() {
+        let name = line["name"].as_str().unwrap_or("");
+        let missing = line["copies_missing"].as_i64().unwrap_or(0);
+        let wildcard = if arena && !is_basic_land_name(name) && missing > 0 {
+            format!("{} {}", missing, line["rarity"].as_str().unwrap_or(""))
+        } else {
+            String::new()
+        };
         side_rows.push_str(&format!(
-            "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
-            html_escape(line["name"].as_str().unwrap_or("")),
-            line["copies_total"],
+            "<tr><td>{}</td><td>{} / {}</td><td>{}</td><td>{}</td>{}</tr>",
+            card_link(name),
             line["copies_owned"],
-            line["copies_missing"],
+            line["copies_total"],
             line["price_for_you"],
-            line["tot_price"]
+            line["tot_price"],
+            if arena { format!("<td>{}</td>", html_escape(wildcard.trim())) } else { String::new() }
         ));
     }
     let side_section = if side_rows.is_empty() {
         String::new()
     } else {
         format!(
-            "<h3>Sideboard</h3><table><thead><tr><th>Card</th><th>Copies</th><th>Owned</th><th>Missing</th><th>Cost for you ({})</th><th>Total ({})</th></tr></thead><tbody>{}</tbody></table>",
-            symbol, symbol, side_rows
+            "<h3>Sideboard</h3><div class=\"table-wrap\"><table class=\"sortable\" id=\"customers-side\"><thead><tr><th>Card</th><th># you have / # you need</th><th>Price For You</th><th>Tot Price</th>{}</tr></thead><tbody>{}</tbody></table></div>",
+            if arena { "<th>Wildcards</th>" } else { "" },
+            side_rows
         )
     };
-    let mtga_section = if detail["arena"].as_bool().unwrap_or(false) {
-        let wc = detail["wc"]
-            .as_object()
-            .map(|m| {
-                m.iter()
-                    .map(|(k, v)| format!("{} {}", v.as_i64().unwrap_or(0), k))
-                    .collect::<Vec<_>>()
-                    .join("<br>")
-            })
-            .unwrap_or_default();
+
+    let mut mtga_section = String::new();
+    if arena {
+        let wc = detail["wc"].as_object();
+        let mut wc_lines = String::new();
+        for rarity in ["Mythic", "Rare", "Uncommon", "Common"] {
+            let n = wc.and_then(|m| m.get(rarity)).and_then(|v| v.as_i64()).unwrap_or(0);
+            wc_lines.push_str(&format!("{n} {rarity}<br>"));
+        }
+        let mut list_lines = String::new();
+        for raw in detail["mtga"].as_str().unwrap_or("").lines() {
+            let trimmed = raw.trim();
+            if trimmed.is_empty() {
+                continue;
+            }
+            if let Some((qty, name)) = trimmed.split_once(' ') {
+                if qty.chars().all(|c| c.is_ascii_digit()) {
+                    list_lines.push_str(&format!(
+                        "<p>{} {}</p>",
+                        qty,
+                        card_link(name)
+                    ));
+                    continue;
+                }
+            }
+            list_lines.push_str(&format!("<p><b>{}</b></p>", html_escape(trimmed)));
+        }
+        mtga_section = format!(
+            "<div class=\"well\"><h3>MTGA:</h3><h5>You need</h5><p class=\"wc-list\">{wc_lines}</p><h4>Wildcards</h4><br><h4>Deck list in plain text</h4><p><b>After MTGA's update, you can now import normal lists: copy the deck list below. Then open MTG Arena, on Decks, click on 'Import Deck'.</b><br>(Arena language must be set to English):</p><div class=\"card-items\">{list_lines}</div></div>"
+        );
+    }
+
+    let paper_section = if mode != PageMode::Mtga {
         format!(
-            "<section><h3>MTGA</h3><h4>You need wildcards</h4><p>{}</p><h4>Deck list in plain text</h4><pre>{}</pre></section>",
-            wc,
-            html_escape(detail["mtga"].as_str().unwrap_or(""))
+            "<div class=\"well\"><h3>Paper:</h3><p>Building {} should cost you about {} {} (Prices are calculated as mkm price trend). Here are the missing cards you need to complete it:</p><div class=\"card-items\">{}</div></div>",
+            html_escape(deck_name),
+            detail["your_price"],
+            html_escape(symbol),
+            missing_items
         )
     } else {
+        String::new()
+    };
+
+    let summary_headers = if mode == PageMode::Mtga {
+        String::new()
+    } else {
         format!(
-            "<section><h3>Plain-text deck list</h3><pre>{}</pre></section>",
-            html_escape(detail["mtga"].as_str().unwrap_or(""))
+            "<tr><th>Tot Price ({s})</th><th>Your Price ({s})</th><th>Copies you need</th></tr>",
+            s = html_escape(symbol)
         )
     };
+    let main_headers = format!(
+        "<tr><th>Card</th><th># you have / # you need</th><th>Price For You</th><th>Tot Price</th>{}</tr>",
+        if arena { "<th>Wildcards</th>" } else { "" }
+    );
     let body = format!(
-        r#"<p><a href="/{}/{}">← {}</a></p>
-<p>Format: <strong>{}</strong> · Value owned: <strong>{}%</strong> · Total: <strong>{}</strong> · Cost to complete: <strong>{}</strong> · Cards needed: <strong>{}/{}</strong></p>
-<h3>Main Deck</h3>
-<table><thead><tr><th>Card</th><th>Copies</th><th>Owned</th><th>Missing</th><th>Cost for you ({})</th><th>Total ({})</th></tr></thead><tbody>{}</tbody></table>
-{}{}"#,
-        url_encode(&detail["format"].as_str().unwrap_or("")),
-        url_encode(currency_raw),
+        r#"<div class="table-wrap"><table class="sortable" id="customers">
+<tr><th>{}</th><th>{}</th><th>Value you own: {} %</th></tr>
+{}
+<tr><td>{}</td><td>{}</td><td>{} / {}</td></tr>
+</table></div>
+<br>
+<div class="table-wrap"><table class="sortable" id="customers-cards"><thead>{}</thead><tbody>{}</tbody></table></div>
+<br>
+{}<br>
+{}
+{}"#,
         html_escape(&detail["format"].as_str().unwrap_or("")),
-        html_escape(&detail["format"].as_str().unwrap_or("")),
+        html_escape(deck_name),
         detail["value"],
+        summary_headers,
         detail["tot_price"],
         detail["your_price"],
         detail["cards_needed"],
         detail["cards_total"],
-        symbol,
-        symbol,
+        main_headers,
         main_rows,
         side_section,
-        mtga_section
+        mtga_section,
+        paper_section
     );
-    page(&format!("Best-MTG-Deck — {}", deck_name), &body).into_response()
+    page_with_nav(&format!("Best MTG Deck For You — {deck_name}"), "", &body).into_response()
 }
 
 async fn page_calc_path(
@@ -708,10 +998,16 @@ async fn page_calc_query(
 }
 
 async fn page_value() -> Html<String> {
-    let body = r#"<p>Calculate the value of a collection. Basic lands are not auto-added on this page (upstream /value_result behavior).</p>
-<form method="post" action="/value_result"><label for="comment">Collection</label><textarea id="comment" name="comment">4 Lightning Bolt
-1 Unknown Card</textarea><label><input type="checkbox" name="dollars" value="on"> USD ($) instead of EUR (€)</label><button type="submit">Evaluate</button></form>"#;
-    page("Best-MTG-Deck — collection value", body)
+    let body = r#"<form class="form-signin" method="post" action="/value_result">
+<h2>Price Cards</h2>
+<button class="btn btn-primary btn-block" type="submit">Submit</button>
+<div class="form-group" style="margin-top:1rem">
+<label for="comment" class="sr-only">Insert Collection:</label>
+<textarea class="form-control" name="comment" rows="10" id="comment" placeholder="1 teferi, hero of dominaria" required></textarea>
+</div>
+<label class="check"><input type="checkbox" name="dollars" value="dollar"> Prices in USD</label>
+</form>"#;
+    page_with_nav("Best MTG Deck For You — Price Cards", "value", body)
 }
 
 async fn page_value_result(State(state): State<AppState>, body: Bytes) -> Response {
@@ -730,55 +1026,116 @@ async fn page_value_result(State(state): State<AppState>, body: Bytes) -> Respon
     };
     let mut rows = String::new();
     for r in value["recognized"].as_array().cloned().unwrap_or_default() {
+        let key = r["name"].as_str().unwrap_or("");
+        let display = core::get_card(&conn, key)
+            .ok()
+            .flatten()
+            .map(|c| c.name)
+            .unwrap_or_else(|| key.to_string());
         rows.push_str(&format!(
-            "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
-            html_escape(r["name"].as_str().unwrap_or("")),
+            "<tr><td><a class=\"simple\" target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://deckbox.org/mtg/{}\">{}</a></td><td>{}</td><td>{}</td><td>{}</td></tr>",
+            url_encode(&display),
+            html_escape(&display),
             r["copies"],
             r["price"],
             r["tot_price"]
         ));
     }
-    let unrec = value["unrecognized"]
-        .as_array()
-        .map(|a| {
-            a.iter()
-                .filter_map(|v| v.as_str())
-                .map(html_escape)
-                .collect::<Vec<_>>()
-                .join(", ")
-        })
-        .unwrap_or_default();
+    let unrecognized_block = {
+        let list = value["unrecognized"].as_array().cloned().unwrap_or_default();
+        if list.is_empty() {
+            String::new()
+        } else {
+            let mut rows = String::new();
+            for u in list {
+                rows.push_str(&format!("<tr><td>{}</td></tr>", html_escape(u.as_str().unwrap_or(""))));
+            }
+            format!(
+                "<div class=\"table-wrap\"><table class=\"sortable\" id=\"customers-unknown\"><tbody><tr><th>Cards Not Recognised</th></tr>{rows}</tbody></table></div><br>"
+            )
+        }
+    };
     let body = format!(
-        r#"<p>Total copies: <strong>{}</strong> · Different cards: <strong>{}</strong> · Total value: <strong>{}{}</strong></p>
-<table><thead><tr><th>Card</th><th>Copies</th><th>Price ({})</th><th>Total ({})</th></tr></thead><tbody>{}</tbody></table>
-<p>Unrecognized: {}</p>"#,
-        value["tot_copies"],
-        value["different_cards"],
-        symbol,
-        value["tot_value"],
-        symbol,
-        symbol,
-        rows,
-        if unrec.is_empty() { "-".to_string() } else { unrec }
+        r#"{unrecognized_block}<div class="table-wrap"><table class="sortable" id="customers-worth"><tbody>
+<tr><th>Your Collection is worth</th><th>{value} {symbol}</th></tr>
+<tr><td># Different Cards</td><td>{different}</td></tr>
+<tr><td>Total # of Copies</td><td>{copies}</td></tr>
+</tbody></table></div>
+<br>
+<div class="table-wrap"><table class="sortable" id="customers-value"><thead><tr><th>Card</th><th>Number of Copies</th><th>Price per Copy</th><th>Total price</th></tr></thead><tbody>{rows}</tbody></table></div>"#,
+        value = value["tot_value"],
+        symbol = html_escape(symbol),
+        different = value["different_cards"],
+        copies = value["tot_copies"],
     );
-    page("Best-MTG-Deck — collection value result", &body).into_response()
+    page_with_nav("Best MTG Deck For You — Collection Value", "value", &body).into_response()
+}
+
+fn render_formatter_form(values: &HashMap<String, String>, parsed_lines: Option<&Vec<Value>>) -> String {
+    let get = |k: &str| values.get(k).cloned().unwrap_or_default();
+    let role = get("player_role");
+    let role_opt = |v: &str| {
+        if role == v {
+            format!("<option selected value=\"{v}\">{v}</option>")
+        } else {
+            format!("<option value=\"{v}\">{v}</option>")
+        }
+    };
+    let parsed_block = match parsed_lines {
+        Some(lines) => {
+            let mut items = String::new();
+            for l in lines {
+                let text = l["line"].as_str().unwrap_or("");
+                let incorrect = l["is_correct"].as_bool().map(|b| !b).unwrap_or(false)
+                    || text.trim().eq_ignore_ascii_case("sideboard");
+                let cls = if incorrect { "mb-0 text-danger" } else { "mb-0" };
+                items.push_str(&format!("<p class=\"{cls}\">{}</p>", html_escape(text)));
+            }
+            format!(
+                "<div class=\"flex-item\"><label>Parsed Input</label><div class=\"parsed-box\" aria-label=\"Parsed input\">{items}</div></div>"
+            )
+        }
+        None => String::new(),
+    };
+    format!(
+        r#"<script>
+function clearDeck(){{ var d = document.getElementById('deck_list'); if (d) {{ d.value = ''; d.focus(); }} }}
+function copyBBDeck(){{ var el = document.getElementById('bbcode_deck'); if (!el) return; if (navigator.clipboard && navigator.clipboard.writeText) {{ navigator.clipboard.writeText(el.value).then(function(){{}}, function(){{}}); }} else {{ el.select(); try {{ document.execCommand('copy'); }} catch (e) {{}} }} }}
+</script>
+<form method="POST" class="formatter-form">
+<h2><a href="/decklist_formatter">Deck Formatter</a></h2>
+<div class="flex-wrap">
+<fieldset class="flex-item"><legend>Deck Info</legend>
+<div class="form-group"><label for="deck_name">Deck Name</label><input class="form-control" id="deck_name" name="deck_name" type="text" value="{deck_name}"></div>
+<div class="form-group"><label for="player_name">Player Name</label><input class="form-control" id="player_name" name="player_name" type="text" value="{player_name}"></div>
+<div class="form-group"><label for="event_name">Event Name</label><input class="form-control" id="event_name" name="event_name" type="text" value="{event_name}"></div>
+<div class="form-group"><label for="player_role">Player Role</label><select class="form-control" id="player_role" name="player_role"><option value=""></option>{o_winner}{o_finalist}{o_top4}{o_top8}{o_top16}</select></div>
+<div class="form-group"><label for="note_redazione">Note Redazione</label><input class="form-control" id="note_redazione" name="note_redazione" type="text" value="{note}"></div>
+</fieldset>
+<div class="flex-item"><label for="deck_list">Deck List</label><textarea class="form-control" id="deck_list" name="deck_list" rows="8">{deck_list}</textarea>
+<div class="center"><button type="button" class="btn btn-warning btn-block" onclick="clearDeck()">Clear Deck</button></div>
+</div>
+{parsed_block}
+</div>
+<div class="center" style="padding:0 16px 8px"><button type="submit" class="btn btn-primary btn-block" style="max-width:420px;margin:0 auto">Translate &amp; Format</button></div>
+</form>"#,
+        deck_name = html_escape(&get("deck_name")),
+        player_name = html_escape(&get("player_name")),
+        event_name = html_escape(&get("event_name")),
+        o_winner = role_opt("Winner"),
+        o_finalist = role_opt("Finalist"),
+        o_top4 = role_opt("Top 4"),
+        o_top8 = role_opt("Top 8"),
+        o_top16 = role_opt("Top 16"),
+        note = html_escape(&get("note_redazione")),
+        deck_list = html_escape(&get("deck_list")),
+        parsed_block = parsed_block,
+    )
 }
 
 async fn page_formatter() -> Html<String> {
-    let body = r#"<p>Parse and format a deck list into forum BBCode + HTML, grouped by card type with upstream ordering.</p>
-<form method="post" action="/decklist_formatter">
-<label for="deck_list">Deck list</label><textarea id="deck_list" name="deck_list">4 Lightning Bolt
-2 Mountain
-1 Solitude
-Sideboard
-1 Lava Spike</textarea>
-<label for="deck_name">Deck name</label><input id="deck_name" name="deck_name" value="">
-<label for="player_name">Player</label><input id="player_name" name="player_name" value="">
-<label for="event_name">Event</label><input id="event_name" name="event_name" value="">
-<label for="player_role">Role</label><select id="player_role" name="player_role"><option value="">-</option><option value="Winner">Winner</option><option value="Finalist">Finalist</option><option value="Top 4">Top 4</option><option value="Top 8">Top 8</option><option value="Top 16">Top 16</option></select>
-<label for="note_redazione">Note Redazione</label><input id="note_redazione" name="note_redazione" value="">
-<button type="submit">Format</button></form>"#;
-    page("Best-MTG-Deck — decklist formatter", body)
+    let body = render_formatter_form(&HashMap::new(), None);
+    page_with_nav("Best MTG Deck For You — Deck Formatter", "formatter", &body)
 }
 
 async fn page_formatter_post(State(state): State<AppState>, body: Bytes) -> Response {
@@ -798,6 +1155,7 @@ async fn page_formatter_post(State(state): State<AppState>, body: Bytes) -> Resp
     };
     let bbcode = out["bbcode"].as_str().unwrap_or("");
     let html_deck = out["html"].as_str().unwrap_or("");
+    let lines = out["lines"].as_array().cloned().unwrap_or_default();
     let mistakes = out["mistakes"]
         .as_array()
         .map(|a| {
@@ -813,19 +1171,25 @@ async fn page_formatter_post(State(state): State<AppState>, body: Bytes) -> Resp
                 .join("")
         })
         .unwrap_or_default();
+    let form_html = render_formatter_form(&form, Some(&lines));
     let body = format!(
-        r#"<p><a href="/decklist_formatter">← formatter</a></p>
-<h2>BBCode</h2><pre id="bbcode_out">{}</pre>
-<h2>HTML preview</h2><div id="html_out">{}</div>
-<h2>Mistakes ({})</h2><ul>{}</ul>
-<h2>Parsed lines</h2><pre>{}</pre>"#,
-        html_escape(bbcode),
-        html_deck,
-        out["mistakes"].as_array().map(|a| a.len()).unwrap_or(0),
-        mistakes,
-        html_escape(&serde_json::to_string_pretty(&out["lines"]).unwrap_or_default())
+        r#"{form_html}
+<div class="result-card">
+<div class="form-group"><label for="bbcode_deck">BBCode Deck:</label><textarea id="bbcode_deck" name="bbcode_deck" class="form-control" rows="8">{bbcode}</textarea></div>
+<div class="center"><button type="button" class="btn btn-success btn-block" style="max-width:420px;margin:0 auto" onclick="copyBBDeck()">Copy BBCode</button></div>
+</div>
+<div class="panel"><details><summary>Local clean-room extras (HTML preview &amp; mistakes)</summary>
+<h3>HTML preview</h3><div id="html_out">{html_deck}</div>
+<h3>Mistakes ({mistake_count})</h3><ul>{mistakes}</ul>
+<h3>Parsed lines</h3><pre>{lines_json}</pre></details></div>"#,
+        form_html = form_html,
+        bbcode = html_escape(bbcode),
+        html_deck = html_deck,
+        mistake_count = out["mistakes"].as_array().map(|a| a.len()).unwrap_or(0),
+        mistakes = mistakes,
+        lines_json = html_escape(&serde_json::to_string_pretty(&lines).unwrap_or_default())
     );
-    page("Best-MTG-Deck — formatted deck", &body).into_response()
+    page_with_nav("Best MTG Deck For You — Deck Formatter", "formatter", &body).into_response()
 }
 
 async fn page_download() -> Response {
