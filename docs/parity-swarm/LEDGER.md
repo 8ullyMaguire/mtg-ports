@@ -4,11 +4,11 @@ State list for the /goal swarm. Read this file first each turn. Reach rank is th
 
 Rules: 1 port per isolated git worktree; originals observed strictly as black boxes via rendered UI/user workflows (never inspect/copy upstream source); build, launch, drive both UIs via browser/CDP (desktop computer_use unavailable: X11 not reachable), paired screenshots, diff matrix, plan/fix, gate + mutation + a11y/visual, merge passing branches; record blocked with exact evidence.
 
-## Open (0/46 closed)
+## Open (1/46 closed)
 
 | Rank | Port | Crate | Worktree status | Gate | Matrix |
 |---:|---|---|---|---|---|
-| 1 | P01 | `port-p01-scryfall` | OPEN | `scripts/gate-port-p01-scryfall.sh` | parity/P01-*.csv |
+| 1 | P01 | `port-p01-scryfall` | CLOSED (b5f88f3; gate PASS 13 tests, 6/6 mutations, a11y 0 issues, visual PASS; +1 row P01-26) | `scripts/gate-port-p01-scryfall.sh` | parity/P01-*.csv |
 | 2 | P05 | `port-p05-edhrec` | OPEN | `scripts/gate-port-p05-edhrec.sh` | parity/P05-*.csv |
 | 3 | P02 | `port-p02-archidekt` | OPEN | `scripts/gate-port-p02-archidekt.sh` | parity/P02-*.csv |
 | 4 | P15 | `port-p15-goldfishscrape` | OPEN | `scripts/gate-port-p15-goldfishscrape.sh` | parity/P15-*.csv |
@@ -57,7 +57,9 @@ Rules: 1 port per isolated git worktree; originals observed strictly as black bo
 
 ## Done
 
-*(none — 46 open)*
+- P01 Scryfall — closed 2026-12-23 (b5f88f3), report `reports/P01.md`; home tools, numeric search, a11y fixes; screenshots under docs/visual-pass/parity-close-2026-12-23/.
 
 ## Turn log (append one line per turn with commit/gate; do not rewrite history)
 
+
+- Turn 1: P01 closed (b5f88f3), gate PASS, 6/6 mutations, a11y 0 issues; wave 1 agents P05/P02/P15/P36 running in isolated worktrees; P01 merged main.
