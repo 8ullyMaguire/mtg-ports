@@ -1154,7 +1154,6 @@ fn deck_check_json(export_path: &Path, requests_path: &Path) -> ApiResult<Value>
     let bytes = fs::read(export_path)
         .with_context(|| format!("read {}", export_path.display()))
         .map_err(|e| bad(e.to_string()))?;
-    let cards = fixtures::validate_card_export_bytes(&bytes).map_err(|e| bad(e.to_string()))?;
     let requests_raw = fs::read_to_string(requests_path)
         .with_context(|| format!("read {}", requests_path.display()))
         .map_err(|e| bad(e.to_string()))?;
@@ -1162,6 +1161,11 @@ fn deck_check_json(export_path: &Path, requests_path: &Path) -> ApiResult<Value>
     let requests = requests
         .as_array()
         .ok_or_else(|| bad("deck-check requests must be a JSON array"))?;
+    Ok(Value::Array(deck_check_requests(&bytes, requests)?))
+}
+
+fn deck_check_requests(bytes: &[u8], requests: &[Value]) -> ApiResult<Vec<Value>> {
+    let cards = fixtures::validate_card_export_bytes(bytes).map_err(|e| bad(e.to_string()))?;
     let mut by_name = HashMap::new();
     for (_, face) in cards {
         let name = face
@@ -1235,7 +1239,7 @@ fn deck_check_json(export_path: &Path, requests_path: &Path) -> ApiResult<Value>
             "issues": issues,
         }));
     }
-    Ok(Value::Array(results))
+    Ok(results)
 }
 
 // ---------------------------------------------------------------------------
@@ -1483,6 +1487,31 @@ async fn http_probe_cards(State(state): State<AppState>) -> Response {
     api_response(probe_cards_json(&conn))
 }
 
+async fn http_coverage_report(State(state): State<AppState>) -> Response {
+    let conn = state.db.lock().unwrap();
+    api_response(coverage_report_json(&conn))
+}
+
+async fn http_deck_check(Json(body): Json<Value>) -> Response {
+    let Some(export) = body.get("export") else {
+        return bad("deck-check needs export card JSON").into_response();
+    };
+    let bytes = match export {
+        Value::String(text) => text.as_bytes().to_vec(),
+        other => match serde_json::to_vec(other) {
+            Ok(bytes) => bytes,
+            Err(err) => return bad(err.to_string()).into_response(),
+        },
+    };
+    let Some(requests) = body.get("requests").and_then(Value::as_array) else {
+        return bad("deck-check needs a requests array").into_response();
+    };
+    match deck_check_requests(&bytes, requests) {
+        Ok(results) => Json(Value::Array(results)).into_response(),
+        Err(err) => err.into_response(),
+    }
+}
+
 async fn http_probe_card(
     State(state): State<AppState>,
     AxPath(name): AxPath<String>,
@@ -1629,6 +1658,8 @@ fn router(state: AppState) -> Router {
         .route("/api/probe/cards", get(http_probe_cards))
         .route("/api/probe/cards/{name}", get(http_probe_card))
         .route("/api/probe/run", post(http_probe_run))
+        .route("/api/coverage/report", get(http_coverage_report))
+        .route("/api/deck-check", post(http_deck_check))
         .route("/api/codec/hash", post(http_codec_hash))
         .route("/api/codec/delta", post(http_codec_delta))
         .route("/api/codec/apply", post(http_codec_apply))
@@ -2531,6 +2562,27 @@ mod tests {
         assert!(join_game_db(&conn, code, None).is_err());
         let token = lobby["player_token"].as_str().unwrap();
         assert!(action_game_db(&conn, code, 0, token, &json!({"type":"PassPriority"}), None).is_err());
+    }
+
+    #[test]
+    fn deck_check_http_helper_and_coverage_report_are_bounded() {
+        let requests = vec![
+            json!({"main_deck": ["Lightning Bolt", "Forest"], "selected_format": "standard"}),
+            json!({"main_deck": ["Unknown Card"], "selected_format": "standard"}),
+        ];
+        let results = deck_check_requests(fixtures::CARD_EXPORT.as_bytes(), &requests).unwrap();
+        assert_eq!(results[0]["valid"], true);
+        assert_eq!(results[1]["valid"], false);
+        assert_eq!(results[1]["missing"][0], "Unknown Card");
+        let dir = tempdir().unwrap();
+        let conn = seeded(dir.path());
+        let covered = coverage_report_json(&conn).unwrap();
+        assert_eq!(covered["partial"], true);
+        assert_eq!(covered["full_corpus_claim"], false);
+        assert_eq!(covered["probe_summary"]["total"], 24);
+        assert_eq!(covered["probe_summary"]["supported"], 23);
+        let bad_export = deck_check_requests(b"{}", &requests);
+        assert!(bad_export.is_err());
     }
 
     #[test]
