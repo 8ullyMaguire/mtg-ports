@@ -1,0 +1,156 @@
+{
+  "agent": 34,
+  "port": "P43",
+  "crate": "port-p43-mtg-scanner",
+  "branch": "parity/p43-mtg-scanner",
+  "commit": "3575783aa1474633e634125a3de0a624d298747c",
+  "original_method": "Strictly black-box. Original Sigmur/MTG_Scanner is a Raspberry Pi 3 + Arduino Pro Mini hardware card-sorting machine (Python 3.4, OpenCV, pytesseract/Tesseract, SG90 servos, NEMA17 stepper, camera, photo resistor) with no web/desktop UI and no packaged release. Observed only via live rendered GitHub README/documentation and README machine photos (imgs/V3/V3 1.jpg, imgs/V3/V3 2.jpg; both show only the physical LEGO/Raspberry Pi rig, no software screen) plus repo tree metadata. No upstream source file, checkout, code, model, image or fixture was read, grepped, cat'd, copied or committed. Running the original was attempted and is blocked: GitHub Releases API returned [] and Tags API returned []; host is x86_64 Python 3.14.9; `python3 -c \"import cv2\"` -> ModuleNotFoundError: No module named 'cv2'; `python3 -c \"import pytesseract\"` -> ModuleNotFoundError: No module named 'pytesseract'; no Raspberry Pi/Arduino/servo/camera hardware exists here; cloning the source for execution would violate the brief's no-checkout rule. Wayback availability API returned HTTP 503 (Internet Archive: Temporarily Offline). X11 computer_use unavailable; headless Chromium browser_exec sessions swarm-p43 / swarm-p43-mobile / swarm-p43-final / swarm-p43-import at 1280x900 and 390x844.",
+  "original_url": "https://github.com/Sigmur/MTG_Scanner (rendered README/docs only; no release artifact; Wayback API HTTP 503)",
+  "build_launch": {
+    "build": "CARGO_TARGET_DIR=$PWD/target cargo build --release -p port-p43-mtg-scanner",
+    "launch": "./target/release/port-p43-mtg-scanner --data-dir /home/alvaro/.hermes/profiles/coding/cache/scratch/parity-close-2026-12-23/p43-work/data-after --headless serve --addr 127.0.0.1:18143",
+    "healthz": "GET /healthz -> 200 JSON: status=ok, port=p43-mtg-scanner, runtime=rust-single-binary, version=0.1.0, fixture_count=12, routes=24, ui_assets=3, shared_ui_assets>=1, workflow.seconds_per_card=2.0 (before: scans=0; after populated: 4 scans, 1 batch, 1 filter; after UI import test: 8 scans)",
+    "browser": "browser_exec headless Chromium sessions swarm-p43/swarm-p43-mobile/swarm-p43-final/swarm-p43-import, viewports 1280x900 and 390x844 via cdp('Emulation.setDeviceMetricsOverride'); desktop computer_use/X11 unavailable"
+  },
+  "surfaces_walked": [
+    "local GET / fresh desktop 1280x900 (before + after) and populated desktop (4 scans, 1 batch, 1 filter)",
+    "local GET / mobile 390x844 (before + after), page sw=cw=390, history table scrolls in .table-wrap (680px in 335px)",
+    "local Scan form: empty submit validation (inline error, no scan recorded), OCR parse M20 EN 032/269 C, BMP scan by server path m20_common.bmp, result card + workflow stages + collapsed raw JSON",
+    "local Filter form: set bin 3 type C ext M20, active-filter table, clear configured/unconfigured (404 detail now readable)",
+    "local Batch form: directory of 3 BMPs (m20_common, znr_land, unreadable) -> batch-1798039514-0-3, processed=3 routed=2 unreadable=1 errors=0; recent batches table from /api/batches",
+    "local Angle form: load -10 default, save 12.5 (db source), reject 999 with readable error, reset -10",
+    "local OCR regression: 6/6 passed with no custom filter; 5/6 after bin 3 M20 filter (expected per unit test), fixture table shown",
+    "local Set catalog: full 188-set table, search 'm20' -> 1 set Core Set 2020",
+    "local Provenance & workflow: summary cards, 12 fixture hashes, 6 regression fixtures, collapsed raw JSON",
+    "local State export/import: export triggered p43-state.json download (4 scans, 1 batch, 1 filter); import via generated state file reported 'Imported 4 scans, 1 batches and 1 filters', history 4 -> 8 rows; no-file import shows validation error",
+    "local dark mode desktop + mobile (prefers-color-scheme: dark): primary button bg rgb(47,95,184) on white text 6.09:1; body rgb(18,22,29) / text rgb(232,237,244)",
+    "local a11y DOM checks: one h1, no heading skips, no duplicate ids, all inputs/selects/textareas labelled, all tables have captions + scope=col, all controls >=44px on mobile",
+    "original rendered GitHub README desktop 1280x900 and mobile 390x844 (before + after); README text/headings/requirements/machine photos observed (no software UI exists)"
+  ],
+  "gaps": [
+    {
+      "id": "P43-G1",
+      "severity": "P2",
+      "type": "functional/UI surface coverage",
+      "evidence": "Before the embedded UI only exercised scan, parse, filters, batch, history, workflow and provenance; parity rows P43-15 (angle config), P43-17 (regression), P43-19 (export/import), P43-23 (batch runs) and P43-24 (set catalog) were CLI/HTTP-only. After UI renders Scanner angle, OCR regression, Set catalog search, Recent batches and State export/import sections driven by /api/config, /api/regression, /api/sets, /api/batches, /api/export, /api/import; browser walk observed all controls and responses.",
+      "files": [
+        "crates/port-p43-mtg-scanner/assets/index.html",
+        "crates/port-p43-mtg-scanner/assets/app.js",
+        "crates/port-p43-mtg-scanner/assets/style.css",
+        "scripts/gate-port-p43-mtg-scanner.sh",
+        "crates/port-p43-mtg-scanner/src/tests.rs"
+      ],
+      "fix": "Added clean-room sections/forms for angle, regression, set catalog, batch history and export/import wired to existing embedded HTTP routes; extended gate smoke + unit ui_assets_embed_accessible_surfaces assertions.",
+      "status": "fixed"
+    },
+    {
+      "id": "P43-G2",
+      "severity": "P2",
+      "type": "visual/usability",
+      "evidence": "Before screenshots showed every response/provenance/workflow as raw JSON <pre> dumps (provenance pre 1268px desktop, >2000px mobile; page height 3319px desktop fresh / 5364px mobile populated) with debug telemetry bold in the header. After screenshots show summary cards, definition lists, status badges, stage chips, captioned tables and collapsed <details> raw JSON; fresh desktop page height 2970px, populated mobile 4476px and provenance collapses to a summary.",
+      "files": [
+        "crates/port-p43-mtg-scanner/assets/index.html",
+        "crates/port-p43-mtg-scanner/assets/app.js",
+        "crates/port-p43-mtg-scanner/assets/style.css"
+      ],
+      "fix": "Rewrote UI clean-room into panel layout with structured result/summary renderers and collapsed raw-JSON details; kept API JSON accessible for debugging.",
+      "status": "fixed"
+    },
+    {
+      "id": "P43-G3",
+      "severity": "P2",
+      "type": "accessibility",
+      "evidence": "Before: dark-mode primary buttons computed background rgb(138,180,255) with white text -> contrast 2.09:1 (WCAG AA fail); scans table had no caption and no scope attributes on th. After: dark primary bg rgb(47,95,184) with white text -> 6.09:1; table has caption + scope=col; added skip link, explicit placeholder color, 44px mobile touch targets, visible focus-visible outlines. scripts/visual-audit/a11y.js PASS issues=0 before and after; DOM probe issues=[] after.",
+      "files": [
+        "crates/port-p43-mtg-scanner/assets/style.css",
+        "crates/port-p43-mtg-scanner/assets/index.html",
+        "crates/port-p43-mtg-scanner/src/tests.rs"
+      ],
+      "fix": "Separated --accent (links) from --accent-strong (button background) with dark #2f5fb8; added caption/th scope; skip link; placeholder color; mobile min-height 44px buttons.",
+      "status": "fixed"
+    },
+    {
+      "id": "P43-G4",
+      "severity": "P2",
+      "type": "functional validation/error handling",
+      "evidence": "Before: submitting Scan image with no file/path/text sent {ocr_text:''}, got HTTP 200 and recorded a spurious unreadable scan (empty OCR line); API errors displayed '404 not_found:' because app.js read body.message while server returns body.detail. After: empty scan shows inline error 'Add a BMP file, a server path, or an OCR line before scanning.' and health stayed 0 scans; unconfigured filter clear shows 'Filter error: 404 not_found: filter 15 is not configured'; empty parse/batch/angle validated client-side.",
+      "files": [
+        "crates/port-p43-mtg-scanner/assets/app.js",
+        "scripts/gate-port-p43-mtg-scanner.sh"
+      ],
+      "fix": "Added client-side validation for scan/parse/batch/angle; switched error formatter to body.detail || body.message || body.error and added gate/unit string assertions.",
+      "status": "fixed"
+    },
+    {
+      "id": "P43-G5",
+      "severity": "P3",
+      "type": "responsive/visual polish",
+      "evidence": "Before mobile controls were 38px high and the history table was styled as a bare display:block table; page had no skip link/visual hierarchy. After mobile buttons are 44px high, tables live in .table-wrap with overflow-x:auto (page sw=cw=390, wrapper scrolls 680px table in 335px), desktop sw=cw=1265, dark/light palettes and card spacing consistent. No page-level horizontal overflow observed before or after on the measured views.",
+      "files": [
+        "crates/port-p43-mtg-scanner/assets/style.css",
+        "crates/port-p43-mtg-scanner/assets/index.html"
+      ],
+      "fix": "Wrapped all tables in .table-wrap, raised mobile button touch targets to 44px, added responsive panel/spacing rules and consistent dark palette.",
+      "status": "fixed"
+    }
+  ],
+  "screenshots": {
+    "before": {
+      "local": [
+        "docs/visual-pass/parity-close-2026-12-23/P43-before-local-home-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P43-before-local-home-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P43-before-local-bottom-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P43-before-local-filters-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P43-before-local-dark-mobile.png"
+      ],
+      "orig": [
+        "docs/visual-pass/parity-close-2026-12-23/P43-before-orig-docs-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P43-before-orig-docs-mobile.png"
+      ]
+    },
+    "after": {
+      "local": [
+        "docs/visual-pass/parity-close-2026-12-23/P43-after-local-home-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P43-after-local-home-populated-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P43-after-local-home-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P43-after-local-scan-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P43-after-local-scan-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P43-after-local-history-mobile.png",
+        "docs/visual-pass/parity-close-2026-12-23/P43-after-local-filters-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P43-after-local-regression-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P43-after-local-sets-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P43-after-local-batches-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P43-after-local-dark-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P43-after-local-dark-mobile.png"
+      ],
+      "orig": [
+        "docs/visual-pass/parity-close-2026-12-23/P43-after-orig-docs-desktop.png",
+        "docs/visual-pass/parity-close-2026-12-23/P43-after-orig-docs-mobile.png"
+      ]
+    },
+    "workspace_shots": "/home/alvaro/.hermes/profiles/coding/cache/scratch/parity-close-2026-12-23/shots/P43-*.png"
+  },
+  "scores": {
+    "visual": 0.8,
+    "functional": 0.92,
+    "a11y": 0.95,
+    "notes": "Original is a hardware machine with no software UI, so visual parity is a clean-room UX/accessibility pass over the port's own embedded UI and public README docs, not a pixel comparison with an upstream GUI. Functional parity against parity CSV/docs is verified by unit tests, gate smoke walk and browser walk of all 24 routes; original runtime itself is blocked (hardware/no release). a11y verified with scripts/visual-audit/a11y.js (0 issues), dark-mode computed contrast and DOM probes; no screen-reader session performed."
+  },
+  "parity_rows_added_or_changed": "Updated behavior/evidence for P43-07, P43-15, P43-17, P43-19, P43-20, P43-23, P43-24; no rows added or removed, still 25 rows (pass=23 blocked=0 out-of-scope=2). bash scripts/check-parity.sh -> parity ok: 46 files, 836 rows, pass=697 blocked=3 out-of-scope=136.",
+  "gates": {
+    "gate": "CARGO_TARGET_DIR=$PWD/target bash scripts/gate-port-p43-mtg-scanner.sh -> EXIT:0; 'parity rows: 25; pass=23 blocked=0 out=2'; 'running 13 tests ... test result: ok. 13 passed; 0 failed'; release build 'Finished release profile'; 'smoke walk: CLI + HTTP + UI + provenance PASSED'; 'mutation battery: 7/7 killed; restored sha256 a1c4698212d95c6efd76c34c4b34c38af5ad0c9f241e712eff26721ce9be4461'; 'PASS'",
+    "mutation": "CARGO_TARGET_DIR=$PWD/target bash scripts/mutate-p43-mtg-scanner.sh -> EXIT:0; 7/7 killed (FR language token, reserved lands bin, glyph confidence floor, reserved filter index 2, index ceiling 15, workflow two-second sum, image axis limit); restored sha256 a1c4698212d95c6efd76c34c4b34c38af5ad0c9f241e712eff26721ce9be4461",
+    "a11y": "NODE_PATH=.../node_modules_tmp/node_modules SERVERS=.../p43-work/servers.json OUT_DIR=.../p43-work/a11y-after node scripts/visual-audit/a11y.js -> 'PASS port-p43-mtg-scanner issues=0'; 'AUDITED 1 passed=1 failed=0'; EXIT:0 (before run also PASS issues=0). Custom DOM checks: h1=1, headings ordered, duplicate ids=0, unlabeled controls=0, all tables captioned+scoped; dark primary button 6.09:1.",
+    "visual": "NODE_PATH=... SERVERS=... OUT_DIR=.../p43-work/audit-after node scripts/visual-audit/audit.js -> 'PASS port-p43-mtg-scanner'; 'AUDITED 1 passed=1 failed=0'; metrics saved in docs/visual-pass/parity-close-2026-12-23/P43-audit/metrics.json; desktop sw=cw=1265, mobile sw=cw=390, no non-wrapper overflow elements.",
+    "check_parity": "bash scripts/check-parity.sh -> EXIT:0; 'parity ok: 46 files, 836 rows, pass=697 blocked=3 out-of-scope=136'"
+  },
+  "blocked": [
+    "Original Sigmur/MTG_Scanner cannot be run here: no packaged release (GitHub Releases API -> [], Tags API -> []), hardware-bound Raspberry Pi/Arduino servos/camera/photo-resistor machine, host x86_64 Python 3.14.9 without cv2 or pytesseract (`ModuleNotFoundError: No module named 'cv2'` / `'pytesseract'`), and cloning upstream source for execution is forbidden by the brief.",
+    "Wayback availability API returned HTTP 503 (Internet Archive: Temporarily Offline); no archived snapshot used.",
+    "Original has no software UI/desktop GUI to observe; paired 'orig' screenshots are the live rendered GitHub README/docs page (and README machine photos inspected separately). No upstream source/assets copied.",
+    "X11 desktop computer_use unavailable; headless Chromium + CDP device emulation used instead.",
+    "Physical hardware rows P43-05 and P43-09 remain out-of-scope unchanged; no physical conveyor/camera parity claimed.",
+    "Regression in the UI reports 5/6 after configuring bin 3 C/M20 because the M20 fixture then routes to bin 3 while the committed manifest expects end_of_line; this matches the port's existing unit test expectation, not a regression bug."
+  ],
+  "escalation": "None required to commit. If exact original UX/timing verification is desired later, someone with the physical Raspberry Pi/Arduino rig could record the console output and capture the machine's unattended scan loop; no upstream source or assets should be copied. Visual parity remains clean-room UX over the port's own embedded UI."
+}

@@ -1,0 +1,233 @@
+{
+  "agent": 32,
+  "port": "P39",
+  "name": "Decker",
+  "crate": "port-p39-decker",
+  "branch": "parity/p39-decker",
+  "worktree": "/home/alvaro/code-local/rust/mtg-ports-parity-wt/p39-decker",
+  "commit": "ccded200c67856b264d5d629805dc1731519e80a",
+  "merged": false,
+  "pushed": false,
+  "original": {
+    "repo": "Splizard/decker (GPL-2.0)",
+    "url": "http://splizard.com/magic/decker/",
+    "method": "packaged release black-box + live docs + build of Go module binary; no upstream source file read/grepped",
+    "artifact": "https://files.splizard.com/magic/decker/decker-0.9.6.deb (2851078 B, extracted with ar x + tar -xf data.tar.gz because dpkg-deb/7z absent) -> usr/bin/decker ELF 32-bit static Go; run with HOME/XDG_CACHE_HOME isolated under scratch/p39-orig. Secondary master build: GOFLAGS=-mod=mod go get github.com/Splizard/decker/src@latest && go build -o decker-master github.com/Splizard/decker/src (compiled only, not inspected).",
+    "evidence": [
+      "`decker -o text.jpg text.deck` (text.deck: Text header + 3 cards) printed Decker version 0.9.6 banner, generated 6 cards, wrote 4096x4096 text.jpg + text.deck.json (2209 B) and 'Tabletop Chest folder not found :S', exit 0.",
+      "text.deck.json: ObjectStates[0] Name=DeckCustom, Transform rotY/rotZ=180.0, Nickname=\"\", Description=\"\", ColorDiffuse{r,g,b:0.713239133}, Grid=true, Locked=false, SidewaysCard=false, DeckIDs [100..105], ContainedObjects 6x {Name:Card, Transform posY 4.0 rotY/rotZ 180.000015, Nickname, Description:\"\", CardID 100..105} (NO contained CustomDeck), CustomDeck {\"1\":{\"FaceURL\":\"http://localhost:20002/text.deck.jpg\",\"BackURL\":\"\"}}, invalid trailing comma after CardID (`json.tool` -> Illegal trailing comma line 56 col 17).",
+      "`decker -o ../out.jpg 'in/my deck.deck'` -> FaceURL http://localhost:20002/my%20deck.deck.jpg, JSON written next to input as in/'my deck.deck.json'; default no -o writes ./<input>.jpg and <input>.json.",
+      "Duplicate lines bug observed: 1 Alpha + 2 Alpha -> 6 copies; 2+3 -> 10; 1+1+1 -> 9; fixture (2 Goblin Guide + 1x Goblin Guide) -> 6 Goblin Guides, total 26 (generated card message 24).",
+      "`decker -I`: Magic: The Gathering/Magic/MTG->magic; Text/Superfight->text; Custom/CUSTOM->custom; Pokemon/Pokemon Trading Card Game/Pok\u00e9mon Trading Card Game->pokemon; Yu-Gi-Oh/Yugioh/yu-gi-oh->yugioh; Yu-Gi-Oh!->none; Cardfight/Cardfight!! Vanguard->cardfight; World of Warcraft/WoW/WoWTCT/World of Warcraft TCG/World of Warcraft Trading Card Game->wow; empty/unknown->none; missing file prints nothing exit 0.",
+      "`decker -d Hello` (default game none) printed download/cache lines and <HOME>/.cache/decker/cards/none/Hello.jpg, exit 0.",
+      "No-arg `decker`: prints 'We are now hosting the decks...', IP Address, 'Port forwarding: Disabled', binds *:20002; GET / -> 200 text/html '<pre>\\n<a href=\"parity.deck.jpg\">parity.deck.jpg</a>\\n</pre>'; GET /parity.deck.jpg -> 200 image/jpeg 4096x4096; other paths 404 '404 page not found'.",
+      "Live page http://splizard.com/magic/decker/ (200, 7142 B; Wayback 20250919180648) lists formats, usage, download links decker-0.9.6.deb/.zip and Disqus comments; GitHub API metadata: Go, GPL-2.0, pushed 2024-04-28, 0 releases."
+    ]
+  },
+  "build": "cd /home/alvaro/code-local/rust/mtg-ports-parity-wt/p39-decker && CARGO_TARGET_DIR=$PWD/target cargo build --release -p port-p39-decker",
+  "launch": "./target/release/port-p39-decker --headless --data-dir <scratch-tmp> serve --addr 127.0.0.1:18139",
+  "healthz": {
+    "api": "/api",
+    "cards": 23,
+    "decks": 1,
+    "fixtures": 2,
+    "port": "p39-decker",
+    "runtime": "rust-single-binary",
+    "status": "ok",
+    "ui_assets": 4,
+    "upstream": "Splizard/decker",
+    "version": "0.1.0"
+  },
+  "surfaces_walked": [
+    "local CLI: positional deck export/-I/-g/-o, -d blocked, subcommands status/identify/parse/export/save/load/validate-tts/list/show/stats/create/add-card/remove-card/delete/import/export-all",
+    "local HTTP: /healthz, /api/status, /api/decks, /api/decks/1, /decks/1, /api/decks/1/tts?face_base&back_url&shape, /api/decks/1/json, /api/tts/validate, /api/tts/load, /api/export, /assets/{index.html,app.css,app.js,README.txt}, 404",
+    "local UI: / (index, search, create, import), /decks/1 (cards, deck-sheet URL, add/remove) at 1280x900 and 390x844",
+    "original: no-arg HTTP 127.0.0.1:20002 directory listing + /parity.deck.jpg deck sheet rendered in headless Chromium at 1280x900 and 390x844; CLI flags -I/-g/-o/-d on packaged 0.9.6; live landing page text"
+  ],
+  "gaps": [
+    {
+      "id": "P39-G1",
+      "severity": "P0",
+      "type": "functional/export-schema",
+      "evidence": "Observed packaged 0.9.6 ObjectStates DeckCustom: single CustomDeck {\"1\":{FaceURL deck-sheet,BackURL \"\"}}, empty Nickname, ColorDiffuse 0.713239133, Transform rotY/rotZ 180, DeckIDs/CardIDs sequential 100..N-1, one contained Card per physical copy with no contained CustomDeck and no BackIsHidden/UniqueBack/NumWidth/NumHeight/Type. Old local export emitted per-face CustomDeck keyed 1..5, CardID key*100+1, deck-name Nickname, white ColorDiffuse, zero transform, per-card BackIsHidden/UniqueBack/NumWidth/NumHeight/Type and per-card contained CustomDeck.",
+      "files": [
+        "crates/port-p39-decker/src/lib.rs",
+        "crates/port-p39-decker/fixtures/tts/expected_sample.json",
+        "scripts/gate-port-p39-decker.sh",
+        "parity/P39-decker.csv"
+      ],
+      "fix": "Rewrote export_tts/export_tts_with_sheet to emit the observed classic schema with strict RFC 8259 JSON; added export_tts_with_sheet so positional CLI uses <input filename>.jpg while API uses <deck>.jpg; regenerated fixture (sha256 421250b7...bf3); updated gate/tests/parity rows 01/02/05.",
+      "status": "fixed"
+    },
+    {
+      "id": "P39-G2",
+      "severity": "P1",
+      "type": "functional/loader-compatibility",
+      "evidence": "Old loader rejected three shapes the original itself emits: empty DeckCustom Nickname ('bad_tts: TTS export has no Nickname'), ContainedObjects without CustomDeck ('bad_tts: ContainedObjects[i] has no CustomDeck'), duplicate nicknames with different CardIDs ('tts_mismatch: maps to more than one image/card id'), and trailing commas from 0.9.6 saves (strict serde_json error).",
+      "files": [
+        "crates/port-p39-decker/src/lib.rs",
+        "crates/port-p39-decker/src/main.rs",
+        "scripts/gate-port-p39-decker.sh"
+      ],
+      "fix": "parse_tts_json now: tolerates trailing commas before }/] outside strings (parse_json_tolerant, used for validation/import too); Nickname optional and deck name derived from percent-decoded deck-sheet FaceURL filename (Sample%20Magic.jpg -> Sample Magic) with import fallback; contained CustomDeck optional with sheet key implied by CardID/100; duplicate nicknames accepted across copies of one face; all tts_mismatch checks kept. Tests cover lenient fixture, name derivation, tampered DeckIDs/CardID/key/inner-FaceURL.",
+      "status": "fixed"
+    },
+    {
+      "id": "P39-G3",
+      "severity": "P1",
+      "type": "functional/CLI-flag",
+      "evidence": "Original `decker -d Hello` downloads a card image (observed cache path <HOME>/.cache/decker/cards/none/Hello.jpg, exit 0). Local CLI had no -d flag, so clap failed with unexpected argument.",
+      "files": [
+        "crates/port-p39-decker/src/main.rs",
+        "scripts/gate-port-p39-decker.sh",
+        "parity/P39-decker.csv"
+      ],
+      "fix": "Added -d/--download <CARD>; network/card-art download remains impossible offline, so it now exits 1 with `error: blocked: -d download for card ... needs network card-art download; this clean-room local port is offline and bundles no card art` (test p39_cli_download_blocked_offline + gate smoke). Recorded as blocked row P39-11.",
+      "status": "fixed-blocked-capability"
+    },
+    {
+      "id": "P39-G4",
+      "severity": "P1",
+      "type": "visual/a11y",
+      "evidence": "Rendered index/detail showed stray literal `|` characters at line starts from template text (32 lines in main.rs), complementing the 635px mobile overflow noted in docs/PORT-HANDOFF.md; no :focus-visible, skip link, table captions/scope; detail labeled per-card Foo.jpg as 'Face reference' though classic TTS uses one deck sheet. a11y baseline unknown but current audit passes issues=0; screenshots before show pipes.",
+      "files": [
+        "crates/port-p39-decker/src/main.rs",
+        "crates/port-p39-decker/assets/app.css",
+        "crates/port-p39-decker/assets/index.html",
+        "scripts/gate-port-p39-decker.sh"
+      ],
+      "fix": "Removed all stray template pipes (gate asserts '|' not in rendered index/detail), added skip link, main landmark/id, captions + scope=col + table-wrap, visible 3px focus ring (--focus), high-contrast muted/button styles, single a rule, mobile rules; detail now shows classic deck-sheet FaceURL + Image name. a11y.js PASS issues=0 (4 headings/16 focusables); audit.js desktop sw=cw=1265/1280 and mobile sw=cw=390/390, 1 table, 8 inputs.",
+      "status": "fixed"
+    },
+    {
+      "id": "P39-G5",
+      "severity": "P2",
+      "type": "documentation/parity-rows",
+      "evidence": "Old CSV rows claimed BackIsHidden true/UniqueBack false/NumWidth 1/NumHeight 1/Type 0, 5 CustomDeck entries, per-card FaceURL, default BackURL=face URL and 23 cards from duplicate merge as original parity; black-box original emits none of those fields, single sheet entry, BackURL \"\" and (buggy) 26 copies.",
+      "files": [
+        "parity/P39-decker.csv",
+        "crates/port-p39-decker/NOTICE.md",
+        "scripts/gate-port-p39-decker.sh"
+      ],
+      "fix": "Rewrote rows 01/02/05/06/07/08 to observed behavior; added P39-10 (upstream trailing-comma/empty-Nickname/no-contained-CustomDeck load compatibility, pass) and P39-11 (-d download, blocked); row count 9 -> 11 (pass=8, blocked=2, out-of-scope=1); NOTICE updated provenance/divergences.",
+      "status": "fixed"
+    },
+    {
+      "id": "P39-G6",
+      "severity": "P2",
+      "type": "functional/documented-divergence",
+      "evidence": "Packaged 0.9.6 duplicate-line bug: count for a name occurring k times sums s then multiplies k (1+2->6, 2+3->10, 1+1+1->9; fixture 2+1x Goblin Guide->6, total 26 vs local 3/total 23). 0.9.6 also emits invalid trailing-comma JSON. Local deliberately sums duplicates and emits strict JSON.",
+      "files": [
+        "crates/port-p39-decker/NOTICE.md",
+        "parity/P39-decker.csv"
+      ],
+      "fix": "Kept summing duplicates and strict JSON as documented clean-room improvements; recorded exact upstream observations in P39-01/P39-07/NOTICE instead of emulating bugs.",
+      "status": "accepted-divergence"
+    },
+    {
+      "id": "P39-G7",
+      "severity": "P2",
+      "type": "visual/asset-render",
+      "evidence": "Upstream renders a 4096x4096 JPEG deck sheet via external ImageMagick montage over downloaded Scryfall/custom card art (observed parity.deck.jpg 4096x4096); local bundles no licensed card art and no external runtime; upstream has no PDF export.",
+      "files": [
+        "crates/port-p39-decker/NOTICE.md",
+        "parity/P39-decker.csv"
+      ],
+      "fix": "Remains blocked (P39-03) on missing licensed card-art fixtures + disallowed ImageMagick runtime; local exports/loads deck JSON and shows the deck-sheet FaceURL in UI detail; no art invented or fetched.",
+      "status": "blocked"
+    },
+    {
+      "id": "P39-G8",
+      "severity": "P3",
+      "type": "functional/workspace-extension",
+      "evidence": "Original has no interactive web UI: no-arg mode serves a plain Go directory listing on *:20002 without viewport meta (mobile layout width 980, deck sheet scrolls 3900px); local serves embedded accessible UI/API on 127.0.0.1:18139; original -o names the rendered JPEG and JSON always goes to <input>.json next to input, while local -o writes TTS JSON (sheet render blocked); original -I missing file prints nothing exit 0, local errors.",
+      "files": [
+        "crates/port-p39-decker/src/main.rs",
+        "crates/port-p39-decker/NOTICE.md",
+        "parity/P39-decker.csv"
+      ],
+      "fix": "Documented as deliberate local-first extension/adaptation in P39-08/NOTICE; default positional <input>.json path already matches upstream and was kept; local UI responsive (mobile sw=cw=390).",
+      "status": "accepted-divergence"
+    }
+  ],
+  "screenshots": {
+    "dir": "/home/alvaro/code-local/rust/mtg-ports-parity-wt/p39-decker/docs/visual-pass/parity-close-2026-12-23",
+    "workspace_shots": "/home/alvaro/.hermes/profiles/coding/cache/scratch/parity-close-2026-12-23/shots",
+    "before": [
+      "P39-before-local-deck-desktop.png",
+      "P39-before-local-deck-mobile.png",
+      "P39-before-local-home-desktop.png",
+      "P39-before-local-home-mobile.png",
+      "P39-before-local-tts-desktop.png",
+      "P39-before-local-tts-mobile.png",
+      "P39-before-orig-decksheet-desktop.png",
+      "P39-before-orig-decksheet-mobile.png",
+      "P39-before-orig-files-desktop.png",
+      "P39-before-orig-files-mobile.png"
+    ],
+    "after": [
+      "P39-after-local-deck-desktop.png",
+      "P39-after-local-deck-mobile.png",
+      "P39-after-local-home-desktop.png",
+      "P39-after-local-home-mobile.png",
+      "P39-after-local-tts-desktop.png",
+      "P39-after-local-tts-mobile.png",
+      "P39-after-orig-decksheet-desktop.png",
+      "P39-after-orig-decksheet-mobile.png",
+      "P39-after-orig-files-desktop.png",
+      "P39-after-orig-files-mobile.png"
+    ],
+    "notes": "Paired headless Chromium session swarm-p39: local desktop 1280x900 + mobile 390x844 (home, deck detail, TTS JSON rendered by Chromium); original files listing and 4096x4096 deck sheet at http://127.0.0.1:20002/ desktop+mobile. P39-before-orig-files-desktop.png visually showed original directory listing; after-orig identical surfaces recaptured."
+  },
+  "scores": {
+    "visual": "4/5 \u2014 local UI now clean dark parity shell, no stray pipes, no mobile horizontal overflow (sw=cw 390), accessible focus/skip/captions; deck-sheet JPEG look cannot be matched because art+ImageMagick blocked; original itself has no styled UI (plain directory listing without viewport meta).",
+    "functional": "4/5 \u2014 classic 0.9.6 DeckCustom export shape, percent-escaped sheet FaceURL, empty Nickname/BackURL, sequential 100.. IDs, tolerant classic loader, tts_mismatch checks, identify map, editor/DB/API intact; -d and deck-sheet render blocked; duplicate-count quirk deliberately not reproduced.",
+    "a11y": "5/5 \u2014 scripts/visual-audit/a11y.js PASS port-p39-decker issues=0 (headings 4, focusables 16; focus outline solid 3px; no contrast/label/landmark findings); visual audit PASS.",
+    "notes": "All claims measured at commit ccded200c67856b264d5d629805dc1731519e80a (gate log gate-final-ccded20.log, exit 0)."
+  },
+  "parity_rows_added_or_changed": {
+    "file": "parity/P39-decker.csv",
+    "rows_before": 9,
+    "rows_after": 11,
+    "pass": 8,
+    "blocked": 2,
+    "out_of_scope": 1,
+    "changed": [
+      "P39-01",
+      "P39-02",
+      "P39-05",
+      "P39-06",
+      "P39-07",
+      "P39-08"
+    ],
+    "added": [
+      "P39-10 (pass: classic 0.9.6 trailing-comma/empty-Nickname/no-contained-CustomDeck load compatibility)",
+      "P39-11 (blocked: -d individual card download)"
+    ]
+  },
+  "gates": {
+    "gate": "bash scripts/gate-port-p39-decker.sh -> EXIT 0, 'P39 gate: PASS' at commit ccded200c67856b264d5d629805dc1731519e80a (log scratch/p39-work/gate-final-ccded20.log): 8 lib tests + 1 bin test pass; CLI walk PASS; HTTP walk PASS; restart persistence PASS; smoke walk PASS; parity rows 11 pass=8 blocked=2 out=1.",
+    "mutation": "inside gate: mutation battery 11/11 killed (count off-by-one, header magic, BackURL override, Nickname empty, CLASSIC_CARD_ID_BASE 101, CustomDeck key 2, sequential CardID, trailing-comma strip, DeckIDs length, DeckIDs vs CardID, editor add-card); restored source sha256 f062fe7a2759aa9fa08b4aa8b16fadd9856dfa7b5d70997e906c1d1c731e56ec.",
+    "a11y": "NODE_PATH=p05 playwright-core CHROME_BIN=chromium-1243 node scripts/visual-audit/a11y.js with SERVERS=[port-p39-decker:18139] -> 'PASS port-p39-decker issues=0', AUDITED 1 passed=1 failed=0; saved docs/visual-pass/parity-close-2026-12-23/P39-a11y.json.",
+    "visual": "node scripts/visual-audit/audit.js -> 'PASS port-p39-decker', desktop sw=1280 cw=1280, mobile sw=390 cw=390, sheets=1, bad=[], tables=1, inputs=8; saved P39-after-visual-metrics.json + paired screenshots; vision_analyze confirmed clean after screenshot (stray pipes removed).",
+    "check_parity": "bash scripts/check-parity.sh -> 'parity ok: 46 files, 838 rows, pass=698 blocked=5 out-of-scope=135' (exit 0)."
+  },
+  "blocked": [
+    "Deck-sheet 4096x4096 JPEG/PDF render (P39-03): blocked on licensed card-art fixtures + external ImageMagick montage runtime; no art bundled/fetched; original has no PDF export.",
+    "CLI -d individual card download (P39-11): blocked on network + licensed card art; now recognised and returns explicit offline blocked error exit 1 instead of clap error.",
+    "Tooling constraints: X11/computer_use unreachable (used headless Chromium browser_exec session swarm-p39 per brief); dpkg-deb and 7z absent (extracted deb with ar + tar); playwright-core node_modules reused from sibling worktree p05 via NODE_PATH (not edited); no upstream source read/grepped/catted."
+  ],
+  "escalation": "none required",
+  "files_modified": [
+    "crates/port-p39-decker/NOTICE.md",
+    "crates/port-p39-decker/assets/app.css",
+    "crates/port-p39-decker/assets/index.html",
+    "crates/port-p39-decker/fixtures/tts/expected_sample.json",
+    "crates/port-p39-decker/src/lib.rs",
+    "crates/port-p39-decker/src/main.rs",
+    "parity/P39-decker.csv",
+    "scripts/gate-port-p39-decker.sh",
+    "scripts/mutate-p39-decker.sh",
+    "docs/visual-pass/parity-close-2026-12-23/P39-* (10 before + 10 after screenshots + metrics/a11y JSON)"
+  ]
+}

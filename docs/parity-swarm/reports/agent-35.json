@@ -1,0 +1,154 @@
+{
+  "agent": 35,
+  "port": "P13",
+  "crate": "port-p13-best-mtg-deck",
+  "branch": "parity/p13-best-mtg-deck",
+  "commit": "da58f18f967c014a6a05b4ca052243abdfaa7f6a",
+  "status": "done",
+  "original_method": "Live original https://bestdeckforyou.pythonanywhere.com/ observed strictly as a black box (rendered UI + HTTP form posts only) via browser_exec headless Chromium session swarm-p13 at 1280x900 and 390x844; X11 desktop computer_use unavailable (no reachable X11 display) recorded as tooling constraint. Browser form submit/navigation to the pythonanywhere host intermittently hit 5s CDP timeouts, so state-transition result pages were obtained with curl form posts and read as rendered HTML/text; no upstream source, checkout, CSS or assets were read, grepped or copied. Never signed in or paid.",
+  "original_url": "https://bestdeckforyou.pythonanywhere.com/ (/, /sign, /value, /value_result, /decklist_formatter, /Standard/€, /Standard/$, /Standard/mtga, /calc?format=Standard&deck=..., /Timeless/€, /Penny/€)",
+  "build": "CARGO_TARGET_DIR=$PWD/target cargo build --release -p port-p13-best-mtg-deck -> Finished release profile [optimized] target(s); gate runs 10 unit tests, all pass",
+  "launch": "./target/release/port-p13-best-mtg-deck --data-dir <tmp> --headless serve --addr 127.0.0.1:13113; /healthz -> status ok, port p13-best-mtg-deck, version 0.1.0, runtime rust-single-binary, fixtures embedded, formats 13, cards 509/510, decks 15, ui_assets 1",
+  "surfaces_walked": [
+    "orig home desktop/mobile: slate navbar brand Best MTG Deck for You + Home/Find Decks/Price Cards/Format Decklist; jumbotron Best MTG Deck For You with Submit Your Collection / Evaluate Your Collection / Decklist Formatter links; panels Find the Best MTG Deck for You!, Exporting Your MTGA Collection, Stay Connected, Support the Project (PayPal); scrollWidth=clientWidth 1265/1280 desktop, 390 mobile",
+    "orig /sign desktop/mobile: centered Insert Collection form, Submit button above textarea placeholder '1 teferi, hero of dominaria' required, checkboxes Prices in USD (value /Standard/$) and MTGA (value /Standard/mtga)",
+    "orig /Standard/€ desktop/mobile: 13 format links (Standard, Timeless, Brawl, Historic, Historic Brawl, Pioneer, Modern, Legacy, Pauper, Vintage, Cube, Commander 1v1, Commander; /Penny/€ -> 404, /Timeless/€ -> 200); title row 'Standard Tiers by % Price you already have'; columns Deck:, Value you own %, Tot price (€), Your Price (€), Cards you need, Tot Cards; sorttable; deck links /calc?format=..&deck=..&currency=..",
+    "orig /Standard/mtga (curl formatted POST): Arena-only tabs Standard/Timeless/Historic/Brawl/Historic Brawl; columns Deck:, Mythics, Rare, Uncommon, Common, Cards you need, Tot Cards",
+    "orig /Standard/$ (curl formatted POST): Tot price ($) / Your Price ($)",
+    "orig /calc?format=Standard&deck=Izzet%20Discard&currency=€: summary table Standard | deck | Value you own N %; Tot Price / Your Price / Copies you need; card table Card | # you have / # you need | Price For You | Tot Price | Wildcards; deckbox.org/mtg/<name> links; MTGA well (You need wildcards order Mythic/Rare/Uncommon/Common, Deck list in plain text); Paper well with 'Building <deck> should cost you about N €' and missing card links; /calc?currency=mtga hides Paper and money header row; Modern calc has Sideboard table and Paper, no MTGA well",
+    "orig /value + /value_result: Price Cards form with Prices in USD checkbox value dollar; result tables Cards Not Recognised, Your Collection is worth N €, # Different Cards, Total # of Copies, Card/Number of Copies/Price per Copy/Total price",
+    "orig /decklist_formatter GET/POST: Deck Info fieldset (Deck Name, Player Name, Event Name, Player Role with empty/Winner/Finalist/Top 4/Top 8/Top 16, Note Redazione), Deck List textarea rows=8, Clear Deck (orange), Translate & Format (blue), POST shows Parsed Input (lines lowercased, sideboard red), BBCode Deck textarea and Copy BBCode button; no HTML preview/Mistakes in original",
+    "local before: raw minimal white legacy pages and dev-console home; /sign only EUR; /Standard/€ table without tabs/original labels and stray '60/60 €'; /calc without Paper section/links; /value_result 'Unrecognized' wording; /decklist_formatter unlabeled order; mobile overflow format 495px and calc 463px on 390px viewport",
+    "local after: clean-room shell + home hero/panels; /sign USD/MTGA form action switching; /Standard/€, /Standard/$, /Standard/mtga tabs+sortable tables; /calc summary/card/deckbox/MTGA/Paper sections and query links; /value_result original table structure; /decklist_formatter fieldset + Parsed Input + Copy BBCode + local HTML preview/mistakes; all walked pages overflow false at 390px, a11y checks pass"
+  ],
+  "gaps": [
+    {
+      "id": "P13-G1",
+      "severity": "P1",
+      "type": "visual/UX",
+      "evidence": "Before: local home was a plain white developer console (title 'P13 Best-MTG-Deck local port', h1 + form panels, no navbar/hero/cards), and legacy pages were raw h1/text/forms with browser-default styling (P13-before-local-home-desktop.png, P13-before-local-sign-desktop.png, P13-before-local-format-desktop.png). Original has slate #5f788a navbar with Home/Find Decks/Price Cards/Format Decklist, light #eee jumbotron hero with 3 CTA links, gray panels, teal table headers and blue Bootstrap-like buttons (P13-before-orig-home-desktop.png, P13-before-orig-format-desktop.png).",
+      "files": ["crates/port-p13-best-mtg-deck/src/http.rs", "crates/port-p13-best-mtg-deck/assets/index.html"],
+      "fix": "Rewrote shared legacy page shell clean-room (skip link, sticky slate navbar with brand+4 nav items+aria-current, #eee jumbotron, .panel cards, .well, teal th, striped/hover rows, btn primary/warning/success, responsive CSS) and rebuilt embedded home with hero, CTA links and the four original panels plus local interactive tools section. After: P13-after-local-home-desktop.png, P13-after-local-sign-desktop.png, P13-after-local-format-desktop.png show matching structure/palette; nav/footer/HTML landmarks present on all pages.",
+      "status": "fixed"
+    },
+    {
+      "id": "P13-G2",
+      "severity": "P1",
+      "type": "functional/visual",
+      "evidence": "Before: local /sign had only a collection textarea and posted only to /Standard/€; original /sign renders Prices in USD (value /Standard/$) and MTGA (value /Standard/mtga) checkboxes that change the form action, and original /Standard/mtga renders Arena-only format tabs with wildcard columns instead of prices while /Standard/$ shows dollar headers (orig-format-mtga/usd curl captures; P13-before-orig-sign-desktop.png).",
+      "files": ["crates/port-p13-best-mtg-deck/src/http.rs", "scripts/gate-port-p13-best-mtg-deck.sh"],
+      "fix": "Added the two checkboxes and JS formaction handler resetting to /Standard/%E2%82%AC when unchecked; verified in Chromium: action sequence € -> /Standard/$ -> /Standard/mtga -> /Standard/$ -> €. Implemented PageMode Eur/Usd/Mtga: /Standard/mtga renders Arena-only tabs (Standard, Historic, Brawl, Historic Brawl in fixtures) with Mythics/Rare/Uncommon/Common/Cards you need/Tot Cards; /Standard/$ renders Tot price ($)/Your Price ($); invalid currency /Standard/gbp -> 404. Gate asserts these modes.",
+      "status": "fixed"
+    },
+    {
+      "id": "P13-G3",
+      "severity": "P1",
+      "type": "functional/visual",
+      "evidence": "Before: local format result page lacked the 13 format tier links/tabs, title table, original column labels and sortable table; it showed a recalc form and stray currency symbol in '60/60 €'; deck links targeted /calc/{format}/{deck}/{currency} instead of original query shape (P13-before-local-format-desktop.png vs P13-before-orig-format-desktop.png; orig HTML capture).",
+      "files": ["crates/port-p13-best-mtg-deck/src/http.rs", "scripts/gate-port-p13-best-mtg-deck.sh"],
+      "fix": "Reworked render_format_page to render format tier links (active marked), title table 'Standard Tiers by % Price you already have', columns Deck:/Value you own %/Tot price (€)/Your Price (€)/Cards you need/Tot Cards, sortable headers (clean-room click sort), and /calc?format=..&amp;deck=..&amp;currency=.. links. Verified Chromium table sort: initial [Dimir Rogues, Mono-White Aggro], click Tot price asc unchanged, second click desc -> [Mono-White Aggro, Dimir Rogues].",
+      "status": "fixed"
+    },
+    {
+      "id": "P13-G4",
+      "severity": "P1",
+      "type": "functional/visual",
+      "evidence": "Before: local /calc used custom columns (Copies/Owned/Missing/Cost for you/Total), unlinked card names, a bare pre for MTGA and no Paper section; original /calc has Card | # you have / # you need | Price For You | Tot Price | Wildcards, deckbox.org/mtg links, MTGA well with wildcard order Mythic/Rare/Uncommon/Common and plain-text import list, and Paper well 'Building <deck> should cost you about <your_price> € ...' listing missing cards; currency=mtga hides Paper/money header (orig calc captures; P13-before-orig-calc-desktop.png vs P13-before-local-calc-desktop.png).",
+      "files": ["crates/port-p13-best-mtg-deck/src/http.rs", "scripts/gate-port-p13-best-mtg-deck.sh"],
+      "fix": "Rewrote render_calc with original summary table, card/sideboard tables (wildcard cells blank for basic lands/owned cards), deckbox links target=_blank, MTGA well only for Arena formats, Paper well for €/$ modes with missing-card list and cost sentence; currency=mtga omits Paper and Tot Price/Your Price header row. Gate asserts dimir_first_card, column headers, MTGA:/Paper:, deckbox.org links, mtga mode differences.",
+      "status": "fixed"
+    },
+    {
+      "id": "P13-G5",
+      "severity": "P1",
+      "type": "functional/visual",
+      "evidence": "Before: local /decklist_formatter was a single-column form without Deck Info fieldset, Clear Deck, Parsed Input, BBCode Deck label or Copy BBCode; original form uses fieldset legend Deck Info, flex two/three-column layout, orange Clear Deck, blue Translate & Format, POST Parsed Input with red sideboard, editable BBCode Deck textarea and green Copy BBCode button, and no Mistakes/HTML sections (P13-before-local-formatter-desktop.png vs P13-before-orig-formatter-desktop.png; curl formatter response).",
+      "files": ["crates/port-p13-best-mtg-deck/src/http.rs", "crates/port-p13-best-mtg-deck/assets/index.html", "scripts/gate-port-p13-best-mtg-deck.sh"],
+      "fix": "Rebuilt formatter GET/POST around the original layout and labels: Deck Info fieldset with all 5 fields and role options empty/Winner/Finalist/Top 4/Top 8/Top 16, Deck List textarea, Clear Deck, Parsed Input (lowercased lines, sideboard/incorrect red), Translate & Format, BBCode Deck textarea, Copy BBCode with clipboard script; kept local clean-room HTML preview/Mistakes in a collapsed details block for P13-04. Verified browser POST: Parsed Input '4 lightning bolt | 2 mountain | 1 solitude | sideboard | 1 lava spike', buttons Clear Deck/Translate & Format/Copy BBCode, BBCode table starts [table][tr][td3][b]Smoke Deck[/b] by Alice Winner; P13-after-local-formatter-result-desktop.png.",
+      "status": "fixed"
+    },
+    {
+      "id": "P13-G6",
+      "severity": "P2",
+      "type": "functional/visual",
+      "evidence": "Before: local /value_result showed 'Total copies / Different cards / Total value' plus 'Unrecognized:', unlike original tables 'Cards Not Recognised', 'Your Collection is worth N €', '# Different Cards', 'Total # of Copies', and Card/Number of Copies/Price per Copy/Total price; /value page lacked placeholder/required and USD label text (orig /value_result capture).",
+      "files": ["crates/port-p13-best-mtg-deck/src/http.rs", "scripts/gate-port-p13-best-mtg-deck.sh"],
+      "fix": "Reworked /value and /value_result to the observed Price Cards form (placeholder '1 teferi, hero of dominaria', required, Prices in USD) and original result tables with Cards Not Recognised and deckbox links; display names resolved from fixtures while keeping value JSON contract. Gate posts 4 Island + 1 Unknown Card with dollars=dollar and asserts 1.44, unknown card, Cards Not Recognised, Your Collection is worth.",
+      "status": "fixed"
+    },
+    {
+      "id": "P13-G7",
+      "severity": "P2",
+      "type": "a11y/mobile",
+      "evidence": "Before: local mobile 390x844 had horizontal overflow on /Standard/€ (scrollWidth 495 vs client 390) and /calc/... (463 vs 390); legacy pages had no h1 landmark, no skip link and low-contrast table headers/nav links/warning/success buttons by WCAG contrast (white on #5f848a ~4.07, #cbd5db on #5f788a ~3.1, white on #f0ad4e ~1.95, blue links on #eee ~3.93).",
+      "files": ["crates/port-p13-best-mtg-deck/src/http.rs", "crates/port-p13-best-mtg-deck/assets/index.html"],
+      "fix": "Added table wrappers/responsive padding and word-break so all walked pages measure scrollWidth == clientWidth at 390 (format/calc now 390; desktop 1265/1280); added sr-only h1 per legacy page, skip link, label/for pairs, aria-current, aria-live outputs, focus-visible outlines; adjusted tokens to th #4d7278 (5.26:1), nav/white (4.63:1), links #286090 (>=5.72:1 on panels), link hover #23527c, warning dark text, success #2d7a2d (5.34:1). Browser DOM audit over 16 local page/viewport states: 0 unlabeled controls, h1>=1 each, overflow false all, min sampled contrast 4.63; saved docs/visual-pass/parity-close-2026-12-23/P13-a11y-final.json. Formatter POST result also checked: h1=1, overflow 1265/1265, Copy button rgb(45,122,45) with white text.",
+      "status": "fixed"
+    },
+    {
+      "id": "P13-G8",
+      "severity": "P3",
+      "type": "scope-data-drift",
+      "evidence": "Live original today links/renders 13 tiers including Timeless (/Timeless/€ HTTP 200) and excludes Penny (/Penny/€ HTTP 404), with 36 Standard deck rows and live prices; local embedded synthetic fixtures expose 13 tiers including Penny and no Timeless, with 15 decks total and fixed synthetic prices (hash-pinned fixtures).",
+      "files": ["crates/port-p13-best-mtg-deck/fixtures/formats.json", "crates/port-p13-best-mtg-deck/fixtures/cards.json", "parity/P13-best-mtg-deck.csv"],
+      "fix": "Not changed: fixtures are synthetic, sha256-pinned by the gate and parity P13-02 documents the fixture format set; swapping tiers/decks/prices would alter fixture hashes and the documented synthetic parity scope, and no upstream card data may be copied. Recorded as a documented drift for maintainers; all UI/behavior fixes verified against the local fixture set.",
+      "status": "open"
+    }
+  ],
+  "screenshots": {
+    "before": [
+      "P13-before-local-home-desktop.png", "P13-before-local-home-mobile.png",
+      "P13-before-local-sign-desktop.png", "P13-before-local-sign-mobile.png",
+      "P13-before-local-value-desktop.png", "P13-before-local-value-mobile.png",
+      "P13-before-local-formatter-desktop.png", "P13-before-local-formatter-mobile.png",
+      "P13-before-local-format-desktop.png", "P13-before-local-format-mobile.png",
+      "P13-before-local-calc-desktop.png", "P13-before-local-calc-mobile.png",
+      "P13-before-orig-home-desktop.png", "P13-before-orig-home-mobile.png",
+      "P13-before-orig-sign-desktop.png", "P13-before-orig-sign-mobile.png",
+      "P13-before-orig-sign-filled-desktop.png",
+      "P13-before-orig-value-desktop.png", "P13-before-orig-value-mobile.png",
+      "P13-before-orig-formatter-desktop.png", "P13-before-orig-formatter-mobile.png",
+      "P13-before-orig-format-desktop.png", "P13-before-orig-format-mobile.png",
+      "P13-before-orig-calc-desktop.png", "P13-before-orig-calc-mobile.png"
+    ],
+    "after": [
+      "P13-after-local-home-desktop.png", "P13-after-local-home-mobile.png",
+      "P13-after-local-sign-desktop.png", "P13-after-local-sign-mobile.png",
+      "P13-after-local-value-desktop.png", "P13-after-local-value-mobile.png",
+      "P13-after-local-formatter-desktop.png", "P13-after-local-formatter-mobile.png",
+      "P13-after-local-formatter-result-desktop.png",
+      "P13-after-local-format-desktop.png", "P13-after-local-format-mobile.png",
+      "P13-after-local-format-mtga-desktop.png", "P13-after-local-format-mtga-mobile.png",
+      "P13-after-local-format-usd-desktop.png", "P13-after-local-format-usd-mobile.png",
+      "P13-after-local-calc-desktop.png", "P13-after-local-calc-mobile.png",
+      "P13-after-orig-home-desktop.png", "P13-after-orig-home-mobile.png",
+      "P13-after-orig-sign-desktop.png", "P13-after-orig-sign-mobile.png",
+      "P13-after-orig-value-desktop.png", "P13-after-orig-value-mobile.png",
+      "P13-after-orig-formatter-desktop.png", "P13-after-orig-formatter-mobile.png",
+      "P13-after-orig-format-desktop.png", "P13-after-orig-format-mobile.png",
+      "P13-after-orig-calc-desktop.png", "P13-after-orig-calc-mobile.png"
+    ],
+    "notes": "All originals are live-site captures taken during this audit; after-orig calc files are byte-identical copies of before-orig calc because the original page/state was unchanged (home/sign/value/formatter/format originals were recaptured). Local before/after pairs are in worktree docs/visual-pass/parity-close-2026-12-23/ and copied to workspace shots/ (54 P13-* files).",
+    "workspace_shots": "/home/alvaro/.hermes/profiles/coding/cache/scratch/parity-close-2026-12-23/shots/ (54 P13-* files copied)"
+  },
+  "scores": {
+    "visual": "8/10 — legacy pages and embedded home now closely mirror the original observed Bootstrap-like structure: slate navbar, light hero, panels, teal sortable tables, wells, buttons, form layouts and mobile stacking; clean-room CSS avoids copying upstream assets and uses slightly darker accessible tokens; fixture data differs from live site (documented P13-G8).",
+    "functional": "9/10 — observed workflows re-driven: collection entry in €/$/MTGA, tier tabs, sortable deck tables, deck detail with wildcards/MTGA/Paper and sideboard, value result, formatter parsed input/BBCode/copy plus local HTML preview; all gate/CLI/HTTP/restart checks pass; live-only account/MTGA-log scraping remains out of scope by design.",
+    "a11y": "9/10 — browser DOM audit over 16 local states: h1 on every page, 0 unlabeled controls, skip link + landmarks + aria-current/aria-live, focus-visible outlines, no horizontal overflow at 390px, min sampled text contrast 4.63:1; formatter POST result spot-checked. No automated Playwright a11y.js package was used; audit script was inline browser JS saved as P13-a11y-final.json.",
+    "notes": "X11 desktop computer_use unavailable; headless Chromium session swarm-p13 used. Pythonanywhere originals intermittently exceeded the 5s CDP IPC timeout; original POST result pages were observed with curl and parsed as rendered HTML/text. No upstream source inspected; fixtures untouched."
+  },
+  "parity_rows_added_or_changed": [
+    "P13-11 evidence updated to record original-style shell, /sign USD+MTGA checkbox actions, /Standard/$, /Standard/mtga wildcard mode, /calc MTGA/Paper sections, Cards Not Recognised tables, formatter Clear Deck/Parsed Input/Copy BBCode, and 390px no-overflow. 14 rows unchanged; no rows added."
+  ],
+  "gates": {
+    "gate": "CARGO_TARGET_DIR=$PWD/target bash scripts/gate-port-p13-best-mtg-deck.sh -> parity rows: 14; pass=10 blocked=0 out-of-scope=4; fixture sha256 cards 78334f75…, formats 1ddda6e8…, index 425abd2b…, migration 834df836…; 10 tests pass; CLI version ok port-p13-best-mtg-deck 0.1.0; single binary without external runtime PATH ok; CLI walk PASS; healthz PASS; HTTP walk PASS; restart persistence PASS; smoke walk PASS; P13 gate: PASS (EXIT=0)",
+    "mutation": "bash scripts/mutate-p13-best-mtg-deck.sh -> killed 5/5 (basic land injection count, cards-needed accounting, collection tab cleaning, arena wildcard accounting, deck formatter title exceptions); 10 tests pass; mutations killed: 5 (all restored files touched and verified)",
+    "a11y": "Inline browser DOM audit via browser_exec session swarm-p13 at 1280x900 and 390x844 over 16 local states (home/sign/value/formatter/format/format-mtga/format-usd/calc × desktop/mobile): all overflow false, h1>=1, 0 unlabeled controls, min sampled contrast 4.63:1; plus formatter POST result spot check (h1=1, overflow false, Copy BBCode white on #2d7a2d); saved docs/visual-pass/parity-close-2026-12-23/P13-a11y-final.json",
+    "visual": "Paired before/after screenshots captured with browser_exec (headless Chromium) desktop 1280x900 + mobile 390x844 for local and live original; overflow measured on every walked local page; vision_analyze checked home, format, formatter, calc original vs after; before format-mobile 495px and calc-mobile 463px -> after 390px both",
+    "check_parity": "bash scripts/check-parity.sh -> parity ok: 46 files, 836 rows, pass=697 blocked=3 out-of-scope=136 (P13-11 evidence edited)"
+  },
+  "blocked": [],
+  "escalation": [
+    "P13-G8: live original exposes Timeless and 404s Penny while embedded synthetic fixtures list Penny and omit Timeless; fixtures are sha256-pinned synthetic data, so no change made. Maintainers should decide if the fixture tier set should be updated in a separate synthetic-fixture revision."
+  ]
+}

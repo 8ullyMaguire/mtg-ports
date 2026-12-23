@@ -1,0 +1,176 @@
+{
+ "agent": "agent-33",
+ "port": "P24",
+ "crate": "port-p24-mtg-analysis-suite",
+ "branch": "parity/p24-mtg-analysis-suite",
+ "commit": "ea35d492e8f83e52ead5a9c786190f2e03fdaad6",
+ "original_method/url": "Strictly black-box; X11 computer_use unavailable, headless Chromium (browser_exec session swarm-p24) at 1280x900 and 390x844. senseis-top: live https://senseis.top (Life Totals, /rooms, /rooms/join create form, /settings, /settings/help). mtgas: http://mogg.fr returned HTTP 200 to curl (13,209 bytes) but direct Chromium navigation failed to chrome-error://chromewebdata/, so rendered pages were observed via Wayback snapshot https://web.archive.org/web/20260814183418/http://mogg.fr/. mtgnode: no hosted app found; only the rendered public GitHub README https://github.com/Yomguithereal/mtgnode was observable (its Node/Sails/socket.io app was not runnable without inspecting/cloning upstream source). No upstream source, checkout, assets, CSS, card data or fixtures were read or copied.",
+ "build": "CARGO_TARGET_DIR=$PWD/target cargo build --release -p port-p24-mtg-analysis-suite (Finished release profile; binary target/release/port-p24-mtg-analysis-suite; 32 unit tests pass)",
+ "launch": "./target/release/port-p24-mtg-analysis-suite --headless --data-dir /tmp/p24-data serve --addr 127.0.0.1:18624; GET /healthz status ok, routes=64, ui_assets>=4, runtime=rust-single-binary, source_mode=fixtures-only. Server stopped before report.",
+ "surfaces_walked": [
+  "Original senseis-top (live): Life Totals life-counter view (large total, -/+, Reset Life), Rooms list, Create room form (roomId/userId/password + Cancel/Create), Settings, Help, desktop 1280x900 and mobile 390x844 (no horizontal overflow).",
+  "Original mtgas: Wayback 2026-08-14 render of mogg.fr main page \u2014 header nav, Shoutbox, Tournaments (Join/Create/View), Duels, Decks (New deck / From your computer / From a website), desktop and mobile.",
+  "Original mtgnode: rendered GitHub README only (main lobby, deck builder, self-play/debug zone, rooms; Node/socket.io/Sails app not hosted, not runnable).",
+  "Local before: bare light stacked form page, 22 buttons / 6 forms / 75 ids, 4 unlabeled buttons (next-turn, save-deck, self-play-button, Load in seat), truncated room-kind select and share-link placeholder, no branding/nav/chips, docH 2509 desktop / 4889 mobile.",
+  "Local after: branded purple shell with skip link, section tab bar, live chips, labelled forms, seat cards with life +/- controls and counters, exact set-life tool, spectator join, tabletop card action buttons + drag/drop, local image upload/gallery/preview, lobby join/spectate, self-play, local accounts, saved deck View/Delete, sets browser, deck parser, history summary, game log; desktop and mobile screenshots captured with no horizontal overflow (sw==390 on mobile).",
+  "Browser workflow driven after fix at 1280x900: create self-play room, load fixture deck, draw x2, play card, attack target seat 2, set life to 31, join spectator (fallback id on USER_EXISTS), upload fixtures/local-card.svg as Sol Ring (base64), parse sample deck (14 cards, 11 main/3 sideboard), View deck detail table; mobile 390x844 all five sections and overflow check."
+ ],
+ "gaps": [
+  {
+   "id": "P24-G1",
+   "severity": "P1",
+   "type": "visual/ux",
+   "evidence": "Before local UI was an unbranded light stack of forms (P24-before-local-home-{desktop,mobile}.png), while live senseis-top renders a dark purple branded life counter with tab bar, large life total and -/+ pair (P24-before-orig-senseis-life-*.png) and mtgas renders structured nav/sections (P24-before-orig-mtgas-home-desktop.png).",
+   "files": [
+    "crates/port-p24-mtg-analysis-suite/assets/index.html",
+    "crates/port-p24-mtg-analysis-suite/assets/style.css"
+   ],
+   "fix": "Clean-room branded shell: dark-purple gradient header with own glyph mark, section tab bar, session chips, purple accent card system, seat cards with large life totals and gradient +/- controls, responsive grids; no original art/fonts/markup copied.",
+   "status": "fixed"
+  },
+  {
+   "id": "P24-G2",
+   "severity": "P1",
+   "type": "a11y",
+   "evidence": "Baseline DOM audit found 4 buttons without accessible names: next-turn, save-deck, self-play-button, 'Load in seat'; initial post-redesign a11y.js run also found SPAN.brand-mark contrast 2.72 < 3.",
+   "files": [
+    "crates/port-p24-mtg-analysis-suite/assets/index.html",
+    "crates/port-p24-mtg-analysis-suite/assets/style.css",
+    "crates/port-p24-mtg-analysis-suite/assets/app.js"
+   ],
+   "fix": "Added visible labels/aria-labels, skip link, main landmark, aria-live status/log/history regions, labelled deck/seat controls; darkened brand-mark gradient. Re-run a11y.js: PASS issues=0.",
+   "status": "fixed"
+  },
+  {
+   "id": "P24-G3",
+   "severity": "P1",
+   "type": "functional/tabletop",
+   "evidence": "Baseline tabletop relied on mouse drag/drop and card click; no keyboard/touch Play, Tap/Untap, Attack target or zone-move controls, so the mtgas/mtgnode tabletop workflow was not operable by buttons.",
+   "files": [
+    "crates/port-p24-mtg-analysis-suite/assets/index.html",
+    "crates/port-p24-mtg-analysis-suite/assets/app.js",
+    "crates/port-p24-mtg-analysis-suite/src/tests.rs"
+   ],
+   "fix": "Added per-card action buttons wired to PLAY_CARD, TAP/UNTAP, ATTACK (target-seat input), MOVE_CARD to graveyard/exile/hand, retained drag-drop dropzones; verified in browser: Mountain played to battlefield, attacked seat 2, moved to graveyard; zone counts update.",
+   "status": "fixed"
+  },
+  {
+   "id": "P24-G4",
+   "severity": "P1",
+   "type": "functional/life-counter",
+   "evidence": "Baseline had no exact set-life UI, no history summary and no spectator-join control even though senseis-top rooms support spectators and life controls.",
+   "files": [
+    "crates/port-p24-mtg-analysis-suite/assets/index.html",
+    "crates/port-p24-mtg-analysis-suite/assets/app.js"
+   ],
+   "fix": "Added Set life form (SET_LIFE_REQUEST), Join as spectator button (with USER_EXISTS fallback id for a seated user), room history summary and richer live game-log formatting; browser verified life 31 and '2 online \u00b7 1 spectator'.",
+   "status": "fixed"
+  },
+  {
+   "id": "P24-G5",
+   "severity": "P1",
+   "type": "functional/deck-builder",
+   "evidence": "Baseline deck builder only searched cards; saved decks had no View detail/Delete controls, sets were not browsable and the parser had no in-page form/status (mtgnode README describes deck building from a card search + room/game flow).",
+   "files": [
+    "crates/port-p24-mtg-analysis-suite/assets/index.html",
+    "crates/port-p24-mtg-analysis-suite/assets/app.js"
+   ],
+   "fix": "Added sets browser buttons, deck-list parser form with main/sideboard counts and unresolved status, deck picker for LOAD_DECK, saved-deck View table (caption/column headers) and Delete, local account register/login/sign-out, lobby Join/Spectate buttons; verified by DOM/browser walk.",
+   "status": "fixed"
+  },
+  {
+   "id": "P24-G6",
+   "severity": "P1",
+   "type": "functional/local-images",
+   "evidence": "Baseline had no browser UI to import local card art although /api/images existed; the HTTP handler also only accepted raw `content` strings, not browser file upload payloads.",
+   "files": [
+    "crates/port-p24-mtg-analysis-suite/src/main.rs",
+    "crates/port-p24-mtg-analysis-suite/assets/index.html",
+    "crates/port-p24-mtg-analysis-suite/assets/app.js",
+    "crates/port-p24-mtg-analysis-suite/src/tests.rs"
+   ],
+   "fix": "Added pure-Rust base64 decoder + `content_base64` support and 8 MiB body limit on POST /api/images, UI file picker (SVG/PNG/JPG/WEBP/GIF <=4 MiB), local gallery and card preview. Browser uploaded fixtures/local-card.svg as Sol Ring: /api/images/sol-ring served, status shows local only/remote fetch disabled; unit test round-trips base64 and import.",
+   "status": "fixed"
+  },
+  {
+   "id": "P24-G7",
+   "severity": "P2",
+   "type": "ux/status",
+   "evidence": "Baseline status/presence text was minimal ('Not connected.' / 'Presence: offline'), with no session chips; stale localStorage reconnect could leave a misleading 'Reconnecting...' message after server data reset.",
+   "files": [
+    "crates/port-p24-mtg-analysis-suite/assets/index.html",
+    "crates/port-p24-mtg-analysis-suite/assets/app.js"
+   ],
+   "fix": "Added session chips (room, seats, catalogue, events, live), WS onopen status update, stale-room catch that clears p24.lastRoom and reports 'No saved room found', and live presence counts.",
+   "status": "fixed"
+  },
+  {
+   "id": "P24-G8",
+   "severity": "P2",
+   "type": "responsive/visual",
+   "evidence": "Baseline vision audit showed truncated room-kind select option ('senseis-top life counte'), truncated share placeholder and collapsed seat select; form/table content overflowed long on mobile (docH 4889).",
+   "files": [
+    "crates/port-p24-mtg-analysis-suite/assets/style.css",
+    "crates/port-p24-mtg-analysis-suite/assets/index.html"
+   ],
+   "fix": "Full-width controls and single-column mobile layout at <=720px, non-truncating section labels, scrollable table wrapper, stacked action buttons; measured sw==390 and zero overflowing elements at 390x844.",
+   "status": "fixed"
+  },
+  {
+   "id": "P24-G9",
+   "severity": "P3",
+   "type": "scope/original-availability",
+   "evidence": "mtgnode has no live deployment and is a Node/Sails/socket.io app; mtgas live page failed to render in headless Chromium (curl 200) and was observed via Wayback. Only senseis-top was directly live-rendered.",
+   "files": [
+    "crates/port-p24-mtg-analysis-suite/NOTICE.md"
+   ],
+   "fix": "Recorded observation methods truthfully in NOTICE/report; implemented only UI/behaviour supported by documented P24 CSV rows and existing protocol; no invented original data or parity rows added.",
+   "status": "blocked-for-direct-original-render"
+  }
+ ],
+ "screenshots": {
+  "before": [
+   "docs/visual-pass/parity-close-2026-12-23/P24-before-local-{home,life,tabletop,lobby,deckbuilder}-{desktop,mobile}.png",
+   "docs/visual-pass/parity-close-2026-12-23/P24-before-orig-senseis-{life,rooms,create,settings,help,life-plus}-{desktop,mobile}.png",
+   "docs/visual-pass/parity-close-2026-12-23/P24-before-orig-mtgas-home-{desktop,mobile}.png",
+   "docs/visual-pass/parity-close-2026-12-23/P24-before-orig-mtgnode-readme-{desktop,mobile}.png"
+  ],
+  "after": [
+   "docs/visual-pass/parity-close-2026-12-23/P24-after-local-{home,life,tabletop,lobby,deckbuilder}-{desktop,mobile}.png",
+   "docs/visual-pass/parity-close-2026-12-23/P24-after-local-{home,life,tabletop,lobby,deckbuilder}-populated-desktop.png",
+   "docs/visual-pass/parity-close-2026-12-23/a11y-p24/latest.json",
+   "docs/visual-pass/parity-close-2026-12-23/audit-p24/metrics.json",
+   "docs/visual-pass/parity-close-2026-12-23/gate-p24.log"
+  ]
+ },
+ "scores": {
+  "visual": 0.88,
+  "functional": 0.9,
+  "a11y": 1.0,
+  "notes": "Clean-room purple shell, section nav, cards and responsive layout capture the observable senseis-top/mtgas/mtgnode suite structure without copying original art or markup. Browser-driven workflows verified for rooms, life, tabletop actions, spectators, images, parser and decks; a11y.js issues=0 and audit.js PASS at 1280x900/390x844. Exact original pixel/DOM parity remains out-of-scope per P24a-10/P24b-11/P24c-13; mtgas/mtgnode originals could not be directly run as black boxes."
+ },
+ "parity_rows_added_or_changed": {
+  "added": [],
+  "changed": [
+   "P24a-01 evidence updated for skip link, card action buttons, set/deck/parser/image sections",
+   "P24a-03 evidence updated for per-card Play/Tap/Untap/Attack/Move buttons alongside drag-drop",
+   "P24b-06 evidence updated for keyboard/touch per-card action buttons",
+   "P24b-07 evidence updated for UI base64 file upload and local gallery/preview"
+  ],
+  "counts": "P24 CSV remains 36 rows; check-parity overall: 46 files, 836 rows, pass=697 blocked=3 out-of-scope=136"
+ },
+ "gates": {
+  "gate": "PASS: `bash scripts/gate-port-p24-mtg-analysis-suite.sh` exit 0; CLI smoke PASS; HTTP+WS smoke PASS; HTTP restart persistence PASS; mutation battery 10/10 killed; 'P24 gate: PASS' (full log docs/visual-pass/parity-close-2026-12-23/gate-p24.log)",
+  "mutation": "PASS: `bash scripts/mutate-p24-mtg-analysis-suite.sh` -> 10/10 killed; restored core.rs sha256 e85c971a9f8dd6944b9c6141b546b6c68dac491f9a592d6f639d86be0c6255df; restored store.rs sha256 1d5a0c7b6ddf4dd47cbe14180336ea0f8add1b03e4962c48c5be1468f6e573da",
+  "a11y": "PASS port-p24-mtg-analysis-suite issues=0 (AUDITED 1 passed=1 failed=0); initial red-design run had 1 contrast finding (brand-mark 2.72), fixed then re-run 0 issues",
+  "visual": "PASS port-p24-mtg-analysis-suite (AUDITED 1 passed=1 failed=0); desktop/iOS-emulated mobile sw<=cw and no bad elements; browser mobile check sw=390/iw=390, zero overflowing elements",
+  "check_parity": "parity ok: 46 files, 836 rows, pass=697 blocked=3 out-of-scope=136"
+ },
+ "blocked": [
+  "mtgnode original app is not hosted and requires upstream Node/Sails/socket.io runtime; only the rendered GitHub README was observable as black box \u2014 no direct app run.",
+  "mtgas live http://mogg.fr returned HTTP 200 to curl but direct headless Chromium navigation produced chrome-error://chromewebdata/ and empty body; rendered observation used Wayback snapshot 2025/2026-08-14.",
+  "X11 desktop computer_use unavailable (recorded tooling constraint); headless Chromium browser_exec session swarm-p24 used for both sides.",
+  "Exact pixel/DOM parity and listed out-of-scope rows (P24a-10, P24b-11, P24c-13, P24c-04) remain out-of-scope as documented in CSV."
+ ],
+ "escalation": "None required. All claimed fixes have before/after screenshots, browser functional walk, gate PASS, mutation 10/10, a11y 0 issues, visual audit PASS and check-parity PASS. Original-side direct-run limitations are recorded honestly; no data or evidence invented."
+}
