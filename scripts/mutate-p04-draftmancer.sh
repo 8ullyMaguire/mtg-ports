@@ -7,12 +7,15 @@ export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$PWD/target}"
 ROOT="$PWD"
 DRAFT="$ROOT/crates/port-p04-draftmancer/src/draft.rs"
 CORE="$ROOT/crates/port-p04-draftmancer/src/core.rs"
+UI="$ROOT/crates/port-p04-draftmancer/src/ui.rs"
 BACKUP="$(mktemp -d "${TMPDIR:-/tmp}/p04-mutate.XXXXXX")"
 cp "$DRAFT" "$BACKUP/draft.rs"
 cp "$CORE" "$BACKUP/core.rs"
+cp "$UI" "$BACKUP/ui.rs"
 restore() {
   cp "$BACKUP/draft.rs" "$DRAFT"
   cp "$BACKUP/core.rs" "$CORE"
+  cp "$BACKUP/ui.rs" "$UI"
 }
 cleanup() {
   restore
@@ -62,6 +65,16 @@ mutate "$DRAFT" \
   'TOURNAMENT_TIMER[remaining.min(TOURNAMENT_TIMER.len() - 1)]' \
   'TOURNAMENT_TIMER[0]' \
   'tournament timer ladder collapsed to zero'
+
+mutate "$UI" \
+  '<span id="pick-prompt" class="prompt">Pick a card</span>' \
+  '<span id="pick-prompt" class="prompt">Pick something</span>' \
+  'embedded draft client pick prompt removed'
+
+mutate "$UI" \
+  'btn.addEventListener("dblclick", function (ev) { ev.preventDefault(); doPick(index); });' \
+  'btn.addEventListener("dblclick", function (ev) { ev.preventDefault(); });' \
+  'draft client double-click pick wired out'
 
 echo "mutation kills: $kills/$total"
 test "$kills" -eq "$total"

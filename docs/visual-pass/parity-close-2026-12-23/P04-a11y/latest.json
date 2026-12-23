@@ -1,0 +1,70 @@
+[
+ {
+  "name": "port-p04-draftmancer",
+  "port": 19104,
+  "issues": [],
+  "counts": {
+   "headings": 9,
+   "focusables": 61
+  },
+  "focus": [
+   {
+    "tag": "input",
+    "name": "user-name",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "select",
+    "name": "Card Language",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "GAME LOGS",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "Session id",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "button",
+    "name": "LOAD SESSION",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "select",
+    "name": "Core Set 2021 (M21)\nDominaria (DOM)",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "Number of draft bots",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   },
+   {
+    "tag": "input",
+    "name": "Pick timer seconds",
+    "outlineStyle": "solid",
+    "outlineWidth": 3,
+    "boxShadow": "none"
+   }
+  ],
+  "ok": true
+ }
+]

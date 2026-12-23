@@ -16,9 +16,9 @@ csv_path = root / "parity/P04-draftmancer.csv"
 rows = list(csv.DictReader(csv_path.open(newline="", encoding="utf-8")))
 cols = ["id", "upstream", "surface", "behavior", "test", "status", "evidence"]
 assert list(rows[0].keys()) == cols, f"columns mismatch: {list(rows[0].keys())}"
-assert len(rows) == 32, f"expected 32 P04 rows, got {len(rows)}"
+assert len(rows) == 33, f"expected 33 P04 rows, got {len(rows)}"
 ids = [r["id"] for r in rows]
-assert ids == [str(i) for i in range(1, 33)], f"row ids not 1..32: {ids}"
+assert ids == [str(i) for i in range(1, 34)], f"row ids not 1..33: {ids}"
 tests_src = (root / "crates/port-p04-draftmancer/src/tests.rs").read_text(encoding="utf-8")
 for r in rows:
     for c in cols:
@@ -208,6 +208,17 @@ assert code == 200 and body == "ok"
 code, ui = req("GET", "/")
 assert code == 200 and "Draftmancer port (P04)" in ui and "no Node runtime" in ui and "WS /ws" in ui
 assert "--accent" in ui and "@media (max-width: 720px)" in ui and "viewport" in ui
+# clean-room interactive draft client (observed original workflow): landmarks, labels,
+# pack pick grid, suggestions, deck export, settings/log dialogs and WS live updates
+for needle in [
+    'role="banner"', '<main id="main"', 'Welcome to Draftmancer.com!', 'Your Pack',
+    'Pick a card', 'Additional Session Settings', 'Game Logs', 'Bot Suggestions',
+    'Deck (0 + 0)', 'Sideboard (0)', 'data-mode="booster"', 'data-mode="jumpstart"',
+    'for="user-name"', 'for="session-id"', 'for="opt-hidepicks"', 'aria-live',
+    'dblclick', '/api/rooms', '/pick', '/suggest', '/options', '/api/logs', '/ws?room=',
+]:
+    assert needle in ui, f"UI missing interactive client needle: {needle}"
+assert "cards.scryfall.io" not in ui and "<script src" not in ui and "fonts.googleapis" not in ui
 code, asset = req("GET", "/README.txt")
 assert code == 200
 code, nf = req("GET", "/api/does-not-exist", expect=404)
