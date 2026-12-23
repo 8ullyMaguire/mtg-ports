@@ -235,6 +235,7 @@ assert health['status'] == 'ok' and health['port'] == 'p03-cubecobra' and health
 assert health['ui'] == 'embedded' and health['ui_assets'] >= 1 and health['catalogue_cards'] == 11, health
 ui = req('GET', '/', raw=True)[2].decode()
 assert 'CubeCobra local port' in ui and '<form' in ui and '--accent' in ui and '(max-width: 720px)' in ui and 'minmax(0, 1fr)' in ui, 'embedded UI missing markers'
+assert all(m in ui for m in ['class="hero"', 'id="cube-list" class="cube-grid"', 'id="cube-view"', 'id="pack-view"', 'id="analytics-view"', 'id="tags-view"', 'id="history-view"', 'aria-expanded', 'position: sticky', 'id="toast"']), 'embedded UI missing parity-close markers'
 assert jget('/api/definitely-missing', 404)['code'] == 'not_found'
 
 assert jget('/api/cubes?q=owner:fixture%20tag:fixture')['total'] == 1
