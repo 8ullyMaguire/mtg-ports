@@ -10,6 +10,7 @@ use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 pub const MIGRATION: (&str, &str) = ("0001_init", include_str!("../migrations/0001_init.sql"));
+pub const MIGRATION_MANA: (&str, &str) = ("0002_cards_mana", include_str!("../migrations/0002_cards_mana.sql"));
 pub const PORT_ID: &str = "p10-gatherling";
 
 pub fn now_unix() -> i64 {
@@ -17,7 +18,7 @@ pub fn now_unix() -> i64 {
 }
 
 pub fn open_store(data_dir: &Path) -> AnyResult<Connection> {
-    let conn = open_db(data_dir, &[MIGRATION])?;
+    let conn = open_db(data_dir, &[MIGRATION, MIGRATION_MANA])?;
     seed_fixtures(&conn, data_dir)?;
     Ok(conn)
 }
@@ -26,8 +27,8 @@ fn seed_fixtures(conn: &Connection, data_dir: &Path) -> AnyResult<()> {
     let card_count: i64 = conn.query_row("SELECT COUNT(*) FROM cards", [], |r| r.get(0))?;
     if card_count == 0 {
         let mut stmt = conn.prepare(
-            "INSERT OR IGNORE INTO cards(name, scryfall_id, type_line, rarity, set_code, legalities)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+            "INSERT OR IGNORE INTO cards(name, scryfall_id, type_line, rarity, set_code, legalities, mana_cost, cmc)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
         )?;
         for line in FIXTURE_CARDS.lines().filter(|l| !l.trim().is_empty()) {
             let v: Value = serde_json::from_str(line)?;
@@ -42,7 +43,9 @@ fn seed_fixtures(conn: &Connection, data_dir: &Path) -> AnyResult<()> {
                 v["type_line"].as_str().unwrap_or(""),
                 v["rarity"].as_str(),
                 v["set"].as_str(),
-                legalities
+                legalities,
+                v["mana_cost"].as_str().unwrap_or(""),
+                v["cmc"].as_f64().unwrap_or(0.0)
             ])?;
         }
         let hash = sha256_hex(FIXTURE_CARDS.as_bytes());
@@ -435,7 +438,7 @@ pub fn repr_series(conn: &Connection, name: &str) -> Result<Value, PortErr> {
     let recent: Option<(i64, i64, i64, String)> = conn
         .query_row(
             "SELECT id, season, number, name FROM events WHERE series=?1
-              ORDER BY start DESC, season DESC, number DESC LIMIT 1",
+              ORDER BY (active=1 OR finalized=1) DESC, start DESC, season DESC, number DESC LIMIT 1",
             params![name],
             |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
         )
@@ -2207,6 +2210,429 @@ pub fn ratings_rows(
 }
 
 // ---------------------------------------------------------------------------
+// Portal statistics, ratings leaderboard, deck search, profiles and metagame
+// ---------------------------------------------------------------------------
+
+/// Aggregate counters rendered on the portal home page (clean-room replacement
+/// for the original site statistics panel).
+pub fn site_stats(conn: &Connection) -> Result<Value, PortErr> {
+    let count = |sql: &str| -> i64 { conn.query_row(sql, [], |r| r.get::<_, i64>(0)).unwrap_or(0) };
+    Ok(json!({
+        "decks": count("SELECT COUNT(*) FROM decks"),
+        "unique_decks": count("SELECT COUNT(*) FROM (SELECT DISTINCT lower(name), lower(playername) FROM decks)"),
+        "matches": count("SELECT COUNT(*) FROM matches"),
+        "events": count("SELECT COUNT(*) FROM events"),
+        "players": count("SELECT COUNT(*) FROM players"),
+        "verified": count("SELECT COUNT(*) FROM players WHERE verified=1"),
+        "series": count("SELECT COUNT(*) FROM series"),
+        "formats": count("SELECT COUNT(*) FROM formats")
+    }))
+}
+
+/// Latest rating per player for one rating format, ranked high to low.
+pub fn ratings_leaderboard(conn: &Connection, format: Option<&str>) -> Result<Value, PortErr> {
+    let fmt = format.filter(|f| !f.trim().is_empty()).unwrap_or("Composite");
+    let latest_updated: Option<String> = conn
+        .query_row("SELECT MAX(updated) FROM ratings WHERE format=?1", params![fmt], |r| r.get(0))
+        .optional()?
+        .flatten();
+    let mut stmt = conn.prepare(
+        "SELECT r.player, r.rating, r.wins, r.losses, r.event, r.updated
+           FROM ratings r
+          WHERE r.format=?1
+            AND r.id = (SELECT MAX(r2.id) FROM ratings r2
+                         WHERE lower(r2.player)=lower(r.player) AND r2.format=r.format)
+          ORDER BY r.rating DESC, lower(r.player)",
+    )?;
+    let rows: Vec<Value> = stmt
+        .query_map(params![fmt], |r| {
+            Ok(json!({
+                "player": r.get::<_, String>(0)?,
+                "rating": r.get::<_, i64>(1)?,
+                "wins": r.get::<_, i64>(2)?,
+                "losses": r.get::<_, i64>(3)?,
+                "event": r.get::<_, String>(4)?,
+                "updated": r.get::<_, String>(5)?
+            }))
+        })?
+        .collect::<Result<Vec<_>, _>>()?;
+    let mut out = Vec::new();
+    for (idx, mut row) in rows.into_iter().enumerate() {
+        if let Some(obj) = row.as_object_mut() {
+            obj.insert("rank".into(), json!(idx + 1));
+            let w = obj.get("wins").and_then(|v| v.as_i64()).unwrap_or(0);
+            let l = obj.get("losses").and_then(|v| v.as_i64()).unwrap_or(0);
+            obj.insert("matches".into(), json!(w + l));
+        }
+        out.push(row);
+    }
+    Ok(json!({"format": fmt, "updated": latest_updated, "rows": out, "count": out.len()}))
+}
+
+/// Deck search across player, card name, format, archetype, series and medal.
+/// `played` counts registrations of the same deck name by the same player.
+pub fn deck_search(
+    conn: &Connection,
+    player: Option<&str>,
+    card: Option<&str>,
+    format: Option<&str>,
+    archetype: Option<&str>,
+    series: Option<&str>,
+    medal: Option<&str>,
+    limit: usize,
+) -> Result<Value, PortErr> {
+    let mut sql = String::from(
+        "SELECT d.id, d.name, d.playername, d.archetype, d.format, e.name, e.series, en.medal, d.created_date,
+                (SELECT COUNT(*) FROM decks d2 WHERE lower(d2.name)=lower(d.name) AND lower(d2.playername)=lower(d.playername)) AS played
+           FROM decks d
+           JOIN entries en ON en.deck_id=d.id
+           JOIN events e ON e.id=en.event_id
+          WHERE 1=1",
+    );
+    let mut args: Vec<String> = Vec::new();
+    if let Some(p) = player.filter(|s| !s.trim().is_empty()) {
+        sql.push_str(" AND (lower(d.playername) LIKE '%' || lower(?) || '%' OR lower(en.player) LIKE '%' || lower(?) || '%')");
+        args.push(p.trim().to_string());
+        args.push(p.trim().to_string());
+    }
+    if let Some(c) = card.filter(|s| !s.trim().is_empty()) {
+        sql.push_str(" AND EXISTS (SELECT 1 FROM deckcontents dc WHERE dc.deck=d.id AND lower(dc.card) LIKE '%' || lower(?) || '%')");
+        args.push(c.trim().to_string());
+    }
+    if let Some(f) = format.filter(|s| !s.trim().is_empty()) {
+        sql.push_str(" AND (lower(d.format)=lower(?) OR lower(e.format)=lower(?))");
+        args.push(f.trim().to_string());
+        args.push(f.trim().to_string());
+    }
+    if let Some(a) = archetype.filter(|s| !s.trim().is_empty()) {
+        sql.push_str(" AND lower(d.archetype)=lower(?)");
+        args.push(a.trim().to_string());
+    }
+    if let Some(s) = series.filter(|s| !s.trim().is_empty()) {
+        sql.push_str(" AND lower(e.series)=lower(?)");
+        args.push(s.trim().to_string());
+    }
+    if let Some(m) = medal.filter(|s| !s.trim().is_empty()) {
+        sql.push_str(" AND lower(en.medal)=lower(?)");
+        args.push(m.trim().to_string());
+    }
+    let mut stmt = conn.prepare(&sql)?;
+    let mut rows: Vec<Value> = stmt
+        .query_map(params_from_iter(args.iter()), |r| {
+            Ok(json!({
+                "id": r.get::<_, i64>(0)?,
+                "name": r.get::<_, String>(1)?,
+                "playername": r.get::<_, String>(2)?,
+                "archetype": r.get::<_, String>(3)?,
+                "format": r.get::<_, String>(4)?,
+                "event": r.get::<_, String>(5)?,
+                "series": r.get::<_, String>(6)?,
+                "medal": r.get::<_, String>(7)?,
+                "created_date": r.get::<_, String>(8)?,
+                "played": r.get::<_, i64>(9)?
+            }))
+        })?
+        .collect::<Result<Vec<_>, _>>()?;
+    // Aggregate decklists that share a name and player into one "most played" row,
+    // keeping the most recent registration for display.
+    rows.sort_by(|a, b| b["created_date"].as_str().unwrap_or("").cmp(a["created_date"].as_str().unwrap_or("")));
+    let mut seen_keys: Vec<String> = Vec::new();
+    rows.retain(|r| {
+        let key = format!(
+            "{}|{}",
+            r["name"].as_str().unwrap_or("").to_lowercase(),
+            r["playername"].as_str().unwrap_or("").to_lowercase()
+        );
+        if seen_keys.contains(&key) { false } else { seen_keys.push(key); true }
+    });
+    rows.sort_by(|a, b| {
+        let pa = a["played"].as_i64().unwrap_or(0);
+        let pb = b["played"].as_i64().unwrap_or(0);
+        pb.cmp(&pa)
+            .then_with(|| b["created_date"].as_str().unwrap_or("").cmp(a["created_date"].as_str().unwrap_or("")))
+            .then_with(|| a["name"].as_str().unwrap_or("").to_lowercase().cmp(&b["name"].as_str().unwrap_or("").to_lowercase()))
+    });
+    rows.truncate(limit.max(1));
+    Ok(json!({"decks": rows, "count": rows.len()}))
+}
+
+fn record_in_event(conn: &Connection, event: &str, player: &str) -> Result<(i64, i64, i64), PortErr> {
+    let row = conn.query_row(
+        "SELECT COALESCE(SUM(CASE WHEN (lower(m.playera)=lower(?2) AND m.result='A') OR (lower(m.playerb)=lower(?2) AND m.result='B') THEN 1 ELSE 0 END), 0),
+                COALESCE(SUM(CASE WHEN (lower(m.playera)=lower(?2) AND m.result='B') OR (lower(m.playerb)=lower(?2) AND m.result='A') THEN 1 ELSE 0 END), 0),
+                COALESCE(SUM(CASE WHEN m.result='D' THEN 1 ELSE 0 END), 0)
+           FROM matches m JOIN subevents s ON s.id=m.subevent
+          WHERE s.parent=?1 AND (lower(m.playera)=lower(?2) OR lower(m.playerb)=lower(?2))
+            AND m.result IN ('A','B','D')",
+        params![event, player],
+        |r| Ok((r.get::<_, i64>(0)?, r.get::<_, i64>(1)?, r.get::<_, i64>(2)?)),
+    )?;
+    Ok(row)
+}
+
+/// Metagame archetype percentages and per-archetype player breakdown for an event.
+pub fn event_metagame(conn: &Connection, event: &str) -> Result<Value, PortErr> {
+    let event_name = event_canonical(conn, event)?;
+    let mut stmt = conn.prepare(
+        "SELECT en.player, en.medal, en.deck_id, COALESCE(d.archetype, 'Unclassified'), COALESCE(d.name, '')
+           FROM entries en
+           JOIN events e ON e.id=en.event_id
+           LEFT JOIN decks d ON d.id=en.deck_id
+          WHERE e.name=?1
+          ORDER BY lower(en.player)",
+    )?;
+    let rows = stmt
+        .query_map(params![event_name], |r| {
+            Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?, r.get::<_, Option<i64>>(2)?, r.get::<_, String>(3)?, r.get::<_, String>(4)?))
+        })?
+        .collect::<Result<Vec<_>, _>>()?;
+    let total_entries = rows.len() as i64;
+    let mut grouped: BTreeMap<String, Vec<Value>> = BTreeMap::new();
+    for (player, medal, deck_id, archetype, deck_name) in rows {
+        let (wins, losses, draws) = record_in_event(conn, &event_name, &player)?;
+        grouped.entry(archetype).or_default().push(json!({
+            "player": player,
+            "medal": medal,
+            "deck": deck_id,
+            "deck_name": deck_name,
+            "wins": wins,
+            "losses": losses,
+            "draws": draws
+        }));
+    }
+    let mut archetypes = Vec::new();
+    let mut breakdown = Vec::new();
+    for (archetype, players) in grouped {
+        let n = players.len() as i64;
+        let pct = if total_entries > 0 { (n * 100) / total_entries } else { 0 };
+        archetypes.push(json!({"archetype": archetype, "players": n, "percent": pct}));
+        breakdown.push(json!({"archetype": archetype, "players": players}));
+    }
+    archetypes.sort_by(|a, b| {
+        b["players"].as_i64().unwrap_or(0).cmp(&a["players"].as_i64().unwrap_or(0))
+            .then_with(|| a["archetype"].as_str().unwrap_or("").cmp(b["archetype"].as_str().unwrap_or("")))
+    });
+    Ok(json!({"event": event_name, "players": total_entries, "archetypes": archetypes, "breakdown": breakdown}))
+}
+
+/// Matchup rows for a deck: round, outcome, score, opponent and opponent deck.
+pub fn deck_matchups(conn: &Connection, deck_id: i64) -> Result<Vec<Value>, PortErr> {
+    let d = repr_deck(conn, deck_id)?;
+    if d["found"].as_i64() != Some(1) {
+        return Ok(Vec::new());
+    }
+    let player = d["playername"].as_str().unwrap_or("").to_string();
+    let Some(event) = d["eventname"].as_str().map(|s| s.to_string()) else { return Ok(Vec::new()) };
+    let mut stmt = conn.prepare(
+        "SELECT COALESCE(d.name, '') FROM entries en LEFT JOIN decks d ON d.id=en.deck_id
+           JOIN events e ON e.id=en.event_id WHERE e.name=?1 AND lower(en.player)=lower(?2)",
+    )?;
+    let mut deck_of = |who: &str| -> String {
+        stmt.query_row(params![event, who], |r| r.get::<_, String>(0)).optional().ok().flatten().unwrap_or_default()
+    };
+    let mut out = Vec::new();
+    for m in get_matches(conn, &event)? {
+        let a = m["playera"].as_str().unwrap_or("");
+        let b = m["playerb"].as_str().unwrap_or("");
+        let is_a = a.eq_ignore_ascii_case(&player);
+        let is_b = b.eq_ignore_ascii_case(&player);
+        if !is_a && !is_b {
+            continue;
+        }
+        let result = m["result"].as_str().unwrap_or("");
+        let outcome = if result == "BYE" {
+            "Bye"
+        } else if result == "D" {
+            "Draw"
+        } else if (is_a && result == "A") || (is_b && result == "B") {
+            "Win"
+        } else if (is_a && result == "B") || (is_b && result == "A") {
+            "Loss"
+        } else {
+            "Pending"
+        };
+        let (wins, losses, opp) = if is_a {
+            (m["playera_wins"].as_i64().unwrap_or(0), m["playera_losses"].as_i64().unwrap_or(0), b.to_string())
+        } else {
+            (m["playerb_wins"].as_i64().unwrap_or(0), m["playerb_losses"].as_i64().unwrap_or(0), a.to_string())
+        };
+        out.push(json!({
+            "round": m["round"],
+            "outcome": outcome,
+            "score": format!("{wins}-{losses}"),
+            "opponent": opp,
+            "opponent_deck": if opp.eq_ignore_ascii_case(&player) { String::new() } else { deck_of(&opp) }
+        }));
+    }
+    Ok(out)
+}
+
+/// Mana symbol totals, mana curve buckets and average CMC for a deck maindeck.
+pub fn deck_mana_stats(conn: &Connection, deck_id: i64) -> Result<Value, PortErr> {
+    let mut stmt = conn.prepare(
+        "SELECT COALESCE(c.mana_cost, ''), COALESCE(c.cmc, 0.0), COALESCE(c.type_line, ''), dc.qty
+           FROM deckcontents dc LEFT JOIN cards c ON lower(c.name)=lower(dc.card)
+          WHERE dc.deck=?1 AND dc.issideboard=0",
+    )?;
+    let rows = stmt
+        .query_map(params![deck_id], |r| {
+            Ok((r.get::<_, String>(0)?, r.get::<_, f64>(1)?, r.get::<_, String>(2)?, r.get::<_, i64>(3)?))
+        })?
+        .collect::<Result<Vec<_>, _>>()?;
+    let mut sym: BTreeMap<String, i64> = BTreeMap::from([
+        ("W".to_string(), 0i64),
+        ("U".to_string(), 0i64),
+        ("B".to_string(), 0i64),
+        ("R".to_string(), 0i64),
+        ("G".to_string(), 0i64),
+        ("C".to_string(), 0i64),
+    ]);
+    let mut curve = [0i64; 8];
+    let mut cmc_sum = 0.0f64;
+    let mut spells = 0i64;
+    for (cost, cmc, type_line, qty) in rows {
+        let mut inside = false;
+        for ch in cost.chars() {
+            match ch {
+                '{' => inside = true,
+                '}' => inside = false,
+                c if inside && "WUBRGC".contains(c) => {
+                    if let Some(v) = sym.get_mut(&c.to_string()) {
+                        *v += qty;
+                    }
+                }
+                _ => {}
+            }
+        }
+        if type_line.contains("Land") {
+            continue;
+        }
+        let bucket = (cmc.floor() as usize).min(7);
+        curve[bucket] += qty;
+        cmc_sum += cmc * qty as f64;
+        spells += qty;
+    }
+    let total_symbols = sym.values().sum::<i64>();
+    let avg_cmc = if spells > 0 { cmc_sum / spells as f64 } else { 0.0 };
+    Ok(json!({
+        "symbols": sym,
+        "total_symbols": total_symbols,
+        "curve": curve,
+        "spell_count": spells,
+        "avg_cmc": (avg_cmc * 100.0).round() / 100.0
+    }))
+}
+
+/// Other decklists sharing this deck name (rendered as "This deck also played as").
+pub fn deck_other_plays(conn: &Connection, deck_id: i64) -> Result<Vec<Value>, PortErr> {
+    let d = repr_deck(conn, deck_id)?;
+    if d["found"].as_i64() != Some(1) {
+        return Ok(Vec::new());
+    }
+    let name = d["name"].as_str().unwrap_or("").to_string();
+    let mut stmt = conn.prepare(
+        "SELECT d.id, d.playername, d.name, COALESCE(e.name, ''), COALESCE(e.format, d.format)
+           FROM decks d
+           LEFT JOIN entries en ON en.deck_id=d.id
+           LEFT JOIN events e ON e.id=en.event_id
+          WHERE lower(d.name)=lower(?1) AND d.id != ?2
+          ORDER BY d.id LIMIT 10",
+    )?;
+    let rows = stmt
+        .query_map(params![name, deck_id], |r| {
+            Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?, r.get::<_, String>(2)?, r.get::<_, String>(3)?, r.get::<_, String>(4)?))
+        })?
+        .collect::<Result<Vec<_>, _>>()?;
+    let mut out = Vec::new();
+    for (id, player, dname, event, format) in rows {
+        let (wins, losses, draws) = if event.is_empty() { (0, 0, 0) } else { record_in_event(conn, &event, &player)? };
+        out.push(json!({"id": id, "player": player, "name": dname, "event": event, "format": format, "wins": wins, "losses": losses, "draws": draws}));
+    }
+    Ok(out)
+}
+
+/// Player profile summary used by profile.php: match record, favorite
+/// format/series, last active event, latest rating and medal decks.
+pub fn player_summary(conn: &Connection, name: &str) -> Result<Value, PortErr> {
+    let profile = player_json(conn, name, None)?;
+    let canonical = profile["name"].as_str().unwrap_or(name).to_string();
+    let (matches_played, wins, losses, draws) = conn.query_row(
+        "SELECT COUNT(*),
+                COALESCE(SUM(CASE WHEN (lower(m.playera)=lower(?1) AND m.result='A') OR (lower(m.playerb)=lower(?1) AND m.result='B') THEN 1 ELSE 0 END), 0),
+                COALESCE(SUM(CASE WHEN (lower(m.playera)=lower(?1) AND m.result='B') OR (lower(m.playerb)=lower(?1) AND m.result='A') THEN 1 ELSE 0 END), 0),
+                COALESCE(SUM(CASE WHEN m.result='D' THEN 1 ELSE 0 END), 0)
+           FROM matches m JOIN subevents s ON s.id=m.subevent
+          WHERE (lower(m.playera)=lower(?1) OR lower(m.playerb)=lower(?1)) AND m.result IN ('A','B','D')",
+        params![canonical],
+        |r| Ok((r.get::<_, i64>(0)?, r.get::<_, i64>(1)?, r.get::<_, i64>(2)?, r.get::<_, i64>(3)?)),
+    )?;
+    let total_entries: i64 = conn.query_row(
+        "SELECT COUNT(*) FROM entries WHERE lower(player)=lower(?1)", params![canonical], |r| r.get(0),
+    )?;
+    let fav = |col: &str| -> Option<Value> {
+        let sql = format!(
+            "SELECT e.{col}, COUNT(*) FROM entries en JOIN events e ON e.id=en.event_id
+              WHERE lower(en.player)=lower(?1) GROUP BY e.{col} ORDER BY COUNT(*) DESC, lower(e.{col}) LIMIT 1"
+        );
+        conn.query_row(&sql, params![canonical], |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?)))
+            .optional()
+            .ok()
+            .flatten()
+            .map(|(v, n)| {
+                let pct = if total_entries > 0 { ((n as f64) * 100.0 / total_entries as f64).round() as i64 } else { 0 };
+                json!({"name": v, "count": n, "percent": pct})
+            })
+    };
+    let favorite_format = fav("format");
+    let favorite_series = fav("series");
+    let last_active: Option<Value> = conn
+        .query_row(
+            "SELECT e.name, e.start FROM entries en JOIN events e ON e.id=en.event_id
+              WHERE lower(en.player)=lower(?1) ORDER BY e.start DESC, e.id DESC LIMIT 1",
+            params![canonical],
+            |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)),
+        )
+        .optional()?
+        .map(|(ev, start)| json!({"event": ev, "start": start}));
+    let rating: Option<i64> = conn
+        .query_row(
+            "SELECT rating FROM ratings WHERE lower(player)=lower(?1)
+              ORDER BY CASE WHEN format='Composite' THEN 0 ELSE 1 END, updated DESC, id DESC LIMIT 1",
+            params![canonical],
+            |r| r.get(0),
+        )
+        .optional()?;
+    let mut stmt = conn.prepare(
+        "SELECT en.deck_id, COALESCE(d.name, 'No deck'), e.name, en.medal
+           FROM entries en JOIN events e ON e.id=en.event_id LEFT JOIN decks d ON d.id=en.deck_id
+          WHERE lower(en.player)=lower(?1) AND en.medal != 'dot'
+          ORDER BY CASE en.medal WHEN '1st' THEN 0 WHEN '2nd' THEN 1 WHEN 'T4' THEN 2 WHEN 'T8' THEN 3 ELSE 4 END, e.start DESC",
+    )?;
+    let medals = stmt
+        .query_map(params![canonical], |r| {
+            Ok((r.get::<_, Option<i64>>(0)?, r.get::<_, String>(1)?, r.get::<_, String>(2)?, r.get::<_, String>(3)?))
+        })?
+        .collect::<Result<Vec<_>, _>>()?;
+    let mut medal_decks = Vec::new();
+    for (deck_id, deck_name, event, medal) in medals {
+        let (w, l, dr) = record_in_event(conn, &event, &canonical)?;
+        medal_decks.push(json!({"deck_id": deck_id, "deck_name": deck_name, "event": event, "medal": medal, "wins": w, "losses": l, "draws": dr}));
+    }
+    Ok(json!({
+        "profile": profile,
+        "matches_played": matches_played,
+        "wins": wins,
+        "losses": losses,
+        "draws": draws,
+        "rating": rating,
+        "favorite_format": favorite_format,
+        "favorite_series": favorite_series,
+        "last_active": last_active,
+        "medal_decks": medal_decks
+    }))
+}
+
+// ---------------------------------------------------------------------------
 // Judge calls, timers, coverage, invitations
 // ---------------------------------------------------------------------------
 
@@ -2674,10 +3100,11 @@ pub fn import_cards(conn: &Connection, data_dir: &Path, path: &Path) -> Result<V
     let mut imported = 0;
     let mut skipped = 0;
     let mut stmt = conn.prepare(
-        "INSERT INTO cards(name, scryfall_id, type_line, rarity, set_code, legalities)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+        "INSERT INTO cards(name, scryfall_id, type_line, rarity, set_code, legalities, mana_cost, cmc)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
          ON CONFLICT(name) DO UPDATE SET scryfall_id=excluded.scryfall_id, type_line=excluded.type_line,
-            rarity=excluded.rarity, set_code=excluded.set_code, legalities=excluded.legalities",
+            rarity=excluded.rarity, set_code=excluded.set_code, legalities=excluded.legalities,
+            mana_cost=excluded.mana_cost, cmc=excluded.cmc",
     )?;
     for line in text.lines().filter(|l| !l.trim().is_empty()) {
         let v: Value = serde_json::from_str(line).map_err(|e| PortErr::bad(format!("card json: {e}")))?;
@@ -2693,7 +3120,9 @@ pub fn import_cards(conn: &Connection, data_dir: &Path, path: &Path) -> Result<V
             v["type_line"].as_str().unwrap_or(""),
             v["rarity"].as_str(),
             v["set"].as_str(),
-            legalities
+            legalities,
+            v["mana_cost"].as_str().unwrap_or(""),
+            v["cmc"].as_f64().unwrap_or(0.0)
         ])?;
         imported += 1;
     }

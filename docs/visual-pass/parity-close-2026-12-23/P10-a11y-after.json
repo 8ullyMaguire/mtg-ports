@@ -1,0 +1,14 @@
+{
+ "a11y-home": {
+  "rc": 0,
+  "stdout": "PASS port-p10-gatherling issues=0\nAUDITED 1 passed=1 failed=0"
+ },
+ "audit-home": {
+  "rc": 0,
+  "stdout": "PASS port-p10-gatherling\nAUDITED 1 passed=1 failed=0"
+ },
+ "a11y-pages": {
+  "rc": 0,
+  "stdout": "PASS p10-home issues=0\nPASS p10-eventreport-list issues=0\nPASS p10-eventreport issues=0\nPASS p10-eventreport-active issues=0\nPASS p10-deck issues=0\nPASS p10-profile issues=0\nPASS p10-player issues=0\nPASS p10-series-dir issues=0\nPASS p10-series issues=0\nPASS p10-ratings issues=0\nPASS p10-decksearch issues=0\nPASS p10-register issues=0\nPASS p10-login issues=0\nPASS p10-forgot issues=0\nPASS p10-report issues=0\nAUDITED 15 passed=15 failed=0"
+ }
+}

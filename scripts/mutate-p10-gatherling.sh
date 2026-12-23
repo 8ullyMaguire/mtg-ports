@@ -59,6 +59,22 @@ run_mutation "match result winner letter flipped" \
   'let final_res = if aw2 > bw2 { "A" } else if bw2 > aw2 { "B" } else { "D" };' \
   'let final_res = if aw2 > bw2 { "B" } else if bw2 > aw2 { "A" } else { "D" };'
 
+run_mutation "verified player statistic inverted" \
+  '"verified": count("SELECT COUNT(*) FROM players WHERE verified=1"),' \
+  '"verified": count("SELECT COUNT(*) FROM players WHERE verified=0"),'
+
+run_mutation "ratings leaderboard sort flipped" \
+  'ORDER BY r.rating DESC, lower(r.player)' \
+  'ORDER BY r.rating ASC, lower(r.player)'
+
+run_mutation "metagame percentage denominator off by one" \
+  'let pct = if total_entries > 0 { (n * 100) / total_entries } else { 0 };' \
+  'let pct = if total_entries > 0 { (n * 100) / (total_entries + 1) } else { 0 };'
+
+run_mutation "average CMC divides by spell count + 1" \
+  'let avg_cmc = if spells > 0 { cmc_sum / spells as f64 } else { 0.0 };' \
+  'let avg_cmc = if spells > 0 { cmc_sum / (spells + 1) as f64 } else { 0.0 };'
+
 restore
 trap - EXIT
 echo "mutation battery: $kills/$total killed"
