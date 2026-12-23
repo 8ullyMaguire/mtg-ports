@@ -25,9 +25,9 @@ for r in rows:
     if r['status'] == 'pass' and ('todo' in r['test'].lower() or 'todo' in r['evidence'].lower()):
         sys.exit(f'todo marker in pass row {r["id"]}')
 ids = [r['id'] for r in rows]
-expected = [f'P21-{i:02d}' for i in range(1, 14)]
+expected = [f'P21-{i:02d}' for i in range(1, 15)]
 if ids != expected:
-    sys.exit(f'expected 13 inventory rows P21-01..P21-13, got {ids}')
+    sys.exit(f'expected 14 inventory rows P21-01..P21-14, got {ids}')
 print(f'parity rows: {len(rows)}; pass={sum(r["status"]=="pass" for r in rows)} blocked={sum(r["status"]=="blocked" for r in rows)} out={sum(r["status"]=="out-of-scope" for r in rows)}')
 for r in rows:
     if r['status'] != 'pass':
@@ -463,16 +463,18 @@ assert any(r["source"] == "api:import" for r in pv2["records"])
 st, ctype, index = call("/", raw=True, expect=200)
 assert ctype.startswith("text/html")
 html = index.decode()
-for needle in ["P21 mtgtools local port", "<form", "<label", "/app.js", "/style.css", "Offline clean-room mtgtools port"]:
+for needle in ["P21 mtgtools local port", "<form", "<label", "/app.js", "/style.css", "Offline clean-room mtgtools port", "class=\"skip-link\"", "id=\"query-cmc\"", "id=\"images-form\"", "id=\"proxy-form\"", "id=\"list-form\"", "id=\"import-form\""]:
     assert needle in html, needle
 assert "http://" not in html and "https://" not in html
 st, ctype, js = call("/app.js", raw=True, expect=200)
 js = js.decode()
-assert ctype.startswith("application/javascript") and "/api/cards" in js and "/api/deck/parse" in js and "/api/random/pack" in js
+for needle in ["/api/cards", "/api/deck/parse", "/api/random/pack", "/api/images/download", "/api/proxies", "/api/lists", "/api/export", "/api/import", "table-wrap"]:
+    assert needle in js, needle
 assert "http://" not in js and "https://" not in js
 st, ctype, css = call("/style.css", raw=True, expect=200)
 css = css.decode()
 assert ctype.startswith("text/css") and "focus-visible" in css and "http://" not in css and "https://" not in css
+assert ".table-wrap" in css and ".skip-link" in css
 st, na = call("/no-such-asset", expect=404)
 assert na["code"] == "not_found"
 st, np = call("/api/nope", expect=404)

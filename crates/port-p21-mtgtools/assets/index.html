@@ -7,21 +7,46 @@
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <header>
-    <h1>P21 mtgtools local port</h1>
-    <p class="note">Offline clean-room mtgtools port: card/set snapshots, where/where_exactly queries, saved lists and decks, deck file parse/render, deterministic random packs, local image files and PNG proxy sheets. No scraping or network calls.</p>
-    <nav aria-label="Primary">
-      <a href="/">Tools</a>
-      <a href="/api/cards">Cards JSON</a>
-      <a href="/api/sets">Sets JSON</a>
-      <a href="/api/decks">Decks JSON</a>
-      <a href="/provenance">Provenance</a>
-    </nav>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div class="brand-row">
+        <div class="brand-mark" aria-hidden="true">M</div>
+        <div class="brand-copy">
+          <p class="eyebrow">Clean-room Rust port · offline</p>
+          <h1>P21 mtgtools local port</h1>
+          <p class="note">Offline clean-room mtgtools port: card/set snapshots, where/where_exactly queries, saved lists and decks, deck file parse/render, deterministic random packs, local image files and PNG proxy sheets. No scraping or network calls.</p>
+        </div>
+      </div>
+      <nav aria-label="Primary" class="primary-nav">
+        <a href="/" aria-current="page">Tools</a>
+        <a href="/api/cards">Cards JSON</a>
+        <a href="/api/sets">Sets JSON</a>
+        <a href="/api/decks">Decks JSON</a>
+        <a href="/provenance">Provenance</a>
+      </nav>
+      <nav aria-label="Sections" class="section-nav">
+        <a href="#query">Query</a>
+        <a href="#deck">Deck text</a>
+        <a href="#random">Random</a>
+        <a href="#media">Images &amp; proxies</a>
+        <a href="#saved">Saved</a>
+        <a href="#storage">Storage</a>
+      </nav>
+      <div id="hero-stats" class="chips" aria-live="polite">
+        <span class="chip">Loading local catalog…</span>
+      </div>
+    </div>
   </header>
-  <main>
-    <section aria-labelledby="query-heading">
-      <h2 id="query-heading">Query cards and sets</h2>
-      <form id="query-form" aria-label="Card query filters">
+
+  <main id="main" class="wrap">
+    <section id="query" class="panel" aria-labelledby="query-heading">
+      <div class="panel-head">
+        <p class="kicker">Catalog</p>
+        <h2 id="query-heading">Query cards and sets</h2>
+        <p class="hint" id="query-hint">Loose matching returns cards matching <strong>any</strong> field: text fields are case-insensitive substrings, numbers are “at most this value” (≤) for cmc, power_num, toughness_num and loyalty_num, and colors share at least one color. Exact matching requires <strong>all</strong> fields to match fully.</p>
+      </div>
+      <form id="query-form" aria-label="Card query filters" aria-describedby="query-hint">
         <div class="grid">
           <div>
             <label for="query-name">Card name contains</label>
@@ -30,6 +55,10 @@
           <div>
             <label for="query-text">Oracle text contains</label>
             <input id="query-text" name="oracle_text" type="text" placeholder="damage">
+          </div>
+          <div>
+            <label for="query-type">Type line contains</label>
+            <input id="query-type" name="type_line" type="text" placeholder="Creature">
           </div>
           <div>
             <label for="query-set">Set code</label>
@@ -46,10 +75,30 @@
             </select>
           </div>
           <div>
+            <label for="query-collector">Collector number</label>
+            <input id="query-collector" name="collector_number" type="text" placeholder="146">
+          </div>
+          <div>
+            <label for="query-cmc">Mana value ≤</label>
+            <input id="query-cmc" name="cmc" type="number" min="0" step="any" placeholder="2">
+          </div>
+          <div>
+            <label for="query-power">Power ≤</label>
+            <input id="query-power" name="power_num" type="number" min="0" step="any" placeholder="2">
+          </div>
+          <div>
+            <label for="query-toughness">Toughness ≤</label>
+            <input id="query-toughness" name="toughness_num" type="number" min="0" step="any" placeholder="2">
+          </div>
+          <div>
+            <label for="query-loyalty">Loyalty ≤</label>
+            <input id="query-loyalty" name="loyalty_num" type="number" min="0" step="any" placeholder="3">
+          </div>
+          <div>
             <label for="query-mode">Match mode</label>
             <select id="query-mode" name="mode">
-              <option value="loose">loose (any argument)</option>
-              <option value="exact">exact (all arguments)</option>
+              <option value="loose">loose (any)</option>
+              <option value="exact">exact (all)</option>
             </select>
           </div>
           <div>
@@ -62,6 +111,7 @@
               <option value="cmc">cmc</option>
               <option value="simple_type">simple type</option>
               <option value="rarity">rarity</option>
+              <option value="id">card id</option>
             </select>
           </div>
           <div>
@@ -70,29 +120,40 @@
               <option value="">card id</option>
               <option value="name">name</option>
               <option value="set">set</option>
+              <option value="collector_number">collector number</option>
+              <option value="type_line">type line</option>
               <option value="cmc">mana value</option>
+              <option value="power_num">power</option>
+              <option value="toughness_num">toughness</option>
+              <option value="loyalty_num">loyalty</option>
               <option value="rarity">rarity</option>
             </select>
           </div>
         </div>
-        <label class="check"><input id="query-invert" name="invert" type="checkbox"> Invert results</label>
-        <label class="check"><input id="query-all-faces" name="all_faces" type="checkbox"> Search all card faces</label>
+        <div class="checks">
+          <label class="check"><input id="query-invert" name="invert" type="checkbox"> Invert results</label>
+          <label class="check"><input id="query-all-faces" name="all_faces" type="checkbox"> Search all card faces</label>
+        </div>
         <div class="row">
           <button type="submit">Query cards</button>
-          <button type="button" id="query-sets">List sets</button>
+          <button type="button" id="query-sets" class="secondary">List sets</button>
         </div>
       </form>
-      <p id="query-status" role="status"></p>
+      <p id="query-status" role="status" aria-live="polite"></p>
       <div id="query-output"></div>
     </section>
 
-    <section aria-labelledby="deck-heading">
-      <h2 id="deck-heading">Deck file parse and render</h2>
+    <section id="deck" class="panel" aria-labelledby="deck-heading">
+      <div class="panel-head">
+        <p class="kicker">Deck text</p>
+        <h2 id="deck-heading">Deck file parse and render</h2>
+        <p class="hint">Paste a deck list with <code>//</code> comments, quantities, optional <code>[set]</code> or <code>(set)</code> codes, and <code>SB:</code> sideboard lines. Unknown lines warn and are skipped, never invented.</p>
+      </div>
       <form id="deck-form" aria-label="Deck parser">
         <label for="deck-text">Deck list text (// comments, quantity, [set], SB: sideboard)</label>
         <textarea id="deck-text" name="text" rows="9" required placeholder="4 Lightning Bolt [m10]&#10;2 Opt [eld]&#10;//Sideboard&#10;SB: 2 Counterspell [ema]"></textarea>
         <div class="row">
-          <button type="button" id="load-deck">Load sample deck</button>
+          <button type="button" id="load-deck" class="secondary">Load sample deck</button>
         </div>
         <div class="grid">
           <div>
@@ -112,15 +173,19 @@
         <label class="check"><input id="deck-set-codes" type="checkbox" checked> Include set codes</label>
         <div class="row">
           <button type="submit">Parse and render deck</button>
-          <button type="button" id="save-deck">Save deck</button>
+          <button type="button" id="save-deck" class="secondary">Save deck</button>
         </div>
       </form>
-      <p id="deck-status" role="status"></p>
-      <pre id="deck-output"></pre>
+      <p id="deck-status" role="status" aria-live="polite"></p>
+      <pre id="deck-output" aria-label="Rendered deck text"></pre>
     </section>
 
-    <section aria-labelledby="random-heading">
-      <h2 id="random-heading">Random sample, card and booster pack</h2>
+    <section id="random" class="panel" aria-labelledby="random-heading">
+      <div class="panel-head">
+        <p class="kicker">Booster tools</p>
+        <h2 id="random-heading">Random sample, card and booster pack</h2>
+        <p class="hint">Seeded, reproducible draws. A booster pack defaults to 11 commons, 3 uncommons and 1 rare, with a 1/8 mythic upgrade when mythics exist.</p>
+      </div>
       <form id="random-form" aria-label="Random tools">
         <div class="grid">
           <div>
@@ -146,35 +211,149 @@
         </div>
         <div class="row">
           <button type="button" id="sample-btn">Random sample</button>
-          <button type="button" id="card-btn">Random card</button>
+          <button type="button" id="card-btn" class="secondary">Random card</button>
           <button type="button" id="pack-btn">Random booster pack</button>
         </div>
       </form>
-      <p id="random-status" role="status"></p>
+      <p id="random-status" role="status" aria-live="polite"></p>
       <div id="random-output"></div>
     </section>
 
-    <section aria-labelledby="saved-heading">
-      <h2 id="saved-heading">Saved lists and decks</h2>
-      <form id="saved-form" aria-label="Saved lists and decks">
+    <section id="media" class="panel" aria-labelledby="media-heading">
+      <div class="panel-head">
+        <p class="kicker">Files</p>
+        <h2 id="media-heading">Images and proxy sheets</h2>
+        <p class="hint">Materialize local fixture images by type, or lay cards out 3×3 on A4 (2480×3508) proxy PNG sheets. Remote image URLs are refused with <code>network_disabled</code>; PNG only (dependency-free encoder).</p>
+      </div>
+      <form id="images-form" aria-label="Image download">
+        <h3>Download card images</h3>
+        <div class="grid">
+          <div>
+            <label for="image-type">Image type</label>
+            <select id="image-type" name="image_type">
+              <option value="normal">normal</option>
+              <option value="small">small</option>
+              <option value="large">large</option>
+              <option value="png">png</option>
+              <option value="border_crop">border_crop</option>
+              <option value="art_crop">art_crop</option>
+            </select>
+          </div>
+          <div>
+            <label for="image-card-ids">Card ids (comma-separated, blank = all cards)</label>
+            <input id="image-card-ids" name="card_ids" type="text" placeholder="fix-001, fix-002">
+          </div>
+        </div>
+        <label class="check"><input id="image-overwrite" type="checkbox" checked> Overwrite existing files</label>
         <div class="row">
-          <button type="button" id="lists-btn">Refresh lists</button>
-          <button type="button" id="decks-btn">Refresh decks</button>
+          <button type="submit">Download images</button>
         </div>
       </form>
-      <p id="saved-status" role="status"></p>
-      <div id="saved-output"></div>
+      <p id="images-status" role="status" aria-live="polite"></p>
+      <div id="images-output"></div>
+
+      <form id="proxy-form" aria-label="Proxy sheet builder" class="subform">
+        <h3>Build proxy image sheets</h3>
+        <label for="proxy-text">Proxy deck list text</label>
+        <textarea id="proxy-text" name="text" rows="5" placeholder="1 Lightning Bolt [m10]&#10;SB: 1 Forest [m21]"></textarea>
+        <div class="row">
+          <button type="button" id="copy-deck" class="secondary">Use deck text above</button>
+        </div>
+        <div class="grid">
+          <div>
+            <label for="proxy-scaling">Scaling factor (0.05–2)</label>
+            <input id="proxy-scaling" name="scaling_factor" type="number" min="0.05" max="2" step="0.01" value="0.9">
+          </div>
+          <div>
+            <label for="proxy-margins">Margins in pixels (x,y)</label>
+            <input id="proxy-margins" name="margins" type="text" value="60,60">
+          </div>
+          <div>
+            <label for="proxy-names">Output file prefix</label>
+            <input id="proxy-names" name="file_names" type="text" value="proxies">
+          </div>
+          <div>
+            <label for="proxy-format">Image format</label>
+            <select id="proxy-format" name="image_format">
+              <option value="png">png (A4, 3×3 per page)</option>
+            </select>
+          </div>
+        </div>
+        <label class="check"><input id="proxy-cut" type="checkbox" checked> Add 1px cut spacing</label>
+        <div class="row">
+          <button type="submit">Create proxy sheets</button>
+        </div>
+      </form>
+      <p id="proxy-status" role="status" aria-live="polite"></p>
+      <div id="proxy-output"></div>
     </section>
 
-    <section aria-labelledby="storage-heading">
-      <h2 id="storage-heading">Storage, provenance and stats</h2>
-      <div class="row">
-        <button type="button" id="stats-btn">Load stats</button>
-        <button type="button" id="provenance-btn">Load provenance</button>
+    <section id="saved" class="panel" aria-labelledby="saved-heading">
+      <div class="panel-head">
+        <p class="kicker">Library</p>
+        <h2 id="saved-heading">Saved lists and decks</h2>
+        <p class="hint">Decks are saved from the deck form above; lists can be saved from card ids. Open a saved item to inspect its cards or sideboard, or delete it from local storage.</p>
       </div>
+      <form id="saved-form" aria-label="Saved lists and decks">
+        <div class="row">
+          <button type="button" id="lists-btn" class="secondary">Refresh lists</button>
+          <button type="button" id="decks-btn" class="secondary">Refresh decks</button>
+        </div>
+      </form>
+      <form id="list-form" aria-label="Save card list by ids" class="subform">
+        <h3>Save a card list by id</h3>
+        <div class="grid">
+          <div>
+            <label for="list-name">List name</label>
+            <input id="list-name" name="name" type="text" placeholder="Favourite burn spells">
+          </div>
+          <div>
+            <label for="list-cards">Main card ids (comma-separated)</label>
+            <input id="list-cards" name="cards" type="text" placeholder="fix-001, fix-001, fix-002">
+          </div>
+          <div>
+            <label for="list-sideboard">Sideboard card ids (comma-separated)</label>
+            <input id="list-sideboard" name="sideboard" type="text" placeholder="fix-003">
+          </div>
+        </div>
+        <div class="row">
+          <button type="submit" id="save-list">Save list</button>
+        </div>
+      </form>
+      <p id="list-status" role="status" aria-live="polite"></p>
+      <p id="saved-status" role="status" aria-live="polite"></p>
+      <div id="saved-output"></div>
+      <div id="saved-detail"></div>
+    </section>
+
+    <section id="storage" class="panel" aria-labelledby="storage-heading">
+      <div class="panel-head">
+        <p class="kicker">Local data</p>
+        <h2 id="storage-heading">Storage, provenance and stats</h2>
+        <p class="hint">Inspect the local catalog, audit the SHA-256 provenance chain, or move a JSON snapshot/backup in and out of this offline data directory.</p>
+      </div>
+      <div class="row">
+        <button type="button" id="stats-btn" class="secondary">Load stats</button>
+        <button type="button" id="provenance-btn" class="secondary">Load provenance</button>
+        <button type="button" id="export-btn" class="secondary">Export backup</button>
+      </div>
+      <form id="import-form" aria-label="Import snapshot or backup">
+        <label for="import-text">Snapshot or backup JSON</label>
+        <textarea id="import-text" name="json" rows="4" placeholder='{"schema":"port-p21-mtgtools.snapshot.v1","sets":[...],"cards":[...]}'></textarea>
+        <div class="row">
+          <button type="submit" id="import-btn">Import JSON</button>
+        </div>
+      </form>
+      <p id="storage-status" role="status" aria-live="polite"></p>
       <div id="storage-output"></div>
     </section>
   </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Clean-room Rust single-binary port of the mtgtools 0.9.72 behavior · embedded SQLite catalog · offline, no scraping or network calls · GPL-3.0-only.</p>
+    </div>
+  </footer>
   <script src="/app.js"></script>
 </body>
 </html>

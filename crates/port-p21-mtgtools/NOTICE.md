@@ -1,11 +1,12 @@
 # P21 — mtgtools clean-room port notice
 
 `port-p21-mtgtools` is a clean-room single-binary Rust port of the user-visible
-behavior of **EskoSalaka/mtgtools** (Python card/deck data tools, version 0.9.90,
+behavior of **EskoSalaka/mtgtools** (Python card/deck data tools, version 0.9.72,
 MIT licensed, Copyright © 2018 Esko-Kalervo Salaka). No upstream Python code,
 ZODB files, package API or scraped payloads are copied. Behavior was derived from
 `mtg-platform/docs/port-features/P21-mtgtools.md`, `docs/PORT-ROADMAP.md` P21,
-`docs/REFERENCE-PLATFORMS.md` and the upstream README feature/usage guide.
+`docs/REFERENCE-PLATFORMS.md`, the rendered upstream README/PyPI 0.9.72 usage
+guide, and black-box runs of the packaged 0.9.72 library (no source read).
 
 ## Deliberate scope boundaries
 

@@ -1,0 +1,7 @@
+mutation killed: unknown set reference accepted on snapshot import
+mutation killed: exact list equality collapsed to always-match
+mutation killed: loose numeric comparison made strict greater-than
+mutation killed: mythic rare-slot upgrade disabled
+mutation killed: sideboard prefix spacing changed
+restored source sha256: 333b1ece7f42cd179e8a88157e9e6e8312456631d110304b9dd4be9b929be257
+mutation battery: 5/5 killed
