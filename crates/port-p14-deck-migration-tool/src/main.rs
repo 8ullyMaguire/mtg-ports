@@ -130,6 +130,8 @@ enum Command {
         board: Option<String>,
         #[arg(long)]
         limit: Option<i64>,
+        #[arg(long)]
+        offset: Option<i64>,
     },
     ParseDck {
         file: PathBuf,
@@ -383,8 +385,15 @@ fn run() -> Result<()> {
             deck,
             board,
             limit,
+            offset,
         } => {
-            print_json(&app.pool(q.as_deref(), deck.as_deref(), board.as_deref(), limit)?);
+            print_json(&app.pool_page(
+                q.as_deref(),
+                deck.as_deref(),
+                board.as_deref(),
+                limit,
+                offset,
+            )?);
         }
         Command::ParseDck { file } => {
             let raw = read_text(&file)?;
@@ -548,11 +557,13 @@ async fn api_pool(
         let app = lock_app(&state)?;
         let deck_sel = query.get("deck").or_else(|| query.get("deck_id"));
         let limit = parse_limit(&query, "limit")?;
-        app.pool(
+        let offset = parse_limit(&query, "offset")?;
+        app.pool_page(
             query.get("q").map(String::as_str),
             deck_sel.map(String::as_str),
             query.get("board").map(String::as_str),
             limit,
+            offset,
         )
     })())
 }
@@ -676,11 +687,105 @@ fn escape_html(input: &str) -> String {
         .replace('\'', "&#39;")
 }
 
+fn url_encode_component(value: &str) -> String {
+    let mut out = String::new();
+    for byte in value.bytes() {
+        match byte {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
+                out.push(byte as char)
+            }
+            _ => out.push_str(&format!("%{byte:02X}")),
+        }
+    }
+    out
+}
+
+fn page_href(
+    base: &str,
+    query: &HashMap<String, String>,
+    filter_keys: &[&str],
+    limit: i64,
+    default_limit: i64,
+    offset: i64,
+) -> String {
+    let mut parts: Vec<String> = Vec::new();
+    for key in filter_keys {
+        if let Some(value) = query.get(*key) {
+            if !value.trim().is_empty() {
+                parts.push(format!(
+                    "{}={}",
+                    url_encode_component(key),
+                    url_encode_component(value)
+                ));
+            }
+        }
+    }
+    if limit != default_limit {
+        parts.push(format!("limit={limit}"));
+    }
+    if offset > 0 {
+        parts.push(format!("offset={offset}"));
+    }
+    if parts.is_empty() {
+        base.to_string()
+    } else {
+        format!("{base}?{}", parts.join("&"))
+    }
+}
+
+fn pagination_nav(
+    base: &str,
+    query: &HashMap<String, String>,
+    filter_keys: &[&str],
+    total: i64,
+    count: i64,
+    limit: i64,
+    default_limit: i64,
+    offset: i64,
+) -> String {
+    if total <= limit && offset == 0 {
+        return String::new();
+    }
+    let mut controls = String::new();
+    if offset > 0 {
+        let prev_offset = (offset - limit).max(0);
+        let href = escape_html(&page_href(
+            base,
+            query,
+            filter_keys,
+            limit,
+            default_limit,
+            prev_offset,
+        ));
+        controls.push_str(&format!("<a rel=\"prev\" href=\"{href}\">← Previous</a>"));
+    }
+    if count > 0 && offset + count < total {
+        let next_offset = offset + limit;
+        let href = escape_html(&page_href(
+            base,
+            query,
+            filter_keys,
+            limit,
+            default_limit,
+            next_offset,
+        ));
+        if !controls.is_empty() {
+            controls.push(' ');
+        }
+        controls.push_str(&format!("<a rel=\"next\" href=\"{href}\">Next →</a>"));
+    }
+    let from = if count == 0 { 0 } else { offset + 1 };
+    let to = offset + count;
+    format!(
+        "<nav class=\"pager\" aria-label=\"Result pages\"><span class=\"muted\">Entries {from}–{to} of {total}</span> {controls}</nav>"
+    )
+}
+
 fn page_shell(title: &str, body: &str) -> String {
     format!(
         "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">\
 <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\
-<title>{title}</title><link rel=\"stylesheet\" href=\"/assets/app.css\"></head>\
+<title>{title}</title><link rel=\"icon\" href=\"data:,\"><link rel=\"stylesheet\" href=\"/assets/app.css\"></head>\
 <body><header><h1>P14 Deck Migration Tool local port</h1>\
 <nav><a href=\"/\">Browse precons</a> <a href=\"/pool\">Precon card pool</a> \
 <a href=\"/api/status\">Status API</a></nav></header>\
@@ -694,14 +799,16 @@ async fn ui_index(
 ) -> Response {
     let result = (|| -> Result<String> {
         let app = lock_app(&state)?;
+        let limit = parse_limit(&query, "limit")?.unwrap_or(100);
+        let offset = parse_limit(&query, "offset")?.unwrap_or(0);
         let list_query = ListQuery {
             q: query.get("q").cloned(),
             type_: query.get("type").cloned(),
             set: query.get("set").cloned(),
             format: query.get("format").cloned(),
             category: query.get("category").cloned(),
-            limit: Some(100),
-            offset: Some(0),
+            limit: Some(limit),
+            offset: Some(offset),
         };
         let list = app.list_decks(&list_query)?;
         let q_val = escape_html(query.get("q").map(String::as_str).unwrap_or(""));
@@ -710,12 +817,13 @@ async fn ui_index(
         let fmt_val = escape_html(query.get("format").map(String::as_str).unwrap_or(""));
         let cat_val = escape_html(query.get("category").map(String::as_str).unwrap_or(""));
         let mut rows = String::new();
-        for deck in list["decks"].as_array().cloned().unwrap_or_default() {
+        let deck_list = list["decks"].as_array().cloned().unwrap_or_default();
+        for deck in &deck_list {
             let id = deck["id"].as_i64().unwrap_or(0);
             rows.push_str(&format!(
-                "<tr><td>{id}</td><td><a href=\"/decks/{id}\">{}</a></td><td>{}</td>\
-<td>{} ({})</td><td>{}</td><td>{}</td><td>{}/{}/{}</td>\
-<td><a href=\"/api/decks/{id}/dck\">.dck</a> · <a href=\"/api/decks/{id}/json\">JSON</a></td></tr>",
+                "<tr><td data-label=\"ID\">{id}</td><td data-label=\"Name\"><a href=\"/decks/{id}\">{}</a></td><td data-label=\"Type\">{}</td>\
+<td data-label=\"Set\">{} ({})</td><td data-label=\"Format\">{}</td><td data-label=\"Category\">{}</td><td data-label=\"Main/SB/Cmd\">{}/{}/{}</td>\
+<td data-label=\"Export\"><a href=\"/api/decks/{id}/dck\">.dck</a> · <a href=\"/api/decks/{id}/json\">JSON</a></td></tr>",
                 escape_html(deck["name"].as_str().unwrap_or("")),
                 escape_html(deck["type"].as_str().unwrap_or("")),
                 escape_html(deck["set_name"].as_str().unwrap_or("")),
@@ -727,6 +835,23 @@ async fn ui_index(
                 deck["commander_count"],
             ));
         }
+        if deck_list.is_empty() {
+            rows.push_str(
+                "<tr><td data-label=\"Status\" colspan=\"8\" class=\"muted\">No precon decks match the current filters.</td></tr>",
+            );
+        }
+        let total = list["total"].as_i64().unwrap_or(0);
+        let count = list["count"].as_i64().unwrap_or(0);
+        let pager = pagination_nav(
+            "/",
+            &query,
+            &["q", "type", "set", "format", "category"],
+            total,
+            count,
+            limit,
+            100,
+            offset,
+        );
         let body = format!(
             "<h2>Preconstructed decks</h2>\
 <form method=\"get\" action=\"/\" class=\"filters\">\
@@ -736,8 +861,8 @@ async fn ui_index(
 <div><label for=\"format\">Format</label><input id=\"format\" name=\"format\" value=\"{fmt_val}\" placeholder=\"standard\"></div>\
 <div><label for=\"category\">Category</label><input id=\"category\" name=\"category\" value=\"{cat_val}\" placeholder=\"deck\"></div>\
 <button type=\"submit\">Search</button></form>\
-<p class=\"muted\">Showing {} of {} precon decks (committed fixtures + user imports only).</p>\
-<table><thead><tr><th>ID</th><th>Name</th><th>Type</th><th>Set</th><th>Format</th><th>Category</th><th>Main/SB/Cmd</th><th>Export</th></tr></thead><tbody>{rows}</tbody></table>\
+<p class=\"muted\" id=\"deckSummary\">Showing {count} of {total} precon decks (committed fixtures + user imports only).</p>\
+<table class=\"responsive\"><thead><tr><th scope=\"col\">ID</th><th scope=\"col\">Name</th><th scope=\"col\">Type</th><th scope=\"col\">Set</th><th scope=\"col\">Format</th><th scope=\"col\">Category</th><th scope=\"col\">Main/SB/Cmd</th><th scope=\"col\">Export</th></tr></thead><tbody id=\"deckRows\">{rows}</tbody></table>{pager}\
 <section class=\"card\"><h2>Import / migrate JSON</h2>\
 <p class=\"muted\">Paste a JSON array of precon decks (upstream <code>decks_v2.json</code> field shape: name, type, category, format, set_code, set_name, release_date, cards, sideboard, commander). Imports are hashed and recorded in provenance.jsonl.</p>\
 <label for=\"importJson\">Deck JSON payload</label>\
@@ -745,8 +870,6 @@ async fn ui_index(
 <div><button type=\"button\" id=\"importBtn\">Import into local DB</button> \
 <button type=\"button\" id=\"migrateBtn\">Preview migration</button></div>\
 <pre id=\"opResult\" aria-live=\"polite\"></pre></section>",
-            list["count"].as_i64().unwrap_or(0),
-            list["total"].as_i64().unwrap_or(0),
         );
         Ok(page_shell("P14 Deck Migration Tool local port — precons", &body))
     })();
@@ -766,7 +889,7 @@ async fn ui_deck(
         let mut main_rows = String::new();
         for card in &deck.cards {
             main_rows.push_str(&format!(
-                "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
+                "<tr><td data-label=\"Count\">{}</td><td data-label=\"Card\">{}</td><td data-label=\"Set\">{}</td><td data-label=\"Number\">{}</td></tr>",
                 card["count"],
                 escape_html(card["name"].as_str().unwrap_or("")),
                 escape_html(card["set_code"].as_str().unwrap_or("")),
@@ -776,7 +899,7 @@ async fn ui_deck(
         let mut side_rows = String::new();
         for card in &deck.sideboard {
             side_rows.push_str(&format!(
-                "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
+                "<tr><td data-label=\"Count\">{}</td><td data-label=\"Card\">{}</td><td data-label=\"Set\">{}</td><td data-label=\"Number\">{}</td></tr>",
                 card["count"],
                 escape_html(card["name"].as_str().unwrap_or("")),
                 escape_html(card["set_code"].as_str().unwrap_or("")),
@@ -786,7 +909,7 @@ async fn ui_deck(
         let mut cmd_rows = String::new();
         for card in &deck.commander {
             cmd_rows.push_str(&format!(
-                "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
+                "<tr><td data-label=\"Count\">{}</td><td data-label=\"Card\">{}</td><td data-label=\"Set\">{}</td><td data-label=\"Number\">{}</td></tr>",
                 card["count"],
                 escape_html(card["name"].as_str().unwrap_or("")),
                 escape_html(card["set_code"].as_str().unwrap_or("")),
@@ -795,7 +918,7 @@ async fn ui_deck(
         }
         let table = |rows: &str| {
             format!(
-                "<table><thead><tr><th>Count</th><th>Card</th><th>Set</th><th>Number</th></tr></thead><tbody>{rows}</tbody></table>"
+                "<table class=\"responsive\"><thead><tr><th scope=\"col\">Count</th><th scope=\"col\">Card</th><th scope=\"col\">Set</th><th scope=\"col\">Number</th></tr></thead><tbody>{rows}</tbody></table>"
             )
         };
         let sideboard = if side_rows.is_empty() {
@@ -855,11 +978,13 @@ async fn ui_pool(
     let result = (|| -> Result<String> {
         let app = lock_app(&state)?;
         let limit = parse_limit(&query, "limit")?.unwrap_or(200);
-        let pool = app.pool(
+        let offset = parse_limit(&query, "offset")?.unwrap_or(0);
+        let pool = app.pool_page(
             query.get("q").map(String::as_str),
             query.get("deck").map(String::as_str),
             query.get("board").map(String::as_str),
             Some(limit),
+            Some(offset),
         )?;
         let q_val = escape_html(query.get("q").map(String::as_str).unwrap_or(""));
         let deck_val = escape_html(query.get("deck").map(String::as_str).unwrap_or(""));
@@ -879,10 +1004,11 @@ async fn ui_pool(
         })
         .collect::<String>();
         let mut rows = String::new();
-        for card in pool["cards"].as_array().cloned().unwrap_or_default() {
+        let card_list = pool["cards"].as_array().cloned().unwrap_or_default();
+        for card in &card_list {
             let deck_id = card["deck_id"].as_i64().unwrap_or(0);
             rows.push_str(&format!(
-                "<tr><td><a href=\"/decks/{deck_id}\">{}</a></td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
+                "<tr><td data-label=\"Deck\"><a href=\"/decks/{deck_id}\">{}</a></td><td data-label=\"Board\">{}</td><td data-label=\"Count\">{}</td><td data-label=\"Card\">{}</td><td data-label=\"Set\">{}</td><td data-label=\"Number\">{}</td></tr>",
                 escape_html(card["deck_name"].as_str().unwrap_or("")),
                 escape_html(card["board"].as_str().unwrap_or("")),
                 card["count"],
@@ -891,17 +1017,32 @@ async fn ui_pool(
                 escape_html(card["number"].as_str().unwrap_or("")),
             ));
         }
+        if card_list.is_empty() {
+            rows.push_str(
+                "<tr><td data-label=\"Status\" colspan=\"6\" class=\"muted\">No precon cards match the current filters.</td></tr>",
+            );
+        }
+        let total = pool["total"].as_i64().unwrap_or(0);
+        let count = pool["count"].as_i64().unwrap_or(0);
+        let pager = pagination_nav(
+            "/pool",
+            &query,
+            &["q", "deck", "board"],
+            total,
+            count,
+            limit,
+            200,
+            offset,
+        );
         let body = format!(
             "<h2>Precon-only card pool</h2>\
-<p class=\"muted\">Only cards present in this local precon dataset are indexed; no external/network cards are added. Showing {} of {} entries.</p>\
+<p class=\"muted\">Only cards present in this local precon dataset are indexed; no external/network cards are added. Showing {count} of {total} entries.</p>\
 <form method=\"get\" action=\"/pool\" class=\"filters\">\
 <div><label for=\"q\">Card name</label><input id=\"q\" name=\"q\" value=\"{q_val}\" placeholder=\"Plains\"></div>\
 <div><label for=\"deck\">Deck</label><input id=\"deck\" name=\"deck\" value=\"{deck_val}\" placeholder=\"Hare Raising\"></div>\
 <div><label for=\"board\">Board</label><select id=\"board\" name=\"board\">{opts}</select></div>\
 <button type=\"submit\">Filter pool</button></form>\
-<table><thead><tr><th>Deck</th><th>Board</th><th>Count</th><th>Card</th><th>Set</th><th>Number</th></tr></thead><tbody>{rows}</tbody></table>",
-            pool["count"].as_i64().unwrap_or(0),
-            pool["total"].as_i64().unwrap_or(0),
+<table class=\"responsive\"><thead><tr><th scope=\"col\">Deck</th><th scope=\"col\">Board</th><th scope=\"col\">Count</th><th scope=\"col\">Card</th><th scope=\"col\">Set</th><th scope=\"col\">Number</th></tr></thead><tbody>{rows}</tbody></table>{pager}",
         );
         Ok(page_shell("Precon card pool — P14 Deck Migration Tool local port", &body))
     })();
@@ -920,12 +1061,16 @@ async fn fallback(uri: Uri) -> Response {
         )
             .into_response()
     } else {
+        let body = format!(
+            "<h2>404 not found</h2><p>No route for <code>{}</code></p>\
+<p><a href=\"/\">Back to precon decks</a></p>",
+            escape_html(path)
+        );
         (
             StatusCode::NOT_FOUND,
-            Html(format!(
-                "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>404 not found</title></head>\
-<body><h1>404 not found</h1><p>No route for {}</p><p><a href=\"/\">Back to precon decks</a></p></body></html>",
-                escape_html(path)
+            Html(page_shell(
+                "404 not found — P14 Deck Migration Tool local port",
+                &body,
             )),
         )
             .into_response()

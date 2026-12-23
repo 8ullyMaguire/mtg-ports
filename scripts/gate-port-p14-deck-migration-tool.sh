@@ -226,7 +226,22 @@ noimp = cli('migrate', ok_input, '--out', os.path.join(smoke, 'migrated_noimport
 assert noimp['migrated'] == 1 and noimp['errors'] == 0 and noimp['imported_to_db'] is False and noimp['import'] is None, noimp
 assert 'migrate:cli:migrate:' in open(os.path.join(data, 'provenance.jsonl')).read()
 
-# Invalid import CLI exits 1 with clean bad_request error.
+# Observed upstream format_deck_name drops pre-existing underscores.
+under = copy.deepcopy(hare)
+under['name'] = 'Hare_Raising'
+under_input = os.path.join(smoke, 'under_input.json')
+open(under_input, 'w').write(json.dumps([under]))
+under_out = os.path.join(smoke, 'migrated_under')
+under_res = cli('migrate', under_input, '--out', under_out, '--no-import')
+assert under_res['migrated'] == 1 and under_res['errors'] == 0, under_res
+under_dck = os.path.join(under_out, 'Preconstructed Decks/Starter Kit/BLB/hareraising.dck')
+assert os.path.exists(under_dck), under_res
+under_text = open(under_dck).read()
+assert under_text.startswith('// hareraising\n// Set: Bloomburrow (BLB)\n'), under_text[:120]
+
+# Pool CLI pagination.
+pool_page = cli('pool', '--limit', '5', '--offset', '5')
+assert pool_page['count'] == 5 and pool_page['offset'] == 5 and pool_page['total'] >= 190, pool_page
 bad_file = os.path.join(smoke, 'bad.json')
 open(bad_file, 'w').write('{"foo": 1}')
 proc = subprocess.run([bin_path, '--headless', '--data-dir', data, 'import', bad_file], capture_output=True, text=True)
@@ -329,6 +344,8 @@ try:
     assert mig_res['files'][0]['path'] == 'Preconstructed Decks/Starter Kit/BLB/hare_raising.dck', mig_res
     assert mig_res['files'][0]['content'].encode() == golden
     assert mig_res['error_details'][0]['errors'] == ['release_date'], mig_res
+    under_http = http('POST', '/api/migrate', [under])
+    assert under_http['files'][0]['path'] == 'Preconstructed Decks/Starter Kit/BLB/hareraising.dck', under_http
     assert http('POST', '/api/migrate', 'not json', expect=400)['error'] == 'bad_request'
     st, raw_parsed, _ = http_raw('POST', '/api/parse-dck', golden)
     assert st == 200, (st, raw_parsed[:300])
@@ -340,23 +357,41 @@ try:
     ui = http('GET', '/').decode()
     assert 'P14 Deck Migration Tool local port' in ui and '<form' in ui and 'label for="q"' in ui, ui[:500]
     assert 'Hare Raising' in ui and f'/decks/{hare_id}' in ui and 'importJson' in ui and 'migrateBtn' in ui
+    assert 'id="deckSummary"' in ui and 'id="deckRows"' in ui and 'class="responsive"' in ui, ui[:500]
+    assert 'data-label="Category"' in ui and '<th scope="col">Category</th>' in ui, ui[:500]
+    empty_ui = http('GET', '/?q=zzz-no-match').decode()
+    assert 'No precon decks match the current filters.' in empty_ui, empty_ui[:500]
+    paged_ui = http('GET', '/?limit=2').decode()
+    assert 'Entries 1–2 of 6' in paged_ui and 'rel="prev"' not in paged_ui and 'rel="next"' in paged_ui, paged_ui[:800]
+    paged_last = http('GET', '/?limit=2&offset=4').decode()
+    assert 'Entries 5–6 of 6' in paged_last and 'rel="prev"' in paged_last and 'rel="next"' not in paged_last, paged_last[:800]
     filtered = http('GET', '/?q=Hare').decode()
     assert 'Hare Raising' in filtered and 'Blue-Black' not in filtered
     detail_html = http('GET', f'/decks/{hare_id}').decode()
     assert 'Hare Raising' in detail_html and 'Main deck' in detail_html and 'Sideboard' in detail_html, detail_html[:500]
     assert 'Download .dck' in detail_html and 'Bloomburrow' in detail_html
+    assert 'class="responsive"' in detail_html and 'data-label="Card"' in detail_html
     cmd_html = http('GET', f'/decks/{ench_id}').decode()
     assert 'Commander' in cmd_html and 'Rubinia Soulsinger' in cmd_html and 'MTGO Commander Deck' in cmd_html
     pool_html = http('GET', '/pool').decode()
     assert 'Precon-only card pool' in pool_html and 'label for="board"' in pool_html and 'label for="q"' in pool_html
+    assert 'class="responsive"' in pool_html and 'data-label="Card"' in pool_html
+    assert 'precon_only' in http('GET', '/api/pool?limit=5&offset=5')
+    page_pool = http('GET', '/api/pool?limit=5&offset=5')
+    assert page_pool['count'] == 5 and page_pool['offset'] == 5, page_pool
+    assert http('GET', '/api/pool?offset=-1', expect=400)['error'] == 'bad_query'
+    pool_paged_ui = http('GET', '/pool?limit=5&offset=5').decode()
+    assert 'Entries 6–10 of' in pool_paged_ui and 'rel="prev"' in pool_paged_ui and 'rel="next"' in pool_paged_ui, pool_paged_ui[:800]
     assert b'P14 Deck Migration Tool local port' in http('GET', '/assets/index.html')
     assert b'<form' in http('GET', '/assets/index.html')
     p14css = http('GET', '/assets/app.css')
     assert b':root' in p14css and b'@media' in p14css and b'overflow-wrap' in p14css
-    assert b'fetch("/api/decks' in http('GET', '/assets/app.js')
+    p14js = http('GET', '/assets/app.js')
+    assert b'fetch("/api/decks' in p14js
+    assert b'data-label=\"Category\"' in p14js and b'No precon decks match' in p14js
     assert b'Static assets for mtg-ports are embedded' in http('GET', '/assets/README.txt')
     notfound = http('GET', '/no-such-page', expect=404)
-    assert b'404 not found' in notfound
+    assert b'404 not found' in notfound and b'<nav>' in notfound and b'<main>' in notfound, notfound[:300]
     prov_after_http = open(os.path.join(data, 'provenance.jsonl')).read()
     assert 'import:smoke:rest' in prov_after_http, prov_after_http
     print('HTTP walk PASS (API reads/writes/errors, dck headers, pool, export, migrate, parse-dck, UI pages, embedded assets)')
